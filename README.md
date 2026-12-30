@@ -88,7 +88,7 @@ Zwei Bausteine ohne MusicXML, auch per Doppelklick:
 
 Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
-`<noten-modi>` zeigt das Rad mit dem Merksatz. Drehen wählt den Modus.
+`<noten-modi>` zeigt das Rad mit dem Merksatz. Drehen wählt den Modus. Noten, Tonnamen und Merksatz laufen dabei als Band mit, genau so weit, wie das Rad gedreht ist. Bei gleichem Startton bleiben die Notenköpfe stehen, dann wechseln nur die Vorzeichen und der Merksatz wandert.
 
 | Attribut | Bedeutung |
 |---|---|
