@@ -6,7 +6,8 @@
     'sound.js',
     'analysis.js',
     'score.js',
-    'keyboard.js'
+    'keyboard.js',
+    'types/harmonize.js'
   ];
   var basis=document.currentScript.src.replace(/[^/]*$/,'');
   window.NOTEN={basis:basis,typen:{}};
