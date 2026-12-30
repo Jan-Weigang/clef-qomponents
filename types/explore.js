@@ -70,7 +70,7 @@
     +'.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--noten-papier,#fff),0 0 3px var(--noten-papier,#fff)}'
     +'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.25;text-align:center}th,td{padding:3px 1px;border:1px solid rgba(128,128,128,.35);transition:background .25s}tr:first-child th,tr:last-child th{font-size:12px}th:first-child{width:8%}'
     +'td{font-style:italic;opacity:.75}td.haupt{background:rgba(128,128,128,.14);font-style:normal;font-weight:700;opacity:1}.spalte{background:rgba(217,160,50,.28)!important}.reihe{background:rgba(150,80,220,.2)!important}'
-    +'th.spalte{background:var(--stufe)!important;color:var(--noten-papier,#fff)}th.reihe{background:var(--hts)!important;color:var(--noten-papier,#fff)}td.treffer{background:var(--hts)!important;color:var(--noten-papier,#fff);font-style:normal;font-weight:700;opacity:1}'
+    +'th.spalte{background:var(--noten-stufe-flaeche,var(--stufe))!important;color:var(--noten-stufe-schrift,var(--noten-papier,#fff))}th.reihe{background:var(--hts)!important;color:var(--noten-papier,#fff)}td.treffer{background:var(--hts)!important;color:var(--noten-papier,#fff);font-style:normal;font-weight:700;opacity:1}'
     +'.kurz{font-size:14px;margin-top:6px}@media(max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}table{font-size:12px}tr:first-child th,tr:last-child th{font-size:9.5px}}@media(max-width:480px){table{font-size:10px}tr:first-child th,tr:last-child th{font-size:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
   var nummer=0;
 

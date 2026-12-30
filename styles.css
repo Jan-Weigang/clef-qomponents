@@ -12,7 +12,7 @@
 
 [data-stil=hell]{color-scheme:light;
   --seite:#d6e3ef;--titelfarbe:#17335e;--linie:#8a6420;
-  --noten-papier:#f7fafd;--noten-tinte:#14233d;--noten-akzent:#835a0e;--noten-klang:#b3740c;--noten-aktiv:#e6b653;--noten-aktiv-schrift:#14233d;--noten-marke:#a5cdf0;--noten-marke-dunkel:#2b66a0;--noten-stufe:#1c5c94}
+  --noten-papier:#f7fafd;--noten-tinte:#14233d;--noten-akzent:#835a0e;--noten-klang:#b3740c;--noten-aktiv:#e6b653;--noten-aktiv-schrift:#14233d;--noten-marke:#a5cdf0;--noten-marke-dunkel:#2b66a0;--noten-stufe:#1f78b4;--noten-stufe-flaeche:#8ec6ee;--noten-stufe-schrift:#14233d}
 
 /* Dunkel: dieselben Rollen wie hell (blaue Überschriften und Markierungen, Messing für Knöpfe und Linien) auf warmem, fast neutralem Grau.
    Noten und Tasten sind gedämpft statt weiß, damit sie nicht blenden. */
@@ -24,11 +24,11 @@
 
 /* Klaviatur: warme Tasten unter rotem Filz. Eine leichte Schattierung liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
 [data-stil]{
-  --noten-klaviatur-leiste:7px solid #c93043;--noten-tasten-rand:1px solid #4a3d55;--noten-tasten-ecken:0 0 5px 5px;
+  --noten-klaviatur-leiste:3.5px solid #bb525d;--noten-tasten-rand:1px solid #4a3d55;--noten-tasten-ecken:0 0 5px 5px;
   --noten-weiss:#f6eee2;--noten-weiss-schrift:#5f5168;--noten-schwarz:#2b2035;--noten-schwarz-hoehe:62%;--noten-schwarz-rand:1px solid #140d1b;
   --noten-weiss-glanz:linear-gradient(rgba(30,18,40,.13),rgba(30,18,40,0) 12%,rgba(30,18,40,0) 95%,rgba(30,18,40,.13));
   --noten-weiss-schatten:0 1px 2px rgba(10,5,15,.25);
   --noten-schwarz-glanz:linear-gradient(rgba(255,255,255,0) 60%,rgba(255,255,255,.1));
   --noten-schwarz-schatten:inset 0 -3px 0 rgba(255,255,255,.1),1px 2px 3px rgba(10,5,15,.35);
   --noten-gedrueckt:inset 0 3px 4px rgba(10,5,15,.28)}
-[data-stil=dunkel]{--noten-klaviatur-leiste:7px solid #8a1b2b;--noten-weiss:#d8d0c3;--noten-weiss-schrift:#4f4750;--noten-schwarz:#272223;--noten-tasten-rand:1px solid #2b2624;--noten-schwarz-rand:1px solid #100d0d}
+[data-stil=dunkel]{--noten-klaviatur-leiste:3.5px solid #8a1b2b;--noten-weiss:#d8d0c3;--noten-weiss-schrift:#4f4750;--noten-schwarz:#272223;--noten-tasten-rand:1px solid #2b2624;--noten-schwarz-rand:1px solid #100d0d}
