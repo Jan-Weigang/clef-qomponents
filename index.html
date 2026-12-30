@@ -9,7 +9,7 @@
 <style>
 body{margin:0;font-size:18px;line-height:1.5}
 main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
-h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:230px}
+h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:275px}
 p{max-width:68ch}nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 .wahl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.wahl button{font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}.wahl button[aria-pressed=true]{background:var(--noten-aktiv);color:var(--noten-aktiv-schrift)}.wahl button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
@@ -19,6 +19,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 <noten-klaviatur klebt notenzeile></noten-klaviatur>
 <main>
 <div class="wahl" id="stil" role="group" aria-label="Aussehen"></div>
+<div class="wahl" id="zeile" role="group" aria-label="Noten unter der Klaviatur"></div>
 <h1>Engine für Musikaufgaben</h1>
 <p>Alle Aufgabentypen zum Ausprobieren. Eigene Aufgaben entstehen in der <a href="workshop.html">Werkstatt</a>, die Anleitung steht in der README.</p>
 <nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#write">Eintragen</a> <a href="#harmonize">Harmonisieren</a> <a href="#steps">Schrittweise erklären</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
@@ -217,7 +218,13 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
   function zeig(){feld.childNodes.forEach(function(b){b.setAttribute('aria-pressed',b.value===W.dataset.stil)})}
   ['Hell','Dunkel'].forEach(function(n){
     var b=feld.appendChild(document.createElement('button'));b.type='button';b.textContent=n;b.value=n.toLowerCase();b.onclick=function(){W.dataset.stil=b.value;zeig()}});
-  zeig()})();
+  zeig();
+  // Noten unter der Klaviatur oben
+  var K=document.querySelector('noten-klaviatur'),Z=document.getElementById('zeile');
+  function zeigZeile(){Z.childNodes.forEach(function(b){b.setAttribute('aria-pressed',b.value===K.getAttribute('notenzeile'))})}
+  [['Violinschlüssel',''],['Klaviernoten','klavier']].forEach(function(n){
+    var b=Z.appendChild(document.createElement('button'));b.type='button';b.textContent=n[0];b.value=n[1];b.onclick=function(){K.setAttribute('notenzeile',b.value);zeigZeile()}});
+  zeigZeile()})();
 </script>
 </body>
 </html>
