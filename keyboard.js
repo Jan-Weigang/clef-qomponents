@@ -36,12 +36,15 @@
         g.abstand=A;return g}).finally(function(){d.remove()})})}
   NOTEN.glyphen=holeGlyphen; // auch für Aufgabentypen: Promise auf {clef,kopf,♭,♮,♯,abstand}
 
+  // Bis zur ersten Berührung zeigt die Klaviatur das oberste Beispiel, auch wenn andere später fertig werden
+  var beruehrt=false;['pointerdown','pointermove','keydown'].forEach(function(n){document.addEventListener(n,function(){beruehrt=true},{capture:true,once:true})});
+
   customElements.define('noten-klaviatur',class extends HTMLElement{
     connectedCallback(){
       if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.von=+this.getAttribute('von')||53;this.bis=+this.getAttribute('bis')||84;this.baue();
         if(this.hasAttribute('notenzeile'))holeGlyphen().then(g=>{this.glyphen=g;this.male();new ResizeObserver(()=>this.male()).observe(this)},e=>console.error('Notenzeile:',e))}
       var gilt=e=>{var f=this.getAttribute('fuer');return !f||e.target.id===f};
-      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e))this.markiere(e.detail.toene)}};
+      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
     baue(){
