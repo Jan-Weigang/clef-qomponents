@@ -17,7 +17,7 @@
 //   stimme, kopf (SVG des Notenkopfs), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
 (function(){
   var STIL=':host{display:block;color:var(--noten-tinte,#1b1b1b);background:var(--noten-papier,#fff);font:17px/1.45 var(--noten-schrift,system-ui,sans-serif);padding:12px;border-radius:8px}'
-    +':host([hidden]),[hidden]{display:none!important}.noten{overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}'
+    +':host([hidden]),[hidden]{display:none!important}.noten{overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--noten-tinte,#1b1b1b)}'
     +'.klingt,.klingt path{fill:var(--noten-akzent,#0a7d72)!important;stroke:var(--noten-akzent,#0a7d72)!important}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
     +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:8px;background:none;color:inherit;cursor:pointer}'
@@ -184,6 +184,8 @@
   };
 
   // Aufgabentyp anmelden: Tag, Titel für die Werkstatt und Klasse
-  NOTEN.typ=function(tag,titel,klasse){NOTEN.typen[tag]=titel;customElements.define(tag,klasse)};
+  // felder: Einstellungen in der Werkstatt als [Attribut, Beschriftung, Auswahl]. Ohne Auswahl ein Haken, 'text' ein Textfeld,
+  //   sonst eine Liste [[Wert, Beschriftung], …]; der Wert null lässt das Attribut weg.
+  NOTEN.typ=function(tag,titel,klasse,felder){NOTEN.typen[tag]={titel:titel,felder:felder||[]};customElements.define(tag,klasse)};
   NOTEN.typ('noten-blatt','Noten zeigen und spielen',class extends NOTEN.Aufgabe{});
 })();

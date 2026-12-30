@@ -204,5 +204,10 @@
       return z}
     unfertig(){return this.wege.map((v,s)=>{var n=this.luecken(s);return n&&this.titel(s)+': '+menge(n,'Ein Ton fehlt','Töne fehlen')+' noch.'}).filter(Boolean)}
     saetze(){return [].filter.call(arguments,Boolean)}
-  });
+  },[
+    ['stimmen','Was wird markiert?',[[null,'leitereigene Töne'],['1','eine Stimme'],['2','zwei Stimmen'],['3','drei Stimmen'],['4','vier Stimmen'],['bass','Basstöne']]],
+    ['abstaende','Halbtonschritte an den Linien zeigen'],
+    ['intervalle','Knöpfe zum Wiederholen der Tonschritte'],
+    ['grau','Erster Akkord nur zum Hören']
+  ]);
 })();

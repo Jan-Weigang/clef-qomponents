@@ -25,13 +25,16 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid #0a7d72;bo
 <form id="form" hidden>
 <h2>Aufgabe</h2>
 <label>Aufgabentyp <select id="typ"></select></label>
+<div id="felder"></div>
 <label>Viertel pro Minute <input id="tempo" type="number" min="20" max="300"></label>
+<label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
 <h2>Lösung</h2>
-<p>Die Engine schlägt diese Tonarten vor. Antippen übernimmt eine, danach lässt sich der Text frei ändern.</p>
+<p>Die Engine macht einen Vorschlag. Der Text lässt sich frei ändern.</p>
 <div id="vorschlaege"></div>
 <label>Lösung <input id="loesung" type="text"></label>
 <label class="haken"><input id="zeige" type="checkbox" checked> Lösung zum Aufklappen anzeigen</label>
-<label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
+<h2>Vorschau</h2>
+<div id="vorschau"></div>
 <h2>Schnipsel für die Seite</h2>
 <textarea id="aus" readonly aria-label="HTML-Schnipsel"></textarea>
 <button type="button" id="kopie">Kopieren</button> <span id="ok" role="status"></span>
@@ -40,24 +43,51 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid #0a7d72;bo
 <script src="engine.js"></script>
 <script>
 NOTEN.bereit.then(function(){
-  var $=function(i){return document.getElementById(i)},blatt=$('stueck'),xml='';
-  Object.keys(NOTEN.typen).forEach(function(t){$('typ').add(new Option(NOTEN.typen[t],t))});
-  // Den Text der Datei mitnehmen, auch aus .mxl: OSMD hat ihn schon gelesen
-  blatt.addEventListener('noten-geladen',function(e){
-    xml=e.detail.xml;$('form').hidden=false;$('tempo').value=Math.round(blatt.tempo);
-    var K=NOTEN.analyse.tonarten(blatt.toene,blatt.vorzeichen).slice(0,4),d=$('vorschlaege');d.textContent='';
-    K.forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k.name+(k.fremd.length?' (leiterfremd: '+k.fremd.join(' ')+')':'');
-      b.onclick=function(){$('loesung').value=k.name+': '+k.leiter.join(' ');male()};d.appendChild(b)});
-    $('loesung').value=blatt.vorschlag();male()});
-  function attr(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}
-  function male(){
-    $('ok').textContent='';
-    var t=$('typ').value;blatt.setAttribute('tempo',$('tempo').value);
-    $('aus').value='<'+t+' abspielen'+($('hochladen').checked?' hochladen':'')+($('zeige').checked?' zeige-loesung':'')+' tempo="'+attr($('tempo').value)+'" loesung="'+attr($('loesung').value)+'">\n<script type="application/xml">\n'
+  var $=function(i){return document.getElementById(i)},blatt=$('stueck'),xml='',eigene=false,probe=null,uhr=0; // eigene: Lösung von Hand geändert
+  Object.keys(NOTEN.typen).forEach(function(t){$('typ').add(new Option(NOTEN.typen[t].titel,t))});
+  blatt.addEventListener('noten-geladen',function(e){xml=e.detail.xml;$('form').hidden=false;$('tempo').value=Math.round(blatt.tempo);eigene=false;male()});
+
+  function element(){return $('felder').appendChild(document.createElement('label'))}
+  function felder(){
+    $('felder').textContent='';
+    NOTEN.typen[$('typ').value].felder.forEach(function(f){
+      var l=element(),n;
+      if(!f[2]){l.className='haken';n=document.createElement('input');n.type='checkbox';l.append(n,' '+f[1])}
+      else if(f[2]==='text'){n=document.createElement('input');n.type='text';l.append(f[1],n)}
+      else{n=document.createElement('select');f[2].forEach(function(w,i){n.add(new Option(w[1],i))});l.append(f[1],n)}
+      n.dataset.attr=f[0];n.wahl=Array.isArray(f[2])?f[2]:null})}
+  // Attribute des Bausteins ohne die Lösung
+  function attribute(){
+    var a={abspielen:''};
+    $('felder').querySelectorAll('[data-attr]').forEach(function(n){
+      var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked?'':null):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
+    if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a['zeige-loesung']='';if($('tempo').value)a.tempo=$('tempo').value;return a}
+  function schnipsel(){
+    var t=$('typ').value,a=attribute();a.loesung=$('loesung').value;
+    return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='loesung'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n<script type="application/xml">\n'
       +xml.trim().replace(/<\/script/gi,'&lt;/script')+'\n<\/script>\n</'+t+'>'}
-  $('form').addEventListener('input',male);$('form').addEventListener('submit',function(e){e.preventDefault()});
-  $('kopie').onclick=function(){$('aus').select();
+  // Vorschau neu aufbauen. Ihr Vorschlag wird zur Lösung, solange niemand sie geändert hat.
+  function male(){
+    clearTimeout(uhr);uhr=setTimeout(function(){
+      if(!xml)return;$('ok').textContent='';
+      var n=probe=document.createElement($('typ').value),a=attribute(),s=document.createElement('script');
+      for(var k in a)n.setAttribute(k,a[k]);if(eigene)n.setAttribute('loesung',$('loesung').value);
+      s.type='application/xml';s.textContent=xml;n.appendChild(s);
+      n.addEventListener('noten-geladen',function(){
+        if(n!==probe)return;if(!eigene)$('loesung').value=n.vorschlag();
+        var tonart=n.vorschlag===NOTEN.Aufgabe.prototype.vorschlag||/^[A-H][♯♭]?-/.test(n.vorschlag()),d=$('vorschlaege');d.textContent='';
+        if(tonart)NOTEN.analyse.tonarten(n.toene,n.vorzeichen).slice(0,4).forEach(function(k){
+          var b=document.createElement('button');b.type='button';b.textContent=k.name+(k.fremd.length?' (leiterfremd: '+k.fremd.join(' ')+')':'');
+          b.onclick=function(){$('loesung').value=k.name+': '+k.leiter.join(' ');eigene=true;male()};d.appendChild(b)});
+        $('aus').value=schnipsel()});
+      $('vorschau').replaceChildren(n)},200)}
+  $('typ').addEventListener('change',function(){eigene=false;felder()});
+  $('loesung').addEventListener('input',function(){eigene=true});
+  // Nach change und nicht bei jedem Buchstaben, sonst flackert die Vorschau
+  $('form').addEventListener('change',male);$('form').addEventListener('submit',function(e){e.preventDefault()});
+  $('kopie').onclick=function(){$('aus').value=schnipsel();$('aus').select();
     (navigator.clipboard?navigator.clipboard.writeText($('aus').value):Promise.reject()).catch(function(){if(!document.execCommand('copy'))throw 0}).then(function(){$('ok').textContent='Kopiert.'},function(){$('ok').textContent='Bitte den markierten Text von Hand kopieren.'})};
+  felder();
 });
 </script>
 </body>

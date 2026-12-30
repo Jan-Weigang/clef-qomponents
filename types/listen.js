@@ -115,5 +115,8 @@
         if(r||s||!a[i]||!c[i])aus.push('Takt '+(a[i]||c[i]).nr+(r===s&&r?' (anderer Rhythmus bei '+r+')':' ('+A+': '+(r||'nichts')+', '+B+': '+(s||'nichts')+')'))}
       var paar=viele?A+' und '+B+' ':'Die Fassungen ';
       return aus.length?paar+'unterscheiden sich in '+aus.join(', ')+'.':paar+'klingen gleich.'}
-  });
+  },[
+    ['faerben','Gleiche Töne färben',[[null,'nein'],['','sofort'],['knopf','erst per Knopf']]],
+    ['rap','Ohne Tonhöhe klopfen (Rap)',[[null,'nein'],['','alle Noten'],['1','nur oberste Notenzeile'],['x','nur Kreuznoten der Datei']]]
+  ]);
 })();
