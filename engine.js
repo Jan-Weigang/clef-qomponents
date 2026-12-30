@@ -1,4 +1,4 @@
-// Engine einbinden: nur diese eine Datei.   <script src="engine/engine.js"></script>
+// Engine einbinden: nur diese eine Datei.   <script src="clef-qomponents/engine.js"></script>
 // Sie lädt alle Teile in dieser Reihenfolge nach. Neuer Aufgabentyp: Datei in types/ anlegen und hier eintragen.
 // Klassische Skripte statt Module, damit alles auch per Doppelklick (file://) läuft.
 (function(){

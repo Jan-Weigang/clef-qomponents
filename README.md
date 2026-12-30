@@ -1,19 +1,19 @@
 # Engine für Musikaufgaben
 
-Web Components für Noten, Klang und Aufgaben aus MusicXML. Unabhängig vom Songwiki: Der Ordner `engine/` lässt sich allein in ein anderes Projekt kopieren. Kein Buildstep, kein npm.
+Web Components für Noten, Klang und Aufgaben aus MusicXML. Zum Verwenden das ganze Repo als Ordner `clef-qomponents/` in ein Projekt kopieren. Kein Buildstep, kein npm.
 
 `index.html` zeigt alle Bausteine, `workshop.html` macht aus einer MusicXML-Datei einen fertigen Schnipsel. Beides läuft per Doppelklick.
 
 ## Einbinden
 
-    <script src="engine/engine.js"></script>
+    <script src="clef-qomponents/engine.js"></script>
 
     <noten-klaviatur klebt notenzeile></noten-klaviatur>
     <noten-blatt abspielen zeige-loesung tempo="80">
       <script type="application/xml"> … MusicXML … </script>
     </noten-blatt>
 
-In Flask den Ordner unter `static/` ablegen. Dann geht auch `<noten-blatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
+In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.js` einbinden. Dann geht auch `<noten-blatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
 
 ## Aufbau
 
@@ -252,4 +252,4 @@ Ereignisse: `noten-geladen`, `noten-bereit` (neu gezeichnet), `noten-klingt`, `n
 
 ## Lizenzen
 
-OpenSheetMusicDisplay: BSD-3-Clause, enthält VexFlow (MIT) und JSZip (MIT), Texte in `lib/`. Klavieraufnahmen: „Acoustic Grand Piano“ aus Musyng Kite, CC BY-SA 3.0, bearbeitet. Wer die Engine veröffentlicht, muss beide nennen.
+OpenSheetMusicDisplay: BSD-3-Clause, enthält VexFlow (MIT) und JSZip (MIT), Texte in `lib/`. Klavieraufnahmen: „Acoustic Grand Piano“ aus Musyng Kite, CC BY-SA 3.0, bearbeitet. Schriften in `fonts.css`: Atkinson Hyperlegible und Space Grotesk (SIL Open Font License 1.1), Notenzeichen aus DejaVu Sans. Wer die Engine veröffentlicht, muss alle nennen.
