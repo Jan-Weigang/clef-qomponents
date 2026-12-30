@@ -195,7 +195,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 (function(){
   var W=document.documentElement,feld=document.getElementById('stil');
   function zeig(){feld.childNodes.forEach(function(b){b.setAttribute('aria-pressed',b.value===W.dataset.stil)})}
-  ['Hell','Graphit','Espresso','Aubergine','Tanne'].forEach(function(n){
+  ['Hell','Dunkel'].forEach(function(n){
     var b=feld.appendChild(document.createElement('button'));b.type='button';b.textContent=n;b.value=n.toLowerCase();b.onclick=function(){W.dataset.stil=b.value;zeig()}});
   zeig()})();
 </script>

@@ -190,7 +190,7 @@ Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kom
 
 Dazu `--noten-stufe` und `--noten-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
 
-Fertiges Aussehen, hell und in vier dunklen Fassungen: `fonts.css` und `styles.css` einbinden und am `<html>` `data-stil="hell"`, `"graphit"`, `"espresso"`, `"aubergine"` oder `"tanne"` setzen, jederzeit umschaltbar. Ohne das Attribut bleibt alles neutral. Welche Variablen es gibt, auch für die Klaviatur, steht in `styles.css`.
+Fertiges Aussehen, hell und dunkel: `fonts.css` und `styles.css` einbinden und am `<html>` `data-stil="hell"` oder `data-stil="dunkel"` setzen, jederzeit umschaltbar. Ohne das Attribut bleibt alles neutral. Welche Variablen es gibt, auch für die Klaviatur, steht in `styles.css`.
 
 ## `<noten-harmonie>`: Harmonisieren
 
