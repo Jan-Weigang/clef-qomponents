@@ -21,11 +21,12 @@
       +'.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}'
       +'.eintrag g:focus-visible .flaeche{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}'
       +'.eintrag text{text-anchor:middle;font-size:20px;font-weight:700;fill:currentColor}.eintrag .nummer{font-weight:400;font-size:16px;opacity:.7}'
+      +'.eintrag .klingt .flaeche,.eintrag .klingt text{stroke:none}'
       +'.eintrag .falsch path:not(.linie),.eintrag .falsch text{fill:var(--noten-falsch,#c0261c)}'
       +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text{font-size:14px}.eintrag .schritt .kurz{font-size:17px;font-weight:400}'
       +'.eintrag .ht path{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}.eintrag .ht text{fill:var(--noten-akzent,#0a7d72)}'
       +'.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:rgba(127,127,127,.14)}.eintrag .schritt[aria-pressed=true] .feld{fill:rgba(127,127,127,.2);stroke:var(--noten-akzent,#0a7d72);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}'
-      +'button[aria-pressed=true]{background:var(--noten-akzent,#0a7d72);color:var(--noten-papier,#fff)}';
+      +'button[aria-pressed=true]{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
   function neu(t,o,in_){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);return in_.appendChild(n)}
   function hoehe(s){return UNTEN-(s-30)*A/2}
   function grenze(s){return Math.max(TIEF,Math.min(HOCH,s))}
@@ -63,6 +64,7 @@
       var w=this.shadowRoot,stil=document.createElement('style');stil.textContent=STIL;w.prepend(stil);
       this.eintrag=document.createElement('div');this.eintrag.className='eintrag';
       this.knoepfe=document.createElement('div');this.knoepfe.className='leiste';this.knoepfe.hidden=true;
+      if(this.eigeneKlaviatur)this.eintrag.style.marginTop='calc(88px - 5%)'; // Platz für die Vorzeichen über hohen Tönen
       this.leiste.after(this.eintrag,this.knoepfe);
       this.pruefknopf=this.eigenerKnopf('Checken',()=>this.pruefe());
       var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.zeigeHilfe();if(!this.hilfe)this.markiereEingabe()});h.setAttribute('aria-pressed','false');

@@ -15,12 +15,12 @@
     NOTE='[A-H][♯♭#b]*',TRENNER='[\\s,;–-]+',
     STIL='.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--noten-eigen,#2456c9)!important;stroke:var(--noten-eigen,#2456c9)!important}.marke.ring{stroke:var(--noten-eigen,#2456c9)}'
       +'.falsch,.falsch path{fill:var(--noten-falsch,#c81e1e)!important;stroke:var(--noten-falsch,#c81e1e)!important}.marke.ring.rot{stroke:var(--noten-falsch,#c81e1e);stroke-width:2.2}'
-      +'.klingt.klingt,.klingt.klingt path{stroke:var(--noten-akzent,#0a7d72)!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:3px}'
+      +'.klingt.klingt,.klingt.klingt path{stroke:var(--noten-klang,var(--noten-akzent,#0a7d72))!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:3px}'
       +FARBEN.map(function(f,s){var v='var(--noten-stimme-'+(s+1)+','+f+')';
         return '.s'+(s+1)+':not(.marke),.s'+(s+1)+' path{fill:'+v+'!important;stroke:'+v+'!important}.marke.s'+(s+1)+'{stroke:'+v+';stroke-width:2;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}.wahl .s'+(s+1)+' path{stroke-width:4;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}'}).join('')
       +'.marke.zahl{fill:var(--noten-papier,#fff);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--noten-tinte,#1b1b1b);stroke:none;font-weight:700;font-family:var(--noten-schrift,system-ui,sans-serif)}'
       +'.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty{display:none}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
-      +'.wahl button[aria-pressed=true]{border-color:var(--noten-akzent,#0a7d72);box-shadow:none;font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--noten-akzent,#0a7d72);color:var(--noten-papier,#fff)}';
+      +'.wahl button[aria-pressed=true]{border-color:var(--noten-akzent,#0a7d72);box-shadow:none;font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
 
   function ton(n){return n==='B'?'B♭':n} // ein einzelnes B meint im Deutschen B♭
   // Tonleiter aus dem Lösungstext: mindestens vier Töne hintereinander, sonst der Name der Tonart

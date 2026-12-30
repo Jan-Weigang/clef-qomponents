@@ -12,7 +12,7 @@ main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
 h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:230px}
 p{max-width:68ch}nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
-.wahl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.wahl button{font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}.wahl button[aria-pressed=true]{background:var(--noten-akzent);color:var(--noten-papier)}.wahl button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
+.wahl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.wahl button{font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}.wahl button[aria-pressed=true]{background:var(--noten-aktiv);color:var(--noten-aktiv-schrift)}.wahl button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -102,10 +102,10 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="write">Eintragen</h2>
 <p>Trage die E-Moll-Tonleiter ein: Antippen setzt einen Ton oder spielt ihn noch einmal, Ziehen verschiebt ihn. Darüber wählst du ♯, ♮ oder ♭. Die Hilfestellung zeigt die Schritte zwischen deinen Tönen, Antippen zeigt sie auf der Klaviatur.</p>
-<noten-eintragen loesung="E F♯ G A H C D E" merksatz abspielen zeige-loesung></noten-eintragen>
+<noten-eintragen klaviatur loesung="E F♯ G A H C D E" merksatz abspielen zeige-loesung></noten-eintragen>
 <h3>Zusatz: Tonleiter eines Stücks finden</h3>
 <p>Welche Tonleiter steckt in dieser Melodie?</p>
-<noten-eintragen abspielen zeige-loesung schritte>
+<noten-eintragen klaviatur abspielen zeige-loesung schritte>
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">

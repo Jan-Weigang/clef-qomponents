@@ -17,11 +17,11 @@
     +'.w.benannt{color:#111}'
     +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege .rand{stroke:var(--noten-papier,#fff);stroke-width:6}.wege circle{stroke:var(--noten-papier,#fff);stroke-width:1.5}.wege .zahl{fill:var(--noten-papier,#fff)}.wege text{fill:var(--noten-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--noten-papier,#fff)}'
     +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
-    +'.w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),'+AKZENT+';color:var(--noten-papier,#fff);--schatten:var(--noten-gedrueckt,0 0 transparent)}.s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),'+AKZENT+';color:var(--noten-papier,#fff);--schatten:var(--noten-gedrueckt,0 0 transparent)}'
+    +'.w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}.s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}'
     +'.zeichen{position:absolute;top:64%;height:12%;z-index:2;pointer-events:none;overflow:visible}.zeichen path{fill:none;stroke:#14181f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
     +'button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
     +'.zeile{height:84px;margin-top:8px}.zeile svg{display:block;width:100%;height:100%;overflow:visible}.zeile path{fill:currentColor;stroke:none}.zeile .linie{stroke:currentColor;stroke-width:1;fill:none}'
-    +'.zeile .an path{fill:'+AKZENT+'}.zeile .an .linie{stroke:'+AKZENT+'}'
+    +'.zeile .an path{fill:var(--noten-klang,var(--noten-akzent,#0a7d72))}.zeile .an .linie{stroke:var(--noten-klang,var(--noten-akzent,#0a7d72))}'
     +'@media(max-width:760px){.tasten{height:var(--noten-klaviatur-hoehe,78px)}button{font-size:10px!important}}';
 
   // Schlüssel, Notenkopf und Vorzeichen einmal von OSMD zeichnen lassen und die Umrisse übernehmen
@@ -120,7 +120,7 @@
         voll.push({x:gut.x,y:gut.y,r:r});
         neu('circle',{'class':'zahl',cx:gut.x,cy:gut.y,r:r,style:'stroke:'+w.farbe});
         neu('text',{x:gut.x,y:gut.y,dy:'.35em',style:'font-size:'+(r*1.45)+'px'},Math.abs(p.m-q.m))})})}
-    // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen die laufende Zahl. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.
+    // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen je eine 1. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.
     zaehle(z){this.zaehlung=z;this.linien()}
     maleZaehlung(feld,z){
       var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,farbe='var(--noten-hts,#7430b0)',schmal=B<600,o=[],y=H*.34,i;
@@ -129,7 +129,7 @@
         schild=(x,y,b,h,text)=>{neu('rect',{x:x-b/2,y:y-h/2,width:b,height:h,rx:h/2,style:'fill:'+farbe});neu('text',{x:x,y:y,dy:'.35em','class':'hell',style:'font-size:'+h*.72+'px'},text)};
       strich(o[0],ende,y);o.forEach(x=>neu('circle',{cx:x,cy:y,r:schmal?3:4.5,style:'fill:'+farbe}));
       // Auf schmalen Klaviaturen abwechselnd über und unter der Linie, sonst stoßen die Zahlen zusammen
-      o.slice(1).forEach((x,i)=>schild((x+o[i])/2,y+(schmal&&i%2?1:-1)*(schmal?10:13),schmal?12:17,schmal?12:15,i+1));
+      o.slice(1).forEach((x,i)=>{var mx=(x+o[i])/2,my=y+(schmal&&i%2?1:-1)*(schmal?10:14),r=schmal?6:7.5;neu('circle',{'class':'zahl',cx:mx,cy:my,r:r,style:'stroke:'+farbe});neu('text',{x:mx,y:my,dy:'.35em',style:'font-size:'+r*1.45+'px'},1)});
       if(z.gesamt&&o.length>1){y=H*(schmal?.67:.7);strich(o[0],ende,y);[o[0],ende].forEach(x=>neu('circle',{cx:x,cy:y,r:schmal?3:4.5,style:'fill:'+farbe}));schild((o[0]+ende)/2,y,schmal?38:52,schmal?13:17,z.zahl+' HTS')}}
     zeig(l){this.spielt=l;for(var m in this.tasten)this.tasten[m].classList.toggle('an',l.indexOf(+m)>=0);this.male()}
     // Notenzeile: jede Note steht unter ihrer Taste. Frei gespielte schwarze Tasten stehen mit ♭.

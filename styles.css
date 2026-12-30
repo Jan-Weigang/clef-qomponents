@@ -12,13 +12,13 @@
 
 [data-stil=hell]{color-scheme:light;
   --seite:#d6e3ef;--titelfarbe:#17335e;--linie:#8a6420;
-  --noten-papier:#f7fafd;--noten-tinte:#14233d;--noten-akzent:#835a0e;--noten-marke:#a5cdf0;--noten-marke-dunkel:#2b66a0;--noten-stufe:#1c5c94}
+  --noten-papier:#f7fafd;--noten-tinte:#14233d;--noten-akzent:#835a0e;--noten-klang:#b3740c;--noten-aktiv:#e6b653;--noten-aktiv-schrift:#14233d;--noten-marke:#a5cdf0;--noten-marke-dunkel:#2b66a0;--noten-stufe:#1c5c94}
 
 /* Dunkel: dieselben Rollen wie hell (blaue Überschriften und Markierungen, Messing für Knöpfe und Linien) auf warmem, fast neutralem Grau.
    Noten und Tasten sind gedämpft statt weiß, damit sie nicht blenden. */
 [data-stil=dunkel]{color-scheme:dark;
   --seite:#1f1e1c;--titelfarbe:#a6c8ea;--linie:#a37b38;
-  --noten-papier:#2b2927;--noten-tinte:#d5cfc5;--noten-akzent:#dfaa4c;--noten-marke:#86b6e0;--noten-marke-dunkel:#336b9c;
+  --noten-papier:#2b2927;--noten-tinte:#d5cfc5;--noten-akzent:#dfaa4c;--noten-aktiv:#dfaa4c;--noten-aktiv-schrift:#2b2927;--noten-marke:#86b6e0;--noten-marke-dunkel:#336b9c;
   --noten-tonhell:68%;--noten-farbig-hell:68%;--noten-stimme-1:#ff9560;--noten-stimme-2:#86d65a;--noten-stimme-3:#c598ff;--noten-stimme-4:#62bbff;
   --noten-stufe:#86b6e0;--noten-hts:#cb9cff;--noten-neu:#ff9560;--noten-eigen:#7fb0ff;--noten-fremd:#4ed3c2;--noten-falsch:#ff8175}
 

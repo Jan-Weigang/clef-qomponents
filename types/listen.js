@@ -11,7 +11,7 @@
 (function(){
   var STIL='.name{margin:0 0 4px;font-weight:700}noten-anhoeren{padding:0;margin-top:18px}'
     +'.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}'
-    +'button[aria-pressed=true]{background:var(--noten-akzent,#0a7d72);color:var(--noten-papier,#fff)}';
+    +'button[aria-pressed=true]{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
 
   NOTEN.typ('noten-anhoeren','Anhören',class extends NOTEN.Aufgabe{
     aufbau(){
