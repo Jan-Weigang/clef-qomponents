@@ -120,6 +120,42 @@ Ohne `loesung` schlägt die Engine vor: die passende Tonart, den tiefsten Ton de
 
 Farben: `--noten-eigen`, `--noten-falsch`, `--noten-stimme-1` bis `--noten-stimme-4`.
 
+## Schrittweise erklären: `<noten-schritte>`
+
+Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen.
+
+    <noten-schritte tonart="E-Moll">
+      <script type="application/xml"> … ein Akkord H E G … </script>
+      <ol>
+        <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
+        <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
+        <li data-hoch="ton:1">Das H wandert eine Oktave nach oben. Jetzt liegt alles in Terzen.</li>
+        <li data-dazu="name:1 stufe:1" data-spiel="1">Der Akkord heißt <b>Em</b>.</li>
+      </ol>
+    </noten-schritte>
+
+Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab 1 ohne Pausen. `ton:2-8` meint Spalte 2 bis 8, `ton` allein alle Spalten.
+
+| Am `<li>` | Bedeutung |
+|---|---|
+| `data-dazu`, `data-weg` | Teile erscheinen oder verschwinden: `ton`, `terz`, `quinte`, `septime` (von unten gezählt), `alle`, `tonname`, `stufe`, `name` (Akkord), `zahl`, `schritt` (Halb- oder Ganzton zur vorigen Spalte) |
+| `data-hoch`, `data-tief` | Töne wandern eine Oktave |
+| `data-wandern="2"` | die zwei tiefsten Töne einer Tonleiter wandern nacheinander nach oben, aus D-Moll wird F-Dur. `-2` wandert zurück |
+| `data-farbe="1-3"` | diese Töne und alle gleichen im Beispiel bekommen Farben |
+| `data-spiel="1-7"` | diese Spalten klingen, sonst die neuen. Leer: nichts klingt |
+| `data-tempo="80"` | im notierten Rhythmus. Leer: Tempo des Stücks |
+
+| Am Element | Bedeutung |
+|---|---|
+| `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
+| `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
+| `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
+| `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
+
+Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `noten-schritt` mit `detail.schritt` und `detail.von`.
+
+Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--noten-neu`, Helligkeit der Tonfarben: `--noten-farbig-hell` (auf dunklem Papier etwa 70%).
+
 ## Aussehen
 
 Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kommen über CSS-Variablen:

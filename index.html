@@ -17,7 +17,7 @@ noten-klaviatur{border-bottom:1px solid #bbb}
 <main>
 <h1>Engine für Musikaufgaben</h1>
 <p>Alle Aufgabentypen zum Ausprobieren. Eigene Aufgaben entstehen in der <a href="workshop.html">Werkstatt</a>, die Anleitung steht in der README.</p>
-<nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#harmonize">Harmonisieren</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
+<nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#harmonize">Harmonisieren</a> <a href="#steps">Schrittweise erklären</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
 <p>In allen Noten gilt: Ein Notenkopf klingt einzeln. Neben den Köpfen klingt alles, was in diesem Moment liegt. Ziehen spielt Moment für Moment.</p>
 <!-- „Joy to the World“, Lowell Mason 1839, gemeinfrei -->
 
@@ -114,6 +114,43 @@ noten-klaviatur{border-bottom:1px solid #bbb}
 </score-partwise>
 </script>
 </noten-harmonie>
+
+<h2 id="steps">Schrittweise erklären</h2>
+<h3>Akkord bestimmen</h3>
+<noten-schritte tonart="E-Moll">
+  <script type="application/xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+</part></score-partwise>
+  </script>
+  <ol>
+    <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
+    <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne von unten nach oben: H, E und G.</li>
+    <li data-hoch="ton:1">Schichte um: Das H wandert eine Oktave nach oben. Jetzt liegen alle Töne in Terzen übereinander.</li>
+    <li data-dazu="name:1 stufe:1" data-spiel="1">Der Akkord heißt <b>Em</b>. In E-Moll steht er auf Stufe <b>i</b>.</li>
+  </ol>
+</noten-schritte>
+<h3>Tonleiter umschichten</h3>
+<noten-schritte>
+  <script type="application/xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="2"><note><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="4"><note><pitch><step>G</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="5"><note><pitch><step>A</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="6"><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="7"><note><pitch><step>C</step><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="8"><note><pitch><step>D</step><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+</part></score-partwise>
+  </script>
+  <ol>
+    <li data-dazu="alle tonname schritt zahl">Das ist D-Moll.</li>
+    <li data-wandern="2">D und E wandern eine Oktave nach oben. Aus denselben Tönen ist F-Dur geworden.</li>
+  </ol>
+</noten-schritte>
 
 <h2 id="explore">Erkunden</h2>
 <h3>Intervalle</h3>
