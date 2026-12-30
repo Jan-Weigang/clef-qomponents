@@ -63,7 +63,7 @@ NOTEN.bereit.then(function(){
       var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked?'':null):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
     if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a['zeige-loesung']='';if($('tempo').value)a.tempo=$('tempo').value;return a}
   function schnipsel(){
-    var t=$('typ').value,a=attribute();a.loesung=$('loesung').value;
+    var t=$('typ').value,a=attribute();if(eigene||$('loesung').value)a.loesung=$('loesung').value;
     return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='loesung'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n<script type="application/xml">\n'
       +xml.trim().replace(/<\/script/gi,'&lt;/script')+'\n<\/script>\n</'+t+'>'}
   // Vorschau neu aufbauen. Ihr Vorschlag wird zur Lösung, solange niemand sie geändert hat.
