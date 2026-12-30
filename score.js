@@ -1,0 +1,189 @@
+// Notenbeispiel aus MusicXML: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
+//   <noten-blatt src="stueck.musicxml" tempo="90"></noten-blatt>          braucht einen Server
+//   <noten-blatt><script type="application/xml">…</script></noten-blatt>  läuft auch per Doppelklick
+// Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
+// Attribute: abspielen (Knopf zum Abspielen), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
+//   zeige-loesung (Lösung zum Aufklappen), loesung="…" (ersetzt den Vorschlag, gilt nicht für hochgeladene Stücke).
+//
+// Neuer Aufgabentyp: von NOTEN.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
+//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu)
+//   gezeichnet()   nach jedem Zeichnen: this.toene ist neu, Markierungen wieder anbringen
+//   getippt(ton)   ein Notenkopf wurde angetippt
+//   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
+//   vorschlag()    Lösung aus this.toene als Text
+//
+// this.toene: ein Eintrag pro Notenkopf oder Pause, nach Einsatz geordnet:
+//   m Tonhöhe (MIDI, klingend), name (H, B♭), oktave, t Einsatz und d Dauer in ganzen Noten, takt (ab 0), system (Notenzeile im Takt, ab 0),
+//   stimme, kopf (SVG des Notenkopfs), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
+(function(){
+  var STIL=':host{display:block;color:var(--noten-tinte,#1b1b1b);background:var(--noten-papier,#fff);font:17px/1.45 var(--noten-schrift,system-ui,sans-serif);padding:12px;border-radius:8px}'
+    +':host([hidden]),[hidden]{display:none!important}.noten{overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}'
+    +'.klingt,.klingt path{fill:var(--noten-akzent,#0a7d72)!important;stroke:var(--noten-akzent,#0a7d72)!important}'
+    +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
+    +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:8px;background:none;color:inherit;cursor:pointer}'
+    +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:2px}'
+    +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}';
+  function osmd(){return NOTEN.skript('lib/opensheetmusicdisplay.min.js')}
+
+  NOTEN.Aufgabe=class extends HTMLElement{
+    connectedCallback(){
+      if(this.shadowRoot)return;
+      this.toene=[];this.hochgeladen=false;this.vorzeichen=0;
+      var w=this.attachShadow({mode:'open'});
+      w.innerHTML='<style>'+STIL+'</style><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
+        +'<details class="loesung" hidden><summary></summary><p></p></details>';
+      this.feld=w.querySelector('.noten');this.leiste=w.querySelector('.leiste');
+      this.beruehren();
+      if(this.hasAttribute('hochladen'))this.dateiknopf();
+      if(this.hasAttribute('abspielen'))this.spielknopf();
+      this.aufbau();
+      // Erst zeichnen, wenn Breite da ist, und neu bei geänderter Breite (iPad gedreht, Hilfe aufgeklappt)
+      var breit=0;new ResizeObserver(()=>{var b=this.feld.clientWidth;if(b&&Math.abs(b-breit)>1){breit=b;this.zeichne()}}).observe(this.feld);
+      // Das XML im Element ist erst da, wenn die Seite fertig gelesen ist
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>this.hole());else this.hole()}
+    disconnectedCallback(){this.stoppe()}
+
+    // ---------- zum Überschreiben ----------
+    aufbau(){}
+    gezeichnet(){}
+    getippt(x){this.schlageAn([x])}
+    moment(l){this.schlageAn(l)}
+    vorschlag(){
+      var K=NOTEN.analyse.tonarten(this.toene,this.vorzeichen),k=K[0];if(!k)return '';
+      var gleich=K.slice(1).filter(x=>x.leiter.slice().sort().join()===k.leiter.slice().sort().join()).map(x=>x.name);
+      return k.name+': '+k.leiter.join(' ')+(gleich.length?', gleiche Töne wie '+gleich.join(' und '):'')+(k.fremd.length?', leiterfremd: '+k.fremd.join(' '):'')}
+
+    // ---------- Stück laden ----------
+    hole(){
+      var s=this.querySelector('script[type="application/xml"]'),src=this.getAttribute('src');
+      if(s)return this.lade(s.textContent.trim());
+      if(!src){if(!this.hasAttribute('hochladen'))this.melde('Hier fehlt das MusicXML.');return}
+      if(location.protocol==='file:')return this.melde('„'+src+'“ lässt sich nur über einen Webserver laden. Ohne Server gehört das MusicXML direkt in die Seite.');
+      return fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>this.lade(b),()=>this.melde('„'+src+'“ wurde nicht gefunden.'))}
+    // Text oder Datei (.musicxml, .xml, .mxl). Verspricht true, wenn das Stück lesbar ist.
+    lade(xml,hochgeladen){
+      var nr=this.nr=(this.nr||0)+1;this.stoppe();
+      return osmd().then(()=>{
+        var neu=document.createElement('div'),o=new opensheetmusicdisplay.OpenSheetMusicDisplay(neu,{autoResize:false,backend:'svg',drawTitle:false,drawSubtitle:false,drawComposer:false,drawLyricist:false,drawCredits:false,
+          drawPartNames:false,drawPartAbbreviations:false,drawMetronomeMarks:false,defaultColorMusic:getComputedStyle(this).getPropertyValue('--noten-tinte').trim()||'#1b1b1b'});
+        // Ränder wie im Text statt wie auf Papier
+        var R=o.EngravingRules;R.PageTopMargin=R.PageBottomMargin=1;R.PageLeftMargin=R.PageRightMargin=.5;
+        var text='';o.OnXMLRead=t=>text=t; // auch bei .mxl der entpackte Text
+        return o.load(xml).then(()=>{
+          if(nr!==this.nr)return false; // inzwischen wurde ein anderes Stück geladen
+          this.feld.replaceChildren(neu);this.osmd=o;this.hochgeladen=!!hochgeladen;this.melde('');this.zeichne();
+          this.dispatchEvent(new CustomEvent('noten-geladen',{bubbles:true,composed:true,detail:{xml:text,hochgeladen:this.hochgeladen}}));return true})
+      }).catch(e=>{console.error('Noten:',e);if(nr===this.nr)this.melde('Diese Datei lässt sich nicht als MusicXML lesen.');return false})}
+    dateiknopf(){
+      var l=document.createElement('label');l.className='datei';l.textContent='Eigenes Stück öffnen';
+      var f=l.appendChild(document.createElement('input'));f.type='file'; // ohne accept: Safari auf dem iPad graut .musicxml sonst aus
+      f.addEventListener('change',()=>{if(f.files[0])this.lade(f.files[0],true);f.value=''});this.leiste.appendChild(l)}
+
+    // ---------- Zeichnen und Auslesen ----------
+    zeichne(){
+      if(!this.osmd||!this.feld.clientWidth)return;
+      this.stoppe();this.osmd.zoom=+this.getAttribute('zoom')||1;this.osmd.render();this.lies();
+      this.gezeichnet();this.zeigeLoesung();
+      // Nur ein Beispiel auf der Seite: Die Klaviatur zeigt seine Töne gleich. Sonst erst beim Antippen.
+      if(!NOTEN.erstes||NOTEN.erstes===this){NOTEN.erstes=this;this.markiere()}
+      this.dispatchEvent(new CustomEvent('noten-bereit',{bubbles:true,composed:true}))}
+    lies(){
+      var toene=[],o=this.osmd;
+      o.GraphicSheet.MeasureList.forEach((zeilen,takt)=>zeilen.forEach((mass,system)=>{
+        if(!mass)return;
+        mass.staffEntries.forEach(s=>s.graphicalVoiceEntries.forEach(v=>v.notes.forEach(g=>{
+          var n=g.sourceNote,p=n.Pitch,pause=n.isRest(),band=n.NoteTie,x={takt:takt,system:system,stimme:n.ParentVoiceEntry.ParentVoice.VoiceId,
+            t:n.getAbsoluteTimestamp().RealValue,d:n.Length.RealValue,pause:pause,schlag:!pause&&!p,vorschlagsnote:!!n.IsGraceNote,haelt:!!band&&band.StartNote!==n,el:g.getSVGGElement()};
+          if(n.PrintObject===false||!x.el)return;
+          var koepfe=g.getNoteheadSVGs()||[];x.kopf=koepfe[g.vfnoteIndex]||koepfe[0]||x.el;
+          if(p&&!pause){
+            var i='CDEFGAH'[[0,2,4,5,7,9,11].indexOf(p.FundamentalNote)];
+            x.m=n.halfTone+12+(n.ParentStaff.ParentInstrument.PlaybackTranspose||0);x.name=NOTEN.analyse.name(i,p.AccidentalHalfTones);x.oktave=p.Octave+3}
+          toene.push(x)})))}));
+      this.toene=toene.sort((a,b)=>a.t-b.t||a.system-b.system||(a.m||0)-(b.m||0));
+      var tonart=((o.Sheet.SourceMeasures[0]||{}).FirstInstructionsStaffEntries||[]).map(e=>e&&e.Instructions.filter(i=>i instanceof opensheetmusicdisplay.KeyInstruction)[0]).filter(Boolean)[0];
+      this.vorzeichen=tonart?tonart.Key:0}
+    // Klingende Töne im Moment t, auch liegende
+    imMoment(t){return this.toene.filter(x=>!x.pause&&!x.vorschlagsnote&&x.t<=t+1e-6&&t<x.t+x.d-1e-6)}
+    // Was liegt an dieser Stelle? {kopf} direkt getroffen, {t} nächster Moment in derselben Notenzeile, sonst null
+    stelle(e){
+      var kopf=null,b=1e9,reihe=null,r0=1e9,x,y=e.clientY,t=null;
+      this.toene.forEach(n=>{
+        var r=n.kopf.getBoundingClientRect(),dx=Math.abs(r.left+r.width/2-e.clientX),dy=Math.abs(r.top+r.height/2-y),f=e.pointerType==='mouse'?1:1.6;
+        if(!n.pause&&dx<r.width*.7*f&&dy<Math.max(r.height*.7,5)*f&&dx+dy<b){b=dx+dy;kopf=n}
+        // Systeme untereinander nicht verwechseln: erst die senkrecht nächste Notenzeile, darin die nächste Note
+        if(dy<r0){r0=dy;reihe=n}});
+      if(!reihe||r0>90)return null;
+      var z=this.zeile(reihe);b=1e9;
+      this.toene.forEach(n=>{if(n.pause||this.zeile(n)!==z)return;x=n.kopf.getBoundingClientRect();var d=Math.abs(x.left+x.width/2-e.clientX);if(d<b){b=d;t=n.t}});
+      return t===null&&!kopf?null:{kopf:kopf,t:t}}
+    // Nummer der Druckzeile, in der eine Note steht
+    zeile(n){return this.osmd.GraphicSheet.MeasureList[n.takt][n.system].ParentMusicSystem.Id}
+    beruehren(){
+      var f=this.feld,start=null,zieht=false,zuletzt=null;
+      f.addEventListener('pointerdown',e=>{if(!e.button){start=e.clientX;zieht=false;zuletzt=null}});
+      f.addEventListener('pointermove',e=>{
+        var s;
+        if(start===null){ // Maus darüber: nur zeigen, nicht spielen
+          if(e.pointerType!=='mouse'||this.halt)return;s=this.stelle(e);clearTimeout(this.uhr);this.markiere();return this.klingt(!s?[]:s.kopf?[s.kopf]:this.imMoment(s.t))}
+        if(!zieht&&Math.abs(e.clientX-start)<8)return;zieht=true;
+        s=this.stelle(e);if(s&&s.t!==zuletzt){zuletzt=s.t;this.moment(this.imMoment(s.t))}});
+      f.addEventListener('pointerleave',e=>{start=null;if(e.pointerType==='mouse'&&!this.halt)this.klingt([])});
+      f.addEventListener('pointercancel',()=>{start=null});
+      f.addEventListener('pointerup',()=>{start=null});
+      f.addEventListener('click',e=>{
+        if(zieht){zieht=false;return}
+        var s=this.stelle(e);if(!s)return;this.markiere();if(s.kopf)this.getippt(s.kopf);else this.moment(this.imMoment(s.t))})}
+
+    // ---------- Abspielen ----------
+    get tempo(){return +this.getAttribute('tempo')||(this.osmd&&this.osmd.Sheet.HasBPMInfo&&this.osmd.Sheet.DefaultStartTempoInBpm)||90}
+    // Klingende Töne in ms; gebundene Noten werden ein langer Ton. Wiederholungen und Vorschlagsnoten klingen nicht.
+    klangfolge(liste){
+      var ganze=240000/this.tempo,offen={},aus=[];
+      (liste||this.toene).forEach(x=>{
+        if(x.pause||x.vorschlagsnote)return;
+        var k=x.system+'/'+x.m,v=offen[k];
+        if(x.haelt&&v&&Math.abs(v.t+v.d-x.t*ganze)<2){v.d+=x.d*ganze;v.noten.push(x);return}
+        aus.push(offen[k]={m:x.m,t:x.t*ganze,d:x.d*ganze,schlag:x.schlag,noten:[x]})});
+      var ab=Math.min.apply(null,aus.map(x=>x.t));aus.forEach(x=>{x.t-=ab});return aus}
+    // Ganzes Beispiel oder nur einige Einträge aus this.toene; fertig() kommt am Ende und beim Anhalten
+    spiele(liste,fertig){
+      var f=this.klangfolge(liste);if(!f.length)return;clearTimeout(this.uhr);
+      this.halt=NOTEN.klang.folge(f,{zeig:l=>this.klingt([].concat.apply([],l.map(x=>x.noten))),ende:()=>{this.halt=null;if(fertig)fertig()}})}
+    stoppe(){if(this.halt)this.halt()}
+    spielknopf(){
+      var k=this.knopf('Abspielen',()=>{if(this.halt)return this.stoppe();this.markiere();this.spiele(null,()=>{k.textContent='Abspielen'});if(this.halt)k.textContent='Stopp'})}
+    // Kurz anschlagen und zeigen
+    schlageAn(l){
+      l=l.filter(x=>!x.pause&&!x.schlag);if(!l.length)return;this.stoppe();NOTEN.klang.stopp();
+      this.klingt(l);NOTEN.klang.ton(l.map(x=>x.m).filter((m,i,a)=>a.indexOf(m)===i));clearTimeout(this.uhr);this.uhr=setTimeout(()=>this.klingt([]),700)}
+    // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen
+    markiere(){
+      var l=[],da={};this.toene.forEach(x=>{if(x.m!==undefined&&!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l}}))}
+    // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
+    klingt(liste){
+      this.feld.querySelectorAll('.klingt').forEach(k=>k.classList.remove('klingt'));liste.forEach(x=>x.kopf.classList.add('klingt'));
+      this.dispatchEvent(new CustomEvent('noten-klingt',{bubbles:true,composed:true,detail:{toene:liste.filter(x=>x.m!==undefined).map(x=>x.m)}}))}
+
+    // ---------- Lösung ----------
+    // art: lehrkraft (Attribut loesung), vorschlag (hinterlegtes Stück) oder moeglich (hochgeladenes Stück)
+    get loesung(){
+      var l=this.getAttribute('loesung');
+      if(l!==null&&!this.hochgeladen)return {text:l,art:'lehrkraft',titel:'Lösung'};
+      return this.hochgeladen?{text:this.vorschlag(),art:'moeglich',titel:'Mögliche typische Lösung'}:{text:this.vorschlag(),art:'vorschlag',titel:'Lösungsvorschlag'}}
+    zeigeLoesung(){
+      if(!this.hasAttribute('zeige-loesung'))return;
+      var d=this.shadowRoot.querySelector('.loesung'),l=this.loesung;d.hidden=!l.text;
+      d.querySelector('summary').textContent=l.titel;
+      d.querySelector('p').textContent=l.text+(l.art==='moeglich'?'. Automatisch bestimmt, andere Deutungen sind möglich.':'')}
+
+    // ---------- Helfer ----------
+    knopf(text,tu){var b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',tu);return this.leiste.appendChild(b)}
+    melde(text){this.shadowRoot.querySelector('.meldung').textContent=text}
+  };
+
+  // Aufgabentyp anmelden: Tag, Titel für die Werkstatt und Klasse
+  NOTEN.typ=function(tag,titel,klasse){NOTEN.typen[tag]=titel;customElements.define(tag,klasse)};
+  NOTEN.typ('noten-blatt','Noten zeigen und spielen',class extends NOTEN.Aufgabe{});
+})();

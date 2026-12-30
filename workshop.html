@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine: Werkstatt</title>
+<style>
+body{margin:0;background:#eceae6;color:#1b1b1b;font:18px/1.5 system-ui,sans-serif}
+main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
+h1{margin:0 0 6px}h2{margin:30px 0 8px;font-size:22px}
+noten-klaviatur{border-bottom:1px solid #bbb}
+label{display:block;font-weight:700;margin-top:12px}label.haken{font-weight:400}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #777;border-radius:6px;background:#fff;color:inherit}
+textarea{height:170px;font:14px/1.4 ui-monospace,monospace}
+button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid #0a7d72;border-radius:8px;background:#fff;color:inherit;cursor:pointer;margin:8px 8px 0 0}
+:focus-visible{outline:3px solid #0a7d72;outline-offset:2px}
+</style>
+</head>
+<body>
+<noten-klaviatur klebt></noten-klaviatur>
+<main>
+<h1>Werkstatt</h1>
+<p>MusicXML öffnen, Lösung prüfen, fertigen Schnipsel kopieren. <a href="index.html">Zur Übersicht</a></p>
+<noten-blatt id="stueck" hochladen abspielen></noten-blatt>
+<form id="form" hidden>
+<h2>Aufgabe</h2>
+<label>Aufgabentyp <select id="typ"></select></label>
+<label>Viertel pro Minute <input id="tempo" type="number" min="20" max="300"></label>
+<h2>Lösung</h2>
+<p>Die Engine schlägt diese Tonarten vor. Antippen übernimmt eine, danach lässt sich der Text frei ändern.</p>
+<div id="vorschlaege"></div>
+<label>Lösung <input id="loesung" type="text"></label>
+<label class="haken"><input id="zeige" type="checkbox" checked> Lösung zum Aufklappen anzeigen</label>
+<label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
+<h2>Schnipsel für die Seite</h2>
+<textarea id="aus" readonly aria-label="HTML-Schnipsel"></textarea>
+<button type="button" id="kopie">Kopieren</button> <span id="ok" role="status"></span>
+</form>
+</main>
+<script src="engine.js"></script>
+<script>
+NOTEN.bereit.then(function(){
+  var $=function(i){return document.getElementById(i)},blatt=$('stueck'),xml='';
+  Object.keys(NOTEN.typen).forEach(function(t){$('typ').add(new Option(NOTEN.typen[t],t))});
+  // Den Text der Datei mitnehmen, auch aus .mxl: OSMD hat ihn schon gelesen
+  blatt.addEventListener('noten-geladen',function(e){
+    xml=e.detail.xml;$('form').hidden=false;$('tempo').value=Math.round(blatt.tempo);
+    var K=NOTEN.analyse.tonarten(blatt.toene,blatt.vorzeichen).slice(0,4),d=$('vorschlaege');d.textContent='';
+    K.forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k.name+(k.fremd.length?' (leiterfremd: '+k.fremd.join(' ')+')':'');
+      b.onclick=function(){$('loesung').value=k.name+': '+k.leiter.join(' ');male()};d.appendChild(b)});
+    $('loesung').value=blatt.vorschlag();male()});
+  function attr(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}
+  function male(){
+    $('ok').textContent='';
+    var t=$('typ').value;blatt.setAttribute('tempo',$('tempo').value);
+    $('aus').value='<'+t+' abspielen'+($('hochladen').checked?' hochladen':'')+($('zeige').checked?' zeige-loesung':'')+' tempo="'+attr($('tempo').value)+'" loesung="'+attr($('loesung').value)+'">\n<script type="application/xml">\n'
+      +xml.trim().replace(/<\/script/gi,'&lt;/script')+'\n<\/script>\n</'+t+'>'}
+  $('form').addEventListener('input',male);$('form').addEventListener('submit',function(e){e.preventDefault()});
+  $('kopie').onclick=function(){$('aus').select();
+    (navigator.clipboard?navigator.clipboard.writeText($('aus').value):Promise.reject()).catch(function(){if(!document.execCommand('copy'))throw 0}).then(function(){$('ok').textContent='Kopiert.'},function(){$('ok').textContent='Bitte den markierten Text von Hand kopieren.'})};
+});
+</script>
+</body>
+</html>

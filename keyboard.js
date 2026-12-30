@@ -1,0 +1,95 @@
+// Klaviatur, leuchtet mit, wenn irgendwo auf der Seite Noten klingen:
+//   <noten-klaviatur></noten-klaviatur>
+// Attribute: von, bis (MIDI-Nummern weißer Tasten, sonst F3 bis C6 und bei Bedarf weiter), notenzeile (Noten unter den Tasten),
+//   klebt (bleibt beim Scrollen oben), fuer="id" (gehört nur zu diesem Beispiel).
+// Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
+// Jede gespielte Taste meldet das Ereignis noten-taste mit detail.m (MIDI-Nummer).
+(function(){
+  var HELL=['C','','D','','E','F','','G','','A','','H'],FREI=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','H'],NS='http://www.w3.org/2000/svg',AKZENT='var(--noten-akzent,#0a7d72)',
+    STIL=':host{display:block;background:var(--noten-papier,#fff);color:var(--noten-tinte,#1b1b1b);font-family:var(--noten-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}'
+    +':host([hidden]){display:none}:host([klebt]){position:sticky;top:0;z-index:10}'
+    +'.tasten{position:relative;height:var(--noten-klaviatur-hoehe,98px);touch-action:none}'
+    +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:1px solid #333;border-radius:0 0 5px 5px;display:flex;align-items:flex-end;justify-content:center;font:700 14px/1 inherit;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
+    +'.w{height:100%;background:#fff;color:#666}.s{height:60%;background:#2b2b2b;color:#fff;z-index:1}'
+    +'.w.mark{background:var(--noten-marke,#f2cd7e);color:#222}.s.mark{background:var(--noten-marke-dunkel,#8f5f14);color:#fff}'
+    +'.w.erster{box-shadow:inset 0 7px 0 #222}.s.erster{box-shadow:inset 0 7px 0 #fff}'
+    +'.w.an,.s.an{background:'+AKZENT+';color:#fff}button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
+    +'.zeile{height:84px;margin-top:8px}.zeile svg{display:block;width:100%;height:100%;overflow:visible}.zeile path{fill:currentColor;stroke:none}.zeile .linie{stroke:currentColor;stroke-width:1;fill:none}'
+    +'.zeile .an path{fill:'+AKZENT+'}.zeile .an .linie{stroke:'+AKZENT+'}'
+    +'@media(max-width:760px){.tasten{height:var(--noten-klaviatur-hoehe,78px)}button{font-size:10px!important}}';
+
+  // Schlüssel, Notenkopf und Vorzeichen einmal von OSMD zeichnen lassen und die Umrisse übernehmen
+  var glyphen=null;
+  function holeGlyphen(){
+    return glyphen=glyphen||NOTEN.skript('lib/opensheetmusicdisplay.min.js').then(function(){
+      var d=document.body.appendChild(document.createElement('div'));d.style.cssText='position:absolute;left:0;top:0;width:900px;visibility:hidden';d.setAttribute('aria-hidden','true');
+      // ♮ braucht einen Ton, den die Vorzeichnung verändert (Fis), sonst zeichnet OSMD es nicht
+      function note(l,v,z){return '<note><pitch><step>'+l+'</step><alter>'+v+'</alter><octave>4</octave></pitch><duration>1</duration><type>quarter</type><accidental>'+z+'</accidental></note>'}
+      var o=new opensheetmusicdisplay.OpenSheetMusicDisplay(d,{autoResize:false,backend:'svg',drawTitle:false,drawPartNames:false});
+      return o.load('<?xml version="1.0"?><score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>'
+        +note('B',-1,'flat')+note('F',0,'natural')+note('C',1,'sharp')+'</measure></part></score-partwise>').then(function(){
+        o.render();
+        var g={},linien=[].slice.call(d.querySelectorAll('.vf-stave path')).map(function(p){return p.getBBox()}).filter(function(b){return b.width>50&&b.height<1}).map(function(b){return b.y}).sort(function(a,b){return a-b}).slice(0,5),A=(linien[4]-linien[0])/4;
+        function nimm(p,n,y){var b=p.getBBox();g[n]={d:p.getAttribute('d'),x:b.x,y:y,b:b.width}}
+        nimm(d.querySelector('.vf-clef path'),'clef',linien[4]);
+        d.querySelectorAll('.vf-stavenote').forEach(function(n,i){var k=n.querySelector('.vf-notehead'),b=k.getBBox(),mitte=b.y+b.height/2;if(!i)nimm(k,'kopf',mitte);nimm(n.querySelector('.vf-modifiers path'),'♭♮♯'[i],mitte)});
+        g.abstand=A;return g}).finally(function(){d.remove()})})}
+
+  customElements.define('noten-klaviatur',class extends HTMLElement{
+    connectedCallback(){
+      if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.von=+this.getAttribute('von')||53;this.bis=+this.getAttribute('bis')||84;this.baue();
+        if(this.hasAttribute('notenzeile'))holeGlyphen().then(g=>{this.glyphen=g;this.male();new ResizeObserver(()=>this.male()).observe(this)},e=>console.error('Notenzeile:',e))}
+      var gilt=e=>{var f=this.getAttribute('fuer');return !f||e.target.id===f};
+      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e))this.markiere(e.detail.toene)}};
+      for(var n in this.horch)document.addEventListener(n,this.horch[n])}
+    disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
+    baue(){
+      var von=this.von,bis=this.bis,wurzel=this.shadowRoot,W=0,w=0,m,letzte=null;
+      wurzel.innerHTML='<style>'+STIL+'</style><div class="tasten" role="group" aria-label="Klaviatur"></div>'+(this.hasAttribute('notenzeile')?'<div class="zeile" aria-hidden="true"></div>':'');
+      var feld=wurzel.querySelector('.tasten'),tasten=this.tasten={};
+      for(m=von;m<=bis;m++)if(HELL[m%12])W++;
+      for(m=von;m<=bis;m++){
+        var h=HELL[m%12],b=document.createElement('button');b.type='button';b.className=h?'w':'s';b.dataset.m=m;b.textContent=h;b.tabIndex=m===von?0:-1;
+        b.setAttribute('aria-label',(h||HELL[m%12-1]+' erhöht')+' '+(Math.floor(m/12)-1));
+        b.style.left=(h?w:w-.31)/W*100+'%';b.style.width=(h?100:62)/W+'%';if(h)w++;
+        tasten[m]=b;feld.appendChild(b)}
+      var spiel=m=>{this.zeig([m]);NOTEN.klang.ton(m);this.dispatchEvent(new CustomEvent('noten-taste',{bubbles:true,composed:true,detail:{m:m}}))};
+      // Drücken und mit gehaltener Taste über die Klaviatur wischen
+      var druck=e=>{var t=wurzel.elementFromPoint(e.clientX,e.clientY);t=t&&t.closest('button');if(t===letzte)return;letzte=t;if(t)spiel(+t.dataset.m);else this.zeig([])};
+      feld.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();feld.setPointerCapture(e.pointerId);letzte=null;druck(e)});
+      feld.addEventListener('pointermove',e=>{if(feld.hasPointerCapture(e.pointerId))druck(e)});
+      ['pointerup','pointercancel'].forEach(n=>feld.addEventListener(n,()=>{letzte=null;this.zeig([])}));
+      feld.addEventListener('keydown',e=>{
+        var t=e.target.closest('button');if(!t)return;var m=+t.dataset.m,n=e.key==='ArrowRight'?m+1:e.key==='ArrowLeft'?m-1:0;
+        if(tasten[n]){e.preventDefault();t.tabIndex=-1;tasten[n].tabIndex=0;tasten[n].focus()}
+        else if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();spiel(m)}});
+      feld.addEventListener('keyup',()=>this.zeig([]))}
+    // Töne des Beispiels: Liste {m,name}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
+    markiere(l){
+      var von=this.von,bis=this.bis;
+      l.forEach(x=>{if(!this.hasAttribute('von'))while(x.m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;if(!this.hasAttribute('bis'))while(x.m>bis)bis+=HELL[(bis+1)%12]?1:2});
+      if(von!==this.von||bis!==this.bis){this.von=von;this.bis=bis;this.baue()}
+      this.marken=l;
+      for(var m in this.tasten){this.tasten[m].classList.remove('mark','erster');this.tasten[m].textContent=HELL[m%12]}
+      l.forEach((x,i)=>{var t=this.tasten[x.m];if(!t)return;t.classList.add('mark');if(!i)t.classList.add('erster');t.textContent=x.name});
+      this.male()}
+    zeig(l){this.spielt=l;for(var m in this.tasten)this.tasten[m].classList.toggle('an',l.indexOf(+m)>=0);this.male()}
+    // Notenzeile: jede Note steht unter ihrer Taste. Frei gespielte schwarze Tasten stehen mit ♭.
+    male(){
+      var feld=this.shadowRoot.querySelector('.zeile'),G=this.glyphen;if(!feld||!G)return;
+      var r=feld.getBoundingClientRect(),B=r.width,H=r.height,A=H/10.5,k=A/G.abstand,unten=H-3.6*A;if(!B)return;
+      function neu(t,o,in_){var n=document.createElementNS(NS,t);for(var q in o)n.setAttribute(q,o[q]);return in_.appendChild(n)}
+      feld.textContent='';var svg=neu('svg',{viewBox:'0 0 '+B+' '+H},feld);
+      function linie(x0,x1,s,g){neu('path',{'class':'linie',d:'M'+x0+' '+(unten-(s-30)*A/2)+'H'+x1},g)}
+      function zeichen(n,x,y,g){var q=G[n];neu('path',{d:q.d,transform:'translate('+x+' '+y+') scale('+k+') translate('+-q.x+' '+-q.y+')'},g);return q.b*k}
+      [30,32,34,36,38].forEach(function(s){linie(0,B,s,svg)});zeichen('clef',2,unten,svg);
+      var alle=this.marken.map(x=>({m:x.m,n:x.name})).concat(this.spielt.filter(m=>!this.marken.some(x=>x.m===m)).map(m=>{var g=this.marken.filter(x=>(x.m-m)%12===0)[0];return {m:m,n:g?g.name:FREI[m%12]}}));
+      alle.forEach(x=>{
+        var t=this.tasten[x.m];if(!t)return;
+        var z=x.n.slice(1),v=(z.match(/♯/g)||[]).length-(z.match(/♭/g)||[]).length,s=(Math.floor((x.m-v)/12)-1)*7+'CDEFGAH'.indexOf(x.n[0]==='B'?'H':x.n[0]);
+        // Zu tief oder zu hoch für den Violinschlüssel: nicht zeichnen, die Taste leuchtet trotzdem
+        if(s<26||s>43)return;
+        var q=t.getBoundingClientRect(),mx=q.left+q.width/2-r.left,y=unten-(s-30)*A/2,b=G.kopf.b*k,g=neu('g',{'class':this.spielt.indexOf(x.m)>=0?'an':''},svg),i;
+        for(i=28;i>=s;i-=2)linie(mx-b,mx+b,i,g);for(i=40;i<=s;i+=2)linie(mx-b,mx+b,i,g);
+        zeichen('kopf',mx-b/2,y,g);var vx=mx-b/2-1;for(i=z.length-1;i>=0;i--){vx-=G[z[i]].b*k;zeichen(z[i],vx,y,g)}})}
+  })})();
