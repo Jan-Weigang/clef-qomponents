@@ -84,8 +84,8 @@
       if(!this.osmd||!this.feld.clientWidth)return;
       this.stoppe();this.osmd.zoom=+this.getAttribute('zoom')||1;this.osmd.render();this.lies();
       this.gezeichnet();this.zeigeLoesung();
-      // Nur ein Beispiel auf der Seite: Die Klaviatur zeigt seine Töne gleich. Sonst erst beim Antippen.
-      if(!NOTEN.erstes||NOTEN.erstes===this){NOTEN.erstes=this;this.markiere()}
+      // Die Klaviatur zeigt zuerst die Töne des obersten Beispiels, danach die des zuletzt berührten
+      if(this.getRootNode()===document&&(!NOTEN.erstes||NOTEN.erstes===this||this.compareDocumentPosition(NOTEN.erstes)&4)){NOTEN.erstes=this;this.markiere()}
       this.dispatchEvent(new CustomEvent('noten-bereit',{bubbles:true,composed:true}))}
     lies(){
       var toene=[],o=this.osmd;

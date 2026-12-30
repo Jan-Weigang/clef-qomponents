@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engine: Übersicht</title>
+<title>Engine: alle Aufgabentypen</title>
 <style>
 body{margin:0;background:#eceae6;color:#1b1b1b;font:18px/1.5 system-ui,sans-serif}
 main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
-h1{margin:0 0 6px}h2{margin:36px 0 8px}
+h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:230px}
+p{max-width:68ch}nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 noten-klaviatur{border-bottom:1px solid #bbb}
 </style>
 </head>
@@ -15,12 +16,47 @@ noten-klaviatur{border-bottom:1px solid #bbb}
 <noten-klaviatur klebt notenzeile></noten-klaviatur>
 <main>
 <h1>Engine für Musikaufgaben</h1>
-<p>Alle Bausteine zum Ausprobieren. Eigene Beispiele entstehen in der <a href="workshop.html">Werkstatt</a>, die Anleitung steht in der README.</p>
+<p>Alle Aufgabentypen zum Ausprobieren. Eigene Aufgaben entstehen in der <a href="workshop.html">Werkstatt</a>, die Anleitung steht in der README.</p>
+<nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#harmonize">Harmonisieren</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
+<p>In allen Noten gilt: Ein Notenkopf klingt einzeln. Neben den Köpfen klingt alles, was in diesem Moment liegt. Ziehen spielt Moment für Moment.</p>
+<!-- „Joy to the World“, Lowell Mason 1839, gemeinfrei -->
 
-<h2>Noten zeigen und spielen</h2>
-<p>Ein Notenkopf klingt einzeln. Neben den Köpfen klingt alles, was in diesem Moment liegt. Ziehen spielt Moment für Moment.</p>
-<!-- Joy to the World, Lowell Mason 1839, gemeinfrei -->
-<noten-blatt abspielen zeige-loesung tempo="80">
+<h2 id="listen">Anhören</h2>
+<p>Hört beide Fassungen. In welchen Takten unterscheiden sie sich, und wie verändert das die Wirkung?</p>
+<noten-anhoeren tempo="80" faerben="knopf" zeige-loesung>
+<script type="application/xml" data-name="Fassung 1">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+<part-list><score-part id="P1"><part-name>Melodie</part-name></score-part></part-list>
+<part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>2</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Joy</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>eighth</type><dot/><lyric><syllabic>single</syllabic><text>to</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>world!</text></lyric></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="3"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Lord</text></lyric></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>is</text></lyric></note></measure>
+<measure number="4"><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>come;</text></lyric></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>Let</text></lyric></note></measure>
+<measure number="5"><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>earth</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>begin</syllabic><text>re</text></lyric></note></measure>
+<measure number="6"><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>end</syllabic><text>ceive</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>her</text></lyric></note></measure>
+<measure number="7"><note><pitch><step>D</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><lyric><syllabic>single</syllabic><text>King!</text></lyric></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+</part>
+</score-partwise>
+</script>
+<script type="application/xml" data-name="Fassung 2">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+<part-list><score-part id="P1"><part-name>Melodie</part-name></score-part></part-list>
+<part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>-1</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Joy</text></lyric></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>eighth</type><dot/><lyric><syllabic>single</syllabic><text>to</text></lyric></note><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>world!</text></lyric></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Lord</text></lyric></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>is</text></lyric></note></measure>
+<measure number="4"><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>come;</text></lyric></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>Let</text></lyric></note></measure>
+<measure number="5"><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>earth</text></lyric></note><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>begin</syllabic><text>re</text></lyric></note></measure>
+<measure number="6"><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>end</syllabic><text>ceive</text></lyric></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>her</text></lyric></note></measure>
+<measure number="7"><note><pitch><step>D</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><lyric><syllabic>single</syllabic><text>King!</text></lyric></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+</part>
+</score-partwise>
+</script>
+</noten-anhoeren>
+<h3>Zusatz: Rhythmus ohne Tonhöhe</h3>
+<noten-anhoeren tempo="80" rap>
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -36,11 +72,59 @@ noten-klaviatur{border-bottom:1px solid #bbb}
 </part>
 </score-partwise>
 </script>
-</noten-blatt>
+</noten-anhoeren>
 
-<h2>Eigenes Stück untersuchen</h2>
-<p>Das Stück bleibt auf dem Gerät und wird nirgendwohin geschickt.</p>
-<noten-blatt hochladen abspielen zeige-loesung></noten-blatt>
+<h2 id="mark">Markieren</h2>
+<p>Markiere alle leitereigenen Töne und checke dein Ergebnis.</p>
+<noten-markieren abspielen zeige-loesung>
+<script type="application/xml">
+<score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><tie type="start"/><voice>1</voice><type>half</type><notations><tied type="start"/></notations></note></measure><measure number="3"><note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><tie type="stop"/><voice>1</voice><type>whole</type><notations><tied type="stop"/></notations></note></measure><measure number="4"><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
+</script>
+</noten-markieren>
+<h3>Zusatz: Stimmen verfolgen</h3>
+<p>Wähle eine Stimme und tippe in jedem Akkord ihren Ton an. Die Zahlen zeigen die Halbtonschritte.</p>
+<noten-markieren abspielen zeige-loesung stimmen="3" abstaende>
+<script type="application/xml">
+<score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
+</script>
+</noten-markieren>
+<h3>Zusatz: Basstöne</h3>
+<noten-markieren abspielen zeige-loesung stimmen="bass" abstaende intervalle>
+<script type="application/xml">
+<score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
+</script>
+</noten-markieren>
+
+<h2 id="harmonize">Harmonisieren</h2>
+<p>Wähle für jeden Takt einen Akkord und höre ihn zusammen mit der Melodie.</p>
+<noten-harmonie id="lied" abspielen zeige-loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
+<script type="application/xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+<part-list><score-part id="P1"><part-name>Melodie</part-name></score-part></part-list>
+<part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>2</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Joy</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>eighth</type><dot/><lyric><syllabic>single</syllabic><text>to</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>world!</text></lyric></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="3"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Lord</text></lyric></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>is</text></lyric></note></measure>
+<measure number="4"><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>come;</text></lyric></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>Let</text></lyric></note></measure>
+<measure number="5"><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>earth</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>begin</syllabic><text>re</text></lyric></note></measure>
+<measure number="6"><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>end</syllabic><text>ceive</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>her</text></lyric></note></measure>
+<measure number="7"><note><pitch><step>D</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><lyric><syllabic>single</syllabic><text>King!</text></lyric></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+</part>
+</score-partwise>
+</script>
+</noten-harmonie>
+
+<h2 id="explore">Erkunden</h2>
+<h3>Intervalle</h3>
+<p>Wähle zwei Töne auf der Klaviatur oder ein Beispiel.</p>
+<noten-intervall start="C4" ziel="A4" beispiele="F4 H4, H3 F4, C4 F♯4"></noten-intervall>
+<h3>Modi</h3>
+<noten-modi modus="Dorisch"></noten-modi>
+
+<h2 id="upload">Eigenes Stück untersuchen</h2>
+<p>Das Stück bleibt auf dem Gerät und wird nirgendwohin geschickt. Die Lösung heißt hier „Mögliche typische Lösung“.</p>
+<noten-markieren hochladen abspielen zeige-loesung></noten-markieren>
 </main>
 <script src="engine.js"></script>
 </body>
