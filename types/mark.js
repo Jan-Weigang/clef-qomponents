@@ -91,11 +91,16 @@
         this.male();return this.markiere()}
       this.male();this.markiere()}
     luecken(s){return this.momente.filter(t=>!this.klingend(this.wege[s],t).length).length}
-    // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder den Weg der Stimme
+    // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder die Wege aller Stimmen in deren Farben
     markiere(){
       if(!this.weit&&this.toene.length){this.weit=true;super.markiere()} // einmal alle Töne, damit die Klaviatur weit genug wird
-      var l=[],da={};(this.anzahl?this.wege[this.aktiv]:[...this.eigen].sort((a,b)=>this.toene[a].m-this.toene[b].m)).forEach(a=>{var x=this.toene[a];if(!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l}}))}
+      var l=[],da={},T=this.toene,farbe=s=>'var(--noten-stimme-'+(s+1)+','+FARBEN[s]+')',merke=(a,s)=>{
+        var x=T[a],z=da[x.m];if(!z)l.push(z=da[x.m]={m:x.m,name:x.name});
+        if(s!==undefined&&(z.farben=z.farben||[]).indexOf(farbe(s))<0)z.farben.push(farbe(s))};
+      if(!this.anzahl)[...this.eigen].sort((a,b)=>T[a].m-T[b].m).forEach(a=>merke(a));
+      this.wege.forEach((v,s)=>v.forEach(a=>merke(a,s)));
+      var M=this.momente||[],wege=this.anzahl?this.wege.map((v,s)=>({farbe:farbe(s),strich:STRICH[s],punkte:v.map(a=>({m:T[a].m,ort:M.length<2?0:M.findIndex(t=>Math.abs(t-T[a].t)<1e-6)/(M.length-1)}))})):null;
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l,wege:wege}}))}
 
     // ---------- Zeichnen ----------
     male(){

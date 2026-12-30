@@ -95,7 +95,7 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
 ## `<noten-klaviatur>`
 
-Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
+Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. Verfolgte Stimmen färben ihre Tasten, eine Taste in zwei Stimmen ist geteilt. Mit `stimmen="punkte"` erscheinen sie stattdessen als Punkte und Linien, der erste Akkord oben. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
 
 ## `<noten-markieren>`
 

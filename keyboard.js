@@ -1,7 +1,7 @@
 // Klaviatur, leuchtet mit, wenn irgendwo auf der Seite Noten klingen:
 //   <noten-klaviatur></noten-klaviatur>
 // Attribute: von, bis (MIDI-Nummern weißer Tasten, sonst F3 bis C6 und bei Bedarf weiter), notenzeile (Noten unter den Tasten),
-//   klebt (bleibt beim Scrollen oben), fuer="id" (gehört nur zu diesem Beispiel).
+//   stimmen="punkte" (Stimmen als Punkte und Linien statt als gefärbte Tasten), klebt (bleibt beim Scrollen oben), fuer="id" (gehört nur zu diesem Beispiel).
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
 // Jede gespielte Taste meldet das Ereignis noten-taste mit detail.m (MIDI-Nummer).
 (function(){
@@ -13,6 +13,8 @@
     +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--noten-tasten-rand,1px solid #333);border-radius:var(--noten-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--noten-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
     +'.w{height:100%;background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-weiss,#fff);color:var(--noten-weiss-schrift,#666);--schatten:var(--noten-weiss-schatten,0 0 transparent)}.s{height:var(--noten-schwarz-hoehe,60%);background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-schwarz,#2b2b2b);color:#fff;border:var(--noten-schwarz-rand,var(--noten-tasten-rand,1px solid #333));border-radius:var(--noten-schwarz-ecken,var(--noten-tasten-ecken,0 0 5px 5px));--schatten:var(--noten-schwarz-schatten,0 0 transparent);z-index:1}'
     +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-marke,#f2cd7e);color:#222}.s.mark{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-marke-dunkel,#8f5f14);color:#fff}'
+    +'.w.bunt{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--bunt);color:var(--noten-papier,#fff)}.s.bunt{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--bunt);color:var(--noten-papier,#fff)}.w.benannt{color:#111}'
+    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege .rand{stroke:var(--noten-papier,#fff);stroke-width:6}.wege circle{stroke:var(--noten-papier,#fff);stroke-width:1.5}'
     +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
     +'.w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),'+AKZENT+';color:var(--noten-papier,#fff);--schatten:var(--noten-gedrueckt,0 0 transparent)}.s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),'+AKZENT+';color:var(--noten-papier,#fff);--schatten:var(--noten-gedrueckt,0 0 transparent)}'
     +'.zeichen{position:absolute;top:64%;height:12%;z-index:2;pointer-events:none;overflow:visible}.zeichen path{fill:none;stroke:#14181f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
@@ -47,7 +49,7 @@
       if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.von=+this.getAttribute('von')||53;this.bis=+this.getAttribute('bis')||84;this.baue();
         if(this.hasAttribute('notenzeile'))holeGlyphen().then(g=>{this.glyphen=g;this.male();new ResizeObserver(()=>this.male()).observe(this)},e=>console.error('Notenzeile:',e))}
       var gilt=e=>{var f=this.getAttribute('fuer');return !f||e.target.id===f};
-      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen)}};
+      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
     baue(){
@@ -73,19 +75,35 @@
       feld.addEventListener('keyup',()=>this.zeig([]))}
     // Töne des Beispiels: Liste {m,name}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
     // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
-    markiere(l,zeichen){
+    // Töne mit farben (Liste) färben ihre Taste, mehrere Farben teilen sie. wege: je Stimme {farbe,strich,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks
+    markiere(l,zeichen,wege){
+      var punkte=wege&&this.getAttribute('stimmen')==='punkte';this.letzte=[l,zeichen,wege];
       var von=this.von,bis=this.bis;
       l.forEach(x=>{if(!this.hasAttribute('von'))while(x.m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;if(!this.hasAttribute('bis'))while(x.m>bis)bis+=HELL[(bis+1)%12]?1:2});
       if(von!==this.von||bis!==this.bis){this.von=von;this.bis=bis;this.baue()}
       this.marken=l;
-      for(var m in this.tasten){this.tasten[m].classList.remove('mark','erster');this.tasten[m].textContent=HELL[m%12]}
-      l.forEach((x,i)=>{var t=this.tasten[x.m];if(!t)return;t.classList.add('mark');if(!i)t.classList.add('erster');t.textContent=x.name});
-      var feld=this.shadowRoot.querySelector('.tasten'),alt=feld.querySelector('.zeichen');if(alt)alt.remove();
+      for(var m in this.tasten){this.tasten[m].classList.remove('mark','erster','bunt','benannt');this.tasten[m].textContent=HELL[m%12]}
+      l.forEach((x,i)=>{var t=this.tasten[x.m];if(!t)return;t.textContent=x.name;
+        if(punkte)return t.classList.add('benannt');t.classList.add('mark');
+        if(x.farben){var n=x.farben.length;t.classList.add('bunt');t.style.setProperty('--bunt','linear-gradient(90deg,'+x.farben.map((f,j)=>f+' '+j/n*100+'% '+(j+1)/n*100+'%').join(',')+')')}
+        else if(!i)t.classList.add('erster')});
+      var feld=this.shadowRoot.querySelector('.tasten'),alt=feld.querySelectorAll('.zeichen,.wege');alt.forEach(x=>x.remove());
+      if(punkte)this.maleWege(feld,wege);
       if(zeichen&&l[1]&&this.tasten[l[0].m]&&this.tasten[l[1].m]){
         var mitte=l.slice(0,2).map(x=>{var s=this.tasten[x.m].style;return parseFloat(s.left)+parseFloat(s.width)/2}).sort((a,b)=>a-b),z=document.createElementNS(NS,'svg');
         z.setAttribute('class','zeichen');z.setAttribute('viewBox','0 0 100 20');z.setAttribute('preserveAspectRatio','none');z.style.left=mitte[0]+'%';z.style.width=mitte[1]-mitte[0]+'%';
         var p=z.appendChild(document.createElementNS(NS,'path'));p.setAttribute('d',zeichen);feld.appendChild(z)}
       this.male()}
+    // Stimmen als Wege: oben der erste Akkord, darunter die folgenden. So bleiben auch Hin- und Rückwege zu erkennen.
+    maleWege(feld,wege){
+      var svg=document.createElementNS(NS,'svg'),lang=Math.max.apply(null,wege.map(w=>w.punkte.length));svg.setAttribute('class','wege');feld.appendChild(svg);
+      function neu(t,o){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);svg.appendChild(n)}
+      var orte=wege.map(w=>w.punkte.filter(p=>this.tasten[p.m]).map(p=>{var s=this.tasten[p.m].style;return [parseFloat(s.left)+parseFloat(s.width)/2+'%',8+p.ort*34+'%']}));
+      var linien=(w,o,rand)=>o.slice(1).forEach((p,i)=>neu('line',Object.assign({x1:o[i][0],y1:o[i][1],x2:p[0],y2:p[1]},rand?{'class':'rand'}:{style:'stroke:'+w.farbe,'stroke-dasharray':w.strich||'none'})));
+      wege.forEach((w,s)=>linien(w,orte[s],true));wege.forEach((w,s)=>linien(w,orte[s]));
+      wege.forEach((w,s)=>orte[s].forEach(p=>neu('circle',{cx:p[0],cy:p[1],r:lang>6?3.5:feld.clientWidth<600?4:5.5,style:'fill:'+w.farbe})))}
+    static get observedAttributes(){return ['stimmen']}
+    attributeChangedCallback(){if(this.letzte)this.markiere.apply(this,this.letzte)}
     zeig(l){this.spielt=l;for(var m in this.tasten)this.tasten[m].classList.toggle('an',l.indexOf(+m)>=0);this.male()}
     // Notenzeile: jede Note steht unter ihrer Taste. Frei gespielte schwarze Tasten stehen mit ♭.
     male(){
@@ -96,13 +114,18 @@
       function linie(x0,x1,s,g){neu('path',{'class':'linie',d:'M'+x0+' '+(unten-(s-30)*A/2)+'H'+x1},g)}
       function zeichen(n,x,y,g){var q=G[n];neu('path',{d:q.d,transform:'translate('+x+' '+y+') scale('+k+') translate('+-q.x+' '+-q.y+')'},g);return q.b*k}
       [30,32,34,36,38].forEach(function(s){linie(0,B,s,svg)});zeichen('clef',2,unten,svg);
-      var alle=this.marken.map(x=>({m:x.m,n:x.name})).concat(this.spielt.filter(m=>!this.marken.some(x=>x.m===m)).map(m=>{var g=this.marken.filter(x=>(x.m-m)%12===0)[0];return {m:m,n:g?g.name:FREI[m%12]}}));
+      var alle=this.marken.map(x=>({m:x.m,n:x.name,farbe:x.farben&&x.farben[0],farben:x.farben})).concat(this.spielt.filter(m=>!this.marken.some(x=>x.m===m)).map(m=>{var g=this.marken.filter(x=>(x.m-m)%12===0)[0];return {m:m,n:g?g.name:FREI[m%12]}}));
       alle.forEach(x=>{
         var t=this.tasten[x.m];if(!t)return;
         var z=x.n.slice(1),v=(z.match(/♯/g)||[]).length-(z.match(/♭/g)||[]).length,s=(Math.floor((x.m-v)/12)-1)*7+'CDEFGAH'.indexOf(x.n[0]==='B'?'H':x.n[0]);
         // Zu tief oder zu hoch für den Violinschlüssel: nicht zeichnen, die Taste leuchtet trotzdem
         if(s<26||s>43)return;
-        var q=t.getBoundingClientRect(),mx=q.left+q.width/2-r.left,y=unten-(s-30)*A/2,b=G.kopf.b*k,g=neu('g',{'class':this.spielt.indexOf(x.m)>=0?'an':''},svg),i;
+        var q=t.getBoundingClientRect(),mx=q.left+q.width/2-r.left,y=unten-(s-30)*A/2,b=G.kopf.b*k,g=neu('g',{'class':this.spielt.indexOf(x.m)>=0?'an':''},svg),i;if(x.farbe)g.style.color=x.farbe;
         for(i=28;i>=s;i-=2)linie(mx-b,mx+b,i,g);for(i=40;i<=s;i+=2)linie(mx-b,mx+b,i,g);
-        zeichen('kopf',mx-b/2,y,g);var vx=mx-b/2-1;for(i=z.length-1;i>=0;i--){vx-=G[z[i]].b*k;zeichen(z[i],vx,y,g)}})}
+        zeichen('kopf',mx-b/2,y,g);
+        // Ton in mehreren Stimmen: Kopf geteilt wie die Taste
+        if(x.farben&&x.farben[1]&&this.spielt.indexOf(x.m)<0){
+          var id='teil'+x.m,v=neu('linearGradient',{id:id},g),n=x.farben.length;
+          x.farben.forEach((f,j)=>[j,j+1].forEach(k=>{neu('stop',{offset:k/n},v).style.stopColor=f}));g.querySelector('path:not(.linie)').style.fill='url(#'+id+')'}
+        var vx=mx-b/2-1;for(i=z.length-1;i>=0;i--){vx-=G[z[i]].b*k;zeichen(z[i],vx,y,g)}})}
   })})();

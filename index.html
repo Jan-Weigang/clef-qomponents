@@ -12,13 +12,13 @@ main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
 h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:230px}
 p{max-width:68ch}nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
-#stil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}#stil button{font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}#stil button[aria-pressed=true]{background:var(--noten-akzent);color:var(--noten-papier)}#stil button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
+.wahl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.wahl button{font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}.wahl button[aria-pressed=true]{background:var(--noten-akzent);color:var(--noten-papier)}.wahl button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
 </style>
 </head>
 <body>
 <noten-klaviatur klebt notenzeile></noten-klaviatur>
 <main>
-<div id="stil" role="group" aria-label="Aussehen"></div>
+<div class="wahl" id="stil" role="group" aria-label="Aussehen"></div>
 <h1>Engine für Musikaufgaben</h1>
 <p>Alle Aufgabentypen zum Ausprobieren. Eigene Aufgaben entstehen in der <a href="workshop.html">Werkstatt</a>, die Anleitung steht in der README.</p>
 <nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#write">Eintragen</a> <a href="#harmonize">Harmonisieren</a> <a href="#steps">Schrittweise erklären</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
@@ -87,6 +87,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </noten-markieren>
 <h3>Zusatz: Stimmen verfolgen</h3>
 <p>Wähle eine Stimme und tippe in jedem Akkord ihren Ton an. Die Zahlen zeigen die Halbtonschritte.</p>
+<div class="wahl" id="stimmenart" role="group" aria-label="Stimmen auf der Klaviatur"><button type="button" value="">Tasten färben</button><button type="button" value="punkte">Punkte und Linien</button></div>
 <noten-markieren abspielen zeige-loesung stimmen="3" abstaende>
 <script type="application/xml">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
@@ -198,6 +199,10 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
   ['Hell','Dunkel'].forEach(function(n){
     var b=feld.appendChild(document.createElement('button'));b.type='button';b.textContent=n;b.value=n.toLowerCase();b.onclick=function(){W.dataset.stil=b.value;zeig()}});
   zeig()})();
+// Zum Vergleichen: beide Darstellungen der Stimmen auf der Klaviatur
+(function(){
+  var k=document.querySelector('noten-klaviatur'),l=document.querySelectorAll('#stimmenart button');
+  l.forEach(function(b,i){b.setAttribute('aria-pressed',!i);b.onclick=function(){if(b.value)k.setAttribute('stimmen',b.value);else k.removeAttribute('stimmen');l.forEach(function(x){x.setAttribute('aria-pressed',x===b)})}})})();
 </script>
 </body>
 </html>
