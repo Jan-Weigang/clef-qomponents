@@ -4,7 +4,10 @@
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
 // Attribute: abspielen (Knopf zum Abspielen), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (eigene Klaviatur über der Aufgabe, klaviatur="notenzeile" mit Noten darunter, klaviatur="klavier" mit Violin- und Bassschlüssel; die übrigen Klaviaturen der Seite zeigen diese Aufgabe dann nicht),
-//   gespielt="unten" (eigene Klaviatur: klingende Tasten nur unten markieren), zeige-loesung (Lösung zum Aufklappen), loesung="…" (ersetzt den Vorschlag, gilt nicht für hochgeladene Stücke).
+//   gespielt="unten" (eigene Klaviatur: klingende Tasten nur unten markieren), tonnamen (Namen unter den Noten),
+//   ohne-tonvorrat (die Klaviatur markiert die Töne des Beispiels nicht, weil sie gesucht sind; klingende leuchten weiter), zeige-loesung (Lösung zum Aufklappen), loesung="…" (ersetzt den Vorschlag, gilt nicht für hochgeladene Stücke).
+//
+// Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--noten-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
 // Neuer Aufgabentyp: von NOTEN.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
 //   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu)
@@ -24,7 +27,8 @@
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
     +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
     +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:2px}'
-    +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}';
+    +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
+    +'@media print{.leiste{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
   function osmd(schrift){return Promise.all([NOTEN.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
 
@@ -76,12 +80,28 @@
           drawPartNames:false,drawPartAbbreviations:false,drawMetronomeMarks:false,defaultColorMusic:'currentColor'});
         // Ränder wie im Text statt wie auf Papier
         var R=o.EngravingRules;R.PageTopMargin=R.PageBottomMargin=1;R.PageLeftMargin=R.PageRightMargin=.5;if(schrift)R.DefaultFontFamily=schrift;
-        var text='';o.OnXMLRead=t=>text=t; // auch bei .mxl der entpackte Text
+        var text='';o.OnXMLRead=t=>{text=t;return this.hasAttribute('tonnamen')?this.mitNamen(t):t}; // auch bei .mxl der entpackte Text
         return o.load(xml).then(()=>{
           if(nr!==this.nr)return false; // inzwischen wurde ein anderes Stück geladen
           this.feld.replaceChildren(neu);this.osmd=o;this.hochgeladen=!!hochgeladen;this.melde('');this.zeichne();
           this.dispatchEvent(new CustomEvent('noten-geladen',{bubbles:true,composed:true,detail:{xml:text,hochgeladen:this.hochgeladen}}));return true})
       }).catch(e=>{console.error('Noten:',e);if(nr===this.nr)this.melde('Diese Datei lässt sich nicht als MusicXML lesen.');return false})}
+    // Tonnamen als Liedtext in die Datei schreiben, dann schafft OSMD von selbst Platz. Vorhandener Text bleibt darüber stehen.
+    mitNamen(text){
+      var d=new DOMParser().parseFromString(text.trim(),'application/xml'),erste=0;if(d.querySelector('parsererror'))return text;
+      var liste=(e,q)=>[].slice.call(e.querySelectorAll(q)),wert=(n,q)=>(n.querySelector(q)||{}).textContent,nr=Math.max.apply(null,liste(d,'lyric').map(l=>parseInt(l.getAttribute('number'))||1).concat(0))+1;
+      liste(d,'part').forEach(p=>{
+        var klang=[],zeilen=Math.max.apply(null,liste(p,'staves').map(s=>+s.textContent).concat(1)),
+          fertig=()=>{
+            if(!klang.length)return;var l=d.createElementNS(klang[0].n.namespaceURI,'lyric'),e=(t,x)=>{l.appendChild(d.createElementNS(l.namespaceURI,t)).textContent=x};
+            l.setAttribute('number',nr);e('syllabic','single');e('text',klang.sort((a,b)=>a.h-b.h).map(x=>x.name).join(' '));klang[0].n.appendChild(l);klang=[]};
+        liste(p,'note').forEach(n=>{
+          if(!n.querySelector('chord'))fertig();
+          var s=wert(n,'pitch>step');if(!s||n.querySelector('grace,tie[type=stop]')||!this.benannt(erste+(+wert(n,'staff')||1)-1,n))return;
+          var v=Math.round(+wert(n,'pitch>alter')||0);klang.push({n:n,name:NOTEN.analyse.name(s==='B'?'H':s,v),h:7*wert(n,'pitch>octave')+'CDEFGAB'.indexOf(s)})});
+        fertig();erste+=zeilen});
+      return new XMLSerializer().serializeToString(d)}
+    benannt(){return true} // zum Überschreiben: Bekommt diese Note einen Namen? system ab 0, note aus der Datei
     dateiknopf(){
       var l=document.createElement('label');l.className='datei';l.textContent='Eigenes Stück öffnen';
       var f=l.appendChild(document.createElement('input'));f.type='file'; // ohne accept: Safari auf dem iPad graut .musicxml sonst aus
@@ -169,11 +189,12 @@
     // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen
     markiere(){
       var l=[],da={};this.toene.forEach(x=>{if(x.m!==undefined&&!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l}}))}
+      var geheim=this.hasAttribute('ohne-tonvorrat');
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:geheim?[]:l,umfang:l.map(x=>x.m)}}))}
     // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
     klingt(liste){
       this.feld.querySelectorAll('.klingt').forEach(k=>k.classList.remove('klingt'));liste.forEach(x=>x.kopf.classList.add('klingt'));
-      this.dispatchEvent(new CustomEvent('noten-klingt',{bubbles:true,composed:true,detail:{toene:liste.filter(x=>x.m!==undefined).map(x=>x.m)}}))}
+      this.dispatchEvent(new CustomEvent('noten-klingt',{bubbles:true,composed:true,detail:{toene:liste.filter(x=>x.m!==undefined).map(x=>x.m),namen:Object.fromEntries(liste.filter(x=>x.name).map(x=>[x.m,x.name]))}}))}
 
     // ---------- Lösung ----------
     // art: lehrkraft (Attribut loesung), vorschlag (hinterlegtes Stück) oder moeglich (hochgeladenes Stück)
@@ -191,6 +212,19 @@
     knopf(text,tu){var b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',tu);return this.leiste.appendChild(b)}
     melde(text){this.shadowRoot.querySelector('.meldung').textContent=text}
   };
+
+  // ---------- Drucken ----------
+  // Auf dem Papier gilt eine andere Breite als am Bildschirm. Zuerst sollen die Skripte der Seite ausgeblendete Teile zeigen, deshalb meldet sich dieser Schritt erst an, wenn die Seite fertig geladen ist.
+  var gedruckt=[];
+  function vorDruck(){
+    gedruckt=NOTEN.alle().filter(a=>a.osmd&&a.feld.clientWidth);
+    gedruckt.forEach(a=>{a.feld.style.width=getComputedStyle(a).getPropertyValue('--noten-druckbreite').trim()||'680px'});gedruckt.forEach(a=>a.zeichne())}
+  function bereit(){window.addEventListener('beforeprint',vorDruck)}
+  if(document.readyState==='complete')bereit();else window.addEventListener('load',bereit);
+  window.addEventListener('afterprint',()=>{var l=gedruckt;gedruckt=[];l.forEach(a=>{a.feld.style.width=''});l.forEach(a=>a.zeichne())});
+  // Alle Beispiele der Seite, auch die Fassungen im Inneren von <noten-anhoeren>
+  NOTEN.alle=function(wurzel){
+    var aus=[];(wurzel||document).querySelectorAll('*').forEach(e=>{if(e instanceof NOTEN.Aufgabe){aus.push(e);if(e.shadowRoot)aus=aus.concat(NOTEN.alle(e.shadowRoot))}});return aus};
 
   // Aufgabentyp anmelden: Tag, Titel für die Werkstatt und Klasse
   // felder: Einstellungen in der Werkstatt als [Attribut, Beschriftung, Auswahl]. Ohne Auswahl ein Haken, 'text' ein Textfeld,

@@ -18,6 +18,8 @@
 // data-spiel="1-7": Diese Spalten klingen, sonst die neuen. data-spiel="" lässt den Schritt stumm
 // data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang
 // Attribute zusätzlich zu <noten-blatt>: namen="Em F♯° *" und stufen="i ii° *" ersetzen die Vorschläge (ein Eintrag pro Spalte, * = nichts),
+//   merksatz="Gustav Gans …" (ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit; ohne Wert wählt die Engine den passenden),
+//   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-farbe, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <noten-anhoeren faerben>),
 //   tonart="E-Moll" (Bezug der Stufen), leiter="1-8" (Spalten der Tonleiter), vorlage (zeigt die Schritte als HTML zum Kopieren und Ändern)
 (function(){
   var TOENE=['ton','terz','quinte','septime'],NS='http://www.w3.org/2000/svg',WEG=1100,A=NOTEN.analyse,
@@ -27,12 +29,14 @@
       +'.gang{align-items:center}.gang button{min-height:44px;min-width:6.2em}.gang button:disabled{opacity:.4;cursor:default}.herkunft{margin:10px 0 0;font-size:.85em}'
       +'.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--noten-neu,#b3541e)}.noten .farbig{fill:hsl(var(--farbton) 80% var(--noten-farbig-hell,36%))}'
       +'.noten .schild{fill:currentColor;stroke:none;text-anchor:middle;font-family:var(--noten-schrift,system-ui,sans-serif)}.noten .schild.neu{fill:var(--noten-neu,#b3541e)}'
+      +'.noten .schild.farbig{fill:hsl(var(--farbton) 80% var(--noten-farbig-hell,36%))}'
       +'.noten .linie{stroke:currentColor;fill:none}.noten .linie.neu{stroke:var(--noten-neu,#b3541e);fill:none}'
       +'textarea{display:block;box-sizing:border-box;width:100%;height:220px;margin-top:8px;font:14px/1.4 ui-monospace,monospace}'
-      +'@media(prefers-reduced-motion:no-preference){.weich .teil{transition:opacity .35s,transform 1.1s ease-in-out,translate 1.1s cubic-bezier(.2,.8,.4,1)}.weich .danach{animation:da .3s .9s backwards}@keyframes da{from{opacity:0}}}'
+      +'@media(prefers-reduced-motion:no-preference){.weich :is(.teil,.osmd-staffline){transition:opacity .35s,transform 1.1s ease-in-out,translate 1.1s cubic-bezier(.2,.8,.4,1)}.weich .danach{animation:da .3s .9s backwards}@keyframes da{from{opacity:0}}}'
       +'@media print{.schritte{display:block;list-style:decimal;padding-left:28px}.schritte li{visibility:visible}.gang{display:none}.noten .verdeckt:not(.ersetzt){opacity:1}}';
 
   function spalten(t){var l=[];(t||'').split(',').filter(Boolean).forEach(function(s){var q=s.split('-').map(Number);for(var i=q[0];i<=(q[1]||q[0]);i++)l.push(i)});return l}
+  function zahlen(t){return (t||'').split(/[\s,]+/).filter(Boolean).map(Number)}
   function neu(tag,o,wo){var e=document.createElementNS(NS,tag);for(var k in o)e.setAttribute(k,o[k]);return wo.appendChild(e)}
 
   // ---------- Akkorde bestimmen ----------
@@ -89,8 +93,8 @@
       if(this.html){this.html.hidden=!this.plan.length;this.html.querySelector('textarea').value=this.alsHtml()}
       var da={},wandert=false;
       this.plan.forEach(p=>{p.neu.forEach(t=>{da[t.split(':')[0]]=1});if(p.hoch.length||p.wandern)wandert=true});if(da.zahl)da.stufe=1;
-      this.reihen=Object.keys(REIHEN).filter(r=>da[r]);
-      var R=this.osmd.EngravingRules,unten=this.reihen.reduce((s,r)=>s+REIHEN[r][0],0)/10,oben=wandert?3:0;
+      this.reihen=Object.keys(REIHEN).filter(r=>da[r]);this.worte=da.schritt?this.merkworte():[];
+      var R=this.osmd.EngravingRules,unten=this.reihen.reduce((s,r)=>s+this.reihenhoehe(r),0)/10,oben=wandert?3:0;
       R.RenderChordSymbols=false;R.RenderMeasureNumbers=false;
       R.PageBottomMargin=1+unten;R.PageTopMargin=1+oben;R.MinSkyBottomDistBetweenSystems+=unten+oben;R.MinimumDistanceBetweenSystems+=unten+oben;
       // Drei Tonnamen nebeneinander brauchen mehr Platz als ein Akkord
@@ -119,6 +123,12 @@
         this.namen[i]=wahl(N,i,a?a.grund+a.zusatz+(a.bass||''):'');this.stufen[i]=wahl(Z,i,a&&this.tonart?stufe(a,this.tonart.grund):'')});
       var l=spalten(this.hochgeladen?'':this.getAttribute('leiter'));
       this.leiter=l.length?l.filter(i=>this.spalten[i-1]):this.spalten.map((s,i)=>i+1)}
+    // Ein Wort pro Schritt der Tonleiter: worte[j] gehört zum Schritt vor Spalte leiter[j]
+    merkworte(){
+      if(!this.hasAttribute('merksatz'))return [];
+      var w=this.hochgeladen?'':this.getAttribute('merksatz').trim(),M=this.leiter.map(i=>this.spalten[i-1][0].m0);
+      return [''].concat(w?w.split(/\s+/):NOTEN.merksatz(M.slice(1).map((m,i)=>m-M[i])))}
+    reihenhoehe(r){return REIHEN[r][0]+(r==='schritt'&&this.worte.length>1?17:0)}
     // „ton:2-8 name:1“ wird zu ['t0:2',…,'name:1'], nur was es im Stück gibt
     teile(t){
       var l=[];(t||'').split(/\s+/).filter(Boolean).forEach(s=>{
@@ -165,7 +175,17 @@
       svg.querySelectorAll('.vf-beam,.vf-stavetie,.vf-curve,.vf-tuplet').forEach(e=>{var b=e.getBBox(),z=reihe(e);this.lied.push({el:e,ganz:true,toene:alle.filter(x=>reihe(x.el)===z&&x.x0>b.x-10&&x.x0<b.x+b.width+10)})});
       svg.querySelectorAll('.osmd-lyrics').forEach(e=>{var b=e.getBBox(),z=reihe(e),m=b.x+b.width/2,x=alle.filter(n=>reihe(n.el)===z).sort((a,c)=>Math.abs(a.x0-m)-Math.abs(c.x0-m))[0];if(x)this.lied.push({el:e,toene:this.spalten[x.sp-1]})});
       this.beschrifte(svg,reihe);
-      var F={};this.spalten.forEach(s=>s.forEach(x=>{if(x.m&&F[x.m%12]===undefined)F[x.m%12]=Object.keys(F).length}));this.farbnummer=F}
+      var F={};this.spalten.forEach(s=>s.forEach(x=>{if(x.m&&F[x.m%12]===undefined)F[x.m%12]=Object.keys(F).length}));
+      // Farbton je Tonhöhe: eigene Nummern wie bei <noten-anhoeren>, sonst möglichst verschiedene Farben
+      var E=this.hochgeladen?[]:zahlen(this.getAttribute('farben')),gross=Math.max.apply(null,E.concat(1)),T=this.farbton={};
+      for(var p in F)T[p]=(200+F[p]*137.5)%360;
+      this.spalten.forEach((s,i)=>{if(E[i]>=0)s.forEach(x=>{if(x.m)T[x.m%12]=(280+132/gross*E[i])%360})});
+      // Druckzeilen, damit eine Zeile ohne sichtbare Töne auch ohne Linien bleibt. Klammern vor mehreren Notenzeilen gehören zur Zeile auf ihrer Höhe.
+      var Z=this.zeilen=[];svg.querySelectorAll('.osmd-staffline').forEach(e=>{
+        var n=+/(\d+)-\d+$/.exec(e.id)[1],z=Z[n]=Z[n]||{teile:[],spalten:[],o:1e9,u:-1e9},b=e.getBBox();z.teile.push(e);z.o=Math.min(z.o,b.y);z.u=Math.max(z.u,b.y+b.height)});
+      this.spalten.forEach(s=>{var e=reihe(s[0].el),z=Z.find(z=>z&&z.teile.indexOf(e)>=0);if(z)z.spalten.push(s)});
+      liste(svg.children).forEach(e=>{if(e===this.extra||e.matches('.osmd-staffline,defs,style'))return;
+        var b=e.getBBox(),m=b.y+b.height/2,z=b.height&&Z.find(z=>z&&m>=z.o&&m<=z.u);if(z)z.teile.push(e)})}
     // Reihen unter jeder Druckzeile. schild['tonname:3'] = SVG-Element
     beschrifte(svg,reihe){
       var tiefe={},ende={},alt=this.spalten.map(s=>this.zeile(s[0])),X=this.X=this.spalten.map(s=>s[0].x0),schild=this.schild={},ab=[];
@@ -174,7 +194,9 @@
       this.spalten.forEach((s,i)=>{if(i)ab.push(alt[i]===alt[i-1]?X[i]-X[i-1]:ende[alt[i-1]]-X[i-1])});
       // Mitte des Zeichens nach Spalte p. Am Zeilenumbruch steht es am Ende der oberen Zeile, hinter der letzten Note.
       this.mitte=p=>((alt[p+1]===alt[p]?X[p+1]:ende[alt[p]])+X[p])/2;
-      var breit=Math.max(10,Math.min.apply(null,ab.concat(70))/2-5),start=this.leiter[0]||1;
+      var breit=Math.max(10,Math.min.apply(null,ab.concat(70))/2-5),start=this.leiter[0]||1,
+        // Wörter kleiner, wenn sie sonst zusammenstoßen
+        gross=Math.max(8,Math.min(14,Math.min.apply(null,this.worte.map((w,j)=>w?(ab[this.leiter[j]-2]||70)/(w.length*.62):99))));
       this.spalten.forEach((s,i)=>{
         var y=this.Y[i]+4,oben=i?this.Y[i-1]-this.Y[i]:0,n=':'+(i+1);
         var text=(art,t,r)=>{if(t){schild[art+n]=neu('text',{'class':'schild teil '+art,x:X[i],y:y+REIHEN[r][0]*.78,'font-size':REIHEN[r][1],'font-weight':r==='name'?400:700},this.extra);schild[art+n].textContent=t}};
@@ -184,10 +206,11 @@
             var v=this.spalten[i-1],h=v&&Math.abs(s[0].m0-v[0].m0);
             if(h){var z=y+oben,m=this.mitte(i-1),g=schild['schritt'+n]=neu('g',{'class':'teil'},this.extra);
               neu('path',{'class':'linie',d:h===1?'M'+(m-breit)+' '+(z+4)+'L'+m+' '+(z+17)+'L'+(m+breit)+' '+(z+4):'M'+(m-breit)+' '+(z+4)+'v12H'+(m+breit)+'v-12','stroke-width':h===1?2.6:1.6},g);
-              if(h>2)neu('text',{'class':'schild',x:m,y:z+12,'font-size':12},g).textContent=h;g.mitte=m}}
+              if(h>2)neu('text',{'class':'schild',x:m,y:z+12,'font-size':12},g).textContent=h;
+              var w=this.worte[this.leiter.indexOf(i+1)];if(w)neu('text',{'class':'schild',x:m,y:z+34,'font-size':gross,'font-weight':700},g).textContent=w;g.mitte=m}}
           else if(r==='stufe'){text('stufe',this.stufen[i],r);text('zahl',String(i+2-start),r)}
           else text(r,r==='name'?this.namen[i]:' ',r);
-          y+=REIHEN[r][0]})})}
+          y+=this.reihenhoehe(r)})})}
 
     // ---------- Zustand ----------
     // Alles, was nach Schritt k zu sehen ist
@@ -210,14 +233,15 @@
       [].concat.apply([],this.spalten).concat(Object.values(this.oben)).forEach(x=>{
         x.m=x.m0+12*x.oktaven;var f=this.farben[x.m0%12],hoch=x.oktaven*3.5*x.klang.ab;
         x.teile.forEach(e=>{ein(e,x.da);e.style.transform='translateX('+x.dx+'px)';e.style.translate='0 '+(x.dy-hoch)+'px';
-          e.classList.toggle('neu',!!x.neu&&!f);e.classList.toggle('farbig',!!f);if(f)e.style.setProperty('--farbton',(200+this.farbnummer[x.m0%12]*137.5)%360)})});
+          e.classList.toggle('neu',!!x.neu&&!f);e.classList.toggle('farbig',!!f);if(f)e.style.setProperty('--farbton',this.farbton[x.m0%12])})});
       this.klaenge.forEach(k=>this.maleKlang(k,ein));
+      this.zeilen.forEach((z,i)=>{var an=!i||!z.spalten.length||z.spalten.some(s=>s.some(x=>x.da));z.teile.forEach(e=>e.classList.toggle('verdeckt',!an))});
       this.lied.forEach(l=>ein(l.el,l.ganz?l.toene.every(x=>x.da&&!x.oktaven&&!x.dx):l.toene.some(x=>x.da)));
       for(var n in this.schild){
         var q=n.split(':'),i=+q[1],e=this.schild[n],s=this.spalten[i-1],x=s[0],j=this.leiter.indexOf(i);
         if(q[0]==='tonname'){
-          var o=j===N&&this.oben[r],l=(o?[o]:s.filter(t=>t.da)).filter(t=>t.name).sort((a,b)=>a.m-b.m).map(t=>t.name);
-          if(l.length)e.textContent=l.join(' ');e.style.transform='translate('+x.dx+'px,'+x.dtext+'px)'}
+          var o=j===N&&this.oben[r],l=(o?[o]:s.filter(t=>t.da)).filter(t=>t.name).sort((a,b)=>a.m-b.m),bunt=l.length===1&&!!this.farben[l[0].m0%12];
+          if(l.length)e.textContent=l.map(t=>t.name).join(' ');e.classList.toggle('farbig',bunt);if(bunt)e.style.setProperty('--farbton',this.farbton[l[0].m0%12]);e.style.transform='translate('+x.dx+'px,'+x.dtext+'px)'}
         if(q[0]==='schritt'&&r&&j>0){var p=this.leiter[(j-1-r+N)%N];e.style.transform='translate('+(this.mitte(p-1)-e.mitte)+'px,'+(this.Y[p-1]-this.Y[i-2])+'px)'}
         else if(q[0]==='schritt')e.style.transform='';
         var weg=q[0]==='zahl'&&da['stufe:'+i];ein(e,da[n]&&!weg);e.classList.toggle('ersetzt',q[0]==='zahl');e.classList.toggle('neu',!!frisch[n]);
@@ -238,6 +262,8 @@
     // Ist der unterste Ton gewandert, beginnt die Leiter mit dem nächsten. Dessen Oktave schließt sie oben ab.
     oberton(r){
       var letzter=this.spalten[this.leiter[this.leiter.length-1]-1][0],da=letzter.da;letzter.da=da&&!r;
+      // Im Druck erscheint sonst alles, auch was gerade durch einen anderen Ton ersetzt ist
+      letzter.teile.forEach(e=>e.classList.toggle('ersetzt',!!r));
       if(r&&!this.oben[r]){
         var x=this.spalten[this.leiter[r]-1][0],alt=x.klang,q=x.el.cloneNode(true),Q=[].slice.call(q.querySelectorAll('path')),O=[].slice.call(x.el.querySelectorAll('path'));
         q.removeAttribute('id');q.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
@@ -246,7 +272,7 @@
         c.klang={toene:[c],hilfs:[],oben:alt.oben,unten:alt.unten,ab:alt.ab,enden:alt.enden,auf:alt.auf,kopie:true,extra:neu('g',{},this.extra)};this.klaenge.set(q,c.klang);this.extra.appendChild(q);
         // Schon am Ziel erscheinen statt dorthin zu fliegen
         c.teile.forEach(e=>{e.classList.add('teil','verdeckt');e.style.transition='none';e.style.transform='translateX('+(letzter.x0-x.x0)+'px)';e.style.translate='0 '+-3.5*alt.ab+'px'});q.getBoundingClientRect();c.teile.forEach(e=>{e.style.transition=''})}
-      for(var n in this.oben){var o=this.oben[n];o.da=da&&+n===r;o.oktaven=1;o.dx=letzter.x0-o.quelle.x0;o.dy=this.U[letzter.sp-1]-this.U[o.quelle.sp-1];o.t=letzter.t0;o.d=letzter.d;o.neu=false}
+      for(var n in this.oben){var o=this.oben[n];o.da=da&&+n===r;o.teile.forEach(e=>e.classList.toggle('ersetzt',+n!==r));o.oktaven=1;o.dx=letzter.x0-o.quelle.x0;o.dy=this.U[letzter.sp-1]-this.U[o.quelle.sp-1];o.t=letzter.t0;o.d=letzter.d;o.neu=false}
       // Nur der passende Schlusston gehört zum Beispiel
       this.toene=this.toene.filter(x=>!x.quelle).concat(r?[this.oben[r]]:[]).sort((a,b)=>a.t-b.t)}
 
@@ -343,6 +369,7 @@
       return '<ol>\n'+this.plan.map(p=>'  <li'+['dazu','weg','hoch','tief','wandern','farbe','spiel','tempo'].filter(k=>p.roh[k]!==undefined&&(p.roh[k]!==''||k==='spiel'||k==='tempo')).map(k=>' data-'+k+'="'+w(p.roh[k])+'"').join('')+'>'+p.text+'</li>').join('\n')+'\n</ol>'}
   },[
     ['tonart','Tonart für die Stufen, zum Beispiel E-Moll (leer = automatisch)','text'],
+    ['merksatz','Merksatz unter den Schrittzeichen'],
     ['vorlage','Vorgeschlagene Schritte als HTML zum Ändern zeigen']
   ]);
 })();

@@ -11,6 +11,7 @@
     'types/mark.js',
     'types/write.js',
     'types/harmonize.js',
+    'types/degrees.js',
     'types/steps.js',
     'types/explore.js'
   ];
