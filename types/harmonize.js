@@ -58,6 +58,14 @@
   function leiterAus(text){
     var q=/^\s*([A-H][♭♯b#]?)[\s-]+(harmonisch[\s-]+)?(dur|moll)\s*$/i.exec(text||'');if(!q||q[2]&&/dur/i.test(q[3]))return null;
     return NOTEN.analyse.skala(q[1][0].toUpperCase()+q[1].slice(1),q[2]?'harmonisch-moll':q[3].toLowerCase())}
+  // Eigene Markierungen des Projekts, die auf Akkord x zutreffen: [Markierung, CSS]
+  function markenFuer(x,vor,nach){
+    return NOTEN.marken.reduce(function(l,m){
+      if(m.wenn&&m.wenn(x))l.push([m,m.css]);
+      if(m.wechsel){var her=vor&&m.wechsel(vor,x),hin=nach&&m.wechsel(x,nach);
+        if(her||hin)l.push([m,[m.css,hin&&m.cssVon,her&&m.cssNach].filter(Boolean).join(';')])}
+      return l},[])}
+  NOTEN.stufen={akkord:akkord,leiter:leiterAus,marken:markenFuer}; // auch für types/degrees.js
   function geschlecht(leiter){var pc=leiter.map(NOTEN.analyse.hoehe);return pc.indexOf(mod(pc[0]+3))<0&&pc.indexOf(mod(pc[0]+4))>=0?'dur':'moll'}
 
   // ---------- MusicXML um eine Notenzeile mit Akkorden erweitern ----------
@@ -220,13 +228,7 @@
     // Akkord davor oder danach; ein leerer zweiter Platz zählt nicht als Lücke
     nachbar(j,d){var A=this.akkorde,k=j+d;return A[k]||(k&1?A[k+d]:null)||null}
     platzname(j){return this.taktname(j>>1)+(j&1?', ab Zählzeit '+this.teilung[j>>1].schlag:'')}
-    // Eigene Markierungen des Projekts, die auf diesen Akkord zutreffen: [Markierung, CSS]
-    marken(x,vor,nach){
-      return NOTEN.marken.reduce((l,m)=>{
-        if(m.wenn&&m.wenn(x))l.push([m,m.css]);
-        if(m.wechsel){var her=vor&&m.wechsel(vor,x),hin=nach&&m.wechsel(x,nach);
-          if(her||hin)l.push([m,[m.css,hin&&m.cssVon,her&&m.cssNach].filter(Boolean).join(';')])}
-        return l},[])}
+    marken(x,vor,nach){return markenFuer(x,vor,nach)}
     kasten(k,x,vor,nach){
       k.className='k '+(x.eigen?'eigen':'fremd');k.textContent='';neu('strong',{textContent:x.stufe},k);neu('span',{textContent:x.name},k);
       k.style.cssText=this.marken(x,vor,nach).map(m=>m[1]||'').join(';')}

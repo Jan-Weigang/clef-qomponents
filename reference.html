@@ -378,6 +378,36 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 </section>
 
+<section id="noten-stufen" data-titel="Stufen eintragen" data-gruppe="Aufgaben">
+<h1>Stufen eintragen <code>&lt;noten-stufen&gt;</code></h1>
+<p>Akkordkästen ganz ohne Noten. Lernende tippen auf einen Kasten und wählen die Stufe. Zur Wahl stehen immer auch falsche Stufen.</p>
+<article data-option="akkorde">
+<h3><code>akkorde</code> und <code>tonart</code></h3>
+<p>Mehr braucht es nicht. So wird nichts geprüft, und die Lösung steht nirgends im Code. Das passt zu Abgaben, die du bewertest.</p>
+<script type="text/plain"><noten-stufen tonart="E-Moll" akkorde="Em Am H C"></noten-stufen></script>
+</article>
+<article data-option="checken">
+<h3><code>checken</code></h3>
+<p>Fügt den Knopf „Checken“ hinzu. Falsche Stufen werden rot, richtige zeigen, ob der Akkord leitereigen oder leiterfremd ist (gefüllt). Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>NOTEN.marken</code> erscheinen erst dann.</p>
+<script type="text/plain"><noten-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken></noten-stufen></script>
+</article>
+<article data-option="stufen">
+<h3><code>stufen</code></h3>
+<p>Schränkt die Auswahl ein, zum Beispiel für den Anfang.</p>
+<script type="text/plain"><noten-stufen tonart="C-Dur" akkorde="C F G Am" stufen="I ii iii IV V vi" checken></noten-stufen></script>
+</article>
+<article data-option="leiter">
+<h3><code>leiter</code></h3>
+<p>Eigene Tonleiter statt <code>tonart</code>, Grundton zuerst. Sie legt fest, welche Akkorde leitereigen sind.</p>
+<script type="text/plain"><noten-stufen leiter="D E F G A H C" akkorde="Dm G Am C" checken></noten-stufen></script>
+</article>
+<article data-option="merken">
+<h3><code>merken</code></h3>
+<p>Das Gerät merkt sich die Eingaben, auch nach dem Neuladen. Braucht eine <code>id</code>. Änderst du die Akkorde, beginnt die Aufgabe neu.</p>
+<script type="text/plain"><noten-stufen id="refrain" tonart="A-Moll" akkorde="Am F C G" merken></noten-stufen></script>
+</article>
+</section>
+
 <section id="noten-schritte" data-titel="Schrittweise erklären" data-gruppe="Aufgaben">
 <h1>Schrittweise erklären <code>&lt;noten-schritte&gt;</code></h1>
 <p>Ein Beispiel baut sich mit „Weiter“ Schritt für Schritt auf. Jedes <code>&lt;li&gt;</code> ist ein Schritt mit seinem Text.</p>

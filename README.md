@@ -242,6 +242,23 @@ Eigene Markierungen legt das Projekt direkt nach `engine.js` fest, die Engine br
 
 `wenn` prüft einen Akkord, `wechsel` zwei benachbarte. Bei `wechsel` gelten `cssVon` und `cssNach` nur für den ersten oder zweiten Kasten. Den Namen lesen Bildschirmleser vor. Alle Eigenschaften eines Akkords stehen im Kopf von `types/harmonize.js`.
 
+## `<noten-stufen>`: Stufen eintragen
+
+Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover die Stufe wählen.
+
+    <noten-stufen tonart="E-Moll" akkorde="Em Am H C" checken></noten-stufen>
+
+| Attribut | Bedeutung |
+|---|---|
+| `akkorde` | Akkordnamen: Dur ohne Zusatz, `m`, `°`, `+`. Bei `maj7`, `7` und `m7` zählt nur der Dreiklang |
+| `tonart`, `leiter` | wie bei `<noten-harmonie>`, eins von beiden ist nötig |
+| `checken` | Knopf „Checken“. Erst danach erscheinen Farben und eigene Markierungen. Ohne `checken` wird nichts geprüft oder verraten |
+| `loesung` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
+| `stufen` | nur diese Stufen anbieten, sonst alle üblichen |
+| `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
+
+Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `noten-stufen` mit `detail.stufen`. In der Werkstatt fehlt es, weil es kein Stück braucht.
+
 ## Neuer Aufgabentyp
 
 Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
