@@ -99,6 +99,8 @@
       R.PageBottomMargin=1+unten;R.PageTopMargin=1+oben;R.MinSkyBottomDistBetweenSystems+=unten+oben;R.MinimumDistanceBetweenSystems+=unten+oben;
       // Drei Tonnamen nebeneinander brauchen mehr Platz als ein Akkord
       if(da.tonname&&this.spalten.some(s=>s.length>2))R.VoiceSpacingAddendVexflow+=1.5;
+      // Wörter brauchen Platz: Die Zeile nutzt dann die ganze Breite
+      if(this.worte.length)R.StretchLastSystemLine=true;
       this.osmd.render();this.lies()}
     // Gleichzeitig einsetzende Töne zu Spalten ordnen, jeweils von unten nach oben
     ordne(){
@@ -194,9 +196,7 @@
       this.spalten.forEach((s,i)=>{if(i)ab.push(alt[i]===alt[i-1]?X[i]-X[i-1]:ende[alt[i-1]]-X[i-1])});
       // Mitte des Zeichens nach Spalte p. Am Zeilenumbruch steht es am Ende der oberen Zeile, hinter der letzten Note.
       this.mitte=p=>((alt[p+1]===alt[p]?X[p+1]:ende[alt[p]])+X[p])/2;
-      var breit=Math.max(10,Math.min.apply(null,ab.concat(70))/2-5),start=this.leiter[0]||1,
-        // Wörter kleiner, wenn sie sonst zusammenstoßen
-        gross=Math.max(8,Math.min(14,Math.min.apply(null,this.worte.map((w,j)=>w?(ab[this.leiter[j]-2]||70)/(w.length*.62):99))));
+      var breit=Math.max(10,Math.min.apply(null,ab.concat(70))/2-5),start=this.leiter[0]||1,woerter=[];
       this.spalten.forEach((s,i)=>{
         var y=this.Y[i]+4,oben=i?this.Y[i-1]-this.Y[i]:0,n=':'+(i+1);
         var text=(art,t,r)=>{if(t){schild[art+n]=neu('text',{'class':'schild teil '+art,x:X[i],y:y+REIHEN[r][0]*.78,'font-size':REIHEN[r][1],'font-weight':r==='name'?400:700},this.extra);schild[art+n].textContent=t}};
@@ -207,10 +207,14 @@
             if(h){var z=y+oben,m=this.mitte(i-1),g=schild['schritt'+n]=neu('g',{'class':'teil'},this.extra);
               neu('path',{'class':'linie',d:h===1?'M'+(m-breit)+' '+(z+4)+'L'+m+' '+(z+17)+'L'+(m+breit)+' '+(z+4):'M'+(m-breit)+' '+(z+4)+'v12H'+(m+breit)+'v-12','stroke-width':h===1?2.6:1.6},g);
               if(h>2)neu('text',{'class':'schild',x:m,y:z+12,'font-size':12},g).textContent=h;
-              var w=this.worte[this.leiter.indexOf(i+1)];if(w)neu('text',{'class':'schild',x:m,y:z+34,'font-size':gross,'font-weight':700},g).textContent=w;g.mitte=m}}
+              var w=this.worte[this.leiter.indexOf(i+1)];if(w){neu('text',{'class':'schild',x:m,y:z+34,'font-size':14,'font-weight':700},g).textContent=w;woerter.push(g)}g.mitte=m}}
           else if(r==='stufe'){text('stufe',this.stufen[i],r);text('zahl',String(i+2-start),r)}
           else text(r,r==='name'?this.namen[i]:' ',r);
-          y+=this.reihenhoehe(r)})})}
+          y+=this.reihenhoehe(r)})});
+      // Wörter kleiner, wenn sie sonst zusammenstoßen
+      var klein=1,W=woerter.map(g=>{var t=g.lastChild,b=t.getBBox();return {t:t,l:b.x,r:b.x+b.width,m:b.x+b.width/2,y:b.y}});
+      W.forEach((w,j)=>{var v=W[j-1];if(v&&v.y===w.y&&w.m>v.m)klein=Math.min(klein,(w.m-v.m-5)/((w.r-w.l+v.r-v.l)/2))});
+      W.forEach(w=>w.t.setAttribute('font-size',Math.max(8,14*klein)))}
 
     // ---------- Zustand ----------
     // Alles, was nach Schritt k zu sehen ist

@@ -408,6 +408,56 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 </section>
 
+<section id="noten-tafel" data-titel="Tafel" data-gruppe="Aufgaben">
+<h1>Tafel <code>&lt;noten-tafel&gt;</code></h1>
+<p>Tonleitern und Akkorde mit Beschriftung, zum Zeigen und Nachschlagen. Statt MusicXML genügt eine kurze Schreibweise. Tippen spielt einen Ton oder den ganzen Akkord. Die Klaviatur zeigt Akkorde erst nach dem Antippen, weil ihre Töne gesucht sein können.</p>
+<article data-option="toene">
+<h3><code>toene</code></h3>
+<p>Ganze Noten mit Oktave. <code>+</code> verbindet die Töne eines Akkords, <code>|</code> ist ein Taktstrich, <code>||</code> ein Doppelstrich.</p>
+<script type="text/plain" data-name="Tonleiter"><noten-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5"></noten-tafel></script>
+<script type="text/plain" data-name="Akkorde"><noten-tafel toene="C4+E4+G4 F4+A4+C5 G4+H4+D5"></noten-tafel></script>
+<script type="text/plain" data-name="Taktstriche"><noten-tafel toene="C4 D4 E4 | F4 G4 A4 || H4 C5"></noten-tafel></script>
+</article>
+<article data-option="namen">
+<h3><code>namen</code>, <code>stufen</code> und <code>text</code></h3>
+<p>Ein Eintrag pro Spalte, <code>*</code> lässt eine Spalte leer, <code>_</code> wird zum Leerzeichen. Die Akkordnamen stehen über den Noten, Stufen und Text darunter.</p>
+<script type="text/plain"><noten-tafel toene="A4+C5+E5 F4+A4+C5 G4+H4+D5" namen="Am F G" stufen="i ♭VI ♭VII" text="ruhig * drängt_weiter"></noten-tafel></script>
+</article>
+<article data-option="fremd">
+<h3><code>fremd</code> und <code>punkte</code></h3>
+<p>Nummern der Spalten, gezählt ab 1. <code>fremd</code> hebt leiterfremde Akkorde mit Farbe und Kasten hervor, <code>punkte</code> setzt einen Punkt darunter, zum Beispiel für „kommt im Stück vor“.</p>
+<script type="text/plain"><noten-tafel toene="A4+C5+E5 F4+A4+C5 E4+G♯4+H4 A4+C5+E5" namen="Am F E Am" stufen="i ♭VI V i" fremd="3" punkte="1 4"></noten-tafel></script>
+</article>
+<article data-option="tonnamen">
+<h3><code>tonnamen</code></h3>
+<p>Namen der Töne unter den Noten. Bei Akkorden ist es der unterste Ton.</p>
+<script type="text/plain"><noten-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen></noten-tafel></script>
+</article>
+<article data-option="schritte">
+<h3><code>schritte</code> und <code>merksatz</code></h3>
+<p><code>schritte</code> zeichnet Halbton, Ganzton und übermäßige Sekunde zwischen die Töne. <code>merksatz</code> setzt dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den passenden Satz.</p>
+<script type="text/plain" data-name="Schritte"><noten-tafel toene="A3 H3 C4 D4 E4 F4 G♯4 A4" tonnamen schritte></noten-tafel></script>
+<script type="text/plain" data-name="Merksatz"><noten-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen merksatz></noten-tafel></script>
+<script type="text/plain" data-name="eigener Satz"><noten-tafel toene="C4 D4 E4 F4 G4 A4 H4 C5" merksatz="eins zwei drei vier fünf sechs sieben"></noten-tafel></script>
+</article>
+<article data-option="farben">
+<h3><code>farben</code></h3>
+<p>Eine feste Farbe pro Ton. Mit Wert bekommt jede Spalte ihre eigene Nummer.</p>
+<script type="text/plain" data-name="automatisch"><noten-tafel toene="C4 E4 G4 C5 G4 E4 C4" tonnamen farben></noten-tafel></script>
+<script type="text/plain" data-name="eigene Nummern"><noten-tafel toene="C4 D4 E4 F4 G4" tonnamen farben="0 0 1 1 2"></noten-tafel></script>
+</article>
+<article data-option="marken" data-nur-code>
+<h3><code>marken</code></h3>
+<p>Eigene Markierungen aus <code>NOTEN.marken</code>: das Kürzel, ein Doppelpunkt und die Spalten. Das Skript steht direkt nach <code>engine.js</code>. Alle Angaben in <code>tafel</code> sind freiwillig: <code>farbe</code>, <code>kasten</code>, <code>rahmen</code>, <code>schein</code> (Leuchten), <code>linie</code> (Strich unter dem Akkordnamen), <code>text</code> und <code>textfarbe</code>.</p>
+<script type="text/plain">NOTEN.marken=[
+  {kurz:'schluss', tafel:{linie:'#a9c2ff'}},
+  {kurz:'ziel', tafel:{farbe:'purple', rahmen:'purple', schein:'rgba(128,0,128,.08)', text:'Ziel'}}
+]
+
+<noten-tafel toene="G4+H4+D5 C4+E4+G4" namen="G C" marken="schluss:1,2 ziel:2"></noten-tafel></script>
+</article>
+</section>
+
 <section id="noten-schritte" data-titel="Schrittweise erklären" data-gruppe="Aufgaben">
 <h1>Schrittweise erklären <code>&lt;noten-schritte&gt;</code></h1>
 <p>Ein Beispiel baut sich mit „Weiter“ Schritt für Schritt auf. Jedes <code>&lt;li&gt;</code> ist ein Schritt mit seinem Text.</p>

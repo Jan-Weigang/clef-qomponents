@@ -12,6 +12,7 @@
     'types/write.js',
     'types/harmonize.js',
     'types/degrees.js',
+    'types/chart.js',
     'types/steps.js',
     'types/explore.js'
   ];

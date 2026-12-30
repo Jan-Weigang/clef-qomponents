@@ -259,6 +259,24 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 
 Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `noten-stufen` mit `detail.stufen`. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
+## `<noten-tafel>`: Tonleitern und Akkorde mit Beschriftung
+
+Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
+
+    <noten-tafel toene="A4+C5+E5 F4+A4+C5 E4+G♯4+H4" namen="Am F E" stufen="i ♭VI V" fremd="3"></noten-tafel>
+
+| Attribut | Bedeutung |
+|---|---|
+| `toene` | ganze Noten mit Oktave. `+` verbindet Töne zum Akkord, `\|` ist ein Taktstrich, `\|\|` ein Doppelstrich, `F♮4` zeigt das Auflösungszeichen immer |
+| `namen`, `stufen`, `text` | ein Eintrag pro Spalte, `*` = nichts, `_` = Leerzeichen |
+| `fremd`, `punkte` | Nummern von Spalten ab 1: leiterfremd mit Kasten, Punkt darunter |
+| `tonnamen` | Namen der Töne, bei Akkorden der unterste |
+| `schritte`, `merksatz` | Zeichen für HT, GT und ÜS, dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den Satz |
+| `farben` | feste Farbe pro Ton, mit Wert eine eigene Nummer pro Spalte |
+| `marken` | eigene Markierungen, etwa `marken="ziel:2 schluss:1,2"` |
+
+`abspielen`, `tempo`, `klaviatur` und `ohne-tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `NOTEN.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--noten-eigen`, `--noten-fremd`, `--noten-tafel-kasten`, `--noten-tafel-rahmen`, `--noten-tafel-ht`, `--noten-tafel-ues`. Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
+
 ## Neuer Aufgabentyp
 
 Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
