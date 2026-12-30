@@ -107,7 +107,8 @@ Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen lö
 | ohne `stimmen` | alle leitereigenen Töne antippen; falsche werden rot, fehlende gezählt |
 | `stimmen="3"` | 1 bis 4 Stimmen durch die Akkorde verfolgen |
 | `stimmen="bass"` | nur die Basstöne verfolgen |
-| `abstaende` | Halbtonschritte als Zahl an jeder Linie |
+| `abstaende` | Halbtonschritte als Zahl an jeder Linie, in den Noten und auf der Klaviatur |
+| `abstaende="klaviatur"` | nur auf der Klaviatur, mit `abstaende="noten"` nur in den Noten |
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
 | `grau` | der erste Akkord ist nur zum Hören da |
 
@@ -161,7 +162,7 @@ Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und 
 
 ## `<noten-eintragen>`: Töne eintragen
 
-Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Ziehen verschiebt einen Ton, noch einmal antippen wechselt das Vorzeichen (keins, ♯, ♭).
+Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Über dem Ton stehen dann ♯, ♮ und ♭ zur Wahl.
 
     <noten-eintragen loesung="E F♯ G A H C D E" merksatz></noten-eintragen>
 

@@ -1,8 +1,8 @@
 // Aufgabentyp Eintragen: Töne in eine leere Notenzeile setzen und prüfen.
 //   <noten-eintragen loesung="E F♯ G A H C D E" merksatz></noten-eintragen>              ohne Stück
 //   <noten-eintragen abspielen><script type="application/xml">…</script></noten-eintragen> mit Stück: gesucht ist seine Tonleiter
-// Antippen setzt einen Ton, Ziehen verschiebt ihn, noch einmal antippen wechselt das Vorzeichen: keins, ♯, ♭.
-// Tastatur: Pfeile hoch und runter verschieben, Eingabe wechselt das Vorzeichen, Entf löscht.
+// Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Über dem Ton stehen dann ♯, ♮ und ♭ zur Wahl.
+// Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht.
 // Attribute zusätzlich zu denen von <noten-blatt>:
 //   loesung   Töne in Leserichtung. Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   plaetze   Zahl der Plätze, wenn es keine Lösung gibt (sonst 8)
@@ -15,7 +15,9 @@
     SAETZE=[['Gustav Gans hat ganz goldenes gelocktes Haar',[2,2,1,2,2,2,1]],['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig',[2,1,2,2,1,3,1]]],
     // Art, Kürzel und Zeichen in einem Feld von 100 mal 20
     SCHRITT={1:['ht','HT','M0 0L50 20L100 0'],2:['gt','GT','M0 0V17H100V0'],3:['ues','ÜS','M0 0C0 26 100 26 100 0']},SPRUNG='M0 10H100',
-    STIL='.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}'
+    STIL='.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--noten-papier,#fff);border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}'
+      +'.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}'
+      +'.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}'
       +'.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}'
       +'.eintrag g:focus-visible .flaeche{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}'
       +'.eintrag text{text-anchor:middle;font-size:20px;font-weight:700;fill:currentColor}.eintrag .nummer{font-weight:400;font-size:16px;opacity:.7}'
@@ -83,6 +85,7 @@
       // Nur zum Hochladen gedacht: Die Zeile kommt mit dem Stück
       if(this.hasAttribute('hochladen')&&!this.hasAttribute('loesung'))return;
       this.bereite();this.zeigeLoesung()}
+    disconnectedCallback(){super.disconnectedCallback();this.schliesse()}
     // Neu gezeichnet wird auch beim Drehen des iPads, dabei bleibt die Eingabe stehen
     gezeichnet(){if(this.fuer!==this.osmd){this.fuer=this.osmd;this.bereite()}}
 
@@ -104,12 +107,12 @@
       this.pruefknopf.hidden=!this.erlaubt.length;if(fehler)this.melde(fehler);
       // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
       var vor=[].concat.apply([],this.erlaubt.map(x=>x.toene.map(t=>t.v)));
-      this.reihe=[0,1].concat(vor.indexOf(2)>=0?2:[],-1,vor.indexOf(-2)>=0?-2:[]);
+      this.reihe=[].concat(vor.indexOf(2)>=0?2:[],1,0,-1,vor.indexOf(-2)>=0?-2:[]);
       return NOTEN.glyphen().then(G=>{this.G=G;this.baue(this.erlaubt.length?this.erlaubt[0].toene.length:Math.max(1,parseInt(this.getAttribute('plaetze'))||8))},
         e=>{console.error('Notenzeile:',e);this.melde('Die Notenzeile lässt sich nicht zeichnen.')})}
     baue(zahl){
       this.breite=Math.max(760,LINKS+zahl*70);this.platz=(this.breite-LINKS)/zahl;
-      this.eintrag.textContent='';var svg=this.svg=neu('svg',{role:'group','aria-label':'Notenzeile zum Eintragen'},this.eintrag);
+      this.schliesse();this.eintrag.textContent='';var svg=this.svg=neu('svg',{role:'group','aria-label':'Notenzeile zum Eintragen'},this.eintrag);
       [30,32,34,36,38].forEach(s=>this.linie(0,this.breite,s,svg));this.zeichen('clef',6,UNTEN,svg);
       this.plaetze=Array.from({length:zahl},(_,i)=>{
         var x={i:i,ton:null,falsch:false,mitte:LINKS+this.platz*(i+.5),g:neu('g',{tabindex:0,role:'button'},svg)};
@@ -128,17 +131,32 @@
         for(var i=0,l=x.mitte-b/2-4,z=t.v>0?'♯':'♭';i<Math.abs(t.v);i++){l-=this.G[z].b*A/this.G.abstand;this.zeichen(z,l,hoehe(t.s),g)}}
       neu('text',{x:x.mitte,y:H-8,'class':t?'name':'nummer'},g).textContent=t?name(t):x.i+1}
     // Wer einen Ton ändert, löscht damit dessen rote Farbe
-    geaendert(x){x.falsch=false;this.melde('');this.male(x);if(this.hilfe)this.zeigeHilfe();this.markiereEingabe()}
+    geaendert(x){if(!x.ton)this.schliesse();x.falsch=false;this.melde('');this.male(x);if(this.hilfe)this.zeigeHilfe();this.markiereEingabe()}
 
     // ---------- Eingabe ----------
-    wechsle(t){t.v=this.reihe[(this.reihe.indexOf(t.v)+1)%this.reihe.length]}
+    // Vorzeichen über dem Ton. So schmal wie ein Platz, damit die Nachbarn frei bleiben.
+    oeffne(x){
+      if(!this.wahl||this.wahl.x!==x){
+        this.schliesse();var p=document.createElement('div');p.className='vorzeichen';p.setAttribute('role','group');p.setAttribute('aria-label','Vorzeichen für Ton '+(x.i+1));
+        this.reihe.forEach(v=>{
+          var b=p.appendChild(document.createElement('button'));b.type='button';b.dataset.v=v;b.textContent=v?(v>0?'♯':'♭').repeat(Math.abs(v)):'♮';
+          b.setAttribute('aria-label',{2:'Doppelkreuz',1:'Kreuz',0:'Auflösezeichen, kein Vorzeichen','-1':'B','-2':'Doppel-B'}[v]);
+          b.addEventListener('click',()=>{x.ton.v=v;this.geaendert(x);this.oeffne(x);this.anschlagen(x)})});
+        p.addEventListener('keydown',e=>{if(e.key==='Escape'){this.schliesse();x.g.focus()}});
+        var weg=e=>{if(e.composedPath().indexOf(this.eintrag)<0)this.schliesse()};document.addEventListener('pointerdown',weg,true);
+        this.wahl={x:x,p:p,zu:()=>document.removeEventListener('pointerdown',weg,true)};this.eintrag.appendChild(p)}
+      var p=this.wahl.p;p.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===x.ton.v));
+      // Prozent statt Pixel, damit es auch beim Drehen des iPads über dem Ton bleibt
+      var hoch=+this.svg.getAttribute('viewBox').split(' ')[3];
+      p.style.left='clamp(22px,'+x.mitte/this.breite*100+'%,calc(100% - 22px))';p.style.top='calc(10px + (100% - 10px)*'+(hoehe(x.ton.s)-A*1.6)/hoch+')'}
+    schliesse(){if(this.wahl){this.wahl.zu();this.wahl.p.remove();this.wahl=null}}
     taste(e,x){
       var d=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0,t=x.ton;
       if(d)x.ton={s:t?grenze(t.s+d):30,v:0};
-      else if((e.key==='Enter'||e.key===' ')&&t)this.wechsle(t);
+      else if((e.key==='Enter'||e.key===' ')&&t){e.preventDefault();this.markiereEingabe();this.anschlagen(x);this.oeffne(x);return this.wahl.p.querySelector('[aria-pressed=true]').focus()}
       else if((e.key==='Delete'||e.key==='Backspace')&&t)x.ton=null;
       else return;
-      e.preventDefault();this.geaendert(x);if(x.ton)this.anschlagen(x)}
+      e.preventDefault();this.geaendert(x);if(x.ton){this.anschlagen(x);if(this.wahl)this.oeffne(x)}}
     ziehen(svg){
       // Platz und Stufe unter dem Finger
       var stelle=e=>{var r=svg.getBoundingClientRect(),f=this.breite/r.width;
@@ -146,18 +164,16 @@
       svg.addEventListener('pointerdown',e=>{
         var p=stelle(e),x=p.x;if(!x||e.button||this.zug||e.target.closest('.schritte'))return;
         e.preventDefault();svg.setPointerCapture(e.pointerId);
-        // Wer die Note trifft, will sie ziehen oder ihr Vorzeichen wechseln, sonst springt sie zum Finger
-        var auf=!!x.ton&&Math.abs(x.ton.s-p.s)<=1;
-        if(!auf){x.ton={s:p.s,v:0};this.geaendert(x)}
-        this.zug={x:x,finger:e.pointerId,y:e.clientY,von:p.s,s:x.ton.s,auf:auf,bewegt:false}});
+        // Nur auf einem leeren Platz entsteht ein Ton. Einer, der schon da ist, klingt beim Antippen und bewegt sich erst beim Ziehen.
+        if(!x.ton){x.ton={s:p.s,v:0};this.geaendert(x)}
+        this.zug={x:x,finger:e.pointerId,y:e.clientY,von:p.s,s:x.ton.s,bewegt:false}});
       svg.addEventListener('pointermove',e=>{
         var z=this.zug;if(!z||z.finger!==e.pointerId)return;
         if(Math.abs(e.clientY-z.y)>6)z.bewegt=true;if(!z.bewegt)return;
-        var s=grenze(z.s+stelle(e).s-z.von);if(s!==z.x.ton.s){z.x.ton={s:s,v:0};this.geaendert(z.x)}});
+        var s=grenze(z.s+stelle(e).s-z.von);if(s!==z.x.ton.s){z.x.ton={s:s,v:0};this.geaendert(z.x);this.oeffne(z.x)}});
       svg.addEventListener('pointerup',e=>{
         var z=this.zug;if(!z||z.finger!==e.pointerId)return;this.zug=null;
-        if(z.auf&&!z.bewegt){this.wechsle(z.x.ton);this.geaendert(z.x)}
-        this.anschlagen(z.x)});
+        this.markiereEingabe();this.oeffne(z.x);this.anschlagen(z.x)});
       svg.addEventListener('pointercancel',()=>{this.zug=null})}
 
     // ---------- Klang und Klaviatur ----------

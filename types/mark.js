@@ -1,6 +1,7 @@
 // Markieren: leitereigene Töne antippen oder Stimmen durch die Akkorde verfolgen, dann „Checken“.
 //   <noten-markieren>…</noten-markieren>                   jeden leitereigenen Ton antippen
-//   <noten-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS)
+//   <noten-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
+//                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
 //   <noten-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 // grau: Der erste Akkord ist nur zum Hören da.
 //
@@ -91,6 +92,8 @@
         this.male();return this.markiere()}
       this.male();this.markiere()}
     luecken(s){return this.momente.filter(t=>!this.klingend(this.wege[s],t).length).length}
+    // abstaende gilt für Noten und Klaviatur, mit Wert nur für einen der beiden Orte
+    zahlenIn(ort){var a=this.getAttribute('abstaende');return a!==null&&(a===ort||!/^(noten|klaviatur)$/.test(a))}
     // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder die Wege aller Stimmen in deren Farben
     markiere(){
       if(!this.weit&&this.toene.length){this.weit=true;super.markiere()} // einmal alle Töne, damit die Klaviatur weit genug wird
@@ -99,7 +102,7 @@
         if(s!==undefined&&(z.farben=z.farben||[]).indexOf(farbe(s))<0)z.farben.push(farbe(s))};
       if(!this.anzahl)[...this.eigen].sort((a,b)=>T[a].m-T[b].m).forEach(a=>merke(a));
       this.wege.forEach((v,s)=>v.forEach(a=>merke(a,s)));
-      var M=this.momente||[],wege=this.anzahl?this.wege.map((v,s)=>({farbe:farbe(s),strich:STRICH[s],punkte:v.map(a=>({m:T[a].m,ort:M.length<2?0:M.findIndex(t=>Math.abs(t-T[a].t)<1e-6)/(M.length-1)}))})):null;
+      var M=this.momente||[],wege=this.anzahl?this.wege.map((v,s)=>({farbe:farbe(s),strich:STRICH[s],zahlen:this.zahlenIn('klaviatur'),punkte:v.map(a=>({m:T[a].m,ort:M.length<2?0:M.findIndex(t=>Math.abs(t-T[a].t)<1e-6)/(M.length-1)}))})):null;
       this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l,wege:wege}}))}
 
     // ---------- Zeichnen ----------
@@ -123,7 +126,7 @@
         if(this.zeile(this.toene[this.letzterKopf(a)])!==this.zeile(this.toene[b])){ // Zeilenumbruch: kurz ansetzen und in der nächsten Zeile weiterführen, dort steht die Zahl
           var lang=q.h*1.5*this.anzahl;this.svg(svg,'path',{d:'M'+x1+' '+p.y+'h'+p.h},kl);this.svg(svg,'path',{d:'M'+x2+' '+q.y+'h'+-lang},kl);zahlen.push([x2-lang*(1-an),q.y,q.h,n,kl]);return}
         this.svg(svg,'path',{d:'M'+x1+' '+p.y+'L'+x2+' '+q.y},kl);zahlen.push([x1+(x2-x1)*an,p.y+(q.y-p.y)*an,p.h,n,kl])}));
-      if(this.hasAttribute('abstaende'))zahlen.forEach(z=>{
+      if(this.zahlenIn('noten'))zahlen.forEach(z=>{
         this.svg(svg,'circle',{cx:z[0],cy:z[1],r:z[2]*.72},'zahl '+z[4]);
         this.svg(svg,'text',{x:z[0],y:z[1]+z[2]*.36,'text-anchor':'middle','font-size':z[2]*1.02}).textContent=z[3]})}
     svg(in_,t,o,kl){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);n.setAttribute('class','marke '+(kl||''));return in_.appendChild(n)}
@@ -207,7 +210,7 @@
     saetze(){return [].filter.call(arguments,Boolean)}
   },[
     ['stimmen','Was wird markiert?',[[null,'leitereigene Töne'],['1','eine Stimme'],['2','zwei Stimmen'],['3','drei Stimmen'],['4','vier Stimmen'],['bass','Basstöne']]],
-    ['abstaende','Halbtonschritte an den Linien zeigen'],
+    ['abstaende','Halbtonschritte an den Linien',[[null,'nicht zeigen'],['','in den Noten und auf der Klaviatur'],['noten','nur in den Noten'],['klaviatur','nur auf der Klaviatur']]],
     ['intervalle','Knöpfe zum Wiederholen der Tonschritte'],
     ['grau','Erster Akkord nur zum Hören']
   ]);

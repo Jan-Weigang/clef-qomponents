@@ -141,13 +141,8 @@
       ['art','name'].forEach(n=>$('.'+n).setAttribute('aria-hidden',!$('.'+n).classList.contains('da')));
       $('small').textContent=l&&!art?(l.h>12||l.st>7?'Das ist mehr als eine Oktave. Wähle einen näheren Zielton.':'So geschrieben steht das Intervall nicht in der Tabelle. Schreibe einen der Töne anders.'):z.fertig&&l.h===6?'auch Tritonus genannt':'';
       this.zahlen()}
-    // Kleine Zahlen auf den Tasten, vom unteren Ton an
-    zahlen(){
-      var T=this.k.tasten||{};
-      for(var m in T){var alt=T[m].querySelector('i');if(alt)alt.remove()}
-      for(var i=0;i<=this.z.hts;i++){
-        var t=T[this.lage.u.m+i],b=document.createElement('i');if(!t)continue;b.textContent=i;
-        b.style.cssText='position:absolute;left:50%;top:'+(t.className.indexOf('w')===0?60:12)+'%;transform:translateX(-50%);min-width:1.3em;padding:1px 0;border-radius:8px;background:#5b2a8c;color:#fff;font:700 11px/14px var(--noten-schrift,system-ui,sans-serif);text-align:center;pointer-events:none';t.appendChild(b)}}
+    // Gezählte HTS auf der Klaviatur, vom unteren Ton an
+    zahlen(){var z=this.z,l=this.lage;if(this.k.zaehle)this.k.zaehle(l&&z.hts>=0?{von:l.u.m,zahl:z.hts,gesamt:z.treffer}:null)}
     // Endet nie, wenn inzwischen angehalten wurde
     warte(ms){return new Promise(ja=>{this.wecker=setTimeout(ja,ms)})}
     tasten(l){this.dispatchEvent(new CustomEvent('noten-klingt',{bubbles:true,composed:true,detail:{toene:l}}))}
