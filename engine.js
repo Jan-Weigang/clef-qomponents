@@ -7,7 +7,8 @@
     'analysis.js',
     'score.js',
     'keyboard.js',
-    'types/listen.js'
+    'types/listen.js',
+    'types/mark.js'
   ];
   var basis=document.currentScript.src.replace(/[^/]*$/,'');
   window.NOTEN={basis:basis,typen:{}};

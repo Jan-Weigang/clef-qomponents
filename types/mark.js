@@ -1,0 +1,208 @@
+// Markieren: leitereigene Töne antippen oder Stimmen durch die Akkorde verfolgen, dann „Checken“.
+//   <noten-markieren>…</noten-markieren>                   jeden leitereigenen Ton antippen
+//   <noten-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS)
+//   <noten-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
+// grau: Der erste Akkord ist nur zum Hören da.
+//
+// Geprüft wird gegen den Text der Lösung (Attribut loesung, sonst Vorschlag). Verstanden wird:
+//   Tonleiter  loesung="E-Moll"  oder mit Tönen  loesung="E-Dorisch: E F♯ G A H C♯ D"
+//   Basstöne   loesung="E C F♯ E"
+//   Stimmen    loesung="E D♯ E / G F♯ G / H H H"   Reihenfolge der Stimmen egal; Text vor „:“ und in Klammern ist frei
+// Verglichen wird der Klang: Cis und Des zählen gleich.
+(function(){
+  var NS='http://www.w3.org/2000/svg',FARBEN=['#b8400a','#2f7a0c','#7a2fc4','#0f5e9c'],STRICH=['','6 4','.1 4','10 3 2 3'],
+    NOTE='[A-H][♯♭#b]*',TRENNER='[\\s,;–-]+',
+    STIL='.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--noten-eigen,#2456c9)!important;stroke:var(--noten-eigen,#2456c9)!important}.marke.ring{stroke:var(--noten-eigen,#2456c9)}'
+      +'.falsch,.falsch path{fill:var(--noten-falsch,#c81e1e)!important;stroke:var(--noten-falsch,#c81e1e)!important}.marke.ring.rot{stroke:var(--noten-falsch,#c81e1e);stroke-width:2.2}'
+      +'.klingt.klingt,.klingt.klingt path{stroke:var(--noten-akzent,#0a7d72)!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:3px}'
+      +FARBEN.map(function(f,s){var v='var(--noten-stimme-'+(s+1)+','+f+')';
+        return '.s'+(s+1)+':not(.marke),.s'+(s+1)+' path{fill:'+v+'!important;stroke:'+v+'!important}.marke.s'+(s+1)+'{stroke:'+v+';stroke-width:2;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}.wahl .s'+(s+1)+' path{stroke-width:4;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}'}).join('')
+      +'.marke.zahl{fill:var(--noten-papier,#fff);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--noten-tinte,#1b1b1b);stroke:none;font-weight:700;font-family:var(--noten-schrift,system-ui,sans-serif)}'
+      +'.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty{display:none}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
+      +'.wahl button[aria-pressed=true]{border-color:var(--noten-akzent,#0a7d72);box-shadow:none;font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--noten-akzent,#0a7d72);color:var(--noten-papier,#fff)}';
+
+  function ton(n){return n==='B'?'B♭':n} // ein einzelnes B meint im Deutschen B♭
+  // Tonleiter aus dem Lösungstext: mindestens vier Töne hintereinander, sonst der Name der Tonart
+  function leiter(text){
+    var m=text.match(new RegExp('(?:^|[\\s:(])('+NOTE+'(?:'+TRENNER+NOTE+'){3,})(?![\\wäöüß♯♭])'));
+    if(m)return m[1].split(new RegExp(TRENNER)).map(ton);
+    m=text.match(/(?:^|\s)([A-Ha-h][♯♭#b]?)[- ](?:(harmonisch|natürlich)[- ])?(dur|moll)(?![a-zäöü])/i);
+    return m?NOTEN.analyse.skala(ton(m[1][0].toUpperCase()+m[1].slice(1).replace('#','♯').replace(/b/i,'♭')),(/harm/i.test(m[2]||'')?'harmonisch-':'')+m[3].toLowerCase()):null}
+  // Wege der Stimmen: durch / getrennt, je eine Folge von Tönen
+  function wege(text){
+    var l=text.split('/').map(function(s){return s.replace(/\([^)]*\)/g,' ').replace(/^.*:/,'').split(new RegExp('[\\s.,;–-]+')).filter(Boolean)}),gut=new RegExp('^'+NOTE+'$');
+    return l.every(function(w){return w.length&&w.every(function(n){return gut.test(n)})})?l.map(function(w){return w.map(ton)}):null}
+  function gleich(a,b){return NOTEN.analyse.hoehe(a)===NOTEN.analyse.hoehe(b)}
+  function menge(n,einer,viele){return n===1?einer:n+' '+viele}
+
+  NOTEN.typ('noten-markieren','Töne oder Stimmen markieren',class extends NOTEN.Aufgabe{
+    aufbau(){
+      var st=this.getAttribute('stimmen');
+      this.bass=st==='bass';this.anzahl=st===null?0:this.bass?1:Math.max(1,Math.min(4,+st||3));
+      var w=this.shadowRoot,s=document.createElement('style');s.textContent=STIL;w.appendChild(s);
+      this.wahl=document.createElement('div');this.wahl.className='wahl';this.paare=document.createElement('div');this.paare.className='paare';
+      this.leiste.before(this.wahl,this.paare);
+      for(let i=0;i<this.anzahl;i++){
+        var b=this.wahl.appendChild(document.createElement('button'));b.type='button';b.className='s'+(i+1);
+        b.innerHTML='<svg viewBox="0 0 34 6" aria-hidden="true"><path d="M2 3H32"/></svg><span></span>';b.lastChild.textContent=this.titel(i);
+        b.addEventListener('click',()=>{this.aktiv=i;this.male();this.markiere()})}
+      this.knopf('Checken',()=>this.checke());
+      this.knopf('Markierungen löschen',()=>{this.stoppe();this.leere();this.male();this.markiere()});
+      this.leere()}
+    titel(s){return this.bass?'Basstöne':'Stimme '+(s+1)}
+    // Gemerkt werden Nummern aus this.toene, sie bleiben beim Neuzeichnen gleich. wege[Stimme] ist nach Einsatz geordnet.
+    leere(){this.eigen=new Set();this.falsch=new Set();this.wege=[];for(var s=0;s<this.anzahl;s++)this.wege.push([]);this.aktiv=0;this.melde('')}
+
+    gezeichnet(){
+      if(this.osmd!==this.stueck){this.stueck=this.osmd;this.weit=false;this.leere()}
+      this.ordne();
+      this.toene.forEach((x,i)=>{
+        var a=this.einsatz[i];if(a===undefined)return;
+        if(this.gesperrt(a)){x.kopf.classList.add('grau');return}
+        if(a!==i)return; // Fortsetzung eines Haltebogens: antippbar, aber kein eigener Halt für die Tabtaste
+        x.kopf.setAttribute('tabindex','0');x.kopf.setAttribute('role','button');x.kopf.setAttribute('aria-label','Takt '+(x.takt+1)+', '+x.name+' '+x.oktave);
+        x.kopf.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.getippt(x)}})});
+      this.male()}
+    // Haltebögen und doppelt notierte Einklänge zählen als ein Ton: einsatz[i] ist die Nummer, unter der er geführt wird, ende[i] sein Schluss
+    ordne(){
+      var T=this.toene,offen={};this.einsatz={};this.ende={};
+      T.forEach((x,i)=>{
+        if(x.m===undefined||x.pause||x.vorschlagsnote)return;
+        var k=x.system+'/'+x.m,v=offen[k],da=v!==undefined&&(Math.abs(T[v].t-x.t)<1e-6||x.haelt&&Math.abs(this.ende[v]-x.t)<1e-6);
+        if(!da)v=offen[k]=i;
+        this.einsatz[i]=v;this.ende[v]=Math.max(this.ende[v]||0,x.t+x.d)});
+      this.alle=Object.keys(this.ende).map(Number).sort((a,b)=>a-b);
+      this.anfang=this.alle.length?T[this.alle[0]].t:0;this.frei=this.alle.filter(a=>!this.gesperrt(a));
+      this.momente=this.frei.map(a=>T[a].t).filter((t,i,l)=>!i||t-l[i-1]>1e-6)}
+    gesperrt(a){return this.hasAttribute('grau')&&this.toene[a].t-this.anfang<1e-6}
+    klingend(l,t){return l.filter(a=>this.toene[a].t<=t+1e-6&&t<this.ende[a]-1e-6)}
+
+    // ---------- Antippen ----------
+    getippt(x){
+      super.getippt(x);
+      var a=this.einsatz[this.toene.indexOf(x)];if(a===undefined||this.gesperrt(a))return;
+      this.falsch.clear();this.melde('');
+      if(!this.anzahl){if(!this.eigen.delete(a))this.eigen.add(a)}
+      else{
+        // Ein Ton gehört höchstens zu einer Stimme, eine Stimme hat in jedem Moment einen Ton. Noch einmal antippen löscht.
+        var T=this.toene,s=this.aktiv,weg=this.wege[s].indexOf(a)>=0;
+        this.wege=this.wege.map((v,i)=>v.filter(b=>b!==a&&(i!==s||Math.abs(T[b].t-T[a].t)>1e-6)));
+        if(!weg){this.wege[s].push(a);this.wege[s].sort((p,q)=>T[p].t-T[q].t)}
+        this.male();this.markiere(s);
+        // Fertige Stimme: weiter mit der nächsten unfertigen
+        if(!weg&&!this.luecken(s))for(var n=1;n<this.anzahl;n++){var z=(s+n)%this.anzahl;if(this.luecken(z)){this.aktiv=z;this.male();break}}
+        return}
+      this.male();this.markiere()}
+    luecken(s){return this.momente.filter(t=>!this.klingend(this.wege[s],t).length).length}
+    // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder den Weg der Stimme
+    markiere(s){
+      if(!this.weit&&this.toene.length){this.weit=true;super.markiere()} // einmal alle Töne, damit die Klaviatur weit genug wird
+      var l=[],da={};(this.anzahl?this.wege[s===undefined?this.aktiv:s]:[...this.eigen].sort((a,b)=>this.toene[a].m-this.toene[b].m)).forEach(a=>{var x=this.toene[a];if(!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l}}))}
+
+    // ---------- Zeichnen ----------
+    male(){
+      var svg=this.feld.querySelector('svg');
+      this.wahl.querySelectorAll('button').forEach((b,s)=>b.setAttribute('aria-pressed',s===this.aktiv));
+      this.zeigePaare();if(!svg||!this.einsatz)return;
+      svg.querySelectorAll('.marke').forEach(e=>e.remove());
+      this.toene.forEach((x,i)=>{
+        var a=this.einsatz[i];if(a===undefined)return;
+        var s=this.wege.findIndex(v=>v.indexOf(a)>=0),f=this.falsch.has(a),k=x.kopf.classList;
+        k.remove('eigen','falsch','s1','s2','s3','s4');if(f)k.add('falsch');else if(s>=0)k.add('s'+(s+1));else if(this.eigen.has(a))k.add('eigen');
+        if(x.kopf.hasAttribute('role'))x.kopf.setAttribute('aria-pressed',s>=0||this.eigen.has(a));
+        if(f||this.eigen.has(a)){var p=this.ort(svg,i);this.svg(svg,f?'rect':'ellipse',f?{x:p.x-p.b*.85,y:p.y-p.b*.7,width:p.b*1.7,height:p.b*1.4}:{cx:p.x,cy:p.y,rx:p.b*.85,ry:p.b*.7},'ring'+(f?' rot':''))}});
+      // Erst alle Linien, dann die Zahlen; je Stimme in einem eigenen Abschnitt der Strecke, damit sie sich nicht berühren
+      var zahlen=[];
+      this.wege.forEach((v,s)=>v.slice(1).forEach((b,i)=>{
+        var a=v[i];if(!this.verbunden(a,b))return;
+        var p=this.ort(svg,this.letzterKopf(a)),q=this.ort(svg,b),kl='s'+(s+1),n=Math.abs(this.toene[a].m-this.toene[b].m),x1=p.x+p.b*.7,x2=q.x-q.b*.7,an=(s+.5)/this.anzahl;
+        if(this.zeile(this.toene[this.letzterKopf(a)])!==this.zeile(this.toene[b])){ // Zeilenumbruch: kurz ansetzen und in der nächsten Zeile weiterführen, dort steht die Zahl
+          var lang=q.h*1.5*this.anzahl;this.svg(svg,'path',{d:'M'+x1+' '+p.y+'h'+p.h},kl);this.svg(svg,'path',{d:'M'+x2+' '+q.y+'h'+-lang},kl);zahlen.push([x2-lang*(1-an),q.y,q.h,n,kl]);return}
+        this.svg(svg,'path',{d:'M'+x1+' '+p.y+'L'+x2+' '+q.y},kl);zahlen.push([x1+(x2-x1)*an,p.y+(q.y-p.y)*an,p.h,n,kl])}));
+      if(this.hasAttribute('abstaende'))zahlen.forEach(z=>{
+        this.svg(svg,'circle',{cx:z[0],cy:z[1],r:z[2]*.72},'zahl '+z[4]);
+        this.svg(svg,'text',{x:z[0],y:z[1]+z[2]*.36,'text-anchor':'middle','font-size':z[2]*1.02}).textContent=z[3]})}
+    svg(in_,t,o,kl){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);n.setAttribute('class','marke '+(kl||''));return in_.appendChild(n)}
+    // Mitte, Breite und Höhe eines Notenkopfs in den Koordinaten der Noten
+    ort(svg,i){
+      // getBBox statt getBoundingClientRect: Firefox rechnet dort die Randlinie klingender Noten mit
+      var k=this.toene[i].kopf,r=k.getBBox(),m=svg.getScreenCTM().inverse().multiply(k.getScreenCTM()),p=new DOMPoint(r.x+r.width/2,r.y+r.height/2).matrixTransform(m);
+      return {x:p.x,y:p.y,b:r.width*m.a,h:r.height*m.d}}
+    letzterKopf(a){var l=a;this.toene.forEach((x,i)=>{if(this.einsatz[i]===a)l=i});return l}
+    // Zwei Töne einer Stimme gehören zusammen, wenn dazwischen kein Moment ausgelassen ist
+    verbunden(a,b){var T=this.toene;return !this.momente.some(t=>t>T[a].t+1e-6&&t<T[b].t-1e-6&&t>this.ende[a]-1e-6)}
+
+    // ---------- Intervalle anhören ----------
+    zeigePaare(){
+      this.paare.replaceChildren();if(!this.anzahl||!this.hasAttribute('intervalle')||!this.einsatz)return;
+      var v=this.wege[this.aktiv];v.slice(1).forEach((b,i)=>{
+        var a=v[i];if(!this.verbunden(a,b))return;
+        var k=this.paare.appendChild(document.createElement('button')),t=this.toene[a].name+' – '+this.toene[b].name;k.type='button';k.textContent=t;k.setAttribute('aria-pressed','false');k.setAttribute('aria-label',t+' wiederholt anhören');
+        k.addEventListener('click',()=>{var an=k.classList.contains('laeuft');this.stoppe();if(!an)this.wiederhole(this.toene[a],this.toene[b],k)})})}
+    // Zwei Töne und eine kurze Pause, höchstens 60-mal
+    wiederhole(x,y,k){
+      var f=[];for(var i=0;i<60;i++)f.push({m:x.m,t:i*1600,d:600,noten:x},{m:y.m,t:i*1600+600,d:600,noten:y});
+      clearTimeout(this.uhr);k.classList.add('laeuft');k.setAttribute('aria-pressed','true');
+      this.halt=NOTEN.klang.folge(f,{zeig:l=>this.klingt(l.map(z=>z.noten)),ende:()=>{this.halt=null;k.classList.remove('laeuft');k.setAttribute('aria-pressed','false')}})}
+
+    // ---------- Lösung ----------
+    vorschlag(){
+      if(!this.anzahl)return super.vorschlag();
+      var w=this.bass?[this.basstoene()]:this.kurzeWege();if(!w||!w[0].length)return '';
+      return w.map((v,s)=>{
+        var T=v.map(a=>this.toene[a]),h=T.slice(1).map((x,i)=>Math.abs(x.m-T[i].m));
+        return this.titel(s)+': '+T.map(x=>x.name).join(' – ')+(h.length?' ('+h.join(', ')+' HTS)':'')}).join(' / ')}
+    // Der tiefste klingende Ton in der untersten Notenzeile
+    basstoene(){
+      var T=this.toene,u=Math.max.apply(null,this.frei.map(a=>T[a].system)),l=this.frei.filter(a=>T[a].system===u),aus=[];
+      l.forEach(a=>{var tief=this.klingend(l,T[a].t).reduce((p,q)=>T[q].m<T[p].m?q:p);if(aus.indexOf(tief)<0)aus.push(tief)});return aus}
+    // Kürzester Weg für alle Stimmen zusammen: Liegende Töne bleiben, die übrigen gehen der Höhe nach weiter.
+    // Nur möglich, wenn in jedem Moment genau so viele Töne klingen, wie Stimmen verlangt sind.
+    kurzeWege(){
+      var T=this.toene,hoch=(a,b)=>T[a].m-T[b].m,n=this.anzahl,jetzt=null,w=[];
+      for(var t of this.momente){
+        var l=this.klingend(this.frei,t).sort(hoch);if(l.length!==n)return null;
+        if(!jetzt){jetzt=l;w=l.map(a=>[a]);continue}
+        var neu=l.filter(a=>jetzt.indexOf(a)<0);
+        jetzt.map((a,s)=>s).filter(s=>l.indexOf(jetzt[s])<0).sort((p,q)=>hoch(jetzt[p],jetzt[q])).forEach((s,i)=>{w[s].push(neu[i]);jetzt[s]=neu[i]})}
+      return w.length?w:null}
+
+    // ---------- Checken ----------
+    checke(){
+      var l=this.loesung,z=[];this.falsch.clear();
+      if(!l.text)z=['Für dieses Stück gibt es keinen Lösungsvorschlag.'];
+      else{
+        z=!this.anzahl?this.checkeLeiter(l):l.art==='lehrkraft'?this.checkeWege(l):this.bass?this.checkeBass():this.checkeKurz();
+        if(!z){console.warn('noten-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in types/mark.js:',l.text);z=['Diese Lösung lässt sich nicht automatisch prüfen.']}
+        else{if(!z.length)z.push('Alles richtig.');if(l.art==='moeglich')z.push('Verglichen mit einer möglichen typischen Lösung, andere Deutungen sind möglich.')}}
+      this.male();this.melde(z.join(' '))}
+    // Jede Prüfung füllt this.falsch und gibt Sätze zurück: leer = alles richtig, null = Lösung nicht lesbar
+    checkeLeiter(l){
+      var L=leiter(l.text);if(!L)return null;
+      var fehlt=0,f=this.falsch;this.frei.forEach(a=>{var drin=L.some(n=>gleich(n,this.toene[a].name)),an=this.eigen.has(a);if(an&&!drin)f.add(a);if(!an&&drin)fehlt++});
+      return this.saetze(f.size&&menge(f.size,'Ein markierter Ton gehört','markierte Töne gehören')+' nicht zur Tonleiter, rot markiert.',fehlt&&menge(fehlt,'Ein leitereigener Ton fehlt','leitereigene Töne fehlen')+' noch.')}
+    checkeBass(){
+      var B=this.basstoene(),v=this.wege[0],f=this.falsch,fehlt=B.filter(a=>v.indexOf(a)<0).length;v.forEach(a=>{if(B.indexOf(a)<0)f.add(a)});
+      return this.saetze(f.size&&menge(f.size,'Ein markierter Ton ist kein Basston','markierte Töne sind keine Basstöne')+', rot markiert.',fehlt&&menge(fehlt,'Ein Basston fehlt','Basstöne fehlen')+' noch.')}
+    checkeKurz(){
+      var z=this.unfertig();if(z.length)return z;
+      var T=this.toene,K=this.kurzeWege(),summe=(w,i)=>w.reduce((s,v)=>s+Math.abs(T[this.klingend(v,this.momente[i]).pop()].m-T[this.klingend(v,this.momente[i+1]).pop()].m),0);
+      var ab=this.hasAttribute('grau')?2:1; // der graue Akkord zählt mit
+      for(var i=0;i<this.momente.length-1;i++){var du=summe(this.wege,i),k=summe(K,i);if(du>k)z.push('Vom '+(i+ab)+'. zum '+(i+ab+1)+'. Akkord geht es kürzer: zusammen '+k+' statt '+du+' HTS.')}
+      return z}
+    checkeWege(l){
+      var W=wege(l.text),z=[];if(!W||W.length!==this.anzahl)return null;
+      // Zuerst die Stimmen zuordnen, die genau passen
+      var offen=this.wege.map((v,s)=>s).filter(s=>{var i=W.findIndex(w=>w.length===this.wege[s].length&&w.every((n,j)=>gleich(n,this.toene[this.wege[s][j]].name)));if(i<0)return true;W.splice(i,1)});
+      offen.forEach(s=>{
+        var v=this.wege[s],n=this.anzahl===1?W[0].length-v.length:this.luecken(s);
+        if(n>0)z.push(this.titel(s)+': '+menge(n,'Ein Ton fehlt','Töne fehlen')+' noch.');
+        else if(this.anzahl>1)z.push(this.titel(s)+' weicht von der Lösung ab.');
+        else if(n<0)z.push(menge(-n,'Ein Ton ist','Töne sind')+' zu viel markiert.');
+        else{v.forEach((a,j)=>{if(!gleich(W[0][j],this.toene[a].name))this.falsch.add(a)});z.push(menge(this.falsch.size,'Ein Ton stimmt','Töne stimmen')+' nicht, rot markiert.')}});
+      return z}
+    unfertig(){return this.wege.map((v,s)=>{var n=this.luecken(s);return n&&this.titel(s)+': '+menge(n,'Ein Ton fehlt','Töne fehlen')+' noch.'}).filter(Boolean)}
+    saetze(){return [].filter.call(arguments,Boolean)}
+  });
+})();
