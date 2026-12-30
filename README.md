@@ -43,7 +43,6 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
-<<<<<<< HEAD
 ## Aufgabentyp Anhören: `<noten-anhoeren>`
 
 Spielt die Noten im Rhythmus, die klingenden Töne leuchten mit. Der Knopf ist immer da, `tempo`, `zoom`, `hochladen`, `zeige-loesung` und `loesung` gelten wie oben. Zusätzlich:
@@ -64,7 +63,7 @@ Mehrere Fassungen stehen untereinander, jede mit eigenem Knopf:
     </noten-anhoeren>
 
 Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--noten-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
-=======
+
 ## Erkunden (`types/explore.js`)
 
 Zwei Bausteine ohne MusicXML, auch per Doppelklick:
@@ -93,7 +92,6 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 | `tempo` | Töne pro Minute, sonst 140 |
 
 `zeige-loesung` und `loesung` gelten wie oben. Der eigene Lösungstext gehört zum Anfangszustand, zu jeder anderen Auswahl schlägt die Engine etwas vor. `src`, `hochladen` und `abspielen` haben hier keine Wirkung, und in der Werkstatt fehlen die beiden, weil es kein Stück zu hinterlegen gibt.
->>>>>>> origin/claude/project-thread-2gmql3
 
 ## `<noten-klaviatur>`
 
