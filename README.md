@@ -47,6 +47,28 @@ Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `lo
 
 Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
 
+## `<noten-eintragen>`: Töne eintragen
+
+Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Ziehen verschiebt einen Ton, noch einmal antippen wechselt das Vorzeichen (keins, ♯, ♭).
+
+    <noten-eintragen loesung="E F♯ G A H C D E" merksatz></noten-eintragen>
+
+    <noten-eintragen abspielen zeige-loesung schritte>
+      <script type="application/xml"> … MusicXML … </script>
+    </noten-eintragen>
+
+Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück ist die Tonleiter des Stücks gesucht. Dann schlägt die Engine die Lösung vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Mit `loesung` gilt nur diese eine Antwort.
+
+| Attribut | Bedeutung |
+|---|---|
+| `loesung` | Töne der Reihe nach, jeder liegt über dem vorigen. Die ganze Leiter darf auch eine Oktave höher stehen. Mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage. Ein `B` ohne Zeichen heißt B♭ |
+| `plaetze` | Zahl der Plätze, wenn es keine Lösung gibt, sonst 8 |
+| `schritte` | zeigt nach dem Checken Halbton (Winkel), Ganzton (eckige Klammer) und übermäßige Sekunde (Bogen) |
+| `merksatz` | dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
+| `abspielen` | dazu ein Knopf „Eingabe abspielen“ |
+
+Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--noten-falsch` ist die Farbe falscher Töne.
+
 ## Aussehen
 
 Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kommen über CSS-Variablen:
