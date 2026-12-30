@@ -211,9 +211,9 @@
           else if(r==='stufe'){text('stufe',this.stufen[i],r);text('zahl',String(i+2-start),r)}
           else text(r,r==='name'?this.namen[i]:' ',r);
           y+=this.reihenhoehe(r)})});
-      // Wörter kleiner, wenn sie sonst zusammenstoßen
-      var klein=1,W=woerter.map(g=>{var t=g.lastChild,b=t.getBBox();return {t:t,l:b.x,r:b.x+b.width,m:b.x+b.width/2,y:b.y}});
-      W.forEach((w,j)=>{var v=W[j-1];if(v&&v.y===w.y&&w.m>v.m)klein=Math.min(klein,(w.m-v.m-5)/((w.r-w.l+v.r-v.l)/2))});
+      // Wörter kleiner, wenn sie sonst zusammenstoßen. Beim Wandern rücken sie im Kreis weiter, dann zählt jede Stellung.
+      var klein=1,runden=this.plan.some(p=>p.wandern)?woerter.length:1,W=woerter.map(g=>{var t=g.lastChild,b=t.getBBox();return {t:t,b:b.width,m:b.x+b.width/2,y:b.y}});
+      W.forEach((w,j)=>{var v=W[j-1];if(v&&Math.abs(v.y-w.y)<1&&w.m>v.m)for(var r=0;r<runden;r++)klein=Math.min(klein,(w.m-v.m-5)/((W[(j+r)%W.length].b+W[(j-1+r)%W.length].b)/2))});
       W.forEach(w=>w.t.setAttribute('font-size',Math.max(8,14*klein)))}
 
     // ---------- Zustand ----------
