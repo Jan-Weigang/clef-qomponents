@@ -1,7 +1,7 @@
 // Klaviatur, leuchtet mit, wenn irgendwo auf der Seite Noten klingen:
 //   <noten-klaviatur></noten-klaviatur>
 // Attribute: von, bis (MIDI-Nummern weißer Tasten, sonst F3 bis C6 und bei Bedarf weiter), notenzeile (Noten unter den Tasten),
-//   klebt (bleibt beim Scrollen oben), fuer="id" (gehört nur zu diesem Beispiel),
+//   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --noten-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
 //   gespielt="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
 // Die Klaviatur in einer Aufgabe (Attribut klaviatur) legt score.js an, beispiel ist dann diese Aufgabe.
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
@@ -9,7 +9,7 @@
 (function(){
   var HELL=['C','','D','','E','F','','G','','A','','H'],FREI=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','H'],NS='http://www.w3.org/2000/svg',AKZENT='var(--noten-akzent,#0a7d72)',
     STIL=':host{display:block;background:var(--noten-papier,#fff);color:var(--noten-tinte,#1b1b1b);font-family:var(--noten-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}'
-    +':host([hidden]){display:none}:host([klebt]){position:sticky;top:0;z-index:10}'
+    +':host([hidden]){display:none}:host([klebt]){position:sticky;top:0;z-index:10}:host([klebt]) :is(.tasten,.zeile){max-width:var(--noten-klaviatur-breite,980px);margin-left:auto;margin-right:auto}'
     // Die Klaviatur ist über Variablen gestaltbar, Beispiele in styles.css
     +'.tasten{position:relative;height:var(--noten-klaviatur-hoehe,98px);touch-action:none;background:var(--noten-klaviatur-grund,none);border:var(--noten-klaviatur-rahmen,0 solid);border-top:var(--noten-klaviatur-leiste,var(--noten-klaviatur-rahmen,0 solid));border-radius:var(--noten-klaviatur-ecken,0)}'
     +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--noten-tasten-rand,1px solid #333);border-radius:var(--noten-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--noten-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'

@@ -97,7 +97,7 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
 ## `<noten-klaviatur>`
 
-Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. Eine Aufgabe mit dem Attribut `klaviatur` bringt ihre eigene mit, die Klaviatur der Seite reagiert dann nicht auf sie. Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
+Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben (Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--noten-klaviatur-breite`), `fuer="id"` bindet sie an ein Beispiel. Eine Aufgabe mit dem Attribut `klaviatur` bringt ihre eigene mit, die Klaviatur der Seite reagiert dann nicht auf sie. Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
 
 ## `<noten-markieren>`
 
@@ -209,6 +209,7 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 | `leiter` | eigene Leiter statt `tonart`, Grundton zuerst: `E F♯ G A H C D` |
 | `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
 | `loesung` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
+| `lage="weit"` | Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel, mit Umkehrungen |
 | `merken` | das Gerät merkt sich die Akkorde, braucht eine `id` |
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.

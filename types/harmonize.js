@@ -6,6 +6,7 @@
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   stufen="i II iv V"         nur diese Stufen anbieten, Schreibweise siehe akkord()
 //   loesung="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
+//   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   merken                     das Gerät merkt sich die Akkorde, braucht eine id
 // tonart, leiter, stufen und loesung gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
@@ -20,6 +21,7 @@
     ANGEBOT={dur:'I ii iii IV V vi vii°',moll:'i ii° ♭III iv v V ♭VI ♭VII'},
     ARTEN={dur:[[0,4,7],''],moll:[[0,3,7],'m'],vermindert:[[0,3,6],'°'],uebermaessig:[[0,4,8],'+']},
     TIEF=55, // tiefster Akkordton (G3): Alle Akkorde liegen in derselben Oktave, so entstehen Umkehrungen mit kurzen Wegen
+    TIEF_WEIT=38, // weite Lage: tiefster Grundton (D2), so bleiben alle Akkorde nah an der Notenzeile im Bassschlüssel
     ABSTAND=37,HOCH=56, // Abstand des Akkordkastens zur Notenzeile und seine Höhe in px
     STIL=':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}'
       +'.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}'
@@ -38,7 +40,7 @@
   function mod(x){return (x%12+12)%12}
 
   // Stufe: Zahl wie über einer Dur-Tonleiter (♭III = kleine Terz), groß = Dur, klein = Moll, ° vermindert, + übermäßig
-  function akkord(text,leiter){
+  function akkord(text,leiter,weit){
     var q=/^([♭♯b#]*)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)([°o+]?)$/.exec(text);if(!q)return null;
     var gross=q[2]===q[2].toUpperCase();if(q[3]&&gross!==(q[3]==='+'))return null;
     var A=NOTEN.analyse,n=ZAHL.indexOf(q[2].toUpperCase()),vor=q[1].replace(/b/g,'♭').replace(/#/g,'♯'),
@@ -46,7 +48,7 @@
       grund=mod(A.hoehe(leiter[0])+HALB[n]+vor.split('').reduce(function(s,z){return s+(z==='♯'?1:-1)},0)),
       l0=STAMM.indexOf(leiter[0][0]==='B'?'H':leiter[0][0])+n,pc=leiter.map(A.hoehe),
       toene=ARTEN[art][0].map(function(h,i){
-        var l=(l0+2*i)%7,p=mod(grund+h),v=mod(p-HALB[l]+6)-6,m=TIEF+mod(p-TIEF);
+        var l=(l0+2*i)%7,p=mod(grund+h),v=mod(p-HALB[l]+6)-6,m=weit?TIEF_WEIT+mod(grund-TIEF_WEIT)+h+(i===1?12:0):TIEF+mod(p-TIEF);
         return {name:A.name(STAMM[l],v),p:p,m:m,l:l,v:v}});
     return {stufe:vor+q[2]+q[3].replace('o','°'),name:toene[0].name+ARTEN[art][1],grund:grund,art:art,dur:art==='dur',toene:toene,
       eigen:toene.every(function(t){return pc.indexOf(t.p)>=0})}}
@@ -65,7 +67,7 @@
   function zahl(n,name){var k=n&&kinder(n,name)[0];return k?+k.textContent:0}
   // akkorde: pro Takt zwei Plätze, Akkord oder null. Ohne zweiten Akkord gilt der erste für den ganzen Takt.
   // teilung wird gefüllt: Einsatz des zweiten Akkords als {ab: Anteil einer ganzen Note, schlag: Zählzeit}, null bei unteilbaren Takten
-  function erweitere(xml,akkorde,teilung){
+  function erweitere(xml,akkorde,teilung,weit){
     var d=new DOMParser().parseFromString(xml,'application/xml'),w=d.documentElement,teil=kinder(w,'part')[0],teile=kinder(w,'part-list')[0];
     if(w.nodeName!=='score-partwise'||!teil||!teile)return null;
     var ns=w.namespaceURI,id='noten-akkorde',div=1,soll=4,schlaege=4,art=4;
@@ -88,7 +90,7 @@
       if(!i||Object.keys(angaben).length){
         var A=el('attributes',M);
         ['divisions','key','time','clef','transpose'].forEach(function(n){
-          if(n==='clef'&&!i){var c=el('clef',A);el('sign',c,'G');el('line',c,2)}
+          if(n==='clef'&&!i){var c=el('clef',A);el('sign',c,weit?'F':'G');el('line',c,weit?4:2)}
           else if(angaben[n]){angaben[n].removeAttribute('number');A.appendChild(angaben[n])}})}
       // Zweiter Akkord auf der Mitte, bei ungeraden Takten auf dem schwachen Rest: 2+2, 2+1, 3+2; Achteltakte in Dreiergruppen
       var gruppe=art>=8&&schlaege%3===0&&schlaege>3?3:1,zahlen=schlaege/gruppe,vorn=Math.ceil(zahlen/2),ab=vorn*gruppe*4/art*div;
@@ -157,7 +159,7 @@
         return this.schreibe()})}
     // Zweite Notenzeile mit den gewählten Akkorden neu schreiben
     schreibe(){
-      var o=this.osmd,teilung=[],xml=erweitere(this.xml,this.akkorde,teilung);
+      var o=this.osmd,teilung=[],xml=erweitere(this.xml,this.akkorde,teilung,this.weit);
       if(!xml){this.melde('Dieses Stück lässt sich nicht harmonisieren.');return Promise.resolve(false)}
       this.stoppe();this.teilung=teilung;
       return o.load(xml).then(()=>{if(o!==this.osmd)return false;this.zweizeilig=o;this.zeichne();return true})
@@ -177,7 +179,7 @@
         K=NOTEN.analyse.tonarten(this.melodie().map(x=>x.pause||x.schlag?x:Object.assign({},x,{m:x.m-mod(x.m-NOTEN.analyse.hoehe(x.name))})),this.vorzeichen);
         this.leiter=K.length?K[0].leiter:NOTEN.analyse.skala('C','dur')}
       var art=geschlecht(this.leiter),falsch=[];this.angebot=[];
-      liste(a('stufen')||ANGEBOT[art]).forEach(s=>{var x=akkord(s,this.leiter);if(x)this.angebot.push(x);else falsch.push(s)});
+      liste(a('stufen')||ANGEBOT[art]).forEach(s=>{var x=akkord(s,this.leiter,this.weit);if(x)this.angebot.push(x);else falsch.push(s)});
       if(falsch.length)this.melde('Unbekannte Stufen: '+falsch.join(' '));
       this.akkorde=this.akkorde.map(x=>x&&this.finde(x.stufe));
       this.tonartwahl.hidden=eigene;
@@ -185,6 +187,7 @@
       this.reihe.textContent='';
       this.angebot.forEach(x=>{var b=neu('button',{type:'button'},this.reihe);this.kasten(b,x);b.stufe=x.stufe;b.setAttribute('aria-label',this.sprich(x));
         b.addEventListener('click',()=>{var i=this.offen;this.setze(i,x).then(()=>this.hoerTakt(i))})})}
+    get weit(){return this.getAttribute('lage')==='weit'}
     finde(stufe){return this.angebot.find(x=>x.stufe===stufe)||null}
 
     // ---------- Akkordkästen ----------
@@ -282,7 +285,7 @@
     // Attribut loesung als Akkorde, null wenn es freier Text ist. Fehlende Takte bleiben leer
     eigeneLoesung(){
       var t=this.getAttribute('loesung');if(t===null||this.hochgeladen||!this.leiter)return null;
-      var l=liste(t).map(s=>s.split('/').map(s=>/^[–-]$/.test(s)?null:akkord(s,this.leiter)||false));
+      var l=liste(t).map(s=>s.split('/').map(s=>/^[–-]$/.test(s)?null:akkord(s,this.leiter,this.weit)||false));
       if(!l.length||l.length>this.takte||l.some((p,i)=>p.indexOf(false)>=0||p.length>(this.teilung[i]?2:1)))return null;
       return [].concat.apply([],Array.from({length:this.takte},(_,i)=>[(l[i]||[])[0]||null,(l[i]||[])[1]||null]))}
     musterakkorde(){return this.eigeneLoesung()||this.typisch()}
@@ -299,6 +302,7 @@
       return aus.sort((a,b)=>a.t-b.t)}
   },[
     ['tonart','Tonart, zum Beispiel E-Moll (leer = automatisch)','text'],
-    ['stufen','Stufen zur Auswahl, zum Beispiel i II iv V (leer = alle)','text']
+    ['stufen','Stufen zur Auswahl, zum Beispiel i II iv V (leer = alle)','text'],
+    ['lage','Lage der Akkorde',[[null,'eng im Violinschlüssel'],['weit','weit im Bassschlüssel']]]
   ]);
 })();
