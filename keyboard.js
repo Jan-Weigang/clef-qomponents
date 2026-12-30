@@ -11,10 +11,12 @@
     // Die Klaviatur ist über Variablen gestaltbar, Beispiele in styles.css
     +'.tasten{position:relative;height:var(--noten-klaviatur-hoehe,98px);touch-action:none;background:var(--noten-klaviatur-grund,none);border:var(--noten-klaviatur-rahmen,0 solid);border-top:var(--noten-klaviatur-leiste,var(--noten-klaviatur-rahmen,0 solid));border-radius:var(--noten-klaviatur-ecken,0)}'
     +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--noten-tasten-rand,1px solid #333);border-radius:var(--noten-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--noten-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
-    +'.w{height:100%;background:var(--noten-weiss,#fff);color:var(--noten-weiss-schrift,#666);--schatten:var(--noten-weiss-schatten,0 0 transparent)}.s{height:var(--noten-schwarz-hoehe,60%);background:var(--noten-schwarz,#2b2b2b);color:#fff;border:var(--noten-schwarz-rand,var(--noten-tasten-rand,1px solid #333));border-radius:var(--noten-schwarz-ecken,var(--noten-tasten-ecken,0 0 5px 5px));--schatten:var(--noten-schwarz-schatten,0 0 transparent);z-index:1}'
-    +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--noten-weiss-marke,var(--noten-marke,#f2cd7e));color:#222}.s.mark{background:var(--noten-schwarz-marke,var(--noten-marke-dunkel,#8f5f14));color:var(--noten-schwarz-marke-schrift,#fff)}'
-    +'.w.erster{box-shadow:inset 0 7px 0 var(--noten-weiss-erster,#222),var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
-    +'.w.an,.s.an{background:'+AKZENT+';color:var(--noten-papier,#fff)}button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
+    +'.w{height:100%;background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-weiss,#fff);color:var(--noten-weiss-schrift,#666);--schatten:var(--noten-weiss-schatten,0 0 transparent)}.s{height:var(--noten-schwarz-hoehe,60%);background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-schwarz,#2b2b2b);color:#fff;border:var(--noten-schwarz-rand,var(--noten-tasten-rand,1px solid #333));border-radius:var(--noten-schwarz-ecken,var(--noten-tasten-ecken,0 0 5px 5px));--schatten:var(--noten-schwarz-schatten,0 0 transparent);z-index:1}'
+    +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-marke,#f2cd7e);color:#222}.s.mark{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-marke-dunkel,#8f5f14);color:#fff}'
+    +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
+    +'.w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),'+AKZENT+';color:var(--noten-papier,#fff);--schatten:var(--noten-gedrueckt,0 0 transparent)}.s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),'+AKZENT+';color:var(--noten-papier,#fff);--schatten:var(--noten-gedrueckt,0 0 transparent)}'
+    +'.zeichen{position:absolute;top:64%;height:12%;z-index:2;pointer-events:none;overflow:visible}.zeichen path{fill:none;stroke:#14181f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
+    +'button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
     +'.zeile{height:84px;margin-top:8px}.zeile svg{display:block;width:100%;height:100%;overflow:visible}.zeile path{fill:currentColor;stroke:none}.zeile .linie{stroke:currentColor;stroke-width:1;fill:none}'
     +'.zeile .an path{fill:'+AKZENT+'}.zeile .an .linie{stroke:'+AKZENT+'}'
     +'@media(max-width:760px){.tasten{height:var(--noten-klaviatur-hoehe,78px)}button{font-size:10px!important}}';
@@ -45,7 +47,7 @@
       if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.von=+this.getAttribute('von')||53;this.bis=+this.getAttribute('bis')||84;this.baue();
         if(this.hasAttribute('notenzeile'))holeGlyphen().then(g=>{this.glyphen=g;this.male();new ResizeObserver(()=>this.male()).observe(this)},e=>console.error('Notenzeile:',e))}
       var gilt=e=>{var f=this.getAttribute('fuer');return !f||e.target.id===f};
-      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene)}};
+      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
     baue(){
@@ -70,13 +72,19 @@
         else if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();spiel(m)}});
       feld.addEventListener('keyup',()=>this.zeig([]))}
     // Töne des Beispiels: Liste {m,name}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
-    markiere(l){
+    // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
+    markiere(l,zeichen){
       var von=this.von,bis=this.bis;
       l.forEach(x=>{if(!this.hasAttribute('von'))while(x.m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;if(!this.hasAttribute('bis'))while(x.m>bis)bis+=HELL[(bis+1)%12]?1:2});
       if(von!==this.von||bis!==this.bis){this.von=von;this.bis=bis;this.baue()}
       this.marken=l;
       for(var m in this.tasten){this.tasten[m].classList.remove('mark','erster');this.tasten[m].textContent=HELL[m%12]}
       l.forEach((x,i)=>{var t=this.tasten[x.m];if(!t)return;t.classList.add('mark');if(!i)t.classList.add('erster');t.textContent=x.name});
+      var feld=this.shadowRoot.querySelector('.tasten'),alt=feld.querySelector('.zeichen');if(alt)alt.remove();
+      if(zeichen&&l[1]&&this.tasten[l[0].m]&&this.tasten[l[1].m]){
+        var mitte=l.slice(0,2).map(x=>{var s=this.tasten[x.m].style;return parseFloat(s.left)+parseFloat(s.width)/2}).sort((a,b)=>a-b),z=document.createElementNS(NS,'svg');
+        z.setAttribute('class','zeichen');z.setAttribute('viewBox','0 0 100 20');z.setAttribute('preserveAspectRatio','none');z.style.left=mitte[0]+'%';z.style.width=mitte[1]-mitte[0]+'%';
+        var p=z.appendChild(document.createElementNS(NS,'path'));p.setAttribute('d',zeichen);feld.appendChild(z)}
       this.male()}
     zeig(l){this.spielt=l;for(var m in this.tasten)this.tasten[m].classList.toggle('an',l.indexOf(+m)>=0);this.male()}
     // Notenzeile: jede Note steht unter ihrer Taste. Frei gespielte schwarze Tasten stehen mit ♭.

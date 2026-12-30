@@ -88,16 +88,13 @@
         var T=this.toene,s=this.aktiv,weg=this.wege[s].indexOf(a)>=0;
         this.wege=this.wege.map((v,i)=>v.filter(b=>b!==a&&(i!==s||Math.abs(T[b].t-T[a].t)>1e-6)));
         if(!weg){this.wege[s].push(a);this.wege[s].sort((p,q)=>T[p].t-T[q].t)}
-        this.male();this.markiere(s);
-        // Fertige Stimme: weiter mit der nächsten unfertigen
-        if(!weg&&!this.luecken(s))for(var n=1;n<this.anzahl;n++){var z=(s+n)%this.anzahl;if(this.luecken(z)){this.aktiv=z;this.male();break}}
-        return}
+        this.male();return this.markiere()}
       this.male();this.markiere()}
     luecken(s){return this.momente.filter(t=>!this.klingend(this.wege[s],t).length).length}
     // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder den Weg der Stimme
-    markiere(s){
+    markiere(){
       if(!this.weit&&this.toene.length){this.weit=true;super.markiere()} // einmal alle Töne, damit die Klaviatur weit genug wird
-      var l=[],da={};(this.anzahl?this.wege[s===undefined?this.aktiv:s]:[...this.eigen].sort((a,b)=>this.toene[a].m-this.toene[b].m)).forEach(a=>{var x=this.toene[a];if(!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
+      var l=[],da={};(this.anzahl?this.wege[this.aktiv]:[...this.eigen].sort((a,b)=>this.toene[a].m-this.toene[b].m)).forEach(a=>{var x=this.toene[a];if(!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
       this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l}}))}
 
     // ---------- Zeichnen ----------
@@ -112,10 +109,11 @@
         k.remove('eigen','falsch','s1','s2','s3','s4');if(f)k.add('falsch');else if(s>=0)k.add('s'+(s+1));else if(this.eigen.has(a))k.add('eigen');
         if(x.kopf.hasAttribute('role'))x.kopf.setAttribute('aria-pressed',s>=0||this.eigen.has(a));
         if(f||this.eigen.has(a)){var p=this.ort(svg,i);this.svg(svg,f?'rect':'ellipse',f?{x:p.x-p.b*.85,y:p.y-p.b*.7,width:p.b*1.7,height:p.b*1.4}:{cx:p.x,cy:p.y,rx:p.b*.85,ry:p.b*.7},'ring'+(f?' rot':''))}});
+      // Verbunden wird, was markiert ist, auch über ausgelassene Akkorde hinweg: Ob etwas fehlt, sagt erst „Checken“.
       // Erst alle Linien, dann die Zahlen; je Stimme in einem eigenen Abschnitt der Strecke, damit sie sich nicht berühren
       var zahlen=[];
       this.wege.forEach((v,s)=>v.slice(1).forEach((b,i)=>{
-        var a=v[i];if(!this.verbunden(a,b))return;
+        var a=v[i];
         var p=this.ort(svg,this.letzterKopf(a)),q=this.ort(svg,b),kl='s'+(s+1),n=Math.abs(this.toene[a].m-this.toene[b].m),x1=p.x+p.b*.7,x2=q.x-q.b*.7,an=(s+.5)/this.anzahl;
         if(this.zeile(this.toene[this.letzterKopf(a)])!==this.zeile(this.toene[b])){ // Zeilenumbruch: kurz ansetzen und in der nächsten Zeile weiterführen, dort steht die Zahl
           var lang=q.h*1.5*this.anzahl;this.svg(svg,'path',{d:'M'+x1+' '+p.y+'h'+p.h},kl);this.svg(svg,'path',{d:'M'+x2+' '+q.y+'h'+-lang},kl);zahlen.push([x2-lang*(1-an),q.y,q.h,n,kl]);return}
@@ -130,14 +128,12 @@
       var k=this.toene[i].kopf,r=k.getBBox(),m=svg.getScreenCTM().inverse().multiply(k.getScreenCTM()),p=new DOMPoint(r.x+r.width/2,r.y+r.height/2).matrixTransform(m);
       return {x:p.x,y:p.y,b:r.width*m.a,h:r.height*m.d}}
     letzterKopf(a){var l=a;this.toene.forEach((x,i)=>{if(this.einsatz[i]===a)l=i});return l}
-    // Zwei Töne einer Stimme gehören zusammen, wenn dazwischen kein Moment ausgelassen ist
-    verbunden(a,b){var T=this.toene;return !this.momente.some(t=>t>T[a].t+1e-6&&t<T[b].t-1e-6&&t>this.ende[a]-1e-6)}
 
     // ---------- Intervalle anhören ----------
     zeigePaare(){
       this.paare.replaceChildren();if(!this.anzahl||!this.hasAttribute('intervalle')||!this.einsatz)return;
       var v=this.wege[this.aktiv];v.slice(1).forEach((b,i)=>{
-        var a=v[i];if(!this.verbunden(a,b))return;
+        var a=v[i];
         var k=this.paare.appendChild(document.createElement('button')),t=this.toene[a].name+' – '+this.toene[b].name;k.type='button';k.textContent=t;k.setAttribute('aria-pressed','false');k.setAttribute('aria-label',t+' wiederholt anhören');
         k.addEventListener('click',()=>{var an=k.classList.contains('laeuft');this.stoppe();if(!an)this.wiederhole(this.toene[a],this.toene[b],k)})})}
     // Zwei Töne und eine kurze Pause, höchstens 60-mal

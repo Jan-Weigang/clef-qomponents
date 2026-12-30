@@ -110,6 +110,8 @@ Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen lö
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
 | `grau` | der erste Akkord ist nur zum Hören da |
 
+Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“.
+
 „Checken“ liest den Text der Lösung. In `loesung` steht deshalb eine Tonart oder eine Folge von Tönen:
 
     <noten-markieren loesung="E-Dorisch: E F♯ G A H C♯ D">
@@ -176,6 +178,8 @@ Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück 
 | `merksatz` | dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
 | `abspielen` | dazu ein Knopf „Eingabe abspielen“ |
 
+Der Knopf „Hilfestellung“ zeigt unter der Zeile Zeichen für die Schritte zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte. Antippen spielt den Schritt und zeigt ihn auf der Klaviatur. Mit Hilfestellung erscheinen `schritte` und `merksatz` erst, wenn alles stimmt.
+
 Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--noten-falsch` ist die Farbe falscher Töne.
 
 ## Aussehen
@@ -186,11 +190,7 @@ Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kom
 
 Dazu `--noten-stufe` und `--noten-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
 
-Fertige Stile (Vorschlag, noch nicht entschieden): `fonts.css` und `styles.css` einbinden und am `<html>` wählen, beides frei kombinierbar und jederzeit umschaltbar:
-
-    <html data-stil="arcane" data-klaviatur="wiki">
-
-`data-stil`: hell `notenblatt`, `piltover`, `baukasten`, dunkel `arcane`, `nachtblau`, `konzertsaal`. `data-klaviatur`: `linie`, `elfenbein`, `kloetze`, `wiki`, `leuchtband`, `fluegel`. Ohne diese Attribute bleibt alles neutral hell. Die Variablen der Klaviatur stehen in `styles.css`.
+Fertiges Aussehen, hell und dunkel: `fonts.css` und `styles.css` einbinden und am `<html>` `data-stil="hell"` oder `data-stil="dunkel"` setzen, jederzeit umschaltbar. Ohne das Attribut bleibt alles neutral. Welche Variablen es gibt, auch für die Klaviatur, steht in `styles.css`.
 
 ## `<noten-harmonie>`: Harmonisieren
 
@@ -205,8 +205,10 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 | `tonart` | „E-Moll“, „G-Dur“, „A-harmonisch Moll“. Sonst bestimmt die Engine sie aus der Melodie |
 | `leiter` | eigene Leiter statt `tonart`, Grundton zuerst: `E F♯ G A H C D` |
 | `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
-| `loesung` | ein Akkord pro Takt, `–` für einen leeren. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
+| `loesung` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
 | `merken` | das Gerät merkt sich die Akkorde, braucht eine `id` |
+
+Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
 
 Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind gefüllt, die Farben kommen aus `--noten-eigen` und `--noten-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `loesung` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.

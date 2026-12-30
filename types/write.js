@@ -7,19 +7,23 @@
 //   loesung   Töne in Leserichtung. Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   plaetze   Zahl der Plätze, wenn es keine Lösung gibt (sonst 8)
 //   schritte  zeigt nach dem Checken Zeichen zwischen den Noten: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
+//   Der Knopf „Hilfestellung“ zeigt dieselben Zeichen schon beim Eintragen, berechnet aus der Eingabe. Antippen zeigt den Schritt auf der Klaviatur.
 //   merksatz  dazu ein Wort pro Schritt; ohne Wert wählt die Engine den passenden Merksatz
 (function(){
   // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
   var NS='http://www.w3.org/2000/svg',H=262,A=22,UNTEN=172,TIEF=26,HOCH=42,LINKS=84,BUCHSTABEN='CDEFGAH',HALB=[0,2,4,5,7,9,11],
     SAETZE=[['Gustav Gans hat ganz goldenes gelocktes Haar',[2,2,1,2,2,2,1]],['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig',[2,1,2,2,1,3,1]]],
-    SCHRITT={1:['ht','HT'],2:['gt','GT'],3:['ues','ÜS']},
+    // Art, Kürzel und Zeichen in einem Feld von 100 mal 20
+    SCHRITT={1:['ht','HT','M0 0L50 20L100 0'],2:['gt','GT','M0 0V17H100V0'],3:['ues','ÜS','M0 0C0 26 100 26 100 0']},SPRUNG='M0 10H100',
     STIL='.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}'
       +'.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}'
       +'.eintrag g:focus-visible .flaeche{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}'
       +'.eintrag text{text-anchor:middle;font-size:20px;font-weight:700;fill:currentColor}.eintrag .nummer{font-weight:400;font-size:16px;opacity:.7}'
       +'.eintrag .falsch path:not(.linie),.eintrag .falsch text{fill:var(--noten-falsch,#c0261c)}'
-      +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text{font-size:14px}.eintrag .schritt .kurz{font-size:13px;font-weight:400}'
-      +'.eintrag .ht path{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}.eintrag .ht text{fill:var(--noten-akzent,#0a7d72)}';
+      +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text{font-size:14px}.eintrag .schritt .kurz{font-size:17px;font-weight:400}'
+      +'.eintrag .ht path{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}.eintrag .ht text{fill:var(--noten-akzent,#0a7d72)}'
+      +'.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:rgba(127,127,127,.14)}.eintrag .schritt[aria-pressed=true] .feld{fill:rgba(127,127,127,.2);stroke:var(--noten-akzent,#0a7d72);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}'
+      +'button[aria-pressed=true]{background:var(--noten-akzent,#0a7d72);color:var(--noten-papier,#fff)}';
   function neu(t,o,in_){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);return in_.appendChild(n)}
   function hoehe(s){return UNTEN-(s-30)*A/2}
   function grenze(s){return Math.max(TIEF,Math.min(HOCH,s))}
@@ -59,12 +63,13 @@
       this.knoepfe=document.createElement('div');this.knoepfe.className='leiste';this.knoepfe.hidden=true;
       this.leiste.after(this.eintrag,this.knoepfe);
       this.pruefknopf=this.eigenerKnopf('Checken',()=>this.pruefe());
+      var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.zeigeHilfe();if(!this.hilfe)this.markiereEingabe()});h.setAttribute('aria-pressed','false');
       if(this.hasAttribute('abspielen')){
         var k=this.eigenerKnopf('Eingabe abspielen',()=>{
           var l=this.plaetze.filter(x=>x.ton),aktiv=k.textContent==='Stopp';this.stoppe();if(aktiv||!l.length)return;
           this.markiereEingabe();this.spiele(l.map((x,i)=>({m:midi(x.ton),t:i/4,d:1/4,system:0,kopf:x.g})),()=>{k.textContent='Eingabe abspielen'});if(this.halt)k.textContent='Stopp'})}
       this.eigenerKnopf('Letzten Ton löschen',()=>{var x=this.plaetze.filter(x=>x.ton).pop();if(x){x.ton=null;this.geaendert(x)}});
-      this.eigenerKnopf('Alles löschen',()=>{this.zeigeSchritte(null);this.plaetze.forEach(x=>{x.ton=null;this.geaendert(x)})})}
+      this.eigenerKnopf('Alles löschen',()=>{this.plaetze.forEach(x=>{x.ton=null;x.falsch=false;this.male(x)});this.melde('');this.zeigeHilfe();this.markiereEingabe()})}
     eigenerKnopf(text,tu){return this.knoepfe.appendChild(this.knopf(text,tu))}
     // Ohne Stück gibt es nur etwas abzuspielen, wenn eins geöffnet werden kann
     get mitStueck(){return this.hasAttribute('src')||!!this.querySelector('script[type="application/xml"]')}
@@ -109,7 +114,7 @@
       this.plaetze=Array.from({length:zahl},(_,i)=>{
         var x={i:i,ton:null,falsch:false,mitte:LINKS+this.platz*(i+.5),g:neu('g',{tabindex:0,role:'button'},svg)};
         x.g.addEventListener('keydown',e=>this.taste(e,x));this.male(x);return x});
-      this.zeigeSchritte(null);this.ziehen(svg);this.knoepfe.hidden=false}
+      this.zeigeHilfe();this.ziehen(svg);this.knoepfe.hidden=false}
     linie(x0,x1,s,g){neu('path',{'class':'linie',d:'M'+x0+' '+hoehe(s)+'H'+x1},g)}
     zeichen(n,x,y,g){var q=this.G[n],k=A/this.G.abstand;neu('path',{d:q.d,transform:'translate('+x+' '+y+') scale('+k+') translate('+-q.x+' '+-q.y+')'},g);return q.b*k}
     male(x){
@@ -123,7 +128,7 @@
         for(var i=0,l=x.mitte-b/2-4,z=t.v>0?'♯':'♭';i<Math.abs(t.v);i++){l-=this.G[z].b*A/this.G.abstand;this.zeichen(z,l,hoehe(t.s),g)}}
       neu('text',{x:x.mitte,y:H-8,'class':t?'name':'nummer'},g).textContent=t?name(t):x.i+1}
     // Wer einen Ton ändert, löscht damit dessen rote Farbe
-    geaendert(x){x.falsch=false;this.melde('');this.male(x);this.markiereEingabe()}
+    geaendert(x){x.falsch=false;this.melde('');this.male(x);if(this.hilfe)this.zeigeHilfe();this.markiereEingabe()}
 
     // ---------- Eingabe ----------
     wechsle(t){t.v=this.reihe[(this.reihe.indexOf(t.v)+1)%this.reihe.length]}
@@ -139,7 +144,7 @@
       var stelle=e=>{var r=svg.getBoundingClientRect(),f=this.breite/r.width;
         return {x:this.plaetze[Math.floor(((e.clientX-r.left)*f-LINKS)/this.platz)],s:grenze(Math.round(30+(UNTEN-(e.clientY-r.top)*f)/(A/2)))}};
       svg.addEventListener('pointerdown',e=>{
-        var p=stelle(e),x=p.x;if(!x||e.button||this.zug)return;
+        var p=stelle(e),x=p.x;if(!x||e.button||this.zug||e.target.closest('.schritte'))return;
         e.preventDefault();svg.setPointerCapture(e.pointerId);
         // Wer die Note trifft, will sie ziehen oder ihr Vorzeichen wechseln, sonst springt sie zum Finger
         var auf=!!x.ton&&Math.abs(x.ton.s-p.s)<=1;
@@ -171,24 +176,39 @@
       var d=erster?erster.s-L[0].s:0;
       if(!k.fest&&d>0&&d%7===0&&L[L.length-1].s+d<=HOCH)L=L.map(t=>({s:t.s+d,v:t.v}));
       L.forEach((t,i)=>{var x=this.plaetze[i];x.falsch=!!x.ton&&(x.ton.s!==t.s||x.ton.v!==t.v);if(!x.ton)leer++;else if(x.falsch)f++;this.male(x)});
-      if(this.hasAttribute('schritte')||this.hasAttribute('merksatz'))this.zeigeSchritte(k);
+      // Mit Hilfestellung bleiben die Zeichen der Eingabe stehen, bis alles stimmt. Sonst verriete die Lösung, wo der Fehler sitzt.
+      if((this.hasAttribute('schritte')||this.hasAttribute('merksatz'))&&(!this.hilfe||!f&&!leer))this.zeigeSchritte(k,L);
       var offen=[f?(f===1?'Ein Ton stimmt':f+' Töne stimmen')+(art==='moeglich'?' nicht mit der möglichen typischen Lösung überein':' noch nicht')+', rot markiert.':'',
         leer?(leer===1?'Ein Ton fehlt':leer+' Töne fehlen')+' noch.':''].filter(Boolean).join(' ');
       this.melde(offen||(art==='moeglich'?'Passt zu einer möglichen typischen Lösung: '+k.name+'.':'Alles richtig.')
         +(this.erlaubt.length>1?' Dieselben Töne hat '+this.erlaubt.filter(x=>x!==k).map(x=>x.name).join(' und ')+'.':''))}
-    // Zeichen und Merksatz unter der Zeile; ohne Lösung k verschwinden sie
-    zeigeSchritte(k){
-      if(this.satz)this.satz.remove();this.satz=null;
-      this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(k?H+60:H));if(!k)return;
-      var V=abstaende(k.toene),eigene=(this.getAttribute('merksatz')||'').split(/\s+/).filter(Boolean),y=H+2,
-        worte=!this.hasAttribute('merksatz')?[]:eigene.length&&!this.hochgeladen&&k===this.erlaubt[0]?eigene:merksatz(V);
-      this.satz=neu('g',{},this.svg);
-      V.forEach((v,i)=>{
-        if(!SCHRITT[v])return; // Tonwiederholungen und Sprünge bekommen kein Zeichen
-        var a=this.plaetze[i].mitte+5,c=this.plaetze[i+1].mitte-5,m=(a+c)/2,g=neu('g',{'class':'schritt '+SCHRITT[v][0]},this.satz);
-        neu('path',{d:'M'+a+' '+y+(v===1?'L'+m+' '+(y+15)+'L'+c+' '+y:v===2?'v13H'+c+'v-13':'C'+a+' '+(y+20)+' '+c+' '+(y+20)+' '+c+' '+y)},g);
-        if(worte[i])neu('text',{x:m,y:y+34},g).textContent=worte[i];
-        neu('text',{x:m,y:y+(worte[i]?51:32),'class':'kurz'},g).textContent=SCHRITT[v][1]})}
+    // Zeichen und Merksatz der Lösung k unter der Zeile, L sind ihre Töne in der gespielten Lage
+    zeigeSchritte(k,L){
+      var eigene=(this.getAttribute('merksatz')||'').split(/\s+/).filter(Boolean);
+      this.maleSchritte(L,!this.hasAttribute('merksatz')?[]:eigene.length&&!this.hochgeladen&&k===this.erlaubt[0]?eigene:merksatz(abstaende(L)))}
+    // Hilfestellung: Zeichen zwischen benachbarten Tönen der Eingabe, ob richtig oder falsch
+    zeigeHilfe(){this.maleSchritte(this.hilfe?this.plaetze.map(x=>x.ton):[],[],true)}
+    maleSchritte(T,worte,spruenge){
+      if(this.satz)this.satz.remove();
+      this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(T.length?H+60:H));
+      this.satz=neu('g',{'class':'schritte'},this.svg);
+      T.slice(1).forEach((b,i)=>{
+        var a=T[i];if(!a||!b)return;
+        var v=Math.abs(midi(b)-midi(a)),S=SCHRITT[v];if(v===3&&Math.abs(b.s-a.s)!==1)S=null; // kleine Terz statt übermäßiger Sekunde
+        if(!S&&!spruenge)return; // Tonwiederholungen und Sprünge der Lösung bekommen kein Zeichen
+        var x0=this.plaetze[i].mitte+5,x1=this.plaetze[i+1].mitte-5,m=(x0+x1)/2,y=H+4,text=S?S[1]:v+' HTS',
+          g=neu('g',{'class':'schritt '+(S?S[0]:'sprung'),role:'button',tabindex:0,'aria-pressed':'false','aria-label':name(a)+' – '+name(b)+': '+(S?{ht:'Halbton',gt:'Ganzton',ues:'übermäßige Sekunde'}[S[0]]:v+' Halbtonschritte')+', auf der Klaviatur zeigen'},this.satz);
+        neu('rect',{'class':'feld',x:x0-3,y:H-3,width:x1-x0+6,height:61},g);
+        neu('path',{d:S?S[2]:SPRUNG,transform:'translate('+x0+' '+y+') scale('+(x1-x0)/100+' .75)'},g);
+        if(worte[i])neu('text',{x:m,y:y+32},g).textContent=worte[i];
+        neu('text',{x:m,y:y+(worte[i]?51:35),'class':'kurz'},g).textContent=text;
+        var zeig=()=>this.zeigeSchritt(g,a,b,S?S[2]:SPRUNG);
+        g.addEventListener('click',zeig);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zeig()}})})}
+    // Beide Töne nacheinander, auf der Klaviatur bleiben sie mit dem Zeichen dazwischen stehen
+    zeigeSchritt(g,a,b,zeichen){
+      this.stoppe();this.satz.querySelectorAll('.schritt').forEach(x=>x.setAttribute('aria-pressed',x===g));
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen}}));
+      this.spiele([a,b].map((x,i)=>({m:midi(x),t:i/4,d:1/4,system:0,kopf:document.createElement('i')})))}
   },[
     ['schritte','Halb- und Ganztonschritte nach dem Checken zeigen'],
     ['merksatz','Dazu den passenden Merksatz']

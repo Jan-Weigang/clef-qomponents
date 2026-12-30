@@ -1,75 +1,31 @@
-/* Sechs Gesamtstile und sechs Klaviaturen für die Engine, frei kombinierbar:
+/* Aussehen der Engine: Himmelblau, Marineblau und Messing, dazu eine dunkle Fassung.
      <link rel="stylesheet" href="engine/fonts.css"><link rel="stylesheet" href="engine/styles.css">
-     <html data-stil="arcane" data-klaviatur="wiki">
-   Hell: notenblatt, piltover, baukasten. Dunkel: arcane, nachtblau, konzertsaal.
-   Klaviaturen: linie, elfenbein, kloetze, wiki, leuchtband, fluegel. */
+     <html data-stil="hell">  oder  <html data-stil="dunkel">, jederzeit umschaltbar
+   Ohne data-stil bleibt alles neutral. */
 [data-stil]{
-  --noten-schrift:"Atkinson Hyperlegible","Notenzeichen",system-ui,sans-serif;
+  --noten-schrift:"Atkinson Hyperlegible","Notenzeichen",system-ui,sans-serif;--noten-titelschrift:"Space Grotesk","Notenzeichen",sans-serif;
+  --noten-ecken:3px;--noten-knopf-ecken:3px;
   background:var(--seite);color:var(--noten-tinte);scrollbar-color:var(--linie) var(--seite)}
 [data-stil] body{background:var(--seite);color:var(--noten-tinte);font-family:var(--noten-schrift)}
-[data-stil] :is(h1,h2,h3){font-family:var(--noten-titelschrift);color:var(--titelfarbe);line-height:1.12;text-wrap:balance}
-[data-stil] a{color:var(--link)}
+[data-stil] :is(h1,h2,h3){font-family:var(--noten-titelschrift);color:var(--titelfarbe);line-height:1.15;text-wrap:balance}
+[data-stil] a{color:var(--titelfarbe)}
 
-/* 1 hell: weißes Papier, schwarze Tinte, Textmarker */
-[data-stil=notenblatt]{color-scheme:light;
-  --seite:#fff;--titelfarbe:#111;--link:#a30f63;--linie:#111;
-  --noten-titelschrift:"Young Serif","Notenzeichen",serif;--noten-ecken:0;--noten-knopf-ecken:0;
-  --noten-papier:#fff;--noten-tinte:#111;--noten-akzent:#b0126b;--noten-marke:#ffe45c;--noten-marke-dunkel:#7a6200}
-[data-stil=notenblatt] h2{border-top:3px solid #111;padding-top:14px}
-
-/* 2 hell: kühles Himmelblau, Marineblau und Messing */
-[data-stil=piltover]{color-scheme:light;
-  --seite:#d6e3ef;--titelfarbe:#17335e;--link:#17335e;--linie:#8a6420;
-  --noten-titelschrift:"Cinzel","Notenzeichen",serif;--noten-ecken:3px;--noten-knopf-ecken:3px;
+[data-stil=hell]{color-scheme:light;
+  --seite:#d6e3ef;--titelfarbe:#17335e;--linie:#8a6420;
   --noten-papier:#f7fafd;--noten-tinte:#14233d;--noten-akzent:#835a0e;--noten-marke:#a5cdf0;--noten-marke-dunkel:#2b66a0;--noten-stufe:#1c5c94}
 
-/* 3 hell: Mintgrün, runde Formen, kräftige Umrisse */
-[data-stil=baukasten]{color-scheme:light;
-  --seite:#c5ecd8;--titelfarbe:#1d2433;--link:#4f1fae;--linie:#1d2433;
-  --noten-titelschrift:"Bricolage Grotesque","Notenzeichen",sans-serif;--noten-ecken:22px;--noten-knopf-ecken:22px;
-  --noten-papier:#fff;--noten-tinte:#1d2433;--noten-akzent:#6428cc;--noten-marke:#ffca4d;--noten-marke-dunkel:#a35a00;--noten-hts:#b01369}
-
-[data-stil=arcane],[data-stil=nachtblau],[data-stil=konzertsaal]{color-scheme:dark;
+[data-stil=dunkel]{color-scheme:dark;
+  --seite:#0e1b30;--titelfarbe:#bcd8f2;--linie:#b98a3a;
+  --noten-papier:#182b48;--noten-tinte:#eaf1f8;--noten-akzent:#ecba5c;--noten-marke:#8fc4f2;--noten-marke-dunkel:#2b6db0;
   --noten-tonhell:72%;--noten-farbig-hell:72%;--noten-stimme-1:#ffa373;--noten-stimme-2:#9be070;--noten-stimme-3:#d0a8ff;--noten-stimme-4:#7cc7ff;
-  --noten-stufe:#f2bf62;--noten-hts:#d5abff;--noten-neu:#ffa373;--noten-eigen:#a9c8ff;--noten-fremd:#5fe0d0;--noten-falsch:#ff9488}
+  --noten-stufe:#8fc4f2;--noten-hts:#d5abff;--noten-neu:#ffa373;--noten-eigen:#a9c8ff;--noten-fremd:#5fe0d0;--noten-falsch:#ff9488}
 
-/* 4 dunkel: wie das Songwiki, Nachtviolett und Messing */
-[data-stil=arcane]{
-  --seite:#241a2e;--titelfarbe:#d9b06a;--link:#f3e9dc;--linie:#b98f4c;
-  --noten-titelschrift:"Josefin Sans","Notenzeichen",sans-serif;--noten-ecken:4px;--noten-knopf-ecken:4px;
-  --noten-papier:#30233d;--noten-tinte:#f3e9dc;--noten-akzent:#3fdccb;--noten-marke:#e6bf7c;--noten-marke-dunkel:#8f5f14}
-
-/* 5 dunkel: tiefes Blau mit Gelb */
-[data-stil=nachtblau]{
-  --seite:#0a1f4a;--titelfarbe:#fff;--link:#9cc6ff;--linie:#3c62a8;
-  --noten-titelschrift:"Space Grotesk","Notenzeichen",sans-serif;--noten-ecken:10px;--noten-knopf-ecken:99px;
-  --noten-papier:#132d63;--noten-tinte:#ecf2ff;--noten-akzent:#ffd53d;--noten-marke:#8fc1ff;--noten-marke-dunkel:#2d6cc4}
-
-/* 6 dunkel: Weinrot und Gold */
-[data-stil=konzertsaal]{
-  --seite:#2c0d17;--titelfarbe:#f2c869;--link:#f8ece0;--linie:#9c7431;
-  --noten-titelschrift:"Limelight","Notenzeichen",serif;--noten-ecken:0;--noten-knopf-ecken:0;
-  --noten-papier:#40151f;--noten-tinte:#f8ece0;--noten-akzent:#f2c04f;--noten-marke:#f5b5bd;--noten-marke-dunkel:#a83a50}
-
-/* Klaviaturen. Markierungen und klingende Tasten nehmen die Farben des Stils. */
-/* A gezeichnete Umrisse, ganz flach */
-[data-klaviatur=linie]{--noten-tasten-rand:1px solid #111;--noten-tasten-ecken:0;--noten-weiss:#fff;--noten-weiss-schrift:#444;--noten-schwarz:#111;--noten-schwarz-hoehe:56%;
-  --noten-klaviatur-rahmen:1px solid #111;--noten-klaviatur-grund:#fff}
-/* B Elfenbein unter einer Messingleiste */
-[data-klaviatur=elfenbein]{--noten-tasten-rand:1px solid #6b5a3c;--noten-tasten-ecken:0 0 3px 3px;--noten-weiss:linear-gradient(#e9dcc0,#fbf4e2 35%);--noten-weiss-schrift:#5d4d30;--noten-schwarz:linear-gradient(90deg,#0f1c33,#2b4268 45%,#0f1c33);--noten-schwarz-hoehe:62%;
-  --noten-klaviatur-leiste:8px solid #b98a3a;--noten-weiss-schatten:inset 0 -4px 0 #d8c69f;--noten-schwarz-schatten:0 2px 3px rgba(40,25,0,.45)}
-/* C runde Klötze, Markierung als Punkt um den Namen */
-[data-klaviatur=kloetze]{--noten-tasten-rand:1.5px solid transparent;--noten-tasten-ecken:9px;--noten-weiss:#fff;--noten-weiss-schrift:#333b4d;--noten-schwarz:#333b4d;--noten-schwarz-hoehe:54%;
-  --noten-klaviatur-grund:#8b93a8;--noten-klaviatur-rahmen:4px solid #8b93a8;--noten-klaviatur-ecken:14px;
-  --noten-weiss-marke:radial-gradient(circle at 50% calc(100% - 14px),var(--noten-marke) 0 12px,transparent 12.6px),linear-gradient(#fff,#fff)}
-/* D wie im Songwiki */
-[data-klaviatur=wiki]{--noten-tasten-rand:1px solid transparent;--noten-tasten-ecken:0 0 5px 5px;--noten-weiss:#f3e9dc;--noten-weiss-schrift:#6e5f78;--noten-schwarz:#33253f;--noten-schwarz-rand:1px solid #170f1f;--noten-klaviatur-grund:#170f1f}
-/* E dunkle Tasten, Markierung als leuchtendes Band */
-[data-klaviatur=leuchtband]{--noten-tasten-rand:1px solid #4d76bd;--noten-tasten-ecken:0 0 7px 7px;--noten-weiss:linear-gradient(#0d2350,#21427f);--noten-weiss-schrift:#c4d8ff;--noten-schwarz:#050d20;--noten-schwarz-hoehe:58%;
-  --noten-klaviatur-grund:#050d20;--noten-weiss-erster:#fff;
-  --noten-weiss-marke:linear-gradient(to top,var(--noten-marke) 0 26px,transparent 26px),linear-gradient(#0d2350,#2c549c);
-  --noten-schwarz-marke:linear-gradient(to top,var(--noten-marke) 0 24px,#050d20 24px);--noten-schwarz-marke-schrift:#222}
-/* F Flügel: Lack, roter Filz, Glanz auf den schwarzen Tasten */
-[data-klaviatur=fluegel]{--noten-tasten-rand:1px solid #55504a;--noten-tasten-ecken:0 0 4px 4px;--noten-weiss:linear-gradient(#cfcac2,#fffefa 18%,#f4f0e8);--noten-weiss-schrift:#5a544c;--noten-schwarz:linear-gradient(#050505,#1c1b1b 78%,#6a6764 82%,#1a1918 90%,#0a0a0a);--noten-schwarz-hoehe:64%;
-  --noten-klaviatur-rahmen:5px solid #0c0a0a;--noten-klaviatur-leiste:7px solid #a3192c;--noten-weiss-schatten:inset 0 -5px 4px -2px rgba(60,45,25,.35);--noten-schwarz-schatten:3px 4px 4px rgba(0,0,0,.5);--noten-klaviatur-ecken:3px}
-@media(max-width:760px){[data-klaviatur=leuchtband]{--noten-weiss-marke:linear-gradient(to top,var(--noten-marke) 0 22px,transparent 22px),linear-gradient(#0d2350,#2c549c)}}
+/* Klaviatur: warme Tasten unter rotem Filz. Der Glanz liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
+[data-stil]{
+  --noten-klaviatur-leiste:7px solid #a3192c;--noten-tasten-rand:1px solid #4a3d55;--noten-tasten-ecken:0 0 5px 5px;
+  --noten-weiss:#f6eee2;--noten-weiss-schrift:#5f5168;--noten-schwarz:#2b2035;--noten-schwarz-hoehe:62%;--noten-schwarz-rand:1px solid #140d1b;
+  --noten-weiss-glanz:linear-gradient(rgba(30,18,40,.26),rgba(30,18,40,0) 20%,rgba(255,255,255,.22) 60%,rgba(255,255,255,0) 93%,rgba(30,18,40,.3));
+  --noten-weiss-schatten:inset 1px 0 0 rgba(255,255,255,.65),inset -2px 0 2px rgba(30,18,40,.16),0 2px 2px rgba(10,5,15,.35);
+  --noten-schwarz-glanz:linear-gradient(rgba(0,0,0,.4),rgba(255,255,255,.1) 76%,rgba(255,255,255,.42) 81%,rgba(255,255,255,.08) 88%,rgba(0,0,0,.35));
+  --noten-schwarz-schatten:inset 2px 0 1px rgba(255,255,255,.16),inset -2px 0 1px rgba(0,0,0,.4),3px 4px 4px rgba(10,5,15,.5);
+  --noten-gedrueckt:inset 0 5px 7px rgba(10,5,15,.5),inset 2px 0 3px rgba(10,5,15,.25),inset -2px 0 3px rgba(10,5,15,.25)}
