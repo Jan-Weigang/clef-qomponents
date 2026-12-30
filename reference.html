@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="de" data-stil="hell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referenz: Components für Musikaufgaben</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+<!-- Neue Option ergänzen: <article> in den passenden Abschnitt schreiben. Jedes <script type="text/plain"> ist eine Fassung des Beispiels, data-name beschriftet ihren Knopf.
+     [Noten] steht für das MusicXML, data-stueck nennt die Stücke unten auf der Seite der Reihe nach. data-vor trägt vorab etwas ein (siehe VORAB im Skript), data-nur-code zeigt nur den Code. -->
+<style>
+body{margin:0;font-size:18px;line-height:1.5;--code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.seite{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1240px;margin:0 auto}
+aside{position:sticky;top:0;align-self:start;box-sizing:border-box;height:100vh;overflow-y:auto;padding:22px 16px 30px;border-right:2px solid var(--linie)}
+aside .kopf{font:700 21px/1.2 var(--noten-titelschrift);color:var(--titelfarbe);margin:0 0 12px}
+aside h2{font-size:15px;margin:20px 0 4px;padding:0 10px;color:inherit}
+aside nav a{display:block;padding:6px 10px;border-radius:3px;text-decoration:none;color:inherit;line-height:1.25}
+aside nav a:hover{background:var(--noten-papier)}aside nav a[aria-current]{background:var(--noten-aktiv);color:var(--noten-aktiv-schrift);font-weight:700}
+main{padding:22px 28px 90px}
+main h1{margin:0 0 4px;font-size:34px}main h1 code{font-size:.6em;font-weight:400;white-space:nowrap}main h3{margin:0;font-size:23px}
+p{max-width:68ch;margin:8px 0}
+code{font-family:var(--code);font-size:.88em}
+.optionen{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}.optionen a{display:block;padding:4px 10px;border:1px solid var(--linie);border-radius:3px;text-decoration:none;color:inherit;background:var(--noten-papier)}
+article{margin-top:44px;scroll-margin-top:16px}
+.wahl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.wahl:empty{display:none}
+.wahl button,.kopie{font:700 16px/1 var(--noten-schrift);padding:10px 13px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}
+.wahl button[aria-pressed=true]{background:var(--noten-aktiv);color:var(--noten-aktiv-schrift)}
+:is(a,button):focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
+.kasten{border:2px solid var(--linie);border-radius:3px;overflow:hidden}
+.leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 6px 5px 14px;font-weight:700;font-size:16px;border-bottom:1px solid var(--linie)}.leiste .kopie{font-size:14px;padding:7px 10px}
+/* Der farbige Code liegt genau unter dem Textfeld, in dem man schreibt */
+.code{display:grid;background:var(--noten-papier)}.code>*{grid-area:1/1;margin:0;padding:12px 14px;border:0;font:15px/1.55 var(--code);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;letter-spacing:0;box-sizing:border-box;min-width:0;width:100%}
+.code textarea{background:none;color:transparent;caret-color:var(--noten-tinte);resize:none;overflow:hidden}.code textarea:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:-3px}
+.code .t{color:var(--titelfarbe);font-weight:700}.code .a{color:var(--noten-stufe)}.code .w{color:var(--noten-akzent)}.code .m{opacity:.62}
+.ergebnis{border-top:1px solid var(--linie);background:var(--noten-papier)}.ergebnis.rollt{height:330px;overflow-y:auto}.ergebnis>*+*{border-top:1px solid var(--linie)}
+.vorab{font-size:16px;margin:8px 0 0}
+@media(max-width:860px){.seite{display:block}aside{position:static;height:auto;border-right:0;border-bottom:2px solid var(--linie);padding:16px}aside nav{display:flex;flex-wrap:wrap;gap:2px}aside h2{width:100%;margin-top:10px}main{padding:18px 16px 70px}main h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="seite">
+<aside>
+<p class="kopf">Referenz</p>
+<div class="wahl" id="stil" role="group" aria-label="Aussehen"></div>
+<nav aria-label="Components"></nav>
+<p style="padding:0 10px;font-size:16px;margin-top:22px"><a href="index.html">Alles auf einer Seite</a><br><a href="workshop.html">Werkstatt</a></p>
+</aside>
+<main>
+<section id="start" data-titel="Einbinden" data-gruppe="Grundlagen">
+<h1>Einbinden</h1>
+<p>Jede Component ist ein eigenes HTML-Element. Links wählst du eine aus, hier erscheinen ihre Beispiele. Der Code lässt sich ändern, das Ergebnis darunter folgt sofort.</p>
+<article data-nur-code>
+<h3>Skript in die Seite setzen</h3>
+<p>Der Ordner <code>clef-qomponents</code> liegt neben deiner Seite. Diese Zeilen genügen, die beiden CSS-Dateien sind für das Aussehen zuständig und dürfen fehlen.</p>
+<script type="text/plain"><html lang="de" data-stil="hell">
+<link rel="stylesheet" href="clef-qomponents/fonts.css">
+<link rel="stylesheet" href="clef-qomponents/styles.css">
+[Skript src="clef-qomponents/engine.js"]</script>
+</article>
+<article data-stueck="lied">
+<h3>Das erste Beispiel</h3>
+<p>Die Noten stehen als MusicXML im Element. In dieser Referenz steht dafür kurz „… MusicXML …“, „Code kopieren“ setzt das ganze Stück ein.</p>
+<script type="text/plain"><noten-blatt abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-nur-code>
+<h3>Noten aus einer Datei</h3>
+<p>Mit <code>src</code> lädt die Component eine MusicXML-Datei. Das geht nur über einen Webserver, zum Beispiel in Flask, nicht bei einer lokal geöffneten Seite.</p>
+<script type="text/plain"><noten-blatt src="/static/stuecke/lied.musicxml" abspielen></noten-blatt></script>
+</article>
+</section>
+
+<section id="gemeinsam" data-titel="Optionen für alle" data-gruppe="Grundlagen">
+<h1>Optionen für alle Aufgaben</h1>
+<p>Diese Optionen gelten für jede Aufgabe mit Noten. Die Beispiele nehmen das einfache Notenblatt.</p>
+<article data-option="abspielen" data-stueck="lied">
+<h3><code>abspielen</code></h3>
+<p>Setzt einen Knopf unter die Noten, der das ganze Stück spielt.</p>
+<script type="text/plain"><noten-blatt abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="tempo" data-stueck="lied">
+<h3><code>tempo</code></h3>
+<p>Viertel pro Minute. Ohne Angabe gilt das Tempo der Datei, sonst 90.</p>
+<script type="text/plain" data-name="langsam"><noten-blatt abspielen tempo="50">
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="schnell"><noten-blatt abspielen tempo="140">
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="zoom" data-stueck="lied">
+<h3><code>zoom</code></h3>
+<p>Größe der Noten, 1 ist normal.</p>
+<script type="text/plain" data-name="kleiner"><noten-blatt zoom="0.7">
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="größer"><noten-blatt zoom="1.4">
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="klaviatur" data-stueck="lied">
+<h3><code>klaviatur</code></h3>
+<p>Gibt der Aufgabe eine eigene Klaviatur. Sie zeigt die Töne der Aufgabe und leuchtet mit, wenn du Noten antippst.</p>
+<script type="text/plain" data-name="nur Tasten"><noten-blatt klaviatur abspielen>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="mit Violinschlüssel"><noten-blatt klaviatur="notenzeile" abspielen>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="mit Klaviernoten"><noten-blatt klaviatur="klavier" abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="gespielt" data-stueck="lied">
+<h3><code>gespielt</code></h3>
+<p>Mit <code>gespielt="unten"</code> leuchten klingende Tasten nur am unteren Ende. So bleibt sichtbar, welche Töne markiert sind. Tippe zum Vergleich auf eine Taste.</p>
+<script type="text/plain" data-name="nur unten"><noten-blatt klaviatur gespielt="unten" abspielen>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="ganze Taste"><noten-blatt klaviatur abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="zeige-loesung" data-stueck="lied" data-vor="offen">
+<h3><code>zeige-loesung</code> und <code>loesung</code></h3>
+<p><code>zeige-loesung</code> fügt eine Lösung zum Aufklappen hinzu. Ohne eigenen Text schlägt die Engine eine vor.</p>
+<script type="text/plain" data-name="Vorschlag der Engine"><noten-blatt zeige-loesung>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="eigener Text"><noten-blatt zeige-loesung loesung="D-Dur, die Melodie läuft die ganze Tonleiter hinunter.">
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="hochladen" data-stueck="lied">
+<h3><code>hochladen</code></h3>
+<p>Lernende können ein eigenes Stück öffnen. Es bleibt auf ihrem Gerät. Die Lösung heißt dann „Mögliche typische Lösung“.</p>
+<script type="text/plain"><noten-blatt hochladen abspielen zeige-loesung>
+  [Noten]
+</noten-blatt></script>
+</article>
+</section>
+
+<section id="aussehen" data-titel="Aussehen" data-gruppe="Grundlagen">
+<h1>Aussehen</h1>
+<p>Hell und dunkel stellst du mit <code>data-stil</code> am <code>&lt;html&gt;</code> ein, probiere es mit den Knöpfen in der Liste. Einzelne Farben änderst du mit CSS-Variablen.</p>
+<article data-stueck="lied">
+<h3>Farben ändern</h3>
+<p>Die Variablen gelten für ein Element oder in <code>:root</code> für die ganze Seite. <code>--noten-klang</code> ist die Farbe klingender Noten, tippe eine an.</p>
+<script type="text/plain" data-name="Papier"><noten-blatt abspielen style="--noten-papier:#fff6dc; --noten-tinte:#3b2a14">
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="Klang und Knöpfe"><noten-blatt abspielen style="--noten-klang:#c2187a; --noten-akzent:#c2187a">
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="Klaviatur"><noten-blatt klaviatur abspielen style="--noten-marke:#b7e3b0; --noten-marke-dunkel:#2f7a3d; --noten-klaviatur-hoehe:130px">
+  [Noten]
+</noten-blatt></script>
+</article>
+</section>
+
+<section id="noten-blatt" data-titel="Notenblatt" data-gruppe="Aufgaben">
+<h1>Notenblatt <code>&lt;noten-blatt&gt;</code></h1>
+<p>Zeigt Noten, die sich antippen und abspielen lassen. Auf einem Notenkopf klingt ein Ton, daneben alles, was in diesem Moment liegt. Ziehen spielt Moment für Moment.</p>
+<article data-stueck="akkorde">
+<h3>Beispiel</h3>
+<p>Tippe auf einen einzelnen Ton und dann neben den Akkord.</p>
+<script type="text/plain"><noten-blatt abspielen klaviatur>
+  [Noten]
+</noten-blatt></script>
+</article>
+<p style="margin-top:36px">Eigene Optionen hat das Notenblatt nicht, es gelten die <a href="#gemeinsam">Optionen für alle</a>.</p>
+</section>
+
+<section id="noten-anhoeren" data-titel="Anhören" data-gruppe="Aufgaben">
+<h1>Anhören <code>&lt;noten-anhoeren&gt;</code></h1>
+<p>Spielt Noten im Rhythmus ab und lässt Fassungen vergleichen. Der Knopf zum Abspielen ist immer dabei.</p>
+<article data-stueck="lied moll" data-option="Fassungen">
+<h3>Zwei Fassungen vergleichen</h3>
+<p>Jedes weitere MusicXML im Element ist eine Fassung. <code>data-name</code> gibt ihr einen Namen.</p>
+<script type="text/plain"><noten-anhoeren tempo="80">
+  [Noten data-name="in Dur"]
+  [Noten data-name="in Moll"]
+</noten-anhoeren></script>
+</article>
+<article data-option="faerben" data-stueck="lied">
+<h3><code>faerben</code></h3>
+<p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven.</p>
+<script type="text/plain" data-name="sofort"><noten-anhoeren faerben>
+  [Noten]
+</noten-anhoeren></script>
+<script type="text/plain" data-name="erst per Knopf"><noten-anhoeren faerben="knopf">
+  [Noten]
+</noten-anhoeren></script>
+</article>
+<article data-option="rap" data-stueck="lied">
+<h3><code>rap</code></h3>
+<p>Der Rhythmus klopft ohne Tonhöhe, die Notenköpfe werden zu Kreuzen. <code>rap="1"</code> gilt nur für die oberste Notenzeile, <code>rap="x"</code> nur für Noten, die in der Datei schon Kreuze haben.</p>
+<script type="text/plain"><noten-anhoeren rap tempo="80">
+  [Noten]
+</noten-anhoeren></script>
+</article>
+</section>
+
+<section id="noten-markieren" data-titel="Markieren" data-gruppe="Aufgaben">
+<h1>Markieren <code>&lt;noten-markieren&gt;</code></h1>
+<p>Lernende tippen Töne an und prüfen sie mit „Checken“. Noch einmal antippen löscht die Markierung.</p>
+<article data-stueck="melodie" data-option="leitereigene Töne">
+<h3>Leitereigene Töne finden</h3>
+<p>Ohne weitere Option sind alle Töne gesucht, die zur Tonleiter gehören. Welche das ist, steht in <code>loesung</code>, sonst schlägt die Engine eine vor.</p>
+<script type="text/plain"><noten-markieren abspielen zeige-loesung>
+  [Noten]
+</noten-markieren></script>
+</article>
+<article data-option="stimmen" data-stueck="akkorde" data-vor="stimmen">
+<h3><code>stimmen</code></h3>
+<p>Lernende verfolgen einzelne Stimmen durch die Akkorde. Jede Stimme bekommt eine Farbe.</p>
+<script type="text/plain" data-name="drei Stimmen"><noten-markieren stimmen="3" klaviatur>
+  [Noten]
+</noten-markieren></script>
+<script type="text/plain" data-name="eine Stimme"><noten-markieren stimmen="1" klaviatur>
+  [Noten]
+</noten-markieren></script>
+<script type="text/plain" data-name="Basstöne"><noten-markieren stimmen="bass" klaviatur>
+  [Noten]
+</noten-markieren></script>
+</article>
+<article data-option="abstaende" data-stueck="akkorde" data-vor="stimmen">
+<h3><code>abstaende</code></h3>
+<p>Schreibt an jede Linie, wie viele Halbtonschritte es sind.</p>
+<script type="text/plain" data-name="überall"><noten-markieren stimmen="3" abstaende klaviatur>
+  [Noten]
+</noten-markieren></script>
+<script type="text/plain" data-name="nur in den Noten"><noten-markieren stimmen="3" abstaende="noten" klaviatur>
+  [Noten]
+</noten-markieren></script>
+<script type="text/plain" data-name="nur auf der Klaviatur"><noten-markieren stimmen="3" abstaende="klaviatur" klaviatur>
+  [Noten]
+</noten-markieren></script>
+</article>
+<article data-option="intervalle" data-stueck="bass" data-vor="stimmen">
+<h3><code>intervalle</code></h3>
+<p>Für jeden markierten Tonschritt erscheint ein Knopf, der ihn wiederholt spielt. Braucht <code>stimmen</code>.</p>
+<script type="text/plain"><noten-markieren stimmen="bass" intervalle>
+  [Noten]
+</noten-markieren></script>
+</article>
+<article data-option="grau" data-stueck="akkorde" data-vor="stimmen">
+<h3><code>grau</code></h3>
+<p>Der erste Akkord ist nur zum Hören da und lässt sich nicht markieren.</p>
+<script type="text/plain"><noten-markieren stimmen="3" grau>
+  [Noten]
+</noten-markieren></script>
+</article>
+</section>
+
+<section id="noten-eintragen" data-titel="Eintragen" data-gruppe="Aufgaben">
+<h1>Eintragen <code>&lt;noten-eintragen&gt;</code></h1>
+<p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, darüber stehen ♯, ♮ und ♭ zur Wahl.</p>
+<article data-option="loesung">
+<h3><code>loesung</code></h3>
+<p>Die gesuchten Töne der Reihe nach. „Checken“ färbt falsche rot. Mit Oktavzahl wie <code>E5 D5 C5</code> gilt genau diese Lage.</p>
+<script type="text/plain"><noten-eintragen loesung="G A H C D E F♯ G"></noten-eintragen></script>
+</article>
+<article data-stueck="lied" data-option="mit Stück">
+<h3>Tonleiter eines Stücks finden</h3>
+<p>Steht ein Stück im Element, ist dessen Tonleiter gesucht. Eine Lösung brauchst du dann nicht anzugeben.</p>
+<script type="text/plain"><noten-eintragen abspielen zeige-loesung>
+  [Noten]
+</noten-eintragen></script>
+</article>
+<article data-option="schritte" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
+<h3><code>schritte</code></h3>
+<p>Nach dem Checken stehen unter den Noten Zeichen für Halbton (Winkel) und Ganzton (Klammer).</p>
+<script type="text/plain"><noten-eintragen loesung="G A H C D E F♯ G" schritte></noten-eintragen></script>
+</article>
+<article data-option="merksatz" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
+<h3><code>merksatz</code></h3>
+<p>Dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den passenden Merksatz.</p>
+<script type="text/plain" data-name="automatisch"><noten-eintragen loesung="G A H C D E F♯ G" merksatz></noten-eintragen></script>
+<script type="text/plain" data-name="eigener Satz"><noten-eintragen loesung="G A H C D E F♯ G" merksatz="Ganz gute Hunde graben gern große Höhlen"></noten-eintragen></script>
+</article>
+<article data-option="plaetze">
+<h3><code>plaetze</code></h3>
+<p>Zahl der Plätze, wenn es keine Lösung gibt. Dann lässt sich frei schreiben, aber nichts checken.</p>
+<script type="text/plain"><noten-eintragen plaetze="4"></noten-eintragen></script>
+</article>
+</section>
+
+<section id="noten-harmonie" data-titel="Harmonisieren" data-gruppe="Aufgaben">
+<h1>Harmonisieren <code>&lt;noten-harmonie&gt;</code></h1>
+<p>Unter der Melodie wählen Lernende für jeden Takt einen Akkord in Stufen und hören ihn sofort dazu.</p>
+<article data-option="tonart" data-stueck="lied">
+<h3><code>tonart</code></h3>
+<p>Bestimmt, welche Stufen zur Wahl stehen. Tippe auf ein Plus unter der Melodie. Ohne Angabe bestimmt die Engine die Tonart selbst.</p>
+<script type="text/plain"><noten-harmonie tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</noten-harmonie></script>
+</article>
+<article data-option="stufen" data-stueck="lied">
+<h3><code>stufen</code></h3>
+<p>Bietet nur diese Stufen an. Großbuchstaben sind Dur, kleine Moll. Leiterfremde Stufen wie <code>II</code> sind erlaubt und erscheinen gefüllt.</p>
+<script type="text/plain" data-name="drei Hauptstufen"><noten-harmonie tonart="D-Dur" stufen="I IV V" abspielen tempo="80">
+  [Noten]
+</noten-harmonie></script>
+<script type="text/plain" data-name="mit leiterfremder Stufe"><noten-harmonie tonart="D-Dur" stufen="I II IV V vi" abspielen tempo="80">
+  [Noten]
+</noten-harmonie></script>
+</article>
+<article data-option="lage" data-stueck="lied" data-vor="akkorde I V I I IV V I">
+<h3><code>lage</code></h3>
+<p>Mit <code>lage="weit"</code> stehen die Akkorde im Bassschlüssel: Grundton unten, darüber Quinte und Dezime.</p>
+<script type="text/plain" data-name="weit im Bassschlüssel"><noten-harmonie lage="weit" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</noten-harmonie></script>
+<script type="text/plain" data-name="eng im Violinschlüssel"><noten-harmonie tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</noten-harmonie></script>
+</article>
+<article data-option="leiter" data-stueck="lied">
+<h3><code>leiter</code></h3>
+<p>Eine eigene Leiter statt <code>tonart</code>, der Grundton zuerst. Akkorde aus diesen Tönen gelten als leitereigen, hier in D-Mixolydisch also auch C-Dur.</p>
+<script type="text/plain"><noten-harmonie leiter="D E F♯ G A H C" stufen="I IV V ♭VII" abspielen tempo="80">
+  [Noten]
+</noten-harmonie></script>
+</article>
+<article data-option="loesung" data-stueck="lied" data-vor="offen">
+<h3><code>loesung</code></h3>
+<p>Ein Akkord pro Takt, <code>–</code> für einen leeren Takt, <code>IV/V</code> für zwei Akkorde im Takt. Die Lösung lässt sich auch anhören.</p>
+<script type="text/plain"><noten-harmonie tonart="D-Dur" zeige-loesung loesung="I V I I IV V I" tempo="80">
+  [Noten]
+</noten-harmonie></script>
+</article>
+<article data-option="merken" data-stueck="lied">
+<h3><code>merken</code></h3>
+<p>Das Gerät merkt sich die gewählten Akkorde. Wähle einen, lade die Seite neu, und er ist noch da. Braucht eine <code>id</code>.</p>
+<script type="text/plain"><noten-harmonie id="mein-lied" merken tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</noten-harmonie></script>
+</article>
+<article data-option="NOTEN.marken" data-nur-code>
+<h3><code>NOTEN.marken</code></h3>
+<p>Hebt Akkorde oder Wechsel mit eigenem CSS hervor. Das Skript steht direkt nach <code>engine.js</code> und gilt für die ganze Seite.</p>
+<script type="text/plain">NOTEN.marken=[
+  {name:'Tonika', wenn:a=>a.stufe==='I', css:'box-shadow:0 0 8px gold'},
+  {name:'Vollschluss', wechsel:(a,b)=>a.stufe==='V'&&b.stufe==='I', css:'text-decoration:underline'}
+]</script>
+</article>
+</section>
+
+<section id="noten-schritte" data-titel="Schrittweise erklären" data-gruppe="Aufgaben">
+<h1>Schrittweise erklären <code>&lt;noten-schritte&gt;</code></h1>
+<p>Ein Beispiel baut sich mit „Weiter“ Schritt für Schritt auf. Jedes <code>&lt;li&gt;</code> ist ein Schritt mit seinem Text.</p>
+<article data-option="data-dazu" data-stueck="akkord">
+<h3><code>data-dazu</code> und <code>data-hoch</code></h3>
+<p><code>data-dazu</code> lässt Töne, Namen oder Stufen erscheinen. Die Zahl nach dem Doppelpunkt nennt die Spalte. <code>data-hoch</code> schiebt einen Ton eine Oktave nach oben, <code>data-tief</code> wieder hinunter.</p>
+<script type="text/plain"><noten-schritte tonart="E-Moll">
+  [Noten]
+  <ol>
+    <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
+    <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
+    <li data-hoch="ton:1">Das H wandert nach oben. Jetzt liegt alles in Terzen.</li>
+    <li data-dazu="name:1 stufe:1" data-spiel="1">Das ist Em, in E-Moll die Stufe i.</li>
+  </ol>
+</noten-schritte></script>
+</article>
+<article data-option="data-wandern" data-stueck="leiter">
+<h3><code>data-wandern</code></h3>
+<p>Die tiefsten Töne einer Tonleiter wandern nacheinander nach oben, hier zwei.</p>
+<script type="text/plain"><noten-schritte>
+  [Noten]
+  <ol>
+    <li data-dazu="alle tonname schritt zahl">Das ist D-Moll.</li>
+    <li data-wandern="2">D und E wandern nach oben. Daraus wird F-Dur.</li>
+  </ol>
+</noten-schritte></script>
+</article>
+<article data-option="data-farbe" data-stueck="lied">
+<h3><code>data-farbe</code>, <code>data-spiel</code> und <code>data-tempo</code></h3>
+<p><code>data-farbe</code> färbt Töne und alle gleichen im Stück. <code>data-spiel</code> legt fest, welche Spalten klingen. Mit <code>data-tempo</code> klingt der Schritt im notierten Rhythmus.</p>
+<script type="text/plain"><noten-schritte>
+  [Noten]
+  <ol>
+    <li data-dazu="alle" data-tempo="80">Hör dir die Melodie an.</li>
+    <li data-farbe="1-3" data-dazu="tonname:1-3">Die ersten drei Töne sind D, C♯ und H.</li>
+    <li data-spiel="1-8" data-tempo="80">So klingt der Anfang im Rhythmus.</li>
+  </ol>
+</noten-schritte></script>
+</article>
+<article data-option="ohne Schritte" data-stueck="akkorde">
+<h3>Schritte von der Engine und <code>vorlage</code></h3>
+<p>Ohne <code>&lt;ol&gt;</code> schlägt die Engine die Schritte selbst vor. <code>vorlage</code> zeigt sie darunter als HTML zum Kopieren und Ändern.</p>
+<script type="text/plain"><noten-schritte vorlage>
+  [Noten]
+</noten-schritte></script>
+</article>
+<article data-option="namen" data-stueck="akkord">
+<h3><code>namen</code> und <code>stufen</code></h3>
+<p>Ersetzen die automatischen Akkordnamen und Stufen, ein Eintrag pro Spalte. <code>*</code> lässt eine Spalte leer.</p>
+<script type="text/plain"><noten-schritte namen="Em/H" stufen="i">
+  [Noten]
+  <ol><li data-dazu="alle name stufe">Der Name steht jetzt mit Basston da.</li></ol>
+</noten-schritte></script>
+</article>
+</section>
+
+<section id="noten-intervall" data-titel="Intervall herleiten" data-gruppe="Erkunden">
+<h1>Intervall herleiten <code>&lt;noten-intervall&gt;</code></h1>
+<p>Lernende wählen zwei Töne auf der Klaviatur. „Herleiten“ zählt erst die Stammtöne in den Noten, dann die Halbtonschritte auf der Klaviatur. Braucht kein MusicXML.</p>
+<article data-option="start">
+<h3><code>start</code> und <code>ziel</code></h3>
+<p>Die beiden Töne am Anfang. Fehlt <code>ziel</code>, wählen Lernende den zweiten Ton selbst.</p>
+<script type="text/plain" data-name="beide Töne"><noten-intervall start="D4" ziel="B♭4"></noten-intervall></script>
+<script type="text/plain" data-name="nur Startton"><noten-intervall start="D4"></noten-intervall></script>
+</article>
+<article data-option="beispiele">
+<h3><code>beispiele</code></h3>
+<p>Fertige Tonpaare als Knöpfe, durch Komma getrennt.</p>
+<script type="text/plain"><noten-intervall beispiele="F4 H4, H3 F4, C4 F♯4"></noten-intervall></script>
+</article>
+</section>
+
+<section id="noten-modi" data-titel="Modi-Rad" data-gruppe="Erkunden">
+<h1>Modi-Rad <code>&lt;noten-modi&gt;</code></h1>
+<p>Lernende drehen am Rad und sehen, wie sich der Modus und seine Schritte ändern. Braucht kein MusicXML.</p>
+<article data-option="modus">
+<h3><code>modus</code> und <code>grundton</code></h3>
+<p><code>modus</code> ist der Modus am Anfang, <code>grundton</code> der Ton des ersten Modus.</p>
+<script type="text/plain"><noten-modi modus="Dorisch" grundton="C"></noten-modi></script>
+</article>
+<article data-option="skala">
+<h3><code>skala</code></h3>
+<p>Kirchentonarten oder die Modi von harmonisch Moll.</p>
+<script type="text/plain" data-name="harmonisch Moll"><noten-modi skala="harmonisch-moll"></noten-modi></script>
+<script type="text/plain" data-name="Kirchentonarten"><noten-modi skala="kirche"></noten-modi></script>
+</article>
+<article data-option="vergleich">
+<h3><code>vergleich</code></h3>
+<p>Mit <code>vergleich="startton"</code> beginnen alle Modi auf demselben Ton, sonst behalten sie dieselben Töne.</p>
+<script type="text/plain"><noten-modi vergleich="startton" modus="Lydisch" grundton="C"></noten-modi></script>
+</article>
+<article data-option="merksatz">
+<h3><code>merksatz</code></h3>
+<p>Sieben eigene Wörter, eins pro Schritt ab dem ersten Modus.</p>
+<script type="text/plain"><noten-modi merksatz="Ganz gute Hunde graben gern große Höhlen"></noten-modi></script>
+</article>
+</section>
+
+<section id="noten-klaviatur" data-titel="Klaviatur" data-gruppe="Klaviatur">
+<h1>Klaviatur <code>&lt;noten-klaviatur&gt;</code></h1>
+<p>Eine Klaviatur für die ganze Seite. Sie zeigt die Töne des Beispiels, das zuletzt berührt wurde, und leuchtet mit, sobald Noten klingen. Soll sie nur zu einer Aufgabe gehören, nimm dort die Option <a href="#gemeinsam/klaviatur"><code>klaviatur</code></a>.</p>
+<article data-option="notenzeile" data-stueck="lied">
+<h3><code>notenzeile</code></h3>
+<p>Zeigt die Töne auch als Noten, jede genau unter ihrer Taste.</p>
+<script type="text/plain" data-name="Violinschlüssel"><noten-klaviatur notenzeile></noten-klaviatur>
+<noten-blatt abspielen>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="Klaviernoten"><noten-klaviatur notenzeile="klavier"></noten-klaviatur>
+<noten-blatt abspielen>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="ohne"><noten-klaviatur></noten-klaviatur>
+<noten-blatt abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="klebt" data-stueck="lied lied" data-rollt>
+<h3><code>klebt</code></h3>
+<p>Die Klaviatur bleibt beim Scrollen oben stehen. Scrolle im Ergebnis nach unten.</p>
+<script type="text/plain"><noten-klaviatur klebt></noten-klaviatur>
+<noten-blatt>
+  [Noten]
+</noten-blatt>
+<noten-blatt>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="fuer" data-stueck="lied moll">
+<h3><code>fuer</code></h3>
+<p>Bindet die Klaviatur an ein Element mit dieser <code>id</code>. Hier reagiert sie auf das zweite Beispiel, das erste ist ihr egal.</p>
+<script type="text/plain"><noten-klaviatur fuer="zweites"></noten-klaviatur>
+<noten-blatt id="erstes" abspielen>
+  [Noten]
+</noten-blatt>
+<noten-blatt id="zweites" abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="von" data-stueck="lied">
+<h3><code>von</code> und <code>bis</code></h3>
+<p>Legen den Umfang fest, als MIDI-Nummern weißer Tasten. 60 ist C4, 72 ist C5. Ohne Angabe wächst die Klaviatur mit dem Stück.</p>
+<script type="text/plain"><noten-klaviatur von="60" bis="76"></noten-klaviatur>
+<noten-blatt abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+</section>
+</main>
+</div>
+<!-- Stücke für die Beispiele. „Joy to the World“, Lowell Mason 1839, gemeinfrei -->
+<script type="application/xml" id="stueck-lied">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+<part-list><score-part id="P1"><part-name>Melodie</part-name></score-part></part-list>
+<part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>2</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Joy</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>eighth</type><dot/><lyric><syllabic>single</syllabic><text>to</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>world!</text></lyric></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="3"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Lord</text></lyric></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>is</text></lyric></note></measure>
+<measure number="4"><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>come;</text></lyric></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>Let</text></lyric></note></measure>
+<measure number="5"><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>earth</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>begin</syllabic><text>re</text></lyric></note></measure>
+<measure number="6"><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>end</syllabic><text>ceive</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>her</text></lyric></note></measure>
+<measure number="7"><note><pitch><step>D</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><lyric><syllabic>single</syllabic><text>King!</text></lyric></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+</part>
+</score-partwise>
+</script>
+<script type="application/xml" id="stueck-moll">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+<part-list><score-part id="P1"><part-name>Melodie</part-name></score-part></part-list>
+<part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>-1</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Joy</text></lyric></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>eighth</type><dot/><lyric><syllabic>single</syllabic><text>to</text></lyric></note><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>world!</text></lyric></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Lord</text></lyric></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>is</text></lyric></note></measure>
+<measure number="4"><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>come;</text></lyric></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>Let</text></lyric></note></measure>
+<measure number="5"><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>earth</text></lyric></note><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>begin</syllabic><text>re</text></lyric></note></measure>
+<measure number="6"><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>end</syllabic><text>ceive</text></lyric></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>her</text></lyric></note></measure>
+<measure number="7"><note><pitch><step>D</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><lyric><syllabic>single</syllabic><text>King!</text></lyric></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+</part>
+</score-partwise>
+</script>
+<script type="application/xml" id="stueck-melodie">
+<score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><tie type="start"/><voice>1</voice><type>half</type><notations><tied type="start"/></notations></note></measure><measure number="3"><note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><tie type="stop"/><voice>1</voice><type>whole</type><notations><tied type="stop"/></notations></note></measure><measure number="4"><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-akkorde">
+<score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-bass">
+<score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-akkord">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+</part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-leiter">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="2"><note><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="4"><note><pitch><step>G</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="5"><note><pitch><step>A</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="6"><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="7"><note><pitch><step>C</step><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+<measure number="8"><note><pitch><step>D</step><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+</part></score-partwise>
+</script>
+<script src="engine.js"></script>
+<script>
+NOTEN.bereit.then(function(){
+  var W=document.documentElement,PLATZ='… MusicXML …',abschnitte=[].slice.call(document.querySelectorAll('main>section')),nav=document.querySelector('aside nav'),jetzt=null;
+  function neu(t,klasse,in_,text){var n=document.createElement(t);if(klasse)n.className=klasse;if(text!=null)n.textContent=text;return in_?in_.appendChild(n):n}
+  function schmal(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function gruppe(in_,liste,wahl){ // Knöpfe, von denen immer einer gewählt ist
+    liste.forEach(function(l,i){var b=neu('button','',in_,l);b.type='button';b.setAttribute('aria-pressed',!i);b.onclick=function(){in_.childNodes.forEach(function(x){x.setAttribute('aria-pressed',x===b)});wahl(i)}})}
+  gruppe(document.getElementById('stil'),['Hell','Dunkel'],function(i){W.dataset.stil=i?'dunkel':'hell'});
+
+  // Liste links
+  var letzte='';
+  abschnitte.forEach(function(s){
+    if(s.dataset.gruppe!==letzte)neu('h2','',nav,letzte=s.dataset.gruppe);
+    neu('a','',nav,s.dataset.titel).href='#'+s.id;
+    var A=[].filter.call(s.querySelectorAll('article'),function(a){return a.dataset.option});
+    if(A.length>1){var l=neu('ul','optionen');A.forEach(function(a){a.id=s.id+'/'+a.dataset.option.replace(/ /g,'-');var k=neu('a','',neu('li','',l));k.href='#'+a.id;neu('code','',k,a.dataset.option)});s.querySelector('article').before(l)}});
+
+  // ---------- Vorab eintragen, damit eine Option gleich zu sehen ist: data-vor="name angaben" ----------
+  // Jede Funktion bekommt das Element und gibt false zurück, solange es noch nicht so weit ist
+  var VORAB={
+    offen:function(n){var d=n.shadowRoot.querySelector('.loesung');if(d.hidden)return false;d.open=true},
+    stimmen:function(n){
+      if(!n.momente||!n.momente.length)return false;
+      n.wege=n.wege.map(function(w,s){return n.momente.map(function(t){
+        var l=n.frei.filter(function(a){return Math.abs(n.toene[a].t-t)<1e-6}).sort(function(a,b){return n.toene[b].m-n.toene[a].m});return n.bass?l[l.length-1]:l[s]}).filter(function(a){return a!==undefined})});
+      n.male();n.markiere()},
+    toene:function(n,l){
+      if(!n.plaetze||!n.plaetze.length)return false;
+      l.forEach(function(t,i){var x=n.plaetze[i];if(!x)return;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0};n.male(x)});
+      n.markiereEingabe();if(n.erlaubt.length)n.pruefe()},
+    akkorde:function(n,l){
+      if(!n.leiter||n.osmd!==n.zweizeilig)return false;
+      l.forEach(function(s,i){n.akkorde[2*i]=n.finde(s)});n.schreibe()}};
+  function vorab(feld,nummer,text){
+    var l=text.split(' '),tu=VORAB[l.shift()],mal=0;
+    (function los(){if(feld.nummer!==nummer)return;var n=feld.querySelector('noten-blatt,noten-markieren,noten-eintragen,noten-harmonie');if(n&&tu(n,l)===false&&mal++<100)setTimeout(los,60)})()}
+
+  // ---------- Beispiele ----------
+  function stueck(name){return document.getElementById('stueck-'+name).textContent.trim()}
+  // Platzhalter gegen die Stücke tauschen, der Reihe nach
+  function voll(code,a){var i=0,S=(a.dataset.stueck||'').split(' ');return code.split(PLATZ).reduce(function(x,y){return x+stueck(S[Math.min(i++,S.length-1)])+y})}
+  function bunt(code){
+    return schmal(code).replace(/&lt;(\/?)([\w-]+)((?:"[^"]*"|[^">])*)>/g,function(_,z,t,rest){
+      return '<span class="t">&lt;'+z+t+'</span>'+rest.replace(/([\w-]+)(="[^"]*")?/g,function(_,n,w){return '<span class="a">'+n+'</span>'+(w?'=<span class="w">'+w.slice(1)+'</span>':'')})+'<span class="t">&gt;</span>'})
+      .split(PLATZ).join('<span class="m">'+PLATZ+'</span>')+'\n'}
+  function baue(a){
+    var F=[].map.call(a.querySelectorAll('script[type="text/plain"]'),function(s){
+      return {name:s.dataset.name,code:s.textContent.trim().replace(/\[Noten([^\]]*)\]/g,'<script type="application/xml"$1> '+PLATZ+' <\/script>').replace(/\[Skript([^\]]*)\]/g,'<script$1><\/script>')}});
+    var wahl=neu('div','wahl',a),k=neu('div','kasten',a),l=neu('div','leiste',k);neu('span','',l,a.hasAttribute('data-nur-code')?'Code':'Code zum Ändern');
+    var kopie=neu('button','kopie',l,'Code kopieren'),c=neu('div','code',k),p=neu('pre','',c),t,feld,uhr;kopie.type='button';wahl.setAttribute('role','group');wahl.setAttribute('aria-label','Fassung');
+    if(a.hasAttribute('data-nur-code'))p.innerHTML=/^</.test(F[0].code)?bunt(F[0].code):schmal(F[0].code);
+    else{
+      p.setAttribute('aria-hidden','true');t=neu('textarea','',c);t.spellcheck=false;t.rows=1;t.setAttribute('autocapitalize','off');t.setAttribute('aria-label','Code zu '+a.querySelector('h3').textContent);
+      feld=neu('div','ergebnis'+(a.hasAttribute('data-rollt')?' rollt':''),k);feld.nummer=0;feld.setAttribute('role','group');feld.setAttribute('aria-label','Ergebnis');
+      if(a.dataset.vor&&a.dataset.vor!=='offen')neu('p','vorab',a,'Damit du die Wirkung siehst, ist hier schon etwas eingetragen.');
+      t.addEventListener('input',function(){p.innerHTML=bunt(t.value);clearTimeout(uhr);uhr=setTimeout(zeige,500)})}
+    kopie.onclick=function(){
+      var text=voll(t?t.value:F[0].code,a),fertig=function(ok){kopie.textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(function(){kopie.textContent='Code kopieren'},1500)};
+      (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).catch(function(){
+        var h=neu('textarea','',document.body);h.value=text;h.select();var ok=document.execCommand('copy');h.remove();kopie.focus();if(!ok)throw 0}).then(function(){fertig(true)},function(){fertig(false)})};
+    function setze(i){p.innerHTML=bunt(t.value=F[i].code);zeige()}
+    function zeige(){
+      NOTEN.klang.stopp();feld.nummer++;feld.innerHTML=voll(t.value,a);
+      if(a.dataset.vor)vorab(feld,feld.nummer,a.dataset.vor);
+      klaviaturen(feld)}
+    if(F.length>1)gruppe(wahl,F.map(function(f){return f.name}),setze);
+    a.los=function(){if(t){if(!t.value)t.value=F[0].code;p.innerHTML=bunt(t.value);zeige()}};
+    a.weg=function(){if(feld){feld.nummer++;feld.textContent=''}}}
+  // Auf dieser Seite stehen viele Klaviaturen zugleich: jede hört nur auf die Noten ihres eigenen Beispiels
+  function klaviaturen(feld){
+    var K=[].slice.call(feld.querySelectorAll('noten-klaviatur')),B=[].slice.call(feld.querySelectorAll('noten-blatt'));if(!K.length)return;
+    B.forEach(function(b,i){
+      ['noten-markiert','noten-klingt'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiel=b})})});
+      if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('noten-bereit',function(){b.markiere()},{once:true})});
+    K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiel=B[0]||k})}
+  document.querySelectorAll('main article').forEach(baue);
+
+  // ---------- Immer nur ein Abschnitt, damit die Seite schnell bleibt ----------
+  function geh(){
+    var h=decodeURIComponent(location.hash.slice(1)),s=abschnitte.find(function(x){return x.id===h.split('/')[0]})||abschnitte[0];
+    if(s!==jetzt){
+      NOTEN.klang.stopp();if(jetzt)jetzt.querySelectorAll('article').forEach(function(a){a.weg()});
+      jetzt=s;abschnitte.forEach(function(x){x.hidden=x!==s});document.title=s.dataset.titel+' – Referenz';
+      nav.querySelectorAll('a').forEach(function(a){if(a.hash==='#'+s.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+      s.querySelectorAll('article').forEach(function(a){a.los()})}
+    var ziel=h.indexOf('/')>0&&document.getElementById(h);if(ziel)ziel.scrollIntoView();else scrollTo(0,0)}
+  addEventListener('hashchange',geh);geh();
+});
+</script>
+</body>
+</html>

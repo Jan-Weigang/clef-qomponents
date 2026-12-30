@@ -2,7 +2,11 @@
 
 Web Components für Noten, Klang und Aufgaben aus MusicXML. Zum Verwenden das ganze Repo als Ordner `clef-qomponents/` in ein Projekt kopieren. Kein Buildstep, kein npm.
 
-`index.html` zeigt alle Bausteine, `workshop.html` macht aus einer MusicXML-Datei einen fertigen Schnipsel. Beides läuft per Doppelklick.
+- `reference.html`: **die Referenz.** Links die Liste aller Components, rechts zu jeder Option ein Beispiel mit änderbarem Code. Zum Nachschlagen hier anfangen.
+- `index.html`: alle Aufgabentypen auf einer Seite.
+- `workshop.html`: macht aus einer MusicXML-Datei einen fertigen Schnipsel.
+
+Alle drei laufen per Doppelklick. Neue Optionen bekommen auch ein Beispiel in `reference.html`, wie das geht, steht dort oben im Quelltext.
 
 ## Einbinden
 
