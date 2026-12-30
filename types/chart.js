@@ -7,7 +7,7 @@
 //   namen (über den Noten), stufen (darunter), text (kleine Zeile darunter)
 // Nummern von Spalten, gezählt ab 1:
 //   fremd    leiterfremde Akkorde: andere Farbe und ein Kasten
-//   punkte   Punkt unter der Spalte
+//   punkte   Punkt unter der Spalte, Farbe wie die Spalte oder aus --noten-tafel-punkt (transparent blendet ihn aus)
 //   marken   eigene Markierungen des Projekts, etwa marken="moll:1,2 wechsel:4,5"
 // tonnamen   Namen der Töne unter den Noten, bei Akkorden der unterste Ton
 // schritte   Zeichen und Kürzel für Halbton, Ganzton und übermäßige Sekunde zwischen den Tönen
@@ -22,7 +22,7 @@
 (function(){
   var NS='http://www.w3.org/2000/svg',
     STIL='.noten text{font-family:var(--noten-schrift,system-ui,sans-serif);text-anchor:middle;font-weight:700;stroke:none}.noten .spalte{color:var(--farbe);fill:var(--farbe)}'
-      +'.kasten{fill:var(--noten-tafel-kasten,color-mix(in srgb,var(--noten-fremd,#0a7d72) 14%,var(--noten-papier,#fff)));stroke:var(--noten-tafel-rahmen,var(--noten-fremd,#0a7d72));stroke-width:1.5}.schein{stroke:none}'
+      +'.kasten{fill:var(--noten-tafel-kasten,color-mix(in srgb,var(--noten-fremd,#0a7d72) 14%,var(--noten-papier,#fff)));stroke:var(--noten-tafel-rahmen,var(--noten-fremd,#0a7d72));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--noten-tafel-punkt,var(--farbe))}'
       +'.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--noten-tafel-ht,var(--noten-akzent,#0a7d72))}.ues{color:var(--noten-tafel-ues,var(--noten-hts,#7a3fb5))}',
     // Schritte nach Zahl der Halbtöne: Klasse und Kürzel
     SCHRITT={1:['ht','HT'],2:['gt','GT'],3:['ues','ÜS']};
@@ -91,7 +91,7 @@
         if(this.hasAttribute('tonnamen'))schreib(s[0].name,18,26);
         if(stufen.length)schreib(stufen[i],20,28);
         if(wert('text'))schreib(wert('text'),18,22,wert('textfarbe'));else if(text.length)schreib(text[i],18,24);
-        if(punkte.indexOf(n)>=0)neu('circle',{cx:X[i],cy:y+20,r:6.5,'class':'spalte'},vorn).style.setProperty('--farbe',farbe);
+        if(punkte.indexOf(n)>=0)neu('circle',{cx:X[i],cy:y+20,r:6.5,'class':'spalte punkt'},vorn).style.setProperty('--farbe',farbe);
         if(wert('linie')){var w=Math.max(24,namen[i]?feld[0].getBBox().width:0);neu('rect',{x:X[i]-w/2,y:r.o-11,width:w,height:4.5},vorn).style.fill=wert('linie')}
         if(F||wert('kasten')||wert('rahmen')||wert('schein')){
           var B=s.map(x=>x.el.getBBox()).concat(feld.map(t=>t.getBBox())),x0=kleinste(B.map(b=>b.x))-8,x1=groesste(B.map(b=>b.x+b.width))+8,y0=kleinste(B.map(b=>b.y))-3,y1=groesste(B.map(b=>b.y+b.height))+3,

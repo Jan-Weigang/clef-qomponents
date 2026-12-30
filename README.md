@@ -275,7 +275,7 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 | `farben` | feste Farbe pro Ton, mit Wert eine eigene Nummer pro Spalte |
 | `marken` | eigene Markierungen, etwa `marken="ziel:2 schluss:1,2"` |
 
-`abspielen`, `tempo`, `klaviatur` und `ohne-tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `NOTEN.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--noten-eigen`, `--noten-fremd`, `--noten-tafel-kasten`, `--noten-tafel-rahmen`, `--noten-tafel-ht`, `--noten-tafel-ues`. Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
+`abspielen`, `tempo`, `klaviatur` und `ohne-tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `NOTEN.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--noten-eigen`, `--noten-fremd`, `--noten-tafel-kasten`, `--noten-tafel-rahmen`, `--noten-tafel-ht`, `--noten-tafel-ues`, `--noten-tafel-punkt` (`transparent` blendet die Punkte aus). Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
 
 ## Neuer Aufgabentyp
 
