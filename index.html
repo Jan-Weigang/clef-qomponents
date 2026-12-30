@@ -12,13 +12,13 @@ main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
 h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:230px}
 p{max-width:68ch}nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
-#stil{float:right;margin:4px 0 8px 16px;font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:var(--noten-papier);color:inherit;cursor:pointer}#stil:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
+#stil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}#stil button{font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}#stil button[aria-pressed=true]{background:var(--noten-akzent);color:var(--noten-papier)}#stil button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
 </style>
 </head>
 <body>
 <noten-klaviatur klebt notenzeile></noten-klaviatur>
 <main>
-<button type="button" id="stil">Dunkel</button>
+<div id="stil" role="group" aria-label="Aussehen"></div>
 <h1>Engine für Musikaufgaben</h1>
 <p>Alle Aufgabentypen zum Ausprobieren. Eigene Aufgaben entstehen in der <a href="workshop.html">Werkstatt</a>, die Anleitung steht in der README.</p>
 <nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#write">Eintragen</a> <a href="#harmonize">Harmonisieren</a> <a href="#steps">Schrittweise erklären</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
@@ -192,7 +192,12 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </main>
 <script src="engine.js"></script>
 <script>
-document.getElementById('stil').onclick=function(){var w=document.documentElement,d=w.dataset.stil==='hell';w.dataset.stil=d?'dunkel':'hell';this.textContent=d?'Hell':'Dunkel'};
+(function(){
+  var W=document.documentElement,feld=document.getElementById('stil');
+  function zeig(){feld.childNodes.forEach(function(b){b.setAttribute('aria-pressed',b.value===W.dataset.stil)})}
+  ['Hell','Graphit','Espresso','Aubergine','Tanne'].forEach(function(n){
+    var b=feld.appendChild(document.createElement('button'));b.type='button';b.textContent=n;b.value=n.toLowerCase();b.onclick=function(){W.dataset.stil=b.value;zeig()}});
+  zeig()})();
 </script>
 </body>
 </html>

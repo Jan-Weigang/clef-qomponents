@@ -1,6 +1,6 @@
-/* Aussehen der Engine: Himmelblau, Marineblau und Messing, dazu eine dunkle Fassung.
+/* Aussehen der Engine: Himmelblau, Marineblau und Messing, dazu vier dunkle Fassungen zur Auswahl.
      <link rel="stylesheet" href="engine/fonts.css"><link rel="stylesheet" href="engine/styles.css">
-     <html data-stil="hell">  oder  <html data-stil="dunkel">, jederzeit umschaltbar
+     <html data-stil="hell">, dunkel: graphit, espresso, aubergine, tanne; jederzeit umschaltbar
    Ohne data-stil bleibt alles neutral. */
 [data-stil]{
   --noten-schrift:"Atkinson Hyperlegible","Notenzeichen",system-ui,sans-serif;--noten-titelschrift:"Space Grotesk","Notenzeichen",sans-serif;
@@ -14,18 +14,22 @@
   --seite:#d6e3ef;--titelfarbe:#17335e;--linie:#8a6420;
   --noten-papier:#f7fafd;--noten-tinte:#14233d;--noten-akzent:#835a0e;--noten-marke:#a5cdf0;--noten-marke-dunkel:#2b66a0;--noten-stufe:#1c5c94}
 
-[data-stil=dunkel]{color-scheme:dark;
-  --seite:#0e1b30;--titelfarbe:#bcd8f2;--linie:#b98a3a;
-  --noten-papier:#182b48;--noten-tinte:#eaf1f8;--noten-akzent:#ecba5c;--noten-marke:#8fc4f2;--noten-marke-dunkel:#2b6db0;
+/* Alle dunklen Fassungen: Messing als Akzent, hellblaue Markierungen wie in der hellen */
+[data-stil]:not([data-stil=hell]){color-scheme:dark;
+  --linie:#a9803a;--noten-akzent:#ecba5c;--noten-marke:#9cc9ee;--noten-marke-dunkel:#336f9f;
   --noten-tonhell:72%;--noten-farbig-hell:72%;--noten-stimme-1:#ffa373;--noten-stimme-2:#9be070;--noten-stimme-3:#d0a8ff;--noten-stimme-4:#7cc7ff;
-  --noten-stufe:#8fc4f2;--noten-hts:#d5abff;--noten-neu:#ffa373;--noten-eigen:#a9c8ff;--noten-fremd:#5fe0d0;--noten-falsch:#ff9488}
+  --noten-stufe:#9cc9ee;--noten-hts:#d5abff;--noten-neu:#ffa373;--noten-eigen:#a9c8ff;--noten-fremd:#5fe0d0;--noten-falsch:#ff9488}
+[data-stil=graphit]{--seite:#18191a;--noten-papier:#262829;--noten-tinte:#efefed;--titelfarbe:#fff}
+[data-stil=espresso]{--seite:#1e1713;--noten-papier:#2f2620;--noten-tinte:#f4ebdf;--titelfarbe:#e8c68b}
+[data-stil=aubergine]{--seite:#211829;--noten-papier:#312539;--noten-tinte:#f3e9dc;--titelfarbe:#dcb676}
+[data-stil=tanne]{--seite:#111d18;--noten-papier:#1d2e27;--noten-tinte:#ebf2ea;--titelfarbe:#c3dcc6}
 
-/* Klaviatur: warme Tasten unter rotem Filz. Der Glanz liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
+/* Klaviatur: warme Tasten unter rotem Filz. Eine leichte Schattierung liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
 [data-stil]{
   --noten-klaviatur-leiste:7px solid #a3192c;--noten-tasten-rand:1px solid #4a3d55;--noten-tasten-ecken:0 0 5px 5px;
   --noten-weiss:#f6eee2;--noten-weiss-schrift:#5f5168;--noten-schwarz:#2b2035;--noten-schwarz-hoehe:62%;--noten-schwarz-rand:1px solid #140d1b;
-  --noten-weiss-glanz:linear-gradient(rgba(30,18,40,.26),rgba(30,18,40,0) 20%,rgba(255,255,255,.22) 60%,rgba(255,255,255,0) 93%,rgba(30,18,40,.3));
-  --noten-weiss-schatten:inset 1px 0 0 rgba(255,255,255,.65),inset -2px 0 2px rgba(30,18,40,.16),0 2px 2px rgba(10,5,15,.35);
-  --noten-schwarz-glanz:linear-gradient(rgba(0,0,0,.4),rgba(255,255,255,.1) 76%,rgba(255,255,255,.42) 81%,rgba(255,255,255,.08) 88%,rgba(0,0,0,.35));
-  --noten-schwarz-schatten:inset 2px 0 1px rgba(255,255,255,.16),inset -2px 0 1px rgba(0,0,0,.4),3px 4px 4px rgba(10,5,15,.5);
-  --noten-gedrueckt:inset 0 5px 7px rgba(10,5,15,.5),inset 2px 0 3px rgba(10,5,15,.25),inset -2px 0 3px rgba(10,5,15,.25)}
+  --noten-weiss-glanz:linear-gradient(rgba(30,18,40,.13),rgba(30,18,40,0) 12%,rgba(30,18,40,0) 95%,rgba(30,18,40,.13));
+  --noten-weiss-schatten:0 1px 2px rgba(10,5,15,.25);
+  --noten-schwarz-glanz:linear-gradient(rgba(255,255,255,0) 60%,rgba(255,255,255,.1));
+  --noten-schwarz-schatten:inset 0 -3px 0 rgba(255,255,255,.1),1px 2px 3px rgba(10,5,15,.35);
+  --noten-gedrueckt:inset 0 3px 4px rgba(10,5,15,.28)}
