@@ -24,7 +24,7 @@
 
 /* Klaviatur: warme Tasten unter rotem Filz. Eine leichte Schattierung liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
 [data-stil]{
-  --noten-klaviatur-leiste:7px solid #a3192c;--noten-tasten-rand:1px solid #4a3d55;--noten-tasten-ecken:0 0 5px 5px;
+  --noten-klaviatur-leiste:7px solid #c93043;--noten-tasten-rand:1px solid #4a3d55;--noten-tasten-ecken:0 0 5px 5px;
   --noten-weiss:#f6eee2;--noten-weiss-schrift:#5f5168;--noten-schwarz:#2b2035;--noten-schwarz-hoehe:62%;--noten-schwarz-rand:1px solid #140d1b;
   --noten-weiss-glanz:linear-gradient(rgba(30,18,40,.13),rgba(30,18,40,0) 12%,rgba(30,18,40,0) 95%,rgba(30,18,40,.13));
   --noten-weiss-schatten:0 1px 2px rgba(10,5,15,.25);

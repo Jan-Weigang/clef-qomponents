@@ -36,6 +36,7 @@ In Flask den Ordner unter `static/` ablegen. Dann geht auch `<noten-blatt src="/
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | eigene Klaviatur über der Aufgabe, zeigt nur, was hier markiert ist und klingt. `klaviatur="notenzeile"` mit Noten darunter |
+| `gespielt="unten"` | eigene Klaviatur: Klingende Tasten sind nur unten markiert, die Farbe der markierten Töne bleibt sichtbar. Geht auch direkt an `<noten-klaviatur>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `zeige-loesung` | Lösung zum Aufklappen |
 | `loesung` | ersetzt den Vorschlag der Engine |
