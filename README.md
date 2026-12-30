@@ -47,6 +47,29 @@ Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `lo
 
 Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
 
+## `<noten-markieren>`
+
+Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen löscht die Markierung.
+
+| Attribut | Bedeutung |
+|---|---|
+| ohne `stimmen` | alle leitereigenen Töne antippen; falsche werden rot, fehlende gezählt |
+| `stimmen="3"` | 1 bis 4 Stimmen durch die Akkorde verfolgen |
+| `stimmen="bass"` | nur die Basstöne verfolgen |
+| `abstaende` | Halbtonschritte als Zahl an jeder Linie |
+| `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
+| `grau` | der erste Akkord ist nur zum Hören da |
+
+„Checken“ liest den Text der Lösung. In `loesung` steht deshalb eine Tonart oder eine Folge von Tönen:
+
+    <noten-markieren loesung="E-Dorisch: E F♯ G A H C♯ D">
+    <noten-markieren stimmen="bass" loesung="E C F♯ E">
+    <noten-markieren stimmen="3" loesung="E D♯ E / G F♯ G / H H H">
+
+Ohne `loesung` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
+
+Farben: `--noten-eigen`, `--noten-falsch`, `--noten-stimme-1` bis `--noten-stimme-4`.
+
 ## Aussehen
 
 Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kommen über CSS-Variablen:
