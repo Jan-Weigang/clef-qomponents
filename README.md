@@ -15,6 +15,31 @@ Web Components für Noten, Klang und Aufgaben aus MusicXML. Zum Verwenden das ga
 
 In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.js` einbinden. Dann geht auch `<noten-blatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
 
+## Übersicht: Components und Optionen
+
+Der Name führt zur ausführlichen Beschreibung. Alle Optionen sind HTML-Attribute. Steht hier kein Wert dabei, genügt der Name allein (`merken`) oder der Wert ist frei (`tonart`).
+
+| Component | Wozu | Eigene Optionen |
+|---|---|---|
+| [`<noten-blatt>`](#noten-blatt-und-alle-aufgabentypen) | Noten zeigen und spielen | nur die gemeinsamen, siehe unten |
+| [`<noten-anhoeren>`](#aufgabentyp-anhören-noten-anhoeren) | Fassungen hören und vergleichen | `faerben` gleiche Töne färben: ohne Wert sofort, mit `"knopf"` erst per Knopf<br>`rap` ohne Tonhöhe klopfen: ohne Wert alles, sonst nur Notenzeile `"1"` oder Kreuznoten `"x"` |
+| [`<noten-markieren>`](#noten-markieren) | leitereigene Töne oder Stimmen markieren | `stimmen` `"1"` bis `"4"` oder `"bass"`, sonst leitereigene Töne<br>`abstaende` Halbtonschritte zeigen: ohne Wert überall, sonst nur `"noten"` oder nur `"klaviatur"`<br>`intervalle` Knöpfe zum Wiederholen der Tonschritte<br>`grau` erster Akkord nur zum Hören |
+| [`<noten-eintragen>`](#noten-eintragen-töne-eintragen) | Töne in eine leere Zeile setzen | `plaetze` Zahl der Plätze ohne Lösung, sonst 8<br>`schritte` Halb- und Ganztonschritte nach dem Checken<br>`merksatz` dazu der passende Merksatz oder ein eigener |
+| [`<noten-harmonie>`](#noten-harmonie-harmonisieren) | Melodie mit Akkorden in Stufen begleiten | `tonart` etwa `"E-Moll"`<br>`leiter` eigene Leiter statt `tonart`<br>`stufen` nur diese anbieten, etwa `"i II iv V"`<br>`lage="weit"` weite Akkorde im Bassschlüssel<br>`merken` Akkorde auf dem Gerät speichern, braucht `id` |
+| [`<noten-schritte>`](#schrittweise-erklären-noten-schritte) | Beispiel Schritt für Schritt aufbauen, ein `<li>` pro Schritt | `tonart` Bezug der Stufen<br>`namen`, `stufen` eigene Akkordnamen und Stufen<br>`leiter` Spalten der Tonleiter, etwa `"1-8"`<br>`vorlage` Schritte als HTML zum Kopieren<br>am `<li>`: `data-dazu`, `data-weg`, `data-hoch`, `data-tief`, `data-wandern`, `data-farbe`, `data-spiel`, `data-tempo` |
+| [`<noten-intervall>`](#erkunden-typesexplorejs) | Intervall herleiten, ohne MusicXML | `start`, `ziel` Töne am Anfang, etwa `"C4"`<br>`beispiele` Knöpfe mit Tonpaaren, etwa `"F4 H4, C4 F♯4"` |
+| [`<noten-modi>`](#erkunden-typesexplorejs) | Modi am Rad erkunden, ohne MusicXML | `skala` `"kirche"` oder `"harmonisch-moll"`<br>`grundton` Ton des ersten Modus<br>`modus` Modus am Anfang<br>`vergleich="startton"` alle Modi vom selben Ton aus<br>`merksatz` sieben eigene Wörter |
+| [`<noten-klaviatur>`](#noten-klaviatur) | leuchtet mit, wenn Noten klingen | `notenzeile` Noten unter den Tasten: ohne Wert im Violinschlüssel, mit `"klavier"` in Violin- und Bassschlüssel<br>`klebt` bleibt beim Scrollen oben<br>`fuer` gehört nur zum Beispiel mit dieser `id`<br>`von`, `bis` Umfang als MIDI-Nummern<br>`gespielt="unten"` klingende Tasten nur unten markieren |
+
+Diese gemeinsamen Optionen sind [weiter unten](#noten-blatt-und-alle-aufgabentypen) erklärt:
+
+| Component | Gemeinsame Optionen |
+|---|---|
+| alle Aufgaben mit MusicXML | `src`, `abspielen`, `tempo`, `zoom`, `klaviatur`, `gespielt`, `hochladen`, `zeige-loesung`, `loesung` |
+| `<noten-intervall>` | `zoom`, `gespielt`, `zeige-loesung`, `loesung` |
+| `<noten-modi>` | `tempo` (Töne pro Minute), `zoom`, `klaviatur`, `gespielt`, `zeige-loesung`, `loesung` |
+| `<noten-klaviatur>` | keine |
+
 ## Aufbau
 
 | Datei | Inhalt |
