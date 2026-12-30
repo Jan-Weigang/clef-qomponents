@@ -59,7 +59,7 @@
   var STIL_INTERVALL=':host{--stufe:var(--noten-stufe,#8a5a00);--hts:var(--noten-hts,#7430b0)}p{margin:0}'
     +'.klavier,.erst,.dann,.ergebnis{border:2px solid transparent;border-radius:8px;transition:opacity .4s}.klavier{padding:4px 0}.klavier noten-klaviatur{padding:4px 8px}'
     +'.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 24px;align-items:start;margin-top:10px}.links{display:grid;gap:10px}.links .leiste{margin:0}'
-    +'.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wahl button{width:100%}.wahl .ton{font-weight:400;border-color:currentColor}.wahl .ton[aria-pressed=true]{border-color:var(--noten-aktiv,var(--noten-akzent,#0a7d72));background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}'
+    +'.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wahl button{width:100%}.wahl .ton{font-weight:400;border-color:currentColor}.wahl .ton[aria-pressed=true]{border-color:var(--noten-aktiv,var(--noten-akzent,#0a7d72));box-shadow:inset 0 0 0 2px var(--noten-aktiv,var(--noten-akzent,#0a7d72))}'
     +'.wahl .anders{border:0;padding:8px 4px;font-weight:400;font-size:15px;text-decoration:underline}button:disabled{opacity:.4;cursor:default}'
     +'.erst,.dann{padding:8px 12px;border-color:rgba(128,128,128,.35)}.erst{border-left:6px solid var(--stufe)}.dann{border-left:6px solid var(--hts)}.erst>p,.dann>p{display:flex;justify-content:space-between;gap:8px;min-height:1.45em}'
     +'.erst b,.erst output{color:var(--stufe)}.dann b,.dann output{color:var(--hts)}output{font-weight:700;white-space:nowrap}'
