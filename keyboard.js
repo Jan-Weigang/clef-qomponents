@@ -8,12 +8,13 @@
   var HELL=['C','','D','','E','F','','G','','A','','H'],FREI=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','H'],NS='http://www.w3.org/2000/svg',AKZENT='var(--noten-akzent,#0a7d72)',
     STIL=':host{display:block;background:var(--noten-papier,#fff);color:var(--noten-tinte,#1b1b1b);font-family:var(--noten-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}'
     +':host([hidden]){display:none}:host([klebt]){position:sticky;top:0;z-index:10}'
-    +'.tasten{position:relative;height:var(--noten-klaviatur-hoehe,98px);touch-action:none}'
-    +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:1px solid #333;border-radius:0 0 5px 5px;display:flex;align-items:flex-end;justify-content:center;font:700 14px/1 inherit;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
-    +'.w{height:100%;background:#fff;color:#666}.s{height:60%;background:#2b2b2b;color:#fff;z-index:1}'
-    +'.w.mark{background:var(--noten-marke,#f2cd7e);color:#222}.s.mark{background:var(--noten-marke-dunkel,#8f5f14);color:#fff}'
-    +'.w.erster{box-shadow:inset 0 7px 0 #222}.s.erster{box-shadow:inset 0 7px 0 #fff}'
-    +'.w.an,.s.an{background:'+AKZENT+';color:#fff}button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
+    // Die Klaviatur ist über Variablen gestaltbar, Beispiele in styles.css
+    +'.tasten{position:relative;height:var(--noten-klaviatur-hoehe,98px);touch-action:none;background:var(--noten-klaviatur-grund,none);border:var(--noten-klaviatur-rahmen,0 solid);border-top:var(--noten-klaviatur-leiste,var(--noten-klaviatur-rahmen,0 solid));border-radius:var(--noten-klaviatur-ecken,0)}'
+    +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--noten-tasten-rand,1px solid #333);border-radius:var(--noten-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--noten-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
+    +'.w{height:100%;background:var(--noten-weiss,#fff);color:var(--noten-weiss-schrift,#666);--schatten:var(--noten-weiss-schatten,0 0 transparent)}.s{height:var(--noten-schwarz-hoehe,60%);background:var(--noten-schwarz,#2b2b2b);color:#fff;border:var(--noten-schwarz-rand,var(--noten-tasten-rand,1px solid #333));border-radius:var(--noten-schwarz-ecken,var(--noten-tasten-ecken,0 0 5px 5px));--schatten:var(--noten-schwarz-schatten,0 0 transparent);z-index:1}'
+    +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--noten-weiss-marke,var(--noten-marke,#f2cd7e));color:#222}.s.mark{background:var(--noten-schwarz-marke,var(--noten-marke-dunkel,#8f5f14));color:var(--noten-schwarz-marke-schrift,#fff)}'
+    +'.w.erster{box-shadow:inset 0 7px 0 var(--noten-weiss-erster,#222),var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
+    +'.w.an,.s.an{background:'+AKZENT+';color:var(--noten-papier,#fff)}button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
     +'.zeile{height:84px;margin-top:8px}.zeile svg{display:block;width:100%;height:100%;overflow:visible}.zeile path{fill:currentColor;stroke:none}.zeile .linie{stroke:currentColor;stroke-width:1;fill:none}'
     +'.zeile .an path{fill:'+AKZENT+'}.zeile .an .linie{stroke:'+AKZENT+'}'
     +'@media(max-width:760px){.tasten{height:var(--noten-klaviatur-hoehe,78px)}button{font-size:10px!important}}';

@@ -16,14 +16,15 @@
 //   m Tonhöhe (MIDI, klingend), name (H, B♭), oktave, t Einsatz und d Dauer in ganzen Noten, takt (ab 0), system (Notenzeile im Takt, ab 0),
 //   stimme, kopf (SVG des Notenkopfs), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
 (function(){
-  var STIL=':host{display:block;color:var(--noten-tinte,#1b1b1b);background:var(--noten-papier,#fff);font:17px/1.45 var(--noten-schrift,system-ui,sans-serif);padding:12px;border-radius:8px}'
+  var STIL=':host{display:block;color:var(--noten-tinte,#1b1b1b);background:var(--noten-papier,#fff);font:17px/1.45 var(--noten-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--noten-ecken,8px)}'
     +':host([hidden]),[hidden]{display:none!important}.noten{overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--noten-tinte,#1b1b1b)}'
     +'.klingt,.klingt path{fill:var(--noten-akzent,#0a7d72)!important;stroke:var(--noten-akzent,#0a7d72)!important}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
-    +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:8px;background:none;color:inherit;cursor:pointer}'
+    +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
     +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:2px}'
     +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}';
-  function osmd(){return NOTEN.skript('lib/opensheetmusicdisplay.min.js')}
+  // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
+  function osmd(schrift){return Promise.all([NOTEN.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
 
   NOTEN.Aufgabe=class extends HTMLElement{
     connectedCallback(){
@@ -63,11 +64,12 @@
     // Text oder Datei (.musicxml, .xml, .mxl). Verspricht true, wenn das Stück lesbar ist.
     lade(xml,hochgeladen){
       var nr=this.nr=(this.nr||0)+1;this.stoppe();
-      return osmd().then(()=>{
+      var schrift=getComputedStyle(this).getPropertyValue('--noten-schrift').trim();
+      return osmd(schrift).then(()=>{
         var neu=document.createElement('div'),o=new opensheetmusicdisplay.OpenSheetMusicDisplay(neu,{autoResize:false,backend:'svg',drawTitle:false,drawSubtitle:false,drawComposer:false,drawLyricist:false,drawCredits:false,
-          drawPartNames:false,drawPartAbbreviations:false,drawMetronomeMarks:false,defaultColorMusic:getComputedStyle(this).getPropertyValue('--noten-tinte').trim()||'#1b1b1b'});
+          drawPartNames:false,drawPartAbbreviations:false,drawMetronomeMarks:false,defaultColorMusic:'currentColor'});
         // Ränder wie im Text statt wie auf Papier
-        var R=o.EngravingRules;R.PageTopMargin=R.PageBottomMargin=1;R.PageLeftMargin=R.PageRightMargin=.5;
+        var R=o.EngravingRules;R.PageTopMargin=R.PageBottomMargin=1;R.PageLeftMargin=R.PageRightMargin=.5;if(schrift)R.DefaultFontFamily=schrift;
         var text='';o.OnXMLRead=t=>text=t; // auch bei .mxl der entpackte Text
         return o.load(xml).then(()=>{
           if(nr!==this.nr)return false; // inzwischen wurde ein anderes Stück geladen

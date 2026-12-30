@@ -1,15 +1,22 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-stil="arcane" data-klaviatur="wiki">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engine: alle Aufgabentypen</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
 <style>
-body{margin:0;background:#eceae6;color:#1b1b1b;font:18px/1.5 system-ui,sans-serif}
-main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
+body{margin:0;font-size:18px;line-height:1.5}
+main{max-width:940px;margin:0 auto;padding:24px 20px 150px}
 h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:230px}
 p{max-width:68ch}nav{display:flex;flex-wrap:wrap;gap:6px 18px}
-noten-klaviatur{border-bottom:1px solid #bbb}
+noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
+/* Umschalter für Stil und Klaviatur */
+#wahl{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:center;padding:8px 10px;background:var(--noten-papier);border-top:2px solid var(--linie)}
+#wahl div{display:flex;align-items:center;gap:4px}#wahl span{width:104px;font-size:14px;line-height:1.2}#wahl b{display:block}
+#wahl button{width:40px;height:40px;padding:0;font:700 17px/1 var(--noten-schrift);border:2px solid transparent;border-radius:6px;background:none;color:inherit;cursor:pointer}
+#wahl button[aria-pressed=true]{background:var(--noten-tinte);color:var(--noten-papier)}#wahl button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -187,5 +194,21 @@ noten-klaviatur{border-bottom:1px solid #bbb}
 <noten-markieren hochladen abspielen zeige-loesung></noten-markieren>
 </main>
 <script src="engine.js"></script>
+<div id="wahl" role="group" aria-label="Aussehen"></div>
+<script>
+(function(){
+  var W=document.documentElement,feld=document.getElementById('wahl'),
+    STILE={notenblatt:['Notenblatt','linie'],piltover:['Piltover','elfenbein'],baukasten:['Baukasten','kloetze'],arcane:['Arcane','wiki'],nachtblau:['Nachtblau','leuchtband'],konzertsaal:['Konzertsaal','fluegel']},
+    TASTEN={linie:['Linie'],elfenbein:['Elfenbein'],kloetze:['Klötze'],wiki:['Songwiki'],leuchtband:['Leuchtband'],fluegel:['Flügel']};
+  function reihe(art,titel,liste,zeichen){
+    var d=feld.appendChild(document.createElement('div')),s=d.appendChild(document.createElement('span'));
+    Object.keys(liste).forEach(function(k,i){
+      var b=d.appendChild(document.createElement('button'));b.type='button';b.textContent=zeichen[i];b.dataset.wert=k;b.setAttribute('aria-label',titel+' '+zeichen[i]+', '+liste[k][0]);
+      b.onclick=function(){W.dataset[art]=k;if(art==='stil')W.dataset.klaviatur=liste[k][1];zeig()}});
+    return function(){s.innerHTML=titel+'<b>'+liste[W.dataset[art]][0]+'</b>';d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.wert===W.dataset[art])})}}
+  var a=reihe('stil','Stil',STILE,'123456'),b=reihe('klaviatur','Klaviatur',TASTEN,'ABCDEF');
+  function zeig(){a();b()}
+  zeig()})();
+</script>
 </body>
 </html>

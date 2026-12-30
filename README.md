@@ -186,6 +186,12 @@ Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kom
 
 Dazu `--noten-stufe` und `--noten-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
 
+Fertige Stile (Vorschlag, noch nicht entschieden): `fonts.css` und `styles.css` einbinden und am `<html>` wählen, beides frei kombinierbar und jederzeit umschaltbar:
+
+    <html data-stil="arcane" data-klaviatur="wiki">
+
+`data-stil`: hell `notenblatt`, `piltover`, `baukasten`, dunkel `arcane`, `nachtblau`, `konzertsaal`. `data-klaviatur`: `linie`, `elfenbein`, `kloetze`, `wiki`, `leuchtband`, `fluegel`. Ohne diese Attribute bleibt alles neutral hell. Die Variablen der Klaviatur stehen in `styles.css`.
+
 ## `<noten-harmonie>`: Harmonisieren
 
 Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akkord in Stufen wählen, der Takt klingt sofort mit der Melodie.
