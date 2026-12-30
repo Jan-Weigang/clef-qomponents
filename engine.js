@@ -7,6 +7,8 @@
     'analysis.js',
     'score.js',
     'keyboard.js',
+    'types/listen.js',
+    'types/mark.js',
     'types/explore.js'
   ];
   var basis=document.currentScript.src.replace(/[^/]*$/,'');
