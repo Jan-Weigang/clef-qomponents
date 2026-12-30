@@ -43,6 +43,35 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
+## Erkunden (`types/explore.js`)
+
+Zwei Bausteine ohne MusicXML, auch per Doppelklick:
+
+    <noten-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></noten-intervall>
+    <noten-modi skala="kirche" modus="Dorisch"></noten-modi>
+
+`<noten-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton gewählt.
+
+| Attribut | Bedeutung |
+|---|---|
+| `start`, `ziel` | Töne wie `C4`, `E♭4`, `F#4`, `H3`, sonst C4 und A4. Nur `start`: Der Zielton bleibt offen |
+| `beispiele` | Knöpfe mit fertigen Tonpaaren, durch Komma getrennt |
+
+Aus eigenem Code: `element.leiteHer('F4','H4')`.
+
+`<noten-modi>` zeigt das Rad mit dem Merksatz. Drehen wählt den Modus.
+
+| Attribut | Bedeutung |
+|---|---|
+| `skala` | `kirche` (sonst) oder `harmonisch-moll` |
+| `grundton` | Ton des ersten Modus ohne Oktave, sonst A♭ bei `kirche` und F bei `harmonisch-moll` |
+| `modus` | Modus am Anfang, etwa `Lydisch` |
+| `vergleich` | `startton`: alle Modi vom selben Startton aus |
+| `merksatz` | sieben eigene Wörter, eins pro Schritt ab dem ersten Modus |
+| `tempo` | Töne pro Minute, sonst 140 |
+
+`zeige-loesung` und `loesung` gelten wie oben. Der eigene Lösungstext gehört zum Anfangszustand, zu jeder anderen Auswahl schlägt die Engine etwas vor. `src`, `hochladen` und `abspielen` haben hier keine Wirkung, und in der Werkstatt fehlen die beiden, weil es kein Stück zu hinterlegen gibt.
+
 ## `<noten-klaviatur>`
 
 Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
@@ -53,7 +82,7 @@ Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kom
 
     :root{--noten-tinte:#f3e9dc;--noten-papier:#241a2e;--noten-akzent:#2fd6c4;--noten-schrift:Arial}
 
-Dazu `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
+Dazu `--noten-stufe` und `--noten-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
 
 ## Neuer Aufgabentyp
 
