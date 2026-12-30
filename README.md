@@ -64,6 +64,35 @@ Mehrere Fassungen stehen untereinander, jede mit eigenem Knopf:
 
 Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--noten-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
 
+## Erkunden (`types/explore.js`)
+
+Zwei Bausteine ohne MusicXML, auch per Doppelklick:
+
+    <noten-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></noten-intervall>
+    <noten-modi skala="kirche" modus="Dorisch"></noten-modi>
+
+`<noten-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton gewählt.
+
+| Attribut | Bedeutung |
+|---|---|
+| `start`, `ziel` | Töne wie `C4`, `E♭4`, `F#4`, `H3`, sonst C4 und A4. Nur `start`: Der Zielton bleibt offen |
+| `beispiele` | Knöpfe mit fertigen Tonpaaren, durch Komma getrennt |
+
+Aus eigenem Code: `element.leiteHer('F4','H4')`.
+
+`<noten-modi>` zeigt das Rad mit dem Merksatz. Drehen wählt den Modus.
+
+| Attribut | Bedeutung |
+|---|---|
+| `skala` | `kirche` (sonst) oder `harmonisch-moll` |
+| `grundton` | Ton des ersten Modus ohne Oktave, sonst A♭ bei `kirche` und F bei `harmonisch-moll` |
+| `modus` | Modus am Anfang, etwa `Lydisch` |
+| `vergleich` | `startton`: alle Modi vom selben Startton aus |
+| `merksatz` | sieben eigene Wörter, eins pro Schritt ab dem ersten Modus |
+| `tempo` | Töne pro Minute, sonst 140 |
+
+`zeige-loesung` und `loesung` gelten wie oben. Der eigene Lösungstext gehört zum Anfangszustand, zu jeder anderen Auswahl schlägt die Engine etwas vor. `src`, `hochladen` und `abspielen` haben hier keine Wirkung, und in der Werkstatt fehlen die beiden, weil es kein Stück zu hinterlegen gibt.
+
 ## `<noten-klaviatur>`
 
 Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
@@ -90,6 +119,42 @@ Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen lö
 Ohne `loesung` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
 
 Farben: `--noten-eigen`, `--noten-falsch`, `--noten-stimme-1` bis `--noten-stimme-4`.
+
+## Schrittweise erklären: `<noten-schritte>`
+
+Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen.
+
+    <noten-schritte tonart="E-Moll">
+      <script type="application/xml"> … ein Akkord H E G … </script>
+      <ol>
+        <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
+        <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
+        <li data-hoch="ton:1">Das H wandert eine Oktave nach oben. Jetzt liegt alles in Terzen.</li>
+        <li data-dazu="name:1 stufe:1" data-spiel="1">Der Akkord heißt <b>Em</b>.</li>
+      </ol>
+    </noten-schritte>
+
+Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab 1 ohne Pausen. `ton:2-8` meint Spalte 2 bis 8, `ton` allein alle Spalten.
+
+| Am `<li>` | Bedeutung |
+|---|---|
+| `data-dazu`, `data-weg` | Teile erscheinen oder verschwinden: `ton`, `terz`, `quinte`, `septime` (von unten gezählt), `alle`, `tonname`, `stufe`, `name` (Akkord), `zahl`, `schritt` (Halb- oder Ganzton zur vorigen Spalte) |
+| `data-hoch`, `data-tief` | Töne wandern eine Oktave |
+| `data-wandern="2"` | die zwei tiefsten Töne einer Tonleiter wandern nacheinander nach oben, aus D-Moll wird F-Dur. `-2` wandert zurück |
+| `data-farbe="1-3"` | diese Töne und alle gleichen im Beispiel bekommen Farben |
+| `data-spiel="1-7"` | diese Spalten klingen, sonst die neuen. Leer: nichts klingt |
+| `data-tempo="80"` | im notierten Rhythmus. Leer: Tempo des Stücks |
+
+| Am Element | Bedeutung |
+|---|---|
+| `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
+| `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
+| `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
+| `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
+
+Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `noten-schritt` mit `detail.schritt` und `detail.von`.
+
+Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--noten-neu`, Helligkeit der Tonfarben: `--noten-farbig-hell` (auf dunklem Papier etwa 70%).
 
 ## `<noten-eintragen>`: Töne eintragen
 
@@ -119,7 +184,7 @@ Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kom
 
     :root{--noten-tinte:#f3e9dc;--noten-papier:#241a2e;--noten-akzent:#2fd6c4;--noten-schrift:Arial}
 
-Dazu `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
+Dazu `--noten-stufe` und `--noten-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
 
 ## `<noten-harmonie>`: Harmonisieren
 

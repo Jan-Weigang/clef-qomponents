@@ -10,6 +10,8 @@
     'types/listen.js',
     'types/mark.js',
     'types/harmonize.js',
+    'types/steps.js',
+    'types/explore.js',
     'types/write.js'
   ];
   var basis=document.currentScript.src.replace(/[^/]*$/,'');
