@@ -168,21 +168,23 @@
       var F={};this.spalten.forEach(s=>s.forEach(x=>{if(x.m&&F[x.m%12]===undefined)F[x.m%12]=Object.keys(F).length}));this.farbnummer=F}
     // Reihen unter jeder Druckzeile. schild['tonname:3'] = SVG-Element
     beschrifte(svg,reihe){
-      var tiefe={},alt=this.spalten.map(s=>this.zeile(s[0])),X=this.X=this.spalten.map(s=>s[0].x0),schild=this.schild={},ab=[];
-      this.spalten.forEach((s,i)=>s.forEach(x=>{var b=reihe(x.el).getBBox();tiefe[alt[i]]=Math.max(tiefe[alt[i]]||0,b.y+b.height)}));
-      this.Y=alt.map(z=>tiefe[z]);
-      this.spalten.forEach((s,i)=>{if(i&&alt[i]===alt[i-1])ab.push(X[i]-X[i-1])});
-      var breit=Math.min.apply(null,ab.concat(70))/2-5,start=this.leiter[0]||1;
+      var tiefe={},ende={},alt=this.spalten.map(s=>this.zeile(s[0])),X=this.X=this.spalten.map(s=>s[0].x0),schild=this.schild={},ab=[];
+      this.spalten.forEach((s,i)=>s.forEach(x=>{var b=reihe(x.el).getBBox();ende[alt[i]]=Math.max(ende[alt[i]]||0,b.x+b.width);tiefe[alt[i]]=Math.max(tiefe[alt[i]]||0,b.y+b.height)}));
+      this.Y=alt.map(z=>tiefe[z]);this.U=this.spalten.map(s=>s[0].klang.unten); // Beschriftung und Notenzeile: Köpfe wandern nach U, Text nach Y
+      this.spalten.forEach((s,i)=>{if(i)ab.push(alt[i]===alt[i-1]?X[i]-X[i-1]:ende[alt[i-1]]-X[i-1])});
+      // Mitte des Zeichens nach Spalte p. Am Zeilenumbruch steht es am Ende der oberen Zeile, hinter der letzten Note.
+      this.mitte=p=>((alt[p+1]===alt[p]?X[p+1]:ende[alt[p]])+X[p])/2;
+      var breit=Math.max(10,Math.min.apply(null,ab.concat(70))/2-5),start=this.leiter[0]||1;
       this.spalten.forEach((s,i)=>{
-        var y=this.Y[i]+4,n=':'+(i+1);
+        var y=this.Y[i]+4,oben=i?this.Y[i-1]-this.Y[i]:0,n=':'+(i+1);
         var text=(art,t,r)=>{if(t){schild[art+n]=neu('text',{'class':'schild teil '+art,x:X[i],y:y+REIHEN[r][0]*.78,'font-size':REIHEN[r][1],'font-weight':r==='name'?400:700},this.extra);schild[art+n].textContent=t}};
         this.reihen.forEach(r=>{
           if(r==='schritt'){
             // Gleiche Zeichen wie in der Musiktheorie üblich: Winkel = Halbton, eckige Klammer = Ganzton, sonst die Zahl der Halbtöne
-            var v=this.spalten[i-1],h=v&&alt[i]===alt[i-1]&&Math.abs(s[0].m0-v[0].m0);
-            if(h){var m=(X[i]+X[i-1])/2,g=schild['schritt'+n]=neu('g',{'class':'teil'},this.extra);
-              neu('path',{'class':'linie',d:h===1?'M'+(m-breit)+' '+(y+4)+'L'+m+' '+(y+17)+'L'+(m+breit)+' '+(y+4):'M'+(m-breit)+' '+(y+4)+'v12H'+(m+breit)+'v-12','stroke-width':h===1?2.6:1.6},g);
-              if(h>2)neu('text',{'class':'schild',x:m,y:y+12,'font-size':12},g).textContent=h;g.mitte=m}}
+            var v=this.spalten[i-1],h=v&&Math.abs(s[0].m0-v[0].m0);
+            if(h){var z=y+oben,m=this.mitte(i-1),g=schild['schritt'+n]=neu('g',{'class':'teil'},this.extra);
+              neu('path',{'class':'linie',d:h===1?'M'+(m-breit)+' '+(z+4)+'L'+m+' '+(z+17)+'L'+(m+breit)+' '+(z+4):'M'+(m-breit)+' '+(z+4)+'v12H'+(m+breit)+'v-12','stroke-width':h===1?2.6:1.6},g);
+              if(h>2)neu('text',{'class':'schild',x:m,y:z+12,'font-size':12},g).textContent=h;g.mitte=m}}
           else if(r==='stufe'){text('stufe',this.stufen[i],r);text('zahl',String(i+2-start),r)}
           else text(r,r==='name'?this.namen[i]:' ',r);
           y+=REIHEN[r][0]})})}
@@ -199,11 +201,11 @@
       var N=this.leiter.length-1,r=this.rolle,frisch={},da=this.da,ein=(e,an)=>{e.classList.add('teil');e.classList.toggle('verdeckt',!an)};
       this.jetzt.neu.forEach(t=>{frisch[t]=1});
       this.spalten.forEach((s,i)=>s.forEach(x=>{
-        var t='t'+x.nr+':'+x.sp;x.da=!!da[t];x.oktaven=this.hoch[t]||0;x.dx=x.dy=0;x.t=x.t0;x.neu=frisch[t]}));
+        var t='t'+x.nr+':'+x.sp;x.da=!!da[t];x.oktaven=this.hoch[t]||0;x.dx=x.dy=x.dtext=0;x.t=x.t0;x.neu=frisch[t]}));
       // Tonleiter mit gewanderten Tönen: Jeder Ton rückt auf seinen neuen Platz
       if(this.plan.some(p=>p.wandern)){
         this.leiter.forEach((s,j)=>{if(j===N)return;
-          var x=this.spalten[s-1][0],p=this.leiter[(j-r+N)%N]-1;x.oktaven+=j<r?1:0;x.dx=this.X[p]-x.x0;x.dy=this.Y[p]-this.Y[s-1];x.t=this.spalten[p][0].t0});
+          var x=this.spalten[s-1][0],p=this.leiter[(j-r+N)%N]-1;x.oktaven+=j<r?1:0;x.dx=this.X[p]-x.x0;x.dy=this.U[p]-this.U[s-1];x.dtext=this.Y[p]-this.Y[s-1];x.t=this.spalten[p][0].t0});
         this.oberton(r)}
       [].concat.apply([],this.spalten).concat(Object.values(this.oben)).forEach(x=>{
         x.m=x.m0+12*x.oktaven;var f=this.farben[x.m0%12],hoch=x.oktaven*3.5*x.klang.ab;
@@ -215,8 +217,8 @@
         var q=n.split(':'),i=+q[1],e=this.schild[n],s=this.spalten[i-1],x=s[0],j=this.leiter.indexOf(i);
         if(q[0]==='tonname'){
           var o=j===N&&this.oben[r],l=(o?[o]:s.filter(t=>t.da)).filter(t=>t.name).sort((a,b)=>a.m-b.m).map(t=>t.name);
-          if(l.length)e.textContent=l.join(' ');e.style.transform='translate('+x.dx+'px,'+x.dy+'px)'}
-        if(q[0]==='schritt'&&r&&j>0){var p=this.leiter[(j-1-r+N)%N];e.style.transform='translate('+((this.X[p-1]+this.X[p])/2-e.mitte)+'px,'+(this.Y[p-1]-this.Y[i-1])+'px)'}
+          if(l.length)e.textContent=l.join(' ');e.style.transform='translate('+x.dx+'px,'+x.dtext+'px)'}
+        if(q[0]==='schritt'&&r&&j>0){var p=this.leiter[(j-1-r+N)%N];e.style.transform='translate('+(this.mitte(p-1)-e.mitte)+'px,'+(this.Y[p-1]-this.Y[i-2])+'px)'}
         else if(q[0]==='schritt')e.style.transform='';
         var weg=q[0]==='zahl'&&da['stufe:'+i];ein(e,da[n]&&!weg);e.classList.toggle('ersetzt',q[0]==='zahl');e.classList.toggle('neu',!!frisch[n]);
         e.querySelectorAll('.linie,.schild').forEach(c=>c.classList.toggle('neu',!!frisch[n]))}
@@ -244,7 +246,7 @@
         c.klang={toene:[c],hilfs:[],oben:alt.oben,unten:alt.unten,ab:alt.ab,enden:alt.enden,auf:alt.auf,kopie:true,extra:neu('g',{},this.extra)};this.klaenge.set(q,c.klang);this.extra.appendChild(q);
         // Schon am Ziel erscheinen statt dorthin zu fliegen
         c.teile.forEach(e=>{e.classList.add('teil','verdeckt');e.style.transition='none';e.style.transform='translateX('+(letzter.x0-x.x0)+'px)';e.style.translate='0 '+-3.5*alt.ab+'px'});q.getBoundingClientRect();c.teile.forEach(e=>{e.style.transition=''})}
-      for(var n in this.oben){var o=this.oben[n];o.da=da&&+n===r;o.oktaven=1;o.dx=letzter.x0-o.quelle.x0;o.dy=this.Y[letzter.sp-1]-this.Y[o.quelle.sp-1];o.t=letzter.t0;o.d=letzter.d;o.neu=false}
+      for(var n in this.oben){var o=this.oben[n];o.da=da&&+n===r;o.oktaven=1;o.dx=letzter.x0-o.quelle.x0;o.dy=this.U[letzter.sp-1]-this.U[o.quelle.sp-1];o.t=letzter.t0;o.d=letzter.d;o.neu=false}
       // Nur der passende Schlusston gehört zum Beispiel
       this.toene=this.toene.filter(x=>!x.quelle).concat(r?[this.oben[r]]:[]).sort((a,b)=>a.t-b.t)}
 

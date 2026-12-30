@@ -35,7 +35,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `abspielen` | Knopf zum Abspielen |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
-| `klaviatur` | eigene Klaviatur über der Aufgabe, zeigt nur, was hier markiert ist und klingt. `klaviatur="notenzeile"` mit Noten darunter |
+| `klaviatur` | eigene Klaviatur über der Aufgabe, zeigt nur, was hier markiert ist und klingt. `klaviatur="notenzeile"` mit Noten darunter, `klaviatur="klavier"` mit Violin- und Bassschlüssel |
 | `gespielt="unten"` | eigene Klaviatur: Klingende Tasten sind nur unten markiert, die Farbe der markierten Töne bleibt sichtbar. Geht auch direkt an `<noten-klaviatur>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `zeige-loesung` | Lösung zum Aufklappen |
@@ -97,7 +97,7 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
 ## `<noten-klaviatur>`
 
-Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. Eine Aufgabe mit dem Attribut `klaviatur` bringt ihre eigene mit, die Klaviatur der Seite reagiert dann nicht auf sie. Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
+Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `notenzeile="klavier"` in zwei Zeilen mit Violin- und Bassschlüssel, `klebt` hält sie beim Scrollen oben (Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--noten-klaviatur-breite`), `fuer="id"` bindet sie an ein Beispiel. Eine Aufgabe mit dem Attribut `klaviatur` bringt ihre eigene mit, die Klaviatur der Seite reagiert dann nicht auf sie. Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
 
 ## `<noten-markieren>`
 
@@ -209,6 +209,7 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 | `leiter` | eigene Leiter statt `tonart`, Grundton zuerst: `E F♯ G A H C D` |
 | `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
 | `loesung` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
+| `lage="weit"` | Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel, mit Umkehrungen |
 | `merken` | das Gerät merkt sich die Akkorde, braucht eine `id` |
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
@@ -248,7 +249,7 @@ Ereignisse: `noten-geladen`, `noten-bereit` (neu gezeichnet), `noten-klingt`, `n
 
 - Wiederholungen und Vorschlagsnoten erscheinen, klingen aber nicht. Tempowechsel im Stück bleiben unbeachtet.
 - Die Vorschläge vergleichen nur Töne mit Dur, Moll und harmonisch Moll. Modi, Blue Notes und Modulationen erkennen sie nicht.
-- Die Notenzeile der Klaviatur hat nur den Violinschlüssel. Sehr tiefe und sehr hohe Töne fehlen dort, die Taste leuchtet trotzdem.
+- Die Notenzeile der Klaviatur reicht im Violinschlüssel von F3 bis C6, mit `notenzeile="klavier"` bis H1 hinunter. Tiefere und höhere Töne fehlen dort, die Taste leuchtet trotzdem.
 
 ## Lizenzen
 

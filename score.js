@@ -3,7 +3,7 @@
 //   <noten-blatt><script type="application/xml">…</script></noten-blatt>  läuft auch per Doppelklick
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
 // Attribute: abspielen (Knopf zum Abspielen), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
-//   klaviatur (eigene Klaviatur über der Aufgabe, klaviatur="notenzeile" mit Noten darunter; die übrigen Klaviaturen der Seite zeigen diese Aufgabe dann nicht),
+//   klaviatur (eigene Klaviatur über der Aufgabe, klaviatur="notenzeile" mit Noten darunter, klaviatur="klavier" mit Violin- und Bassschlüssel; die übrigen Klaviaturen der Seite zeigen diese Aufgabe dann nicht),
 //   gespielt="unten" (eigene Klaviatur: klingende Tasten nur unten markieren), zeige-loesung (Lösung zum Aufklappen), loesung="…" (ersetzt den Vorschlag, gilt nicht für hochgeladene Stücke).
 //
 // Neuer Aufgabentyp: von NOTEN.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
@@ -41,7 +41,7 @@
       if(this.hasAttribute('abspielen'))this.spielknopf();
       this.aufbau();
       if(this.eigeneKlaviatur&&!w.querySelector('noten-klaviatur')){
-        var k=document.createElement('noten-klaviatur');k.className='eigene';k.beispiel=this;if(this.getAttribute('klaviatur')==='notenzeile')k.setAttribute('notenzeile','');w.prepend(k)}
+        var k=document.createElement('noten-klaviatur');k.className='eigene';k.beispiel=this;var art=this.getAttribute('klaviatur');if(art)k.setAttribute('notenzeile',art==='klavier'?art:'');w.prepend(k)}
       var eigene=w.querySelector('noten-klaviatur');if(eigene&&this.hasAttribute('gespielt'))eigene.setAttribute('gespielt',this.getAttribute('gespielt'));
       // Erst zeichnen, wenn Breite da ist, und neu bei geänderter Breite (iPad gedreht, Hilfe aufgeklappt)
       var breit=0;new ResizeObserver(()=>{var b=this.feld.clientWidth;if(b&&Math.abs(b-breit)>1){breit=b;this.zeichne()}}).observe(this.feld);
