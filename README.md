@@ -99,6 +99,34 @@ Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kom
 
 Dazu `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
 
+## `<noten-harmonie>`: Harmonisieren
+
+Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akkord in Stufen wählen, der Takt klingt sofort mit der Melodie.
+
+    <noten-harmonie id="lied" abspielen zeige-loesung merken tonart="E-Moll" stufen="i II iv V" loesung="i iv – V">
+      <script type="application/xml"> … MusicXML … </script>
+    </noten-harmonie>
+
+| Attribut | Bedeutung |
+|---|---|
+| `tonart` | „E-Moll“, „G-Dur“, „A-harmonisch Moll“. Sonst bestimmt die Engine sie aus der Melodie |
+| `leiter` | eigene Leiter statt `tonart`, Grundton zuerst: `E F♯ G A H C D` |
+| `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
+| `loesung` | ein Akkord pro Takt, `–` für einen leeren. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
+| `merken` | das Gerät merkt sich die Akkorde, braucht eine `id` |
+
+Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind gefüllt, die Farben kommen aus `--noten-eigen` und `--noten-fremd`.
+Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `loesung` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
+
+Eigene Markierungen legt das Projekt direkt nach `engine.js` fest, die Engine bringt keine mit:
+
+    <script>NOTEN.marken=[
+      {name:'Jinx-Akkord',wenn:a=>a.stufe==='II',css:'box-shadow:0 0 10px 2px #d63fb0'},
+      {name:'Zaun-Wechsel',wechsel:(a,b)=>a.dur&&b.dur&&[1,11].includes((b.grund-a.grund+12)%12),css:'text-decoration:underline'}
+    ]</script>
+
+`wenn` prüft einen Akkord, `wechsel` zwei benachbarte. Bei `wechsel` gelten `cssVon` und `cssNach` nur für den ersten oder zweiten Kasten. Den Namen lesen Bildschirmleser vor. Alle Eigenschaften eines Akkords stehen im Kopf von `types/harmonize.js`.
+
 ## Neuer Aufgabentyp
 
 Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
