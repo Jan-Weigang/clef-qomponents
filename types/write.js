@@ -164,6 +164,8 @@
     anschlagen(x){this.schlageAn([{m:midi(x.ton),kopf:x.g}])}
     klingt(l){this.eintrag.querySelectorAll('.klingt').forEach(g=>g.classList.remove('klingt'));super.klingt(l)}
     // Die Klaviatur zeigt die eingetragenen Töne in ihrer Schreibweise
+    // Die eigene Klaviatur bleibt auch bei Berührung des Stücks bei der Eingabe, sonst verriete sie die Töne
+    markiere(){if(this.eigeneKlaviatur)this.markiereEingabe();else super.markiere()}
     markiereEingabe(){
       var da={},l=[];this.plaetze.forEach(x=>{if(!x.ton)return;var m=midi(x.ton);if(!da[m]){da[m]=1;l.push({m:m,name:name(x.ton)})}});
       this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l}}))}

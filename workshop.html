@@ -29,6 +29,7 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--note
 <label>Aufgabentyp <select id="typ"></select></label>
 <div id="felder"></div>
 <label>Viertel pro Minute <input id="tempo" type="number" min="20" max="300"></label>
+<label>Klaviatur <select id="klaviatur"><option value="keine">nur die der Seite</option><option value="">eigene über der Aufgabe</option><option value="notenzeile">eigene mit Noten darunter</option></select></label>
 <label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
 <h2>Lösung</h2>
 <p>Die Engine macht einen Vorschlag. Der Text lässt sich frei ändern.</p>
@@ -63,7 +64,7 @@ NOTEN.bereit.then(function(){
     var a={abspielen:''};
     $('felder').querySelectorAll('[data-attr]').forEach(function(n){
       var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked?'':null):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
-    if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a['zeige-loesung']='';if($('tempo').value)a.tempo=$('tempo').value;return a}
+    if($('klaviatur').value!=='keine')a.klaviatur=$('klaviatur').value;if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a['zeige-loesung']='';if($('tempo').value)a.tempo=$('tempo').value;return a}
   function schnipsel(){
     var t=$('typ').value,a=attribute();if(eigene||$('loesung').value)a.loesung=$('loesung').value;
     return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='loesung'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n<script type="application/xml">\n'

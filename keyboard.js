@@ -2,6 +2,7 @@
 //   <noten-klaviatur></noten-klaviatur>
 // Attribute: von, bis (MIDI-Nummern weißer Tasten, sonst F3 bis C6 und bei Bedarf weiter), notenzeile (Noten unter den Tasten),
 //   klebt (bleibt beim Scrollen oben), fuer="id" (gehört nur zu diesem Beispiel).
+// Die Klaviatur in einer Aufgabe (Attribut klaviatur) legt score.js an, beispiel ist dann diese Aufgabe.
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
 // Jede gespielte Taste meldet das Ereignis noten-taste mit detail.m (MIDI-Nummer).
 (function(){
@@ -48,8 +49,8 @@
     connectedCallback(){
       if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.von=+this.getAttribute('von')||53;this.bis=+this.getAttribute('bis')||84;this.baue();
         if(this.hasAttribute('notenzeile'))holeGlyphen().then(g=>{this.glyphen=g;this.male();new ResizeObserver(()=>this.male()).observe(this)},e=>console.error('Notenzeile:',e))}
-      var gilt=e=>{var f=this.getAttribute('fuer');return !f||e.target.id===f};
-      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege)}};
+      var gilt=e=>{var f=this.getAttribute('fuer');return this.beispiel?e.target===this.beispiel:f?e.target.id===f:!e.target.eigeneKlaviatur};
+      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiel||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
     baue(){

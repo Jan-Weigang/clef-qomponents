@@ -35,6 +35,7 @@ In Flask den Ordner unter `static/` ablegen. Dann geht auch `<noten-blatt src="/
 | `abspielen` | Knopf zum Abspielen |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
+| `klaviatur` | eigene Klaviatur über der Aufgabe, zeigt nur, was hier markiert ist und klingt. `klaviatur="notenzeile"` mit Noten darunter |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `zeige-loesung` | Lösung zum Aufklappen |
 | `loesung` | ersetzt den Vorschlag der Engine |
@@ -95,7 +96,7 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
 ## `<noten-klaviatur>`
 
-Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
+Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. Eine Aufgabe mit dem Attribut `klaviatur` bringt ihre eigene mit, die Klaviatur der Seite reagiert dann nicht auf sie. Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
 
 ## `<noten-markieren>`
 
