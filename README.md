@@ -43,9 +43,53 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
+## Aufgabentyp Anhören: `<noten-anhoeren>`
+
+Spielt die Noten im Rhythmus, die klingenden Töne leuchten mit. Der Knopf ist immer da, `tempo`, `zoom`, `hochladen`, `zeige-loesung` und `loesung` gelten wie oben. Zusätzlich:
+
+| Attribut | Bedeutung |
+|---|---|
+| `faerben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu eine Zeile mit den Tonnamen |
+| `faerben="knopf"` | Farben erst nach Tippen auf „Gleiche Töne färben“ |
+| `rap` | alles ohne Tonhöhe: Kreuze als Notenköpfe, Klopfen statt Klavier |
+| `rap="1"` | nur Notenzeile 1 von oben, der Rest klingt normal. Mehrere: `rap="1 3"` |
+| `rap="x"` | nur Noten, die in der Datei schon Kreuze haben |
+
+Mehrere Fassungen stehen untereinander, jede mit eigenem Knopf:
+
+    <noten-anhoeren tempo="90" faerben="knopf" zeige-loesung>
+      <script type="application/xml" data-name="Version 1"> … MusicXML … </script>
+      <script type="application/xml" data-name="Version 2" src="/static/stuecke/version-2.musicxml"></script>
+    </noten-anhoeren>
+
+Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--noten-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
+
 ## `<noten-klaviatur>`
 
 Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `klebt` hält sie beim Scrollen oben, `fuer="id"` bindet sie an ein Beispiel. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
+
+## `<noten-markieren>`
+
+Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen löscht die Markierung.
+
+| Attribut | Bedeutung |
+|---|---|
+| ohne `stimmen` | alle leitereigenen Töne antippen; falsche werden rot, fehlende gezählt |
+| `stimmen="3"` | 1 bis 4 Stimmen durch die Akkorde verfolgen |
+| `stimmen="bass"` | nur die Basstöne verfolgen |
+| `abstaende` | Halbtonschritte als Zahl an jeder Linie |
+| `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
+| `grau` | der erste Akkord ist nur zum Hören da |
+
+„Checken“ liest den Text der Lösung. In `loesung` steht deshalb eine Tonart oder eine Folge von Tönen:
+
+    <noten-markieren loesung="E-Dorisch: E F♯ G A H C♯ D">
+    <noten-markieren stimmen="bass" loesung="E C F♯ E">
+    <noten-markieren stimmen="3" loesung="E D♯ E / G F♯ G / H H H">
+
+Ohne `loesung` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
+
+Farben: `--noten-eigen`, `--noten-falsch`, `--noten-stimme-1` bis `--noten-stimme-4`.
 
 ## Aussehen
 
