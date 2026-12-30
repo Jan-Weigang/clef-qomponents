@@ -297,22 +297,24 @@
       var a=Math.floor(p),f=p-a,mod=j=>(j%7+7)%7,L=this.leiter(mod(a)),N=this.leiter(mod(a+1)),da={},ka={},hilfe=[];
       var sicht=(x,links,rechts)=>Math.max(0,x<0?1+x/links:x>7*B.dx?1-(x-7*B.dx)/rechts:1);
       var setze=(o,x,y,s)=>{o.setAttribute('transform','translate('+x+' '+y+')');o.setAttribute('opacity',s)};
-      var note=(id,t,x,s,deckt)=>{
+      var note=(id,t,x,s,deckt,name)=>{
         // Feste Köpfe: Vorzeichen und Name blenden über, der Kopf bleibt voll sichtbar
         var n=B.noten[id];
         if(!n){n=B.noten[id]={g:el(B.g,'g',{}),t:el(B.u,'text',{y:16},t.n)};n.g.appendChild(this.zeichen.kopf.cloneNode(true));n.v=n.g.appendChild(this.zeichen[t.v].cloneNode(true))}
         var y=B.unten-5*(t.s-30);da[id]=1;setze(n.g,x,y,s);n.v.setAttribute('opacity',deckt);
-        n.t.setAttribute('x',x*B.z);n.t.setAttribute('opacity',s*deckt);
+        n.t.setAttribute('x',x*B.z);n.t.setAttribute('opacity',name===undefined?s*deckt:name);
         [B.unten+10,B.unten+20,B.unten-50].forEach((h,i)=>{if(s>0&&(i<2?y>h-2.5:y<h+2.5))hilfe.push([i,x,h,s])})};
       if(this.gleich)L.forEach((t,k)=>{
         var gleich=t.v===N[k].v;note(k+'/'+t.v,t,B.x0+k*B.dx,1,gleich?1:Math.max(0,1-2*f));if(!gleich)note(k+'/'+N[k].v,N[k],B.x0+k*B.dx,1,Math.max(0,2*f-1))});
       else{
-        // Die Leiter steigt endlos, die Notenzeile nicht: Wo der Startton eine Oktave tiefer weitergeht, rutscht alles im Lauf dieses Schritts nach unten
-        var sprung=N[0].s-L[1].s,fall=sprung*f*f*(3-2*f);
+        // Die Leiter steigt endlos, die Notenzeile nicht: Wo der Startton eine Oktave tiefer weitergeht, blendet in der Mitte dieses Schritts die tiefere Oktave über die höhere.
+        // Kein Rutschen, sonst sähe es unterwegs nach anderen Tonhöhen aus.
+        var sprung=N[0].s-L[1].s,q0=Math.min(1,Math.max(0,2*f-.5)),blende=sprung?q0*q0*(3-2*q0):0;
         for(var j=a-1;j<=a+9;j++){
           var x=(j-p)*B.dx,s=sicht(x,24,Math.max(8,B.rechts-B.x0-7*B.dx-10));if(!s)continue;
           var k=j-a,t=k<0?L[6]:k>7?L[k-7]:L[k],o=k<0?-7:k>7?7:0;
-          note(j,{s:t.s+o+fall,v:t.v,n:t.n},B.x0+x,s,1)}}
+          if(blende<1)note(j,{s:t.s+o,v:t.v,n:t.n},B.x0+x,s*(1-blende),1,s);
+          if(blende>0)note(j+'/tief',{s:t.s+o+sprung,v:t.v,n:t.n},B.x0+x,s*blende,1,blende<1?0:s)}}
       // Klammern und Merksatz laufen immer mit
       for(var i=a-1;i<=a+7;i++){
         var kx=(i-p)*B.dx,q=B.klammern[i],ks=Math.max(0,kx<0?1+kx/(.6*B.dx):kx>6*B.dx?1-(kx-6*B.dx)/(.6*B.dx):1);if(!ks)continue;
