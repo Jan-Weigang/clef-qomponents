@@ -17,7 +17,7 @@ noten-klaviatur{border-bottom:1px solid #bbb}
 <main>
 <h1>Engine für Musikaufgaben</h1>
 <p>Alle Aufgabentypen zum Ausprobieren. Eigene Aufgaben entstehen in der <a href="workshop.html">Werkstatt</a>, die Anleitung steht in der README.</p>
-<nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#harmonize">Harmonisieren</a> <a href="#steps">Schrittweise erklären</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
+<nav aria-label="Aufgabentypen"><a href="#listen">Anhören</a> <a href="#mark">Markieren</a> <a href="#write">Eintragen</a> <a href="#harmonize">Harmonisieren</a> <a href="#steps">Schrittweise erklären</a> <a href="#explore">Erkunden</a> <a href="#upload">Eigenes Stück untersuchen</a></nav>
 <p>In allen Noten gilt: Ein Notenkopf klingt einzeln. Neben den Köpfen klingt alles, was in diesem Moment liegt. Ziehen spielt Moment für Moment.</p>
 <!-- „Joy to the World“, Lowell Mason 1839, gemeinfrei -->
 
@@ -94,6 +94,29 @@ noten-klaviatur{border-bottom:1px solid #bbb}
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
 </script>
 </noten-markieren>
+
+<h2 id="write">Eintragen</h2>
+<p>Trage die E-Moll-Tonleiter ein: Antippen setzt einen Ton, Ziehen verschiebt ihn, noch einmal antippen wechselt das Vorzeichen.</p>
+<noten-eintragen loesung="E F♯ G A H C D E" merksatz abspielen zeige-loesung></noten-eintragen>
+<h3>Zusatz: Tonleiter eines Stücks finden</h3>
+<p>Welche Tonleiter steckt in dieser Melodie?</p>
+<noten-eintragen abspielen zeige-loesung schritte>
+<script type="application/xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+<part-list><score-part id="P1"><part-name>Melodie</part-name></score-part></part-list>
+<part id="P1">
+<measure number="1"><attributes><divisions>4</divisions><key><fifths>2</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Joy</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>3</duration><voice>1</voice><type>eighth</type><dot/><lyric><syllabic>single</syllabic><text>to</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>world!</text></lyric></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>the</text></lyric></note></measure>
+<measure number="3"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>Lord</text></lyric></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>quarter</type><lyric><syllabic>single</syllabic><text>is</text></lyric></note></measure>
+<measure number="4"><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>come;</text></lyric></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>Let</text></lyric></note></measure>
+<measure number="5"><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>single</syllabic><text>earth</text></lyric></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>begin</syllabic><text>re</text></lyric></note></measure>
+<measure number="6"><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>quarter</type><dot/><lyric><syllabic>end</syllabic><text>ceive</text></lyric></note><note><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>eighth</type><lyric><syllabic>single</syllabic><text>her</text></lyric></note></measure>
+<measure number="7"><note><pitch><step>D</step><octave>5</octave></pitch><duration>8</duration><voice>1</voice><type>half</type><lyric><syllabic>single</syllabic><text>King!</text></lyric></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+</part>
+</score-partwise>
+</script>
+</noten-eintragen>
 
 <h2 id="harmonize">Harmonisieren</h2>
 <p>Wähle für jeden Takt einen Akkord und höre ihn zusammen mit der Melodie.</p>

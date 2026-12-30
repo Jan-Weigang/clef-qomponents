@@ -9,6 +9,7 @@
     'keyboard.js',
     'types/listen.js',
     'types/mark.js',
+    'types/write.js',
     'types/harmonize.js',
     'types/steps.js',
     'types/explore.js'

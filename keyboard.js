@@ -34,6 +34,7 @@
         nimm(d.querySelector('.vf-clef path'),'clef',linien[4]);
         d.querySelectorAll('.vf-stavenote').forEach(function(n,i){var k=n.querySelector('.vf-notehead'),b=k.getBBox(),mitte=b.y+b.height/2;if(!i)nimm(k,'kopf',mitte);nimm(n.querySelector('.vf-modifiers path'),'♭♮♯'[i],mitte)});
         g.abstand=A;return g}).finally(function(){d.remove()})})}
+  NOTEN.glyphen=holeGlyphen; // auch für Aufgabentypen: Promise auf {clef,kopf,♭,♮,♯,abstand}
 
   customElements.define('noten-klaviatur',class extends HTMLElement{
     connectedCallback(){
