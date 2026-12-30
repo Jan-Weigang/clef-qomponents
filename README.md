@@ -41,6 +41,8 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | eigene Klaviatur über der Aufgabe, zeigt nur, was hier markiert ist und klingt. `klaviatur="notenzeile"` mit Noten darunter, `klaviatur="klavier"` mit Violin- und Bassschlüssel |
 | `gespielt="unten"` | eigene Klaviatur: Klingende Tasten sind nur unten markiert, die Farbe der markierten Töne bleibt sichtbar. Geht auch direkt an `<noten-klaviatur>` |
+| `ohne-tonvorrat` | die Klaviatur markiert die Töne des Beispiels nicht vorab, etwa wenn die Tonleiter gesucht ist. Klingende leuchten weiter |
+| `tonnamen` | Namen unter den Noten, für `<noten-blatt>` und `<noten-anhoeren>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `zeige-loesung` | Lösung zum Aufklappen |
 | `loesung` | ersetzt den Vorschlag der Engine |
@@ -158,6 +160,8 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 |---|---|
 | `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
 | `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
+| `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit. Ohne Wert wählt die Engine den passenden Satz |
+| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<noten-anhoeren faerben>` |
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
@@ -188,6 +192,14 @@ Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück 
 Der Knopf „Hilfestellung“ zeigt unter der Zeile Zeichen für die Schritte zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte. Antippen spielt den Schritt und zeigt ihn auf der Klaviatur. Mit Hilfestellung erscheinen `schritte` und `merksatz` erst, wenn alles stimmt.
 
 Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--noten-falsch` ist die Farbe falscher Töne.
+
+## Drucken
+
+Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu, danach wieder wie vorher. `--noten-druckbreite` ändert die Breite (sonst `680px`, passend zu A4 im Hochformat). Knöpfe fehlen auf dem Papier. Ausgeblendete Teile blendet die Seite selbst ein, und zwar in einem Skript bei `beforeprint`; nur mit `@media print` bleiben sie ohne Noten.
+
+## Klaviatur unter einer festen Kopfzeile
+
+`--noten-klaviatur-oben:60px` hält `<noten-klaviatur klebt>` unter einer Kopfzeile von 60 px. Ihre eigene Höhe meldet sie als `--noten-klaviatur-platz` am `<html>`, für `scroll-padding-top`.
 
 ## Aussehen
 

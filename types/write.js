@@ -15,7 +15,7 @@
     SAETZE=[['Gustav Gans hat ganz goldenes gelocktes Haar',[2,2,1,2,2,2,1]],['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig',[2,1,2,2,1,3,1]]],
     // Art, Kürzel und Zeichen in einem Feld von 100 mal 20
     SCHRITT={1:['ht','HT','M0 0L50 20L100 0'],2:['gt','GT','M0 0V17H100V0'],3:['ues','ÜS','M0 0C0 26 100 26 100 0']},SPRUNG='M0 10H100',
-    STIL='.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--noten-papier,#fff);border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}'
+    STIL='@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--noten-papier,#fff);border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}'
       +'.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}'
       +'.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}'
       +'.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}'
@@ -58,6 +58,7 @@
     SAETZE.forEach(function(z){var w=z[0].split(' ');for(var d=0;d<7&&!aus.length;d++)
       if(schritte.every(function(v,i){return v===z[1][(d+i)%7]}))aus=schritte.map(function(v,i){return w[(d+i)%7]})});
     return aus}
+  NOTEN.merksatz=merksatz; // auch für types/steps.js: Halbtöne pro Schritt, ergibt ein Wort pro Schritt oder []
 
   NOTEN.typ('noten-eintragen','Töne eintragen',class extends NOTEN.Aufgabe{
     aufbau(){

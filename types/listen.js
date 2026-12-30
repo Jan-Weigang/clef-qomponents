@@ -35,7 +35,7 @@
         this.ueberschrift=this.titel(this.namen[0],this.legende||this.feld);
         alle.slice(1).forEach((s,i)=>{
           var b=document.createElement('noten-anhoeren');
-          ['tempo','zoom','rap'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
+          ['tempo','zoom','rap','tonnamen','ohne-tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
           if(s.getAttribute('src'))b.setAttribute('src',s.getAttribute('src'));else b.appendChild(s.cloneNode(true));
           b.setAttribute('role','group');b.setAttribute('aria-label',this.namen[i+1]);
           // Nach außen meldet nur das ganze Beispiel, dass es fertig ist
@@ -64,6 +64,8 @@
       var r=this.getAttribute('rap');if(r===null)return false;
       if(r==='x')return !!note&&!!note.Notehead&&note.Notehead.Shape===opensheetmusicdisplay.NoteHeadShape.X;
       return !r.trim()||r.split(/[\s,]+/).indexOf(String(system+1))>=0}
+    // Gerappte Noten haben keinen Tonnamen
+    benannt(system,note){return !this.hasAttribute('rap')||!(this.getAttribute('rap')==='x'?/^\s*(x|cross)/.test((note.querySelector('notehead')||{}).textContent||''):this.gerappt(system))}
     lies(){
       super.lies();
       if(!this.hasAttribute('rap'))return;

@@ -114,6 +114,26 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </noten-blatt></script>
 </article>
+<article data-option="ohne-tonvorrat" data-stueck="melodie">
+<h3><code>ohne-tonvorrat</code></h3>
+<p>Die Klaviatur markiert die Töne des Beispiels nicht vorab. Das passt zu Aufgaben, in denen die Tonleiter gesucht ist. Klingende Töne leuchten weiter.</p>
+<script type="text/plain" data-name="verborgen"><noten-blatt ohne-tonvorrat klaviatur="notenzeile" abspielen>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="markiert"><noten-blatt klaviatur="notenzeile" abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="tonnamen" data-stueck="lied">
+<h3><code>tonnamen</code></h3>
+<p>Schreibt die Namen unter die Noten, bei Akkorden von unten nach oben. Liedtext bleibt darüber stehen. Gedacht für <code>&lt;noten-blatt&gt;</code> und <code>&lt;noten-anhoeren&gt;</code>.</p>
+<script type="text/plain" data-name="Notenblatt"><noten-blatt tonnamen>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="Anhören"><noten-anhoeren tonnamen faerben>
+  [Noten]
+</noten-anhoeren></script>
+</article>
 <article data-option="gespielt" data-stueck="lied">
 <h3><code>gespielt</code></h3>
 <p>Mit <code>gespielt="unten"</code> leuchten klingende Tasten nur am unteren Ende. So bleibt sichtbar, welche Töne markiert sind. Tippe zum Vergleich auf eine Taste.</p>
@@ -158,6 +178,14 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="text/plain" data-name="Klaviatur"><noten-blatt klaviatur abspielen style="--noten-marke:#b7e3b0; --noten-marke-dunkel:#2f7a3d; --noten-klaviatur-hoehe:130px">
   [Noten]
 </noten-blatt></script>
+</article>
+<article data-option="Drucken" data-nur-code>
+<h3>Drucken</h3>
+<p>Vor dem Druck zeichnet die Engine die Noten passend zur Papierbreite neu, danach wieder wie vorher. Knöpfe fehlen auf dem Papier. Die Breite ist auf A4 im Hochformat eingestellt und lässt sich ändern. Ausgeblendete Teile kommen mit aufs Papier, wenn deine Seite sie bei <code>beforeprint</code> einblendet.</p>
+<script type="text/plain"><style>
+  :root{--noten-druckbreite:980px}
+  @page{size:A4 landscape}
+</style></script>
 </article>
 </section>
 
@@ -377,6 +405,25 @@ article{margin-top:44px;scroll-margin-top:16px}
   </ol>
 </noten-schritte></script>
 </article>
+<article data-option="merksatz" data-stueck="leiter">
+<h3><code>merksatz</code> und <code>farben</code></h3>
+<p>Ein Wort unter jedem Schrittzeichen und eine feste Farbe pro Ton. Beides wandert mit, so lässt sich jeder Ton verfolgen. Ohne Wert wählt <code>merksatz</code> den passenden Satz. <code>farben</code> gibt jeder Spalte eine Nummer für <code>data-farbe</code>, gleiche Töne bekommen dieselbe.</p>
+<script type="text/plain" data-name="mit eigenen Farben"><noten-schritte merksatz farben="0 1 2 3 4 5 6 0">
+  [Noten]
+  <ol>
+    <li data-dazu="alle tonname schritt" data-farbe="1-8">Das ist D-Moll.</li>
+    <li data-wandern="1">Das D wandert nach oben.</li>
+    <li data-wandern="1">Auch das E wandert nach oben. Daraus wird F-Dur.</li>
+  </ol>
+</noten-schritte></script>
+<script type="text/plain" data-name="eigener Satz"><noten-schritte merksatz="eins zwei drei vier fünf sechs sieben">
+  [Noten]
+  <ol>
+    <li data-dazu="alle tonname schritt">Das ist D-Moll.</li>
+    <li data-wandern="2">D und E wandern nach oben. Daraus wird F-Dur.</li>
+  </ol>
+</noten-schritte></script>
+</article>
 <article data-option="data-farbe" data-stueck="lied">
 <h3><code>data-farbe</code>, <code>data-spiel</code> und <code>data-tempo</code></h3>
 <p><code>data-farbe</code> färbt Töne und alle gleichen im Stück. <code>data-spiel</code> legt fest, welche Spalten klingen. Mit <code>data-tempo</code> klingt der Schritt im notierten Rhythmus.</p>
@@ -477,6 +524,15 @@ article{margin-top:44px;scroll-margin-top:16px}
 <noten-blatt>
   [Noten]
 </noten-blatt></script>
+</article>
+<article data-option="--noten-klaviatur-oben" data-nur-code>
+<h3>Unter einer festen Kopfzeile</h3>
+<p>Klebt auf deiner Seite schon eine Kopfzeile oben, nennst du ihre Höhe in <code>--noten-klaviatur-oben</code>. Die Klaviatur bleibt dann darunter. Ihre eigene Höhe meldet sie als <code>--noten-klaviatur-platz</code>, damit Sprungziele nicht dahinter verschwinden.</p>
+<script type="text/plain"><style>
+  :root{--noten-klaviatur-oben:60px}
+  html{scroll-padding-top:calc(60px + var(--noten-klaviatur-platz,0px))}
+</style>
+<noten-klaviatur klebt></noten-klaviatur></script>
 </article>
 <article data-option="fuer" data-stueck="lied moll">
 <h3><code>fuer</code></h3>
