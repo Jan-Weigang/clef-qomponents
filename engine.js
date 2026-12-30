@@ -9,6 +9,7 @@
     'keyboard.js',
     'types/listen.js',
     'types/mark.js',
+    'types/harmonize.js',
     'types/explore.js'
   ];
   var basis=document.currentScript.src.replace(/[^/]*$/,'');
