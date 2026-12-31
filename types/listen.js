@@ -8,6 +8,7 @@
 //   rap="x"          nur Noten, die schon in der Datei Kreuze als Köpfe haben
 //   Mehrere Fassungen: mehrere <script type="application/xml" data-name="Version 1"> im selben Element, statt Inhalt geht auch src="…".
 //                    Sie stehen untereinander. Der Lösungsvorschlag nennt die Takte, in denen sie sich unterscheiden.
+//   Klaviaturen dazu: Jedes <noten-klaviatur> gehört zu den Fassungen, die im HTML danach kommen, bis zur nächsten Klaviatur.
 (function(){
   var STIL='.name{margin:0 0 4px;font-weight:700}noten-anhoeren{padding:0;margin-top:18px}'
     +'.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}'
@@ -32,11 +33,14 @@
       var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),ende=this.shadowRoot.querySelector('.meldung');
       if(alle.length>1){
         this.namen=alle.map((s,i)=>s.dataset.name||'Fassung '+(i+1));
+        var K=this.verteile(alle);
         this.ueberschrift=this.titel(this.namen[0]);
         alle.slice(1).forEach((s,i)=>{
           var b=document.createElement('noten-anhoeren');
           ['tempo','zoom','rap','tonnamen','tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
           if(s.getAttribute('src'))b.setAttribute('src',s.getAttribute('src'));else b.appendChild(s.cloneNode(true));
+          // Der Platz für Klaviaturen wird an die Fassung weitergereicht, die sie zeigt
+          var k=K[i+1];if(k){b.klaviaturen=k.tasten;k.tasten.forEach(t=>{t.beispiele.push(b)});if(k.erste===i+1){var p=document.createElement('slot');p.name='klaviatur-'+(i+1);p.slot='klaviatur';b.appendChild(p)}}
           b.setAttribute('role','group');b.setAttribute('aria-label',this.namen[i+1]);
           // Nach außen meldet nur das ganze Beispiel, dass es fertig ist
           b.addEventListener('noten-geladen',e=>e.stopPropagation());
@@ -44,6 +48,18 @@
           this.shadowRoot.insertBefore(b,ende);this.weitere.push(b);b.ueberschrift=this.titel(this.namen[i+1],b)})}
       if(alle[0]&&alle[0].getAttribute('src')){this.setAttribute('src',alle[0].getAttribute('src'));alle.forEach(s=>s.remove())} // sonst nähme die Grundklasse das nächste Skript
       return super.hole()}
+    // Welche Klaviaturen gehören zu welcher Fassung? Je Fassung null oder {tasten, erste Fassung dieser Klaviaturen}
+    verteile(alle){
+      var G=[],jetzt=null,offen=false;
+      if(!this.klaviaturen)return G;
+      if(!this.geschriebene.length){jetzt={tasten:this.klaviaturen,erste:0};return alle.map(()=>jetzt)} // Kurzform klaviatur: eine für alle
+      [].forEach.call(this.children,e=>{
+        if(e.localName==='noten-klaviatur'){if(!offen)jetzt={tasten:[],erste:G.length};offen=true;jetzt.tasten.push(e)}
+        else if(alle.indexOf(e)>=0){offen=false;G.push(jetzt)}});
+      if(offen){var l=G[G.length-1];if(l)l.tasten=l.tasten.concat(jetzt.tasten);else{jetzt.erste=G.length-1;G[G.length-1]=jetzt}} // hinter allen Noten: zur letzten Fassung
+      this.klaviaturen=G[0]?G[0].tasten:null;
+      G.forEach(g=>{if(!g)return;g.tasten.forEach(t=>{t.beispiele=g.erste?[]:[this];t.slot=g.erste?'klaviatur-'+g.erste:'klaviatur'})});
+      return G}
     titel(text,b){var p=document.createElement('p');p.className='name';p.textContent=text;(b||this).neben.prepend(p);return p}
     // Alle sichtbaren Fassungen. Ein hochgeladenes Stück steht allein.
     get fassungen(){return this.hochgeladen?[this]:[this].concat(this.weitere)}

@@ -103,24 +103,24 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="klaviatur" data-stueck="lied">
 <h3><code>klaviatur</code></h3>
-<p>Gibt der Aufgabe eine eigene Klaviatur. Sie zeigt die Töne der Aufgabe und leuchtet mit, wenn du Noten antippst.</p>
-<script type="text/plain" data-name="nur Tasten"><noten-blatt klaviatur abspielen>
+<p>Gibt der Aufgabe eine eigene Klaviatur. Sie leuchtet mit, wenn du Noten antippst. Brauchst du Einstellungen wie Umfang oder Notenzeile, schreibst du stattdessen ein <a href="#noten-klaviatur"><code>&lt;noten-klaviatur&gt;</code></a> in die Aufgabe.</p>
+<script type="text/plain" data-name="Kurzform"><noten-blatt tonvorrat klaviatur abspielen>
   [Noten]
 </noten-blatt></script>
-<script type="text/plain" data-name="mit Violinschlüssel"><noten-blatt klaviatur="notenzeile" abspielen>
-  [Noten]
-</noten-blatt></script>
-<script type="text/plain" data-name="mit Klaviernoten"><noten-blatt klaviatur="klavier" abspielen>
+<script type="text/plain" data-name="mit Einstellungen"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur umfang="C4 E5" notenzeile="violine">
   [Noten]
 </noten-blatt></script>
 </article>
 <article data-option="tonvorrat" data-stueck="melodie">
 <h3><code>tonvorrat</code></h3>
 <p>Die Klaviatur markiert alle Töne, die im Beispiel vorkommen. Ohne das Attribut leuchten nur die klingenden Töne. Das passt zu Aufgaben, in denen die Tonleiter gesucht ist.</p>
-<script type="text/plain" data-name="mit Tonvorrat"><noten-blatt tonvorrat klaviatur="notenzeile" abspielen>
+<script type="text/plain" data-name="mit Tonvorrat"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur notenzeile="violine">
   [Noten]
 </noten-blatt></script>
-<script type="text/plain" data-name="ohne"><noten-blatt klaviatur="notenzeile" abspielen>
+<script type="text/plain" data-name="ohne"><noten-blatt abspielen>
+  <noten-klaviatur notenzeile="violine">
   [Noten]
 </noten-blatt></script>
 </article>
@@ -133,16 +133,6 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="text/plain" data-name="Anhören"><noten-anhoeren tonnamen faerben>
   [Noten]
 </noten-anhoeren></script>
-</article>
-<article data-option="tastenlicht" data-stueck="lied">
-<h3><code>tastenlicht</code></h3>
-<p>Mit <code>tastenlicht="unten"</code> leuchten klingende Tasten nur am unteren Ende. So bleibt sichtbar, welche Töne markiert sind. Tippe zum Vergleich auf eine Taste.</p>
-<script type="text/plain" data-name="nur unten"><noten-blatt klaviatur tonvorrat tastenlicht="unten" abspielen>
-  [Noten]
-</noten-blatt></script>
-<script type="text/plain" data-name="ganze Taste"><noten-blatt klaviatur tonvorrat abspielen>
-  [Noten]
-</noten-blatt></script>
 </article>
 <article data-option="loesung" data-stueck="lied" data-vor="offen">
 <h3><code>loesung</code></h3>
@@ -606,27 +596,88 @@ article{margin-top:44px;scroll-margin-top:16px}
 
 <section id="noten-klaviatur" data-titel="Klaviatur" data-gruppe="Klaviatur">
 <h1>Klaviatur <code>&lt;noten-klaviatur&gt;</code></h1>
-<p>Eine Klaviatur für die ganze Seite. Sie gehört zu dem Beispiel, das zuletzt berührt wurde, zeigt mit <a href="#gemeinsam/tonvorrat"><code>tonvorrat</code></a> dessen Töne und leuchtet mit, sobald Noten klingen. Soll sie nur zu einer Aufgabe gehören, nimm dort die Option <a href="#gemeinsam/klaviatur"><code>klaviatur</code></a>.</p>
-<article data-option="notenzeile" data-stueck="lied">
+<p>Zeigt Töne auf Tasten und leuchtet mit, sobald Noten klingen. Zu welchen Noten sie gehört, entscheidet der Ort im HTML. Mit <a href="#gemeinsam/tonvorrat"><code>tonvorrat</code></a> an der Aufgabe markiert sie deren Töne schon vorab.</p>
+<article data-option="Ort" data-stueck="lied">
+<h3>In der Aufgabe oder für die ganze Seite</h3>
+<p>Innerhalb einer Aufgabe gehört die Klaviatur nur zu dieser und steht über ihr. Außerhalb gehört sie zur ganzen Seite: Sie gehört zu dem Beispiel, das zuletzt berührt wurde, zeigt aber keine Aufgaben mit eigener Klaviatur. Alle Optionen gelten an beiden Orten. Ein schließendes <code>&lt;/noten-klaviatur&gt;</code> ist nicht nötig.</p>
+<script type="text/plain" data-name="in der Aufgabe"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur>
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="für die ganze Seite"><noten-klaviatur>
+<noten-blatt tonvorrat abspielen>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="mehrere" data-stueck="lied moll">
+<h3>Mehrere Klaviaturen in einer Aufgabe</h3>
+<p>Stehen in <a href="#noten-anhoeren"><code>&lt;noten-anhoeren&gt;</code></a> mehrere Fassungen, gehört jede Klaviatur zu den Noten, die nach ihr kommen, bis zur nächsten Klaviatur.</p>
+<script type="text/plain" data-name="jede Fassung hat eine"><noten-anhoeren tonvorrat tempo="80">
+  <noten-klaviatur>
+  [Noten data-name="in Dur"]
+  <noten-klaviatur>
+  [Noten data-name="in Moll"]
+</noten-anhoeren></script>
+<script type="text/plain" data-name="eine für beide"><noten-anhoeren tonvorrat tempo="80">
+  <noten-klaviatur>
+  [Noten data-name="in Dur"]
+  [Noten data-name="in Moll"]
+</noten-anhoeren></script>
+</article>
+<article data-option="umfang" data-stueck="lied">
+<h3><code>umfang</code></h3>
+<p>Tiefste und höchste Taste, <code>C4</code> ist das eingestrichene C. Töne außerhalb fehlen dann auf den Tasten. Ohne Angabe reicht die Klaviatur von F3 bis C6 und wächst mit dem Stück.</p>
+<script type="text/plain" data-name="C4 bis E5"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur umfang="C4 E5">
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="ohne"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur>
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="notenzeile" data-stueck="akkorde">
 <h3><code>notenzeile</code></h3>
-<p>Zeigt die Töne auch als Noten, jede genau unter ihrer Taste.</p>
-<script type="text/plain" data-name="Violinschlüssel"><noten-klaviatur notenzeile></noten-klaviatur>
-<noten-blatt tonvorrat abspielen>
+<p>Zeigt die Töne auch als Noten, jede genau unter ihrer Taste. Der Wert nennt die Schlüssel.</p>
+<script type="text/plain" data-name="Violinschlüssel"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur notenzeile="violine">
   [Noten]
 </noten-blatt></script>
-<script type="text/plain" data-name="Klaviernoten"><noten-klaviatur notenzeile="klavier"></noten-klaviatur>
-<noten-blatt tonvorrat abspielen>
+<script type="text/plain" data-name="Bassschlüssel"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur notenzeile="bass">
   [Noten]
 </noten-blatt></script>
-<script type="text/plain" data-name="ohne"><noten-klaviatur></noten-klaviatur>
-<noten-blatt tonvorrat abspielen>
+<script type="text/plain" data-name="beide"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur notenzeile="violine bass">
+  [Noten]
+</noten-blatt></script>
+</article>
+<article data-option="hilfestellung" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
+<h3><code>hilfestellung</code></h3>
+<p>Gilt beim <a href="#noten-eintragen">Eintragen</a>: Halb- und Ganztonschritte stehen auch auf den Tasten, mit denselben Zeichen und Farben wie unter den Noten. Mit dem Knopf „Hilfestellung“ erscheinen sie schon beim Eintragen, sonst nach dem Checken, wenn alles stimmt.</p>
+<script type="text/plain" data-name="nach dem Checken"><noten-eintragen gesucht="G A H C D E F♯ G" schritte>
+  <noten-klaviatur hilfestellung>
+</noten-eintragen></script>
+<script type="text/plain" data-name="nur mit dem Knopf"><noten-eintragen gesucht="G A H C D E F♯ G">
+  <noten-klaviatur hilfestellung>
+</noten-eintragen></script>
+</article>
+<article data-option="tastenlicht" data-stueck="lied">
+<h3><code>tastenlicht</code></h3>
+<p>Mit <code>tastenlicht="unten"</code> leuchten klingende Tasten nur am unteren Ende. So bleibt sichtbar, welche Töne markiert sind. Tippe zum Vergleich auf eine Taste.</p>
+<script type="text/plain" data-name="nur unten"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur tastenlicht="unten">
+  [Noten]
+</noten-blatt></script>
+<script type="text/plain" data-name="ganze Taste"><noten-blatt tonvorrat abspielen>
+  <noten-klaviatur>
   [Noten]
 </noten-blatt></script>
 </article>
 <article data-option="klebt" data-stueck="lied lied" data-rollt>
 <h3><code>klebt</code></h3>
 <p>Die Klaviatur bleibt beim Scrollen oben stehen. Scrolle im Ergebnis nach unten.</p>
-<script type="text/plain"><noten-klaviatur klebt></noten-klaviatur>
+<script type="text/plain"><noten-klaviatur klebt>
 <noten-blatt tonvorrat>
   [Noten]
 </noten-blatt>
@@ -641,24 +692,16 @@ article{margin-top:44px;scroll-margin-top:16px}
   :root{--noten-klaviatur-oben:60px}
   html{scroll-padding-top:calc(60px + var(--noten-klaviatur-platz,0px))}
 </style>
-<noten-klaviatur klebt></noten-klaviatur></script>
+<noten-klaviatur klebt></script>
 </article>
 <article data-option="fuer" data-stueck="lied moll">
 <h3><code>fuer</code></h3>
 <p>Bindet die Klaviatur an ein Element mit dieser <code>id</code>. Hier reagiert sie auf das zweite Beispiel, das erste ist ihr egal.</p>
-<script type="text/plain"><noten-klaviatur fuer="zweites"></noten-klaviatur>
+<script type="text/plain"><noten-klaviatur fuer="zweites">
 <noten-blatt tonvorrat id="erstes" abspielen>
   [Noten]
 </noten-blatt>
 <noten-blatt tonvorrat id="zweites" abspielen>
-  [Noten]
-</noten-blatt></script>
-</article>
-<article data-option="von" data-stueck="lied">
-<h3><code>von</code> und <code>bis</code></h3>
-<p>Legen den Umfang fest, als MIDI-Nummern weißer Tasten. 60 ist C4, 72 ist C5. Ohne Angabe wächst die Klaviatur mit dem Stück.</p>
-<script type="text/plain"><noten-klaviatur von="60" bis="76"></noten-klaviatur>
-<noten-blatt tonvorrat abspielen>
   [Noten]
 </noten-blatt></script>
 </article>
@@ -795,11 +838,11 @@ NOTEN.bereit.then(function(){
     a.weg=function(){if(feld){feld.nummer++;feld.textContent=''}}}
   // Auf dieser Seite stehen viele Klaviaturen zugleich: jede hört nur auf die Noten ihres eigenen Beispiels
   function klaviaturen(feld){
-    var K=[].slice.call(feld.querySelectorAll('noten-klaviatur')),B=[].slice.call(feld.querySelectorAll('noten-blatt'));if(!K.length)return;
+    var K=[].slice.call(feld.querySelectorAll('noten-klaviatur')).filter(function(k){return k.parentElement===feld}),B=[].slice.call(feld.querySelectorAll('noten-blatt'));if(!K.length)return;
     B.forEach(function(b,i){
-      ['noten-markiert','noten-klingt'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiel=b})})});
+      ['noten-markiert','noten-klingt'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[b]})})});
       if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('noten-bereit',function(){b.markiere()},{once:true})});
-    K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiel=B[0]||k})}
+    K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[B[0]||k]})}
   document.querySelectorAll('main article').forEach(baue);
 
   // ---------- Immer nur ein Abschnitt, damit die Seite schnell bleibt ----------

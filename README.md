@@ -12,7 +12,7 @@ Alle drei laufen per Doppelklick. Neue Optionen bekommen auch ein Beispiel in `r
 
     <script src="clef-qomponents/engine.js"></script>
 
-    <noten-klaviatur klebt notenzeile></noten-klaviatur>
+    <noten-klaviatur klebt notenzeile="violine"></noten-klaviatur>
     <noten-blatt abspielen loesung tempo="80">
       <script type="application/xml"> … MusicXML … </script>
     </noten-blatt>
@@ -39,8 +39,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `abspielen` | Play-Knopf rechts über den Noten. Beim Abspielen läuft ein Strich mit, Farbe `--noten-zeiger` (`transparent` blendet ihn aus) |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
-| `klaviatur` | eigene Klaviatur über der Aufgabe, zeigt nur, was hier markiert ist und klingt. `klaviatur="notenzeile"` mit Noten darunter, `klaviatur="klavier"` mit Violin- und Bassschlüssel |
-| `tastenlicht="unten"` | eigene Klaviatur: Klingende Tasten sind nur unten markiert, die Farbe der markierten Töne bleibt sichtbar. Geht auch direkt an `<noten-klaviatur>` |
+| `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<noten-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
 | `tonnamen` | Namen unter den Noten, für `<noten-blatt>` und `<noten-anhoeren>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
@@ -103,7 +102,25 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
 ## `<noten-klaviatur>`
 
-Leuchtet mit, sobald Noten klingen, und markiert die Töne des Beispiels. `notenzeile` zeigt sie zusätzlich als Noten unter den Tasten, `notenzeile="klavier"` in zwei Zeilen mit Violin- und Bassschlüssel, `klebt` hält sie beim Scrollen oben (Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--noten-klaviatur-breite`), `fuer="id"` bindet sie an ein Beispiel. Eine Aufgabe mit dem Attribut `klaviatur` bringt ihre eigene mit, die Klaviatur der Seite reagiert dann nicht auf sie. Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. `von` und `bis` legen den Umfang fest (MIDI-Nummern weißer Tasten), sonst wächst er mit dem Stück.
+Leuchtet mit, sobald Noten klingen, und markiert mit `tonvorrat` an der Aufgabe deren Töne. Der Ort im HTML entscheidet, wozu sie gehört:
+
+    <noten-klaviatur klebt></noten-klaviatur>              für die ganze Seite
+
+    <noten-blatt>
+      <noten-klaviatur umfang="C3 C5">   nur für diese Aufgabe, steht über ihr
+      <script type="application/xml"> … </script>
+    </noten-blatt>
+
+Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<noten-anhoeren>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<noten-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</noten-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
+
+| Attribut | Wirkung |
+|---|---|
+| `umfang="C3 C5"` | tiefste und höchste Taste. Töne außerhalb fehlen, die Konsole meldet das. Ohne Angabe F3 bis C6, bei Bedarf weiter |
+| `notenzeile="violine"` | Noten unter den Tasten, auch `"bass"` oder `"violine bass"` |
+| `hilfestellung` | beim Eintragen Halb- und Ganztonschritte auch auf den Tasten: mit dem Knopf „Hilfestellung“ sofort, mit `schritte` oder `merksatz` nach dem Checken, wenn alles stimmt |
+| `tastenlicht="unten"` | klingende Tasten nur unten markiert, die Farbe der markierten Töne bleibt sichtbar |
+| `klebt` | bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--noten-klaviatur-breite` |
+| `fuer="id"` | bindet eine Klaviatur außerhalb an ein Beispiel |
 
 ## `<noten-markieren>`
 
@@ -303,7 +320,7 @@ Ereignisse: `noten-geladen`, `noten-bereit` (neu gezeichnet), `noten-klingt`, `n
 
 - Wiederholungen und Vorschlagsnoten erscheinen, klingen aber nicht. Tempowechsel im Stück bleiben unbeachtet.
 - Die Vorschläge vergleichen nur Töne mit Dur, Moll und harmonisch Moll. Modi, Blue Notes und Modulationen erkennen sie nicht.
-- Die Notenzeile der Klaviatur reicht im Violinschlüssel von F3 bis C6, mit `notenzeile="klavier"` bis H1 hinunter. Tiefere und höhere Töne fehlen dort, die Taste leuchtet trotzdem.
+- Die Notenzeile der Klaviatur reicht im Violinschlüssel von F3 bis C6, im Bassschlüssel von C2 bis F4, mit beiden bis H1 hinunter. Tiefere und höhere Töne fehlen dort, die Taste leuchtet trotzdem.
 
 ## Lizenzen
 
