@@ -63,7 +63,7 @@
         b.innerHTML='<svg viewBox="0 0 34 6" aria-hidden="true"><path d="M2 3H32"/></svg><span></span>';b.lastChild.textContent=this.titel(i);
         b.addEventListener('click',()=>{this.aktiv=i;this.male();this.markiere()})}
       this.knopf('Checken',()=>this.checke());
-      this.knopf('Markierungen löschen',()=>{this.stoppe();this.leere();this.male();this.markiere()});
+      this.zurueckknopf('Markierungen löschen',()=>{this.leere();this.male();this.markiere()});
       this.leere()}
     titel(s){return this.bass?'Basstöne':'Stimme '+(s+1)}
     // Gemerkt werden Nummern aus this.toene, sie bleiben beim Neuzeichnen gleich. wege[Stimme] ist nach Einsatz geordnet.

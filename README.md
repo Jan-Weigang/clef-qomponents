@@ -50,6 +50,8 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 
 Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt, was in diesem Moment liegt. Ziehen spielt Moment für Moment.
 
+Beim Markieren, Eintragen und Harmonisieren setzt der Knopf mit dem Refresh-Symbol rechts über den Noten alles zurück. Er löscht erst beim zweiten Druck.
+
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
 ## `<qlef-notenblatt>`: Farben, Rap und mehrere Fassungen
@@ -330,7 +332,7 @@ Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute be
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
-`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.klingt(toene)` und `this.imMoment(t)`.
+`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.klingt(toene)` und `this.imMoment(t)`.
 Ereignisse: `qlef-geladen`, `qlef-bereit` (neu gezeichnet), `qlef-klingt`, `qlef-markiert`, `qlef-taste`.
 
 ## Grenzen

@@ -11,7 +11,7 @@
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--qlef-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
 // Neuer Aufgabentyp: von QLEF.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
-//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), Play-Knöpfe mit this.playknopf(name,tu)
+//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), Play-Knöpfe mit this.playknopf(name,tu), Zurücksetzen mit this.zurueckknopf(name,tu)
 //   gezeichnet()   nach jedem Zeichnen: this.toene ist neu, Markierungen wieder anbringen
 //   getippt(ton)   ein Notenkopf wurde angetippt
 //   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
@@ -26,13 +26,15 @@
     +'.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}'
     +'.klingt,.klingt path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important}'
     +'.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
-    +'.play{flex:none;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.play:hover{background:rgba(127,127,127,.14)}.play svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}.play:not(.an) .halt,.play.an .los{display:none}'
+    +'.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:rgba(127,127,127,.14)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}'
+    +'.zurueck+.play{margin-left:-6px}.zurueck.scharf{padding:0 11px;border-color:var(--qlef-falsch,#c0261c);color:var(--qlef-falsch,#c0261c);font-size:15px}.zurueck.scharf svg{fill:currentColor}.zurueck span:empty{display:none}'
+    +'.play:not(.an) .halt,.play.an .los{display:none}'
     +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--qlef-klang,var(--qlef-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
     +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
     +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:2px}'
     +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
-    +'@media print{.leiste,.play,.zeitstrich{display:none!important}.noten{overflow:visible}}';
+    +'@media print{.leiste,.play,.zurueck,.zeitstrich{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
   function osmd(schrift){return Promise.all([QLEF.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
 
@@ -272,6 +274,21 @@
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="los" d="M7 4.5v15l12.5-7.5z"/><path class="halt" d="M6 6h12v12H6z"/></svg>';
       b.zeige=an=>{b.className=an?'play an':'play';b.title=an?'Stopp':name;b.setAttribute('aria-label',b.title)};b.zeige(false);
       b.addEventListener('click',tu);return (zeile||this.kopf).appendChild(b)}
+    // Zurücksetzen mit Refresh-Symbol, links neben dem Play-Knopf. Erst der zweite Druck löscht, damit es nicht aus Versehen passiert.
+    // Ein Doppelklick zählt als ein Druck. Nach 4 Sekunden oder einem Tippen woandershin gilt wieder der erste.
+    zurueckknopf(name,tu,zeile){
+      var b=document.createElement('button'),uhr=0,seit=0;b.type='button';
+      b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg><span></span>';
+      var scharf=an=>{
+        clearTimeout(uhr);document.removeEventListener('pointerdown',daneben,true);b.className=an?'zurueck scharf':'zurueck';
+        b.lastChild.textContent=an?'Nochmal drücken':'';b.title=an?'Nochmal drücken: '+name:name;b.setAttribute('aria-label',b.title);
+        if(an){seit=performance.now();uhr=setTimeout(()=>scharf(),4000);document.addEventListener('pointerdown',daneben,true)}};
+      var daneben=e=>{if(e.composedPath().indexOf(b)<0)scharf()};scharf();
+      b.addEventListener('click',()=>{
+        if(!b.classList.contains('scharf'))return scharf(true);
+        if(performance.now()-seit<400)return;
+        scharf();this.stoppe();tu()});
+      (zeile||this.kopf).querySelector('.neben').after(b);return b}
     melde(text){this.shadowRoot.querySelector('.meldung').textContent=text}
   };
 
