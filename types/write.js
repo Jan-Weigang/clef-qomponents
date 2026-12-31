@@ -10,7 +10,7 @@
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
-//   hilfestellung  bringt bei Tonleiter und Akkord den Knopf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
+//   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //             merksatz   dazu die Wörter der gesuchten Tonleiter
 //             klaviatur  die Zeichen auch auf den Tasten
@@ -19,7 +19,7 @@
 //             bauplan    dazu der Aufbau des gesuchten Akkords, der Grundton unten
 //             terzen     die eingetragenen Töne klein daneben, in Terzen umgeschichtet
 //             klaviatur  der bearbeitete Akkord auf den Tasten als Punkte und Linien mit der Zahl der Halbtonschritte
-//             Stimmt beim Checken alles, erscheint dasselbe von selbst. Antippen spielt einen Schritt und zeigt ihn auf der Klaviatur.
+//             Mit „button“ erscheint dasselbe auch von selbst, sobald beim Checken alles stimmt. Antippen spielt einen Schritt und zeigt ihn auf der Klaviatur.
 //   merksatz  eigene Wörter für hilfestellung="merksatz", sonst wählt die Engine den passenden Satz
 (function(){
   // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
@@ -95,7 +95,8 @@
       this.knoepfe=document.createElement('div');this.knoepfe.className='leiste';this.knoepfe.hidden=true;
       this.leiste.after(this.eintrag,this.knoepfe);
       this.pruefknopf=this.eigenerKnopf('Checken',()=>this.pruefe());
-      if(this.hilfen.length){var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();this.markiereEingabe()});h.setAttribute('aria-pressed','false')}
+      this.hilfe=!!this.hilfen.length&&!this.hilft('button');
+      if(this.hilft('button')){var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();this.markiereEingabe()});h.setAttribute('aria-pressed','false')}
       // Eigene Zeile, weil über den Noten des Stücks schon ein Play-Knopf stehen kann
       var z=this.eingabekopf=document.createElement('div');z.className='kopf';z.hidden=true;z.appendChild(document.createElement('div')).className='neben';this.eintrag.before(z);
       if(this.hasAttribute('abspielen')){
@@ -363,6 +364,6 @@
       this.spiele([a,b].map((x,i)=>({m:midi(x),t:i/4,d:1/4,system:0,kopf:x.g})),null,this.eintrag)}
   },[
     ['aufgabe','Eingetragen wird',[[null,'die Tonleiter'],['tonvorrat','der Tonvorrat, Reihenfolge egal'],['akkord','Akkorde']]],
-    ['hilfestellung','Hilfestellung',[[null,'keine'],['intervalle','Akkord: Halbtonschritte'],['bauplan','Akkord: Halbtonschritte und Bauplan'],['terzen','Akkord: in Terzen umgeschichtet'],['bauplan terzen klaviatur','Akkord: alles, auch auf der Klaviatur'],['schritte','Tonleiter: Halb- und Ganztonschritte'],['schritte klaviatur','Tonleiter: Schritte, auch auf der Klaviatur'],['merksatz','Tonleiter: Schritte und Merksatz'],['merksatz klaviatur','Tonleiter: Schritte und Merksatz, auch auf der Klaviatur']]]
+    ['hilfestellung','Hilfestellung',[[null,'keine'],['intervalle','Akkord: Halbtonschritte'],['bauplan','Akkord: Halbtonschritte und Bauplan'],['terzen','Akkord: in Terzen umgeschichtet'],['bauplan terzen klaviatur','Akkord: alles, auch auf der Klaviatur'],['schritte','Tonleiter: Halb- und Ganztonschritte'],['schritte klaviatur','Tonleiter: Schritte, auch auf der Klaviatur'],['merksatz','Tonleiter: Schritte und Merksatz'],['merksatz klaviatur','Tonleiter: Schritte und Merksatz, auch auf der Klaviatur']].reduce((l,w)=>l.concat([w],w[0]?[[w[0]+' button',w[1]+', erst per Button']]:[]),[])]
   ]);
 })();
