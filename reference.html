@@ -330,18 +330,20 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="hilfestellung" data-vor="toene E4 F♯4 G4 A4 H4 C5 D5 E5">
 <h3><code>hilfestellung</code></h3>
-<p>Bringt bei der Tonleiter den Knopf „Hilfestellung“. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>klaviatur</code> die Zeichen auch auf den Tasten. Stimmt beim Checken alles, erscheint sie von selbst.</p>
+<p>Hilft bei der Tonleiter von Anfang an, auch bei falschen Tönen. Mit dem Zusatz <code>button</code> erscheint die Hilfe erst nach Druck auf „Hilfestellung“ oder wenn beim Checken alles stimmt. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>klaviatur</code> die Zeichen auch auf den Tasten.</p>
 <script type="text/plain" data-name="Merksatz und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur"></qlef-eintragen></script>
 <script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfestellung="schritte"></qlef-eintragen></script>
 <script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur"></qlef-eintragen></script>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur button"></qlef-eintragen></script>
 </article>
 <article data-option="hilfestellung beim Akkord" data-vor="toene G4+H4+E5 G4+C5+E5 F♯4+H4+D♯5">
 <h3><code>hilfestellung</code> beim Akkord</h3>
-<p><code>intervalle</code> zeigt neben dem Akkord die Zahl der Halbtonschritte zwischen den eingetragenen Tönen, <code>bauplan</code> dazu den Aufbau des gesuchten Akkords. <code>terzen</code> schichtet die eingetragenen Töne um, dann steht der Grundton unten. <code>klaviatur</code> zeigt den Akkord, den du gerade bearbeitest, mit Punkten, Linien und Halbtonschritten auf den Tasten.</p>
+<p>Auch hier sofort zu sehen, mit dem Zusatz <code>button</code> erst per Button. <code>intervalle</code> zeigt neben dem Akkord die Zahl der Halbtonschritte zwischen den eingetragenen Tönen, <code>bauplan</code> dazu den Aufbau des gesuchten Akkords. <code>terzen</code> schichtet die eingetragenen Töne um, dann steht der Grundton unten. <code>klaviatur</code> zeigt den Akkord, den du gerade bearbeitest, mit Punkten, Linien und Halbtonschritten auf den Tasten.</p>
 <script type="text/plain" data-name="Halbtonschritte"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="intervalle"></qlef-eintragen></script>
 <script type="text/plain" data-name="Bauplan und Klaviatur"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan klaviatur"></qlef-eintragen></script>
 <script type="text/plain" data-name="Terzen"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="terzen"></qlef-eintragen></script>
 <script type="text/plain" data-name="alles"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur"></qlef-eintragen></script>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur button"></qlef-eintragen></script>
 </article>
 <article data-option="merksatz" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
 <h3><code>merksatz</code></h3>
@@ -813,7 +815,8 @@ QLEF.bereit.then(function(){
     toene:function(n,l){
       if(!n.plaetze||!n.plaetze.length)return false;
       l.forEach(function(w,i){var x=n.plaetze[i];if(!x)return;w.split('+').forEach(function(t,j){x.aktiv=j;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0}});n.male(x)});
-      n.markiereEingabe();if(n.erlaubt.length)n.pruefe()},
+      // Mit Hilfestellung nicht checken, sonst erschiene sie auch ohne Druck auf den Button und verschwände bei der ersten Änderung
+      if(n.hilfen.length)n.zeigeHilfe();n.markiereEingabe();if(n.erlaubt.length&&!n.hilfen.length)n.pruefe()},
     akkorde:function(n,l){
       if(!n.leiter||n.osmd!==n.zweizeilig)return false;
       l.forEach(function(s,i){n.akkorde[2*i]=n.finde(s)});n.schreibe()}};

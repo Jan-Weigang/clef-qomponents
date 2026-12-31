@@ -216,7 +216,8 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Anti
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
 | `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
-| `hilfestellung="…"` | Knopf „Hilfestellung“ bei Tonleiter und Akkord, siehe unten. Mehrere Wörter mit Leerzeichen |
+| `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
+| `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |
 | `hilfestellung="schritte"` | Tonleiter: Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
 | `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten |
 | `hilfestellung="schritte klaviatur"` | die Zeichen auch auf den Tasten, geht genauso mit `merksatz klaviatur` |
@@ -234,7 +235,7 @@ Beim Akkord:
 
 Alles zusammen: `hilfestellung="bauplan terzen klaviatur"`. Auf Handys wird die Schrift dabei klein.
 
-Ohne `hilfestellung` gibt es keinen Knopf. Stimmt beim Checken alles, erscheint die Hilfestellung von selbst. Einen Schritt oder ein Intervall antippen spielt beide Töne und zeigt sie auf der Klaviatur. Beim Tonvorrat gibt es keine Hilfestellung.
+Mit `button` erscheint die Hilfestellung auch von selbst, sobald beim Checken alles stimmt. Bei der nächsten Änderung verschwindet sie dann wieder, außer der Button ist gedrückt. Einen Schritt oder ein Intervall antippen spielt beide Töne und zeigt sie auf der Klaviatur. Beim Tonvorrat gibt es keine Hilfestellung.
 
 **Namen für `gesucht`:** `E-Moll`, `fis-moll`, `B-Dur`, `E-Mixolydisch`, `A harmonisch Moll`, `C melodisch Moll` (aufwärts), `A-Moll-Pentatonik`. Dazu alle Kirchentonarten und Modi der harmonischen Molltonleiter. Groß und klein ist egal, `F♯`, `F#` und `Fis` bedeuten dasselbe, `B` ist B♭. Akkorde: `Em`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Hø`, `H°7`, `Dsus2`, `Dsus4`, `C6`, `Am6`. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `analysis.js`.
 
