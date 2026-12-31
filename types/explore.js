@@ -237,6 +237,8 @@
   var NOTEN_HOEHE=100,STILL=1e-4; // Platz für den tiefsten Startton A3; Abweichung vom ganzen Schritt, die noch als Stillstand gilt
 
   customElements.define('noten-modi',class extends Erkunden{
+    // Die Tonleiter des Rads gehört immer auf die Klaviatur, sie braucht kein tonvorrat
+    get zeigtTonvorrat(){return true}
     hole(){return holeZeichen().then(z=>{this.zeichen=z;return super.hole()})}
     aufbau(){
       var A=this.q=Object.assign({},SKALEN[this.getAttribute('skala')]||SKALEN.kirche),g=lies((this.getAttribute('grundton')||A.G)+'4')||lies(A.G+'4'),w=(this.getAttribute('merksatz')||'').trim().split(/\s+/);
