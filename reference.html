@@ -305,34 +305,48 @@ article{margin-top:44px;scroll-margin-top:16px}
 
 <section id="noten-eintragen" data-titel="Eintragen" data-gruppe="Aufgaben">
 <h1>Eintragen <code>&lt;noten-eintragen&gt;</code></h1>
-<p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, darüber stehen ♯, ♮ und ♭ zur Wahl.</p>
+<p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, daneben stehen ♯, ♮ und ♭ zur Wahl.</p>
+<article data-option="aufgabe">
+<h3><code>aufgabe</code></h3>
+<p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> sind Reihenfolge und Oktave egal. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
+<script type="text/plain" data-name="Tonleiter"><noten-eintragen aufgabe="tonleiter" gesucht="E-Moll"></noten-eintragen></script>
+<script type="text/plain" data-name="Tonvorrat"><noten-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></noten-eintragen></script>
+<script type="text/plain" data-name="Akkord"><noten-eintragen aufgabe="akkord" gesucht="Em C H"></noten-eintragen></script>
+</article>
 <article data-option="gesucht">
 <h3><code>gesucht</code></h3>
-<p>Die gesuchten Töne der Reihe nach. „Checken“ färbt falsche rot. Mit Oktavzahl wie <code>E5 D5 C5</code> gilt genau diese Lage.</p>
-<script type="text/plain"><noten-eintragen gesucht="G A H C D E F♯ G"></noten-eintragen></script>
+<p>Dagegen prüft „Checken“. Ein Name genügt: <code>E-Moll</code>, <code>fis-moll</code>, alle Kirchentonarten, <code>A harmonisch Moll</code> oder <code>A-Moll-Pentatonik</code>, bei Akkorden <code>Em</code>, <code>H°</code> oder <code>D7</code>. Töne gehen auch, mit Oktavzahl gilt genau diese Lage.</p>
+<script type="text/plain" data-name="Name"><noten-eintragen gesucht="E-Mixolydisch" loesung></noten-eintragen></script>
+<script type="text/plain" data-name="Akkorde"><noten-eintragen aufgabe="akkord" gesucht="Am D7 H°" loesung></noten-eintragen></script>
+<script type="text/plain" data-name="Töne in fester Lage"><noten-eintragen gesucht="E5 D5 C5 H4"></noten-eintragen></script>
 </article>
 <article data-stueck="lied" data-option="mit Stück">
-<h3>Tonleiter eines Stücks finden</h3>
-<p>Steht ein Stück im Element, ist dessen Tonleiter gesucht. Eine Lösung brauchst du dann nicht anzugeben.</p>
-<script type="text/plain"><noten-eintragen abspielen loesung>
+<h3>Töne eines Stücks finden</h3>
+<p>Steht ein Stück im Element, ist dessen Tonleiter oder Tonvorrat gesucht. <code>gesucht</code> brauchst du dann nicht.</p>
+<script type="text/plain" data-name="Tonleiter"><noten-eintragen abspielen loesung>
+  [Noten]
+</noten-eintragen></script>
+<script type="text/plain" data-name="Tonvorrat"><noten-eintragen aufgabe="tonvorrat" abspielen loesung>
   [Noten]
 </noten-eintragen></script>
 </article>
-<article data-option="schritte" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
-<h3><code>schritte</code></h3>
-<p>Nach dem Checken stehen unter den Noten Zeichen für Halbton (Winkel) und Ganzton (Klammer).</p>
-<script type="text/plain"><noten-eintragen gesucht="G A H C D E F♯ G" schritte></noten-eintragen></script>
+<article data-option="hilfestellung" data-vor="toene E4 F♯4 G4 A4 H4 C5 D5 E5">
+<h3><code>hilfestellung</code></h3>
+<p>Bringt bei der Tonleiter den Knopf „Hilfestellung“. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>klaviatur</code> die Zeichen auch auf den Tasten. Stimmt beim Checken alles, erscheint sie von selbst.</p>
+<script type="text/plain" data-name="Merksatz und Klaviatur"><noten-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur"></noten-eintragen></script>
+<script type="text/plain" data-name="Schritte"><noten-eintragen gesucht="E-Moll" hilfestellung="schritte"></noten-eintragen></script>
+<script type="text/plain" data-name="Schritte und Klaviatur"><noten-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur"></noten-eintragen></script>
 </article>
 <article data-option="merksatz" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
 <h3><code>merksatz</code></h3>
-<p>Dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den passenden Merksatz.</p>
-<script type="text/plain" data-name="automatisch"><noten-eintragen gesucht="G A H C D E F♯ G" merksatz></noten-eintragen></script>
-<script type="text/plain" data-name="eigener Satz"><noten-eintragen gesucht="G A H C D E F♯ G" merksatz="Ganz gute Hunde graben gern große Höhlen"></noten-eintragen></script>
+<p>Eigene Wörter für <code>hilfestellung="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
+<script type="text/plain"><noten-eintragen gesucht="G-Dur" hilfestellung="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen"></noten-eintragen></script>
 </article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
-<p>Zahl der Plätze, wenn es keine Lösung gibt. Dann lässt sich frei schreiben, aber nichts checken.</p>
-<script type="text/plain"><noten-eintragen plaetze="4"></noten-eintragen></script>
+<p>Zahl der Plätze, wenn nichts gesucht ist. Dann lässt sich frei schreiben, aber nichts checken. Beim Tonvorrat dürfen es auch mehr Plätze sein als gesuchte Töne, damit ihre Zahl nichts verrät.</p>
+<script type="text/plain" data-name="frei schreiben"><noten-eintragen plaetze="4"></noten-eintragen></script>
+<script type="text/plain" data-name="mehr Plätze als Töne"><noten-eintragen aufgabe="tonvorrat" gesucht="A-Moll-Pentatonik" plaetze="8"></noten-eintragen></script>
 </article>
 </section>
 
@@ -651,16 +665,6 @@ article{margin-top:44px;scroll-margin-top:16px}
   <noten-klaviatur notenzeile="violine bass">
   [Noten]
 </noten-blatt></script>
-</article>
-<article data-option="hilfestellung" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
-<h3><code>hilfestellung</code></h3>
-<p>Gilt beim <a href="#noten-eintragen">Eintragen</a>: Halb- und Ganztonschritte stehen auch auf den Tasten, mit denselben Zeichen und Farben wie unter den Noten. Mit dem Knopf „Hilfestellung“ erscheinen sie schon beim Eintragen, sonst nach dem Checken, wenn alles stimmt.</p>
-<script type="text/plain" data-name="nach dem Checken"><noten-eintragen gesucht="G A H C D E F♯ G" schritte>
-  <noten-klaviatur hilfestellung>
-</noten-eintragen></script>
-<script type="text/plain" data-name="nur mit dem Knopf"><noten-eintragen gesucht="G A H C D E F♯ G">
-  <noten-klaviatur hilfestellung>
-</noten-eintragen></script>
 </article>
 <article data-option="tastenlicht" data-stueck="lied">
 <h3><code>tastenlicht</code></h3>

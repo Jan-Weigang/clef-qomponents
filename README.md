@@ -117,7 +117,6 @@ Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Ak
 |---|---|
 | `umfang="C3 C5"` | tiefste und höchste Taste. Töne außerhalb fehlen, die Konsole meldet das. Ohne Angabe F3 bis C6, bei Bedarf weiter |
 | `notenzeile="violine"` | Noten unter den Tasten, auch `"bass"` oder `"violine bass"` |
-| `hilfestellung` | beim Eintragen Halb- und Ganztonschritte auch auf den Tasten: mit dem Knopf „Hilfestellung“ sofort, mit `schritte` oder `merksatz` nach dem Checken, wenn alles stimmt |
 | `tastenlicht="unten"` | klingende Tasten nur unten markiert, die Farbe der markierten Töne bleibt sichtbar |
 | `klebt` | bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--noten-klaviatur-breite` |
 | `fuer="id"` | bindet eine Klaviatur außerhalb an ein Beispiel |
@@ -191,25 +190,41 @@ Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und 
 
 ## `<noten-eintragen>`: Töne eintragen
 
-Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Über dem Ton stehen dann ♯, ♮ und ♭ zur Wahl.
+Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
 
-    <noten-eintragen gesucht="E F♯ G A H C D E" merksatz></noten-eintragen>
+    <noten-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></noten-eintragen>
 
-    <noten-eintragen abspielen loesung schritte>
+    <noten-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></noten-eintragen>
+
+    <noten-eintragen aufgabe="akkord" gesucht="Em C H"></noten-eintragen>
+
+    <noten-eintragen abspielen loesung hilfestellung="schritte">
       <script type="application/xml"> … MusicXML … </script>
     </noten-eintragen>
 
-Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück ist die Tonleiter des Stücks gesucht. Dann schlägt die Engine die Lösung vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Mit `gesucht` gilt nur diese eine Antwort.
+| `aufgabe` | So wird gecheckt |
+|---|---|
+| `tonleiter` (voreingestellt) | vom Grundton bis zur Oktave der Reihe nach, auf Wunsch eine Oktave höher |
+| `tonvorrat` | beliebig viele Töne, Reihenfolge und Oktave sind egal, jeder Ton einmal |
+| `akkord` | ein Platz pro Akkord, die Töne stehen übereinander. Umkehrungen und Verdopplungen gelten auch. ✕ neben dem Ton löscht ihn |
 
 | Attribut | Bedeutung |
 |---|---|
-| `gesucht` | Töne der Reihe nach, jeder liegt über dem vorigen. Die ganze Leiter darf auch eine Oktave höher stehen. Mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage. Ein `B` ohne Zeichen heißt B♭ |
-| `plaetze` | Zahl der Plätze, wenn es keine Lösung gibt, sonst 8 |
-| `schritte` | zeigt nach dem Checken Halbton (Winkel), Ganzton (eckige Klammer) und übermäßige Sekunde (Bogen) |
-| `merksatz` | dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
+| `gesucht` | ein Name oder Töne, siehe unten |
+| `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
+| `hilfestellung="schritte"` | nur bei der Tonleiter: Knopf „Hilfestellung“. Er zeigt Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
+| `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten |
+| `hilfestellung="schritte klaviatur"` | die Zeichen auch auf den Tasten, geht genauso mit `merksatz klaviatur` |
+| `merksatz="…"` | eigene Wörter für `hilfestellung="merksatz"`, sonst wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
 | `abspielen` | Play-Knopf auch über der Eingabe |
 
-Der Knopf „Hilfestellung“ zeigt unter der Zeile Zeichen für die Schritte zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte. Antippen spielt den Schritt und zeigt ihn auf der Klaviatur. Mit Hilfestellung erscheinen `schritte` und `merksatz` erst, wenn alles stimmt.
+Ohne `hilfestellung` gibt es keinen Knopf. Stimmt beim Checken alles, erscheint die Hilfestellung von selbst. Einen Schritt antippen spielt ihn und zeigt ihn auf der Klaviatur.
+
+**Namen für `gesucht`:** `E-Moll`, `fis-moll`, `B-Dur`, `E-Mixolydisch`, `A harmonisch Moll`, `C melodisch Moll` (aufwärts), `A-Moll-Pentatonik`. Dazu alle Kirchentonarten und Modi der harmonischen Molltonleiter. Groß und klein ist egal, `F♯`, `F#` und `Fis` bedeuten dasselbe, `B` ist B♭. Akkorde: `Em`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Hø`, `H°7`, `Dsus2`, `Dsus4`, `C6`, `Am6`. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `analysis.js`.
+
+**Töne für `gesucht`:** `E F♯ G A`. Bei der Tonleiter liegt jeder über dem vorigen, mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage.
+
+**Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Töne gesucht, die im Stück vorkommen. Akkorde schlägt sie nicht vor.
 
 Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--noten-falsch` ist die Farbe falscher Töne.
 

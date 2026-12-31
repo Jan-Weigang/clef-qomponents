@@ -33,7 +33,6 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--note
 <label>Umfang der eigenen Klaviatur, etwa C3 C5 (leer: passt sich an) <input id="umfang" type="text"></label>
 <label class="haken"><input id="tonvorrat" type="checkbox"> Klaviatur zeigt den Tonvorrat des Stücks</label>
 <label class="haken"><input id="unten" type="checkbox"> Eigene Klaviatur: gespielte Tasten nur unten markieren</label>
-<label class="haken"><input id="hilfe" type="checkbox"> Eigene Klaviatur: Halb- und Ganztonschritte beim Eintragen auch auf den Tasten</label>
 <label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
 <h2>Lösung</h2>
 <p>Die Engine macht einen Vorschlag. Der Text lässt sich frei ändern. Beim Markieren geht auch ein Intervall, etwa Tritonus, kleine Terz oder 6 (Halbtonschritte).</p>
@@ -74,7 +73,7 @@ NOTEN.bereit.then(function(){
     if($('klaviatur').value==='keine')return null;
     var k=document.createElement('noten-klaviatur'),u=$('umfang').value.trim();
     if(u)k.setAttribute('umfang',u);if($('klaviatur').value)k.setAttribute('notenzeile',$('klaviatur').value);
-    if($('unten').checked)k.setAttribute('tastenlicht','unten');if($('hilfe').checked)k.setAttribute('hilfestellung','');return k}
+    if($('unten').checked)k.setAttribute('tastenlicht','unten');return k}
   function schnipsel(){
     var t=$('typ').value,a=attribute();if(eigene||$('gesucht').value)a.gesucht=$('gesucht').value;
     return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='gesucht'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n'+(klaviatur()?klaviatur().outerHTML.replace(/=""/g,'').replace('</noten-klaviatur>','')+'\n':'')+'<script type="application/xml">\n'
