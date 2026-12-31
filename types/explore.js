@@ -81,12 +81,12 @@
         +'<div class="erst"><p><span><b>Erst</b> Stammtöne <b>in den Noten</b></span><output></output></p></div>'
         +'<div class="dann"><p><span><b>Dann</b> HTS <b>auf der Klaviatur</b></span><output></output></p></div>'
         +'<div class="ergebnis"><p><span class="art"></span> <span class="name"></span></p><small role="status"></small></div></div><div class="tafel">'+tabelle()+'</div></div>';
-      w.insertBefore(kasten,this.feld);
+      w.insertBefore(kasten,this.kopf);
       var $=this.$=q=>kasten.querySelector(q);
-      $('.erst').appendChild(this.feld);$('.wahl').after(this.leiste);
+      $('.erst').append(this.kopf,this.feld);$('.wahl').after(this.leiste);
       this.k=document.createElement('noten-klaviatur');this.k.setAttribute('fuer',this.id);$('.klavier').appendChild(this.k);
-      this.los=this.knopf('Herleiten',()=>this.halt?this.stoppe():this.herleiten());
-      this.hoer=this.knopf('Anhören',()=>this.anhoeren());
+      this.los=this.knopf('Herleiten',()=>this.halt&&!this.hoert?this.stoppe():this.herleiten());
+      this.hoer=this.playknopf('Abspielen',()=>this.hoert?this.stoppe():this.anhoeren());
       (this.getAttribute('beispiele')||'').split(',').forEach(b=>{var p=b.trim().split(/\s+/),t=p.map(lies);
         if(t.length===2&&t[0]&&t[1])this.knopf(t[0].n+' – '+t[1].n+' herleiten',()=>this.leiteHer(p[0],p[1]))});
       this.zeilen=[].slice.call($('table').rows);
@@ -123,7 +123,7 @@
       var z=this.z,l=this.lage,$=this.$,N=this.alle||[],art=l&&l.art;
       this.shadowRoot.querySelectorAll('.ton').forEach((f,i)=>{f.querySelector('strong').textContent=this.T[i]?this.T[i].n:'?';f.setAttribute('aria-pressed',i===this.dran)});
       this.shadowRoot.querySelectorAll('.anders').forEach((a,i)=>{var x=this.andere(this.T[i]);a.hidden=!x;a.textContent=x?'als '+x.n+' schreiben':''});
-      this.los.disabled=!art;this.los.textContent=this.halt?'Stopp':'Herleiten';this.hoer.disabled=!this.T[1];
+      this.los.disabled=!art;this.los.textContent=this.halt&&!this.hoert?'Stopp':'Herleiten';this.hoer.zeige(!!this.hoert);this.hoer.disabled=!this.T[1];
       // Zwischentöne erscheinen erst beim Zählen, vorher lassen sie sich auch nicht antippen
       var da=i=>!i||i===N.length-1||i<=z.stufe;this.toene=N.filter((x,i)=>da(i));
       N.forEach((x,i)=>{x.el.classList.toggle('versteckt',!da(i));x.el.classList.toggle('zwischen',i>0&&i<N.length-1&&da(i)&&z.stufe!==i);x.kopf.classList.toggle('klingt',z.ort==='noten'&&i===z.stufe)});
@@ -175,7 +175,7 @@
       await this.warte(FLUG_MS);f.remove()}
     // Nacheinander, dann zusammen
     async anhoeren(){
-      if(!this.T[1])return;this.beginne();this.male();
+      if(!this.T[1])return;this.beginne(()=>{this.hoert=false});this.hoert=true;this.male();
       for(var s of [[[0],650],[[1],650],[[0,1],1400]]){var t=s[0].map(i=>this.T[i].m);this.tasten(t);NOTEN.klang.ton(t,s[1]);await this.warte(s[1])}
       this.halt()}
   });
@@ -243,10 +243,10 @@
       box.innerHTML='<style>'+STIL_MODI+'</style><div class="radfeld"><div class="rad" tabindex="0" role="slider" aria-label="Merksatz-Rad" aria-valuemin="1" aria-valuemax="7"></div>'
         +'<div class="info"><p class="titel"></p><p class="satz"></p><p class="text"></p><fieldset><legend>Vergleich</legend><label><input type="radio" name="art" value="toene">Gleiche Töne: der Startton wandert</label>'
         +'<label><input type="radio" name="art" value="startton">Gleicher Startton: immer ab '+deutsch(g.n)+'</label></fieldset></div></div>';
-      this.shadowRoot.insertBefore(box,this.feld);var $=this.$=q=>box.querySelector(q);$('.text').after(this.leiste);
+      this.shadowRoot.insertBefore(box,this.kopf);var $=this.$=q=>box.querySelector(q);$('.text').after(this.leiste);
       this.gleich=this.getAttribute('vergleich')==='startton';$('input[value='+(this.gleich?'startton':'toene')+']').checked=true;
       box.querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{this.halte();this.gleich=r.value==='startton';this.zeig(true);this.raste()}));
-      this.eine=this.knopf('Tonleiter abspielen',()=>{if(this.halt&&!this.lauf)return this.halte();this.halte();this.eine.textContent='Stopp';
+      this.eine=this.playknopf('Tonleiter abspielen',()=>{if(this.halt&&!this.lauf)return this.halte();this.halte();this.eine.zeige(true);
         var start=this.start={};this.raste().then(()=>this.steht).then(()=>{if(this.start===start){this.markiere();this.spiele(null,()=>this.beschrifte())}})});
       this.alleSieben=this.knopf('Alle sieben durchlaufen',()=>{if(this.lauf)return this.halte();this.halte();this.lauf={};this.beschrifte();this.weiter(0,this.lauf)});
       this.knopf('Ein Wort zurück',()=>{this.halte();this.zu((this.m+6)%7)});this.knopf('Ein Wort weiter',()=>{this.halte();this.zu((this.m+1)%7)});
@@ -367,7 +367,7 @@
 
     // ---------- Abspielen ----------
     halte(){this.lauf=this.start=null;clearTimeout(this.pause);cancelAnimationFrame(this.raf);this.stoppe();this.beschrifte()}
-    beschrifte(){this.eine.textContent=this.halt&&!this.lauf?'Stopp':'Tonleiter abspielen';this.alleSieben.textContent=this.lauf?'Stopp':'Alle sieben durchlaufen'}
+    beschrifte(){this.eine.zeige(!!this.halt&&!this.lauf);this.alleSieben.textContent=this.lauf?'Stopp':'Alle sieben durchlaufen'}
     // Alle Modi nacheinander; lauf unterscheidet diesen Durchgang von einem späteren
     async weiter(i,lauf){
       await this.zu(i);await this.steht;if(this.lauf!==lauf)return;

@@ -2,7 +2,7 @@
 //   <noten-blatt src="stueck.musicxml" tempo="90"></noten-blatt>          braucht einen Server
 //   <noten-blatt><script type="application/xml">…</script></noten-blatt>  läuft auch per Doppelklick
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
-// Attribute: abspielen (Knopf zum Abspielen), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
+// Attribute: abspielen (Play-Knopf rechts über den Noten), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (eigene Klaviatur über der Aufgabe, klaviatur="notenzeile" mit Noten darunter, klaviatur="klavier" mit Violin- und Bassschlüssel; die übrigen Klaviaturen der Seite zeigen diese Aufgabe dann nicht),
 //   tastenlicht="unten" (eigene Klaviatur: klingende Tasten nur unten markieren), tonnamen (Namen unter den Noten),
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text),
@@ -11,7 +11,7 @@
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--noten-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
 // Neuer Aufgabentyp: von NOTEN.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
-//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu)
+//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), Play-Knöpfe mit this.playknopf(name,tu)
 //   gezeichnet()   nach jedem Zeichnen: this.toene ist neu, Markierungen wieder anbringen
 //   getippt(ton)   ein Notenkopf wurde angetippt
 //   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
@@ -22,14 +22,17 @@
 //   stimme, kopf (SVG des Notenkopfs), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
 (function(){
   var STIL=':host{display:block;color:var(--noten-tinte,#1b1b1b);background:var(--noten-papier,#fff);font:17px/1.45 var(--noten-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--noten-ecken,8px)}'
-    +':host([hidden]),[hidden]{display:none!important}.noten{overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--noten-tinte,#1b1b1b)}'
+    +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--noten-tinte,#1b1b1b)}'
     +'.eigene{padding:0;margin-bottom:12px}'
     +'.klingt,.klingt path{fill:var(--noten-klang,var(--noten-akzent,#0a7d72))!important;stroke:var(--noten-klang,var(--noten-akzent,#0a7d72))!important}'
+    +'.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
+    +'.play{flex:none;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.play:hover{background:rgba(127,127,127,.14)}.play svg{width:22px;height:22px;fill:var(--noten-akzent,#0a7d72)}.play:not(.an) .halt,.play.an .los{display:none}'
+    +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--noten-zeiger,var(--noten-klang,var(--noten-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
     +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
     +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:2px}'
     +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
-    +'@media print{.leiste{display:none!important}.noten{overflow:visible}}';
+    +'@media print{.leiste,.play,.zeitstrich{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
   function osmd(schrift){return Promise.all([NOTEN.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
 
@@ -38,8 +41,10 @@
       if(this.shadowRoot)return;
       this.toene=[];this.hochgeladen=false;this.vorzeichen=0;
       var w=this.attachShadow({mode:'open'});
-      w.innerHTML='<style>'+STIL+'</style><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
+      w.innerHTML='<style>'+STIL+'</style><div class="kopf"><div class="neben"></div></div><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
         +'<details class="loesung" hidden><summary></summary><p></p></details>';
+      // Zeile direkt über den Noten: rechts der Play-Knopf, links daneben Platz für Namen und Legenden
+      this.kopf=w.querySelector('.kopf');this.neben=w.querySelector('.neben');
       this.feld=w.querySelector('.noten');this.leiste=w.querySelector('.leiste');
       this.beruehren();
       if(this.hasAttribute('hochladen'))this.dateiknopf();
@@ -176,13 +181,47 @@
         if(x.haelt&&v&&Math.abs(v.t+v.d-x.t*ganze)<2){v.d+=x.d*ganze;v.noten.push(x);return}
         aus.push(offen[k]={m:x.m,t:x.t*ganze,d:x.d*ganze,schlag:x.schlag,noten:[x]})});
       var ab=Math.min.apply(null,aus.map(x=>x.t));aus.forEach(x=>{x.t-=ab});return aus}
-    // Ganzes Beispiel oder nur einige Einträge aus this.toene; fertig() kommt am Ende und beim Anhalten
-    spiele(liste,fertig){
+    // Ganzes Beispiel oder nur einige Einträge aus this.toene; fertig() kommt am Ende und beim Anhalten.
+    // feld nur, wenn die Töne nicht in this.feld stehen, sondern in einer eigenen Notenzeile (Linien: svg>.linie)
+    spiele(liste,fertig,feld){
       var f=this.klangfolge(liste);if(!f.length)return;clearTimeout(this.uhr);
-      this.halt=NOTEN.klang.folge(f,{zeig:l=>this.klingt([].concat.apply([],l.map(x=>x.noten))),ende:()=>{this.halt=null;if(fertig)fertig()}})}
+      var z=this.zeitstrich(f,feld&&liste,feld||this.feld);
+      this.halt=NOTEN.klang.folge(f,{zeig:l=>this.klingt([].concat.apply([],l.map(x=>x.noten))),lauf:z.lauf,ende:()=>{this.halt=null;z.weg();if(fertig)fertig()}})}
     stoppe(){if(this.halt)this.halt()}
     spielknopf(){
-      var k=this.knopf('Abspielen',()=>{if(this.halt)return this.stoppe();this.markiere();this.spiele(null,()=>{k.textContent='Abspielen'});if(this.halt)k.textContent='Stopp'})}
+      var k=this.playknopf('Abspielen',()=>{if(this.halt)return this.stoppe();this.markiere();this.spiele(null,()=>k.zeige(false));k.zeige(!!this.halt)})}
+    // Senkrechter Strich, der beim Abspielen gleichmäßig von Note zu Note läuft. Wer Bewegung abgeschaltet hat, sieht ihn springen.
+    // folge aus klangfolge(). eigene: Töne einer eigenen Notenzeile, sonst gelten alle Noten und Pausen aus this.toene.
+    zeitstrich(folge,eigene,feld){
+      var ganze=240000/this.tempo,ab=folge.reduce((a,x)=>x.t<a.t?x:a).noten[0].t,schluss=Math.max.apply(null,folge.map(x=>x.t+x.d)),
+        rand=feld.getBoundingClientRect(),dx=feld.scrollLeft-feld.clientLeft-rand.left,dy=feld.scrollTop-feld.clientTop-rand.top,zeilen={},masse=new Set(),koepfe=[],P=[],
+        ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,strich=null;
+      // Höhe und rechtes Ende jeder Druckzeile. Aus getBBox, weil getBoundingClientRect in Firefox den Strich großzügig mitrechnet
+      var linien=(z,l)=>{var q=zeilen[z]=zeilen[z]||{o:1e9,u:-1e9,r:0};[].forEach.call(l,p=>{var b=p.getBBox(),M=p.getScreenCTM();if(b.width>5&&b.height<1){var y=M.f+M.d*b.y;q.o=Math.min(q.o,y);q.u=Math.max(q.u,y);q.r=Math.max(q.r,M.e+M.a*(b.x+b.width))}});return q};
+      if(eigene)linien(0,feld.querySelectorAll('svg>.linie'));
+      (eigene||this.toene).forEach(x=>{
+        if(x.vorschlagsnote)return;
+        var r=x.kopf.getBoundingClientRect(),z=eigene?0:this.zeile(x),mitte=r.left+r.width/2;
+        if(!eigene){
+          var m=x.el.closest('.vf-measure');if(m&&!masse.has(m)){masse.add(m);linien(z,m.querySelectorAll('.vf-stave path'))}
+          if(!x.pause)koepfe.push({z:z,o:r.top,u:r.bottom});
+          // Eine Ganztaktpause steht in der Taktmitte, gemeint ist der Taktanfang
+          if(x.pause&&m&&x.d>=this.osmd.Sheet.SourceMeasures[x.takt].Duration.RealValue-1e-6)mitte=m.querySelector('.vf-stave').getBoundingClientRect().left+20}
+        P.push({t:(x.t-ab)*ganze,x:mitte,z:z,pause:x.pause})});
+      // Der Strich ragt in jeder Zeile gleich weit über die Notenlinien, so weit wie die höchste und die tiefste Note es brauchen
+      var oben=10,unten=10;koepfe.forEach(k=>{oben=Math.max(oben,zeilen[k.z].o-k.o+4);unten=Math.max(unten,k.u-zeilen[k.z].u+4)});
+      // Ein Punkt pro Moment, Noten vor Pausen
+      P.sort((a,b)=>a.t-b.t||!!a.pause-!!b.pause);P=P.filter((p,i)=>p.t>-1&&(!i||p.t-P[i-1].t>1));
+      var n=P.findIndex(p=>p.t>=schluss-1),danach=n<0?null:P[n];if(n>=0)P.length=n;
+      var i=0;
+      return {
+        lauf:ms=>{
+          while(P[i+1]&&P[i+1].t<=ms)i++;
+          var p=P[i],q=P[i+1]||danach||{t:schluss,x:eigene?p.x:zeilen[p.z].r,z:p.z},z=zeilen[p.z],
+            x=p.x+(ruhig?0:((q.z===p.z?q.x:z.r)-p.x)*Math.max(0,Math.min(1,(ms-p.t)/(q.t-p.t))));
+          if(!strich){strich=document.createElement('div');strich.className='zeitstrich';strich.setAttribute('aria-hidden','true');feld.appendChild(strich)}
+          strich.style.height=z.u-z.o+oben+unten+'px';strich.style.transform='translate('+(x+dx)+'px,'+(z.o-oben+dy)+'px)'},
+        weg:()=>{if(strich)strich.remove()}}}
     // Kurz anschlagen und zeigen
     schlageAn(l){
       l=l.filter(x=>!x.pause&&!x.schlag);if(!l.length)return;this.stoppe();NOTEN.klang.stopp();
@@ -215,6 +254,12 @@
 
     // ---------- Helfer ----------
     knopf(text,tu){var b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',tu);return this.leiste.appendChild(b)}
+    // Play-Symbol, rechts über den Noten oder in einer anderen Zeile. knopf.zeige(true) macht daraus Stopp.
+    playknopf(name,tu,zeile){
+      var b=document.createElement('button');b.type='button';
+      b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="los" d="M7 4.5v15l12.5-7.5z"/><path class="halt" d="M6 6h12v12H6z"/></svg>';
+      b.zeige=an=>{b.className=an?'play an':'play';b.title=an?'Stopp':name;b.setAttribute('aria-label',b.title)};b.zeige(false);
+      b.addEventListener('click',tu);return (zeile||this.kopf).appendChild(b)}
     melde(text){this.shadowRoot.querySelector('.meldung').textContent=text}
   };
 
