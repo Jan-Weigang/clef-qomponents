@@ -93,21 +93,19 @@
     aufbau(){
       var w=this.shadowRoot,stil=document.createElement('style');stil.textContent=STIL;w.prepend(stil);
       this.eintrag=document.createElement('div');this.eintrag.className='eintrag';
-      this.knoepfe=document.createElement('div');this.knoepfe.className='leiste';this.knoepfe.hidden=true;
-      this.leiste.after(this.eintrag,this.knoepfe);
-      this.pruefknopf=this.eigenerKnopf('Checken',()=>this.pruefe());
+      this.leiste.after(this.eintrag);
+      this.pruefknopf=this.fussknopf('checken','Checken',()=>this.pruefe());this.pruefknopf.hidden=true;
       this.hilfe=!!this.hilfen.length&&!this.hilft('button');
-      if(this.hilft('button')){var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();this.markiereEingabe()});h.setAttribute('aria-pressed','false')}
+      if(this.hilft('button')){var h=this.hilfeknopf=this.fussknopf('hilfe','Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();this.markiereEingabe()});h.setAttribute('aria-pressed','false');h.hidden=true}
       // Eigene Zeile, weil über den Noten des Stücks schon ein Play-Knopf stehen kann
       var z=this.eingabekopf=this.kopfzeile();z.hidden=true;this.eintrag.before(z);
       if(this.hasAttribute('abspielen')){
         var k=this.playknopf('Eingabe abspielen',()=>{
           var l=this.plaetze.filter(x=>x.ton),D=this.aufgabe==='akkord'?1/2:1/4,aktiv=k.classList.contains('an');this.stoppe();if(aktiv||!l.length)return;
           this.markiereEingabe();this.spiele([].concat.apply([],l.map((x,i)=>x.toene.map(t=>({m:midi(t),t:i*D,d:D,system:0,kopf:x.g})))),()=>k.zeige(false),this.eintrag);k.zeige(!!this.halt)},z)}
-      this.eigenerKnopf('Letzten Ton löschen',()=>{var x=this.plaetze.filter(x=>x.ton).pop();if(x){x.aktiv=x.toene.length-1;x.ton=null;this.schliesse();this.geaendert(x)}});
-      this.zurueckknopf('Alles löschen',()=>{this.schliesse();this.jetzt=null;this.plaetze.forEach(x=>{x.toene=[];x.aktiv=0;this.male(x)});this.geloest=false;this.melde('');this.zeigeHilfe();this.markiereEingabe()},z)}
+      var alles=this.zurueckknopf('Alles löschen',()=>{this.schliesse();this.jetzt=null;this.plaetze.forEach(x=>{x.toene=[];x.aktiv=0;this.male(x)});this.geloest=false;this.melde('');this.zeigeHilfe();this.markiereEingabe()},z);
+      this.letzterknopf('Letzten Ton löschen',()=>{var x=this.plaetze.filter(x=>x.ton).pop();if(x){x.aktiv=x.toene.length-1;x.ton=null;this.schliesse();this.geaendert(x)}},alles)}
     ordneKlaviaturen(){super.ordneKlaviaturen();if(this.eigeneKlaviatur)this.eingabekopf.style.marginTop='calc(48px - 5%)'} // Platz für die Vorzeichen über hohen Tönen, zusammen mit der Zeile der Knöpfe
-    eigenerKnopf(text,tu){return this.knoepfe.appendChild(this.knopf(text,tu))}
     // Ohne Stück gibt es nur etwas abzuspielen, wenn eins geöffnet werden kann
     get mitStueck(){return this.hasAttribute('src')||!!this.querySelector('script[type="application/xml"]')}
     get angabenzeile(){return this.mitStueck?this.kopf:this.eingabekopf}
@@ -164,7 +162,7 @@
         // toene sind die Töne am Platz, ton ist der gerade bearbeitete. Nur ein Akkord hat mehrere.
         var x={i:i,toene:[],aktiv:0,get ton(){return this.toene[this.aktiv]||null},set ton(t){if(t)this.toene[this.aktiv]=t;else{this.toene.splice(this.aktiv,1);this.aktiv=Math.max(0,this.toene.length-1)}},mitte:LINKS+this.platz*(i+.5)-this.anbau/2,g:neu('g',{tabindex:0,role:'button'},svg)};
         x.g.addEventListener('keydown',e=>this.taste(e,x));this.male(x);return x});
-      this.zeigeHilfe();this.ziehen(svg);this.knoepfe.hidden=this.eingabekopf.hidden=false}
+      this.zeigeHilfe();this.ziehen(svg);this.eingabekopf.hidden=false;if(this.hilfeknopf)this.hilfeknopf.hidden=false}
     linie(x0,x1,s,g){neu('path',{'class':'linie',d:'M'+x0+' '+hoehe(s)+'H'+x1},g)}
     zeichen(n,x,y,g,klein){var q=this.G[n],k=A/this.G.abstand*(klein||1);neu('path',{d:q.d,transform:'translate('+x+' '+y+') scale('+k+') translate('+-q.x+' '+-q.y+')'},g);return q.b*k}
     male(x){
@@ -305,9 +303,10 @@
       var k=this.gemeint(),eigene=(this.getAttribute('merksatz')||'').split(/\s+/).filter(Boolean);
       return eigene.length&&!this.hochgeladen&&k===this.erlaubt[0]?eigene:merksatz(abstaende(k.toene))}
     // ---------- Hilfestellung beim Akkord ----------
+    // Der Platz für die Hilfestellung ist von Anfang an da, damit darunter nichts springt, wenn sie erscheint
     maleAkkordhilfe(an){
       if(this.satz)this.satz.remove();this.satz=neu('g',{'class':'schritte'},this.svg);
-      var plan=an&&this.hilft('bauplan')&&this.erlaubt[0]?this.erlaubt[0].akkorde:[],zeilen=Math.max.apply(null,[0].concat(plan.map(a=>a.halb.length+1)));
+      var plan=this.hilft('bauplan')&&this.erlaubt[0]?this.erlaubt[0].akkorde:[],zeilen=Math.max.apply(null,[0].concat(plan.map(a=>a.halb.length+1)));
       this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(H+(zeilen?zeilen*ZEILE+8:0)));if(!an)return;
       this.plaetze.forEach((x,i)=>{if(this.hilft('intervalle'))this.maleIntervalle(x);if(this.hilft('terzen'))this.maleTerzen(x);if(plan[i])this.malePlan(x,plan[i])})}
     // Name eines Intervalls aus Stufen und Halbtonschritten, ab der None mit „+ Okt.“
@@ -346,7 +345,7 @@
       zeile(0,a.art,'art');for(var i=1;i<n;i++)zeile(n-i,this.intervall(a.stufen[i]-a.stufen[i-1],a.halb[i]-a.halb[i-1]));zeile(n,'Grundton')}
     maleSchritte(T,worte,spruenge){
       if(this.satz)this.satz.remove();
-      this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(T.length?H+60:H));
+      this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(this.hilfen.length?H+60:H));
       this.satz=neu('g',{'class':'schritte'},this.svg);
       T.slice(1).forEach((b,i)=>{
         var a=T[i],mitte=(this.plaetze[i].mitte+this.plaetze[i+1].mitte)/2;

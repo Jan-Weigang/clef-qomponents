@@ -26,12 +26,12 @@
       +'.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--qlef-papier,#fff);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}'
       +'.k strong{display:block;font-size:22px}.k span{font-size:16px}.k.leer strong{opacity:.5}.k[aria-expanded=true]{outline:3px solid var(--qlef-klang,var(--qlef-akzent,#0a7d72));outline-offset:2px}'
       +'.k.eigen{border-color:var(--qlef-eigen,#2b5fa8)}.k.fremd{border-color:color-mix(in srgb,var(--qlef-fremd,#0a7d72) 60%,var(--qlef-papier,#fff));background:color-mix(in srgb,var(--qlef-fremd,#0a7d72) 14%,var(--qlef-papier,#fff))}'
-      +'.legende{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:16px}.legende span{display:flex;align-items:center;gap:7px}.legende .k{min-width:0;width:26px;height:20px;padding:0}'
+      +'.legende{display:flex;flex-wrap:wrap;gap:4px 18px;flex:1 0 100%;margin:0;font-size:16px}.legende span{display:flex;align-items:center;gap:7px}.legende .k{min-width:0;width:26px;height:20px;padding:0}'
       +'.k.falsch{border-color:var(--qlef-falsch,#c81e1e);border-style:dashed}.k.falsch strong{color:var(--qlef-falsch,#c81e1e)}'
       +'.auswahl{position:absolute;z-index:5;box-sizing:border-box;width:max-content;max-width:100%;padding:12px 14px 14px;background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
       +'.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,56px));gap:6px;margin-bottom:12px}'
       +'.wahl button{height:44px;padding:0;white-space:nowrap;border:1px solid currentColor;border-radius:var(--qlef-knopf-ecken,8px);background:none;font-size:20px;font-weight:700}.wahl .fremd{grid-column:1/-1;font-size:17px}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{font-size:15px;letter-spacing:-.03em}.wahl button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}'
-      +'.leiste{display:flex;flex-wrap:wrap;gap:8px}.unter{margin-top:12px}.leiste button{font-weight:700;padding:8px 14px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);background:none}.leiste button:disabled{opacity:.4;cursor:default}.meldung{margin:8px 0 0}.meldung:empty{display:none}'
+      +'.leiste{display:flex;flex-wrap:wrap;gap:8px}.leiste button{font-weight:700;padding:8px 14px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);background:none}.leiste button:disabled{opacity:.4;cursor:default}'+QLEF.fussleiste.stil
       +'@media print{.leiste,.auswahl{display:none!important}.k.leer strong{visibility:hidden}}';
   function neu(t,o,in_){var n=document.createElement(t);for(var k in o)n[k]=o[k];return in_?in_.appendChild(n):n}
   function liste(t){return (t||'').trim().split(/[\s,|]+/).filter(Boolean)}
@@ -46,8 +46,8 @@
     connectedCallback(){
       if(this.shadowRoot)return;
       var w=this.attachShadow({mode:'open'}),S=QLEF.stufen;
-      w.innerHTML='<style>'+STIL+'</style><div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group" hidden></div><p class="legende" hidden></p><div class="leiste unter"></div><p class="meldung" role="status"></p>';
-      this.auswahl=w.querySelector('.auswahl');this.meldung=w.querySelector('.meldung');this.legende=w.querySelector('.legende');this.offen=-1;this.geprueft=false;
+      w.innerHTML='<style>'+STIL+'</style><div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group" hidden></div>';var fuss=w.appendChild(QLEF.fussleiste());
+      this.auswahl=w.querySelector('.auswahl');this.meldung=fuss.meldung;this.legende=neu('p',{className:'legende',hidden:true},fuss);this.offen=-1;this.geprueft=false;
       this.auslassen=this.getAttribute('leiterfremd')==='auslassen';
       this.namen=liste(this.getAttribute('akkorde'));
       this.leiter=this.hasAttribute('leiter')?liste(this.getAttribute('leiter')):S.leiter(this.getAttribute('tonart'));
@@ -55,9 +55,7 @@
       var unklar=this.namen.filter(n=>!lies(n));if(unklar.length){this.meldung.textContent='„'+unklar[0]+'“ ist kein Akkordname.';return}
       this.stufen=this.gemerkt();
       this.felder=this.namen.map((n,i)=>{var b=neu('button',{type:'button'},w.querySelector('.kaesten'));b.addEventListener('click',()=>this.offen===i?this.schliesse():this.oeffne(i));return b});
-      var unter=w.querySelector('.unter');
-      if(this.hasAttribute('checken'))neu('button',{type:'button',textContent:'Checken'},unter).addEventListener('click',()=>this.checke());
-      else unter.remove();
+      if(this.hasAttribute('checken'))fuss.knopf('checken','Checken',()=>this.checke());
       this.baueAuswahl();this.male();
       w.addEventListener('keydown',e=>{if(e.key==='Escape'&&this.offen>=0){e.preventDefault();this.schliesse(true)}});
       this.daneben=e=>{if(e.composedPath().indexOf(this.auswahl)<0&&!this.felder.some(f=>e.composedPath().indexOf(f)>=0))this.schliesse()};
