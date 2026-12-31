@@ -1,3 +1,23 @@
+
+  // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
+  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
+  QLEF.auswahl=function(p){
+    var feld=null,D=document.documentElement;p.popover='manual';p.classList.add('auswahl');
+    function lege(){
+      if(!feld||!feld.isConnected)return;
+      var f=feld.getBoundingClientRect(),W=D.clientWidth,b=feld.getRootNode().host.offsetWidth;
+      p.classList.toggle('eng',W<480);p.style.maxWidth=Math.min(W-16,Math.max(b,460))+'px';p.style.left=p.style.top='0';
+      var h=p.offsetHeight,oben=f.top+scrollY-h-6,unten=f.bottom+scrollY+6;
+      p.style.top=(unten+h>Math.max(D.scrollHeight,D.clientHeight)&&oben>=0?oben:unten)+'px';
+      p.style.left=scrollX+Math.max(8,Math.min(W-p.offsetWidth-8,f.left+f.width/2-p.offsetWidth/2))+'px'}
+    return {lege:lege,
+      zeige:function(f){
+        if(!feld){p.showPopover();document.addEventListener('scroll',lege,true);addEventListener('resize',lege)}
+        feld=f;lege();p.scrollIntoView({block:'nearest'})},
+      weg:function(){
+        if(!feld)return;
+        feld=null;if(p.matches(':popover-open'))p.hidePopover();document.removeEventListener('scroll',lege,true);removeEventListener('resize',lege)}}};
+  QLEF.auswahl.stil='.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--qlef-tinte,#1b1b1b);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
 // Grundklasse aller Notenbeispiele aus MusicXML, <qlef-notenblatt> selbst steht in types/sheet.js: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
 //   <qlef-notenblatt src="stueck.musicxml" tempo="90"></qlef-notenblatt>          braucht einen Server
 //   <qlef-notenblatt><script type="application/xml">…</script></qlef-notenblatt>  läuft auch per Doppelklick
