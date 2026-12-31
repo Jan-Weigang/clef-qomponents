@@ -20,7 +20,7 @@
     +'.w{height:100%;background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-weiss,#fff);color:var(--qlef-weiss-schrift,#666);--schatten:var(--qlef-weiss-schatten,0 0 transparent)}.s{height:var(--qlef-schwarz-hoehe,60%);background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-schwarz,#2b2b2b);color:#fff;border:var(--qlef-schwarz-rand,var(--qlef-tasten-rand,1px solid #333));border-radius:var(--qlef-schwarz-ecken,var(--qlef-tasten-ecken,0 0 5px 5px));--schatten:var(--qlef-schwarz-schatten,0 0 transparent);z-index:1}'
     +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-marke,#f2cd7e);color:#222}.s.mark{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-marke-dunkel,#8f5f14);color:#fff}'
     +'.w.benannt{color:#111}'
-    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--qlef-papier,#fff);stroke-width:6}.wege circle{stroke:var(--qlef-papier,#fff);stroke-width:1.5}.wege .zahl{fill:var(--qlef-papier,#fff)}.wege text{fill:var(--qlef-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--qlef-papier,#fff)}'
+    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--qlef-papier,#fff);stroke-width:6}.wege circle{stroke:var(--qlef-papier,#fff);stroke-width:1.5}.wege .nummer{stroke:var(--qlef-papier,#fff);stroke-width:1}.wege .zahl{fill:var(--qlef-papier,#fff)}.wege text{fill:var(--qlef-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--qlef-papier,#fff)}'
     +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
     +'.w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff));--schatten:var(--qlef-gedrueckt,0 0 transparent)}.s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff));--schatten:var(--qlef-gedrueckt,0 0 transparent)}'
     // tastenlicht="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
@@ -107,7 +107,7 @@
       feld.addEventListener('keyup',()=>this.zeig([]))}
     // Töne des Beispiels: Liste {m,name}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
     // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
-    // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {farbe,strich,zahlen,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks, zahlen = HTS an den Linien
+    // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {farbe,strich,zahlen,nummern,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks, zahlen = HTS an den Linien, nummern = Punkte zählen die Töne durch (1. 2. 3.)
     // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
     // schritte: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {von,bis,text,farbe,zeichen,sprung}, zeichen = Pfad 100 breit und 20 hoch, sprung = gestrichelt
     markiere(l,zeichen,wege,umfang,schritte){
@@ -138,11 +138,16 @@
     mitte(m,B){var s=this.tasten[m].style;return (parseFloat(s.left)+parseFloat(s.width)/2)/100*B}
     // Stimmen als Wege: oben der erste Akkord, darunter die folgenden. So bleiben auch Hin- und Rückwege zu erkennen.
     maleWege(feld,wege){
-      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,lang=Math.max.apply(null,wege.map(w=>w.punkte.length)),R=lang>6?3.5:B<600?4:5.5;
-      var orte=wege.map(w=>w.punkte.filter(p=>this.tasten[p.m]).map(p=>({m:p.m,x:this.mitte(p.m,B),y:(8+p.ort*34)/100*H})));
+      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,lang=Math.max.apply(null,wege.map(w=>w.punkte.length)),R=lang>6?3.5:B<600?4:5.5,N=B<600?7:8,
+        schilder=this.marken.filter(x=>this.tasten[x.m]&&!HELL[x.m%12]).map(x=>({x:this.mitte(x.m,B),y:H*.6-13,b:B<600?12:18,h:12})); // zuerst nur die Namen der schwarzen Tasten, die frei bleiben sollen
+      var orte=wege.map(w=>w.punkte.map((p,i)=>({nr:i+1+'.',m:p.m,x:this.mitte(p.m,B),y:(8+p.ort*34)/100*H})).filter(p=>this.tasten[p.m]));
+      wege.forEach((w,s)=>{if(w.nummern)this.nummeriere(orte[s],w.farbe,schilder,N,H)});
       var linien=(w,o,rand)=>o.slice(1).forEach((p,i)=>neu('line',Object.assign({x1:o[i].x,y1:o[i].y,x2:p.x,y2:p.y},rand?{'class':'rand'}:{style:'stroke:'+w.farbe,'stroke-dasharray':w.strich||'none'})));
       wege.forEach((w,s)=>linien(w,orte[s],true));wege.forEach((w,s)=>linien(w,orte[s]));
-      wege.forEach((w,s)=>orte[s].forEach(p=>neu('circle',{cx:p.x,cy:p.y,r:R,style:'fill:'+w.farbe})));
+      wege.forEach((w,s)=>{if(!w.nummern)orte[s].forEach(p=>neu('circle',{cx:p.x,cy:p.y,r:R,style:'fill:'+w.farbe}))});
+      schilder.filter(q=>q.reihen).forEach(q=>{
+        neu('rect',{'class':'nummer',x:q.x-q.b/2,y:q.y-q.h/2,width:q.b,height:q.h,rx:N,style:'fill:'+q.farbe});
+        q.reihen.forEach((t,i)=>neu('text',{'class':'hell',x:q.x,y:q.y+(i-(q.reihen.length-1)/2)*N*1.4,dy:'.35em',style:'font-size:'+N*1.3+'px'},t))});
       // Zahl der Halbtonschritte auf der Linie. Ist dort kein Platz, rückt sie daneben: nicht auf Punkte, andere Zahlen oder Namen schwarzer Tasten.
       var r=B<600?6.5:8,voll=[].concat.apply([],orte).map(p=>({x:p.x,y:p.y,r:R+1}));
       this.marken.forEach(x=>{if(this.tasten[x.m]&&!HELL[x.m%12])voll.push({x:this.mitte(x.m,B),y:H*.6-13,r:8})});
@@ -154,6 +159,21 @@
         voll.push({x:gut.x,y:gut.y,r:r});
         neu('circle',{'class':'zahl',cx:gut.x,cy:gut.y,r:r,style:'stroke:'+w.farbe});
         neu('text',{x:gut.x,y:gut.y,dy:'.35em',style:'font-size:'+(r*1.45)+'px'},Math.abs(p.m-q.m))})})}
+    // Nummern in den Punkten einer Stimme. Kommt sie auf dieselbe Taste zurück und ist darunter kein Platz, teilen sich die Töne einen Punkt: „2. 3.“, ab drei Nummern in mehreren Reihen.
+    // Verschiebt die Punkte in o auf ihr Schild, damit die Linien dort ankommen, und weicht Schildern anderer Stimmen und Tastennamen aus, auf weißen Tasten auch weit nach unten.
+    nummeriere(o,farbe,schilder,N,H){
+      var gruppen=[];
+      o.forEach(p=>{
+        p.y=Math.max(N+1,HELL[p.m%12]?p.y:Math.min(p.y,H*.6-20-N)); // Namen der schwarzen Tasten bleiben frei
+        var g=gruppen.filter(g=>g.m===p.m&&g.l.some(q=>Math.abs(q.y-p.y)<2*N-1))[0];if(g)g.l.push(p);else gruppen.push({m:p.m,l:[p]})});
+      gruppen.forEach(g=>{
+        var n=g.l.map(p=>p.nr),reihen=[],gut=null;while(n.length)reihen.push(n.splice(0,2).join(' '));
+        var q={farbe:farbe,reihen:reihen,b:Math.max(2*N,Math.max.apply(null,reihen.map(t=>t.length))*N*.68+N*.6),h:2*N+(reihen.length-1)*N*1.4};
+        var x=g.l[0].x,y=Math.max(q.h/2+1,g.l.reduce((s,p)=>s+p.y,0)/g.l.length);
+        [0,.5,-.5,1,-1,1.5,-1.5].forEach(a=>(HELL[g.m%12]?[0,.5,-.5,1,2,3,4]:[0,.5,-.5,1]).forEach(b=>{
+          var u=x+a*N,v=Math.max(q.h/2+1,y+b*N),k=Math.abs(a)*4+Math.abs(b);
+          schilder.forEach(s=>{k+=Math.max(0,Math.min((s.b+q.b)/2-Math.abs(s.x-u),(s.h+q.h)/2-Math.abs(s.y-v)))*4});if(!gut||k<gut.k)gut={x:u,y:v,k:k}}));
+        q.x=gut.x;q.y=gut.y;schilder.push(q);g.l.forEach(p=>{p.x=q.x;p.y=q.y})})}
     // Abstände einer Tonleiter mit denselben Zeichen wie unter den Noten, das Kürzel sitzt oben in der Öffnung.
     // Was sich dort überschneidet (Sprünge, auf- und abwärts verschiedene Töne), rückt auf die weißen Tasten darunter.
     maleSchritte(feld,schritte){
