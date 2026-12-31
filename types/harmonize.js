@@ -30,11 +30,11 @@
       +'.k strong{display:block;font-size:20px}.k span{font-size:15px}.k.fremd{border-color:var(--qlef-fremd,#0a7d72);background:var(--qlef-fremd,#0a7d72);color:var(--qlef-papier,#fff)}'
       +'.k.leer{border-style:dashed;border-color:currentColor;opacity:.65}.k.leer strong{line-height:42px}'
       +'.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}'
-      +'.auswahl{position:absolute;z-index:5;box-sizing:border-box;width:max-content;max-width:100%;padding:12px 14px 14px;background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
+      +QLEF.auswahl.stil
       +'.auswahl p{margin:0 0 10px;font-weight:700}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}'
       +'.stufen .k[aria-pressed=true]{outline:3px solid var(--qlef-tinte,#1b1b1b);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
       +'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;background:var(--qlef-papier,#fff);color:inherit}'
-      +'@media print{.auswahl{display:none}.k.leer{visibility:hidden}}';
+      +'@media print{.k.leer{visibility:hidden}}';
   QLEF.marken=QLEF.marken||[];
   function neu(t,o,in_){var n=document.createElement(t);for(var k in o)n[k]=o[k];return in_?in_.appendChild(n):n}
   function mod(x){return (x%12+12)%12}
@@ -140,7 +140,7 @@
         this.schliesse();this.akkorde.fill(null);this.speichere();this.schreibe()});
 
       // Auswahl unter dem angetippten Takt
-      var p=this.auswahl=neu('div',{className:'auswahl',hidden:true},w);p.setAttribute('role','group');
+      var p=this.auswahl=neu('div',{},w);this.box=QLEF.auswahl(p);p.setAttribute('role','group');
       this.kopfzeile=neu('p',{},p);this.reihe=neu('div',{className:'stufen'},p);
       var u=neu('div',{className:'unten'},p),k=(text,tu)=>{var b=neu('button',{type:'button',textContent:text},u);b.addEventListener('click',tu);return b};
       k('Takt anhören',()=>this.hoerTakt(this.offen));
@@ -238,19 +238,18 @@
     // ---------- Auswahl ----------
     oeffne(i){
       if(this.offen>=0)this.felder[this.offen].setAttribute('aria-expanded','false');else document.addEventListener('click',this.daneben);
-      this.offen=i;this.felder[i].setAttribute('aria-expanded','true');this.auswahl.hidden=false;
+      this.offen=i;this.felder[i].setAttribute('aria-expanded','true');
       this.kopfzeile.textContent='Akkord für '+(this.auftakt(i>>1)?'den Auftakt':this.platzname(i));this.auswahl.setAttribute('aria-label',this.kopfzeile.textContent);
       if(this.angebot.some(x=>!x.eigen))neu('small',{textContent:'gefüllt = leiterfremd'},this.kopfzeile);
-      this.weiter.disabled=(i>>1)===this.takte-1;this.lege();this.auswahl.scrollIntoView({block:'nearest'})}
+      this.weiter.disabled=(i>>1)===this.takte-1;this.lege();this.box.zeige(this.felder[i])}
     schliesse(zurueck){
       if(this.offen<0)return;
-      var b=this.felder[this.offen];if(!b){this.offen=-1;return}b.setAttribute('aria-expanded','false');this.offen=-1;this.auswahl.hidden=true;document.removeEventListener('click',this.daneben);
+      var b=this.felder[this.offen];this.box.weg();if(!b){this.offen=-1;return}b.setAttribute('aria-expanded','false');this.offen=-1;document.removeEventListener('click',this.daneben);
       if(zurueck)b.focus({preventScroll:true})}
     lege(){
       if(this.offen<0)return;
       this.reihe.childNodes.forEach(b=>b.setAttribute('aria-pressed',!!this.akkorde[this.offen]&&b.stufe===this.akkorde[this.offen].stufe));
-      var r=this.getBoundingClientRect(),b=this.felder[this.offen].getBoundingClientRect(),p=this.auswahl;
-      p.style.top=b.bottom-r.top+6+'px';p.style.left='0';p.style.left=Math.max(0,Math.min(r.width-p.offsetWidth,b.left+b.width/2-r.left-p.offsetWidth/2))+'px'}
+      this.box.lege()}
     setze(i,x){this.akkorde[i]=x;this.speichere();return this.schreibe()}
     hoerTakt(j){this.markiere();this.spiele(this.toene.filter(x=>x.takt===j>>1))}
 
