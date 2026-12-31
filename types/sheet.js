@@ -6,11 +6,11 @@
 //   rap                   alles klopft im Rhythmus, ohne Tonhöhe, mit Kreuzen als Notenköpfen
 //   rap="1"               nur Notenzeile 1 (von oben), der Rest klingt normal. Mehrere: rap="1 3"
 //   rap="x"               nur Noten, die schon in der Datei Kreuze als Köpfe haben
-//   Mehrere Fassungen: mehrere <script type="application/xml" data-name="Version 1"> im selben Element, statt Inhalt geht auch src="…".
+//   Mehrere Fassungen: mehrere <script type="application/xml" info="Version 1"> im selben Element, auch mit title und composer, statt Inhalt geht auch src="…".
 //                    Sie stehen untereinander. Der Lösungsvorschlag nennt die Takte, in denen sie sich unterscheiden.
 //   Klaviaturen dazu: Jedes <qlef-klaviatur> gehört zu den Fassungen, die im HTML danach kommen, bis zur nächsten Klaviatur.
 (function(){
-  var STIL='.name{margin:0 0 4px;font-weight:700}qlef-notenblatt{padding:0;margin-top:18px}'
+  var STIL='qlef-notenblatt{padding:0;margin-top:18px}'
     +'.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}'
     +'button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
 
@@ -27,16 +27,26 @@
         var k=this.knopf('Gleiche Töne färben',()=>{this.farbig=!this.farbig;k.setAttribute('aria-pressed',this.farbig);this.faerbe()});k.setAttribute('aria-pressed',false)}}
 
     // ---------- Fassungen ----------
+    // Namen der Fassungen: info, sonst title. Fehlt beides oder heißen zwei gleich, zählt die Engine durch. Ohne info steht die Nummer auch über den Noten.
+    leseAngaben(){
+      var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),n=alle.map(s=>s.getAttribute('info')||s.getAttribute('title')||'');super.leseAngaben();
+      if(alle.length<2)return;
+      this.namen=n.map((x,i)=>x&&n.indexOf(x)===n.lastIndexOf(x)?x:'Fassung '+(i+1));
+      this.infos=alle.map((s,i)=>s.getAttribute('info')||(this.namen[i]===s.getAttribute('title')?'':this.namen[i]));
+      this.angaben.info=this.infos[0]||this.angaben.info;this.zeigeAngaben()}
+    // Zwischen title und composer wäre die Legende zu schmal, dann steht sie unter der Zeile
+    zeigeAngaben(){
+      super.zeigeAngaben();
+      if(this.legende){if(this.kopf.querySelector('.q-title,.q-composer'))this.kopf.after(this.legende);else this.neben.appendChild(this.legende)}}
     // Die erste Fassung zeichnet dieses Element selbst, jede weitere ein eigenes darunter
     hole(){
       var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),ende=this.shadowRoot.querySelector('.meldung');
       if(alle.length>1){
-        this.namen=alle.map((s,i)=>s.dataset.name||'Fassung '+(i+1));
         var K=this.verteile(alle);
-        this.ueberschrift=this.titel(this.namen[0]);
         alle.slice(1).forEach((s,i)=>{
           var b=document.createElement('qlef-notenblatt');
           ['abspielen','tempo','zoom','rap','tonnamen','tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
+          ['title','composer'].forEach(a=>{if(s.hasAttribute(a))b.setAttribute(a,s.getAttribute(a))});if(this.infos[i+1])b.setAttribute('info',this.infos[i+1]);
           if(s.getAttribute('src'))b.setAttribute('src',s.getAttribute('src'));else b.appendChild(s.cloneNode(true));
           // Der Platz für Klaviaturen wird an die Fassung weitergereicht, die sie zeigt
           var k=K[i+1];if(k){b.klaviaturen=k.tasten;k.tasten.forEach(t=>{t.beispiele.push(b)});if(k.erste===i+1){var p=document.createElement('slot');p.name='klaviatur-'+(i+1);p.slot='klaviatur';b.appendChild(p)}}
@@ -44,7 +54,7 @@
           // Nach außen meldet nur das ganze Beispiel, dass es fertig ist
           b.addEventListener('qlef-geladen',e=>e.stopPropagation());
           b.addEventListener('qlef-bereit',e=>{e.stopPropagation();this.faerbe();this.zeigeLoesung()});
-          this.shadowRoot.insertBefore(b,ende);this.weitere.push(b);b.ueberschrift=this.titel(this.namen[i+1],b)})}
+          this.shadowRoot.insertBefore(b,ende);this.weitere.push(b)})}
       if(alle[0]&&alle[0].getAttribute('src')){this.setAttribute('src',alle[0].getAttribute('src'));alle.forEach(s=>s.remove())} // sonst nähme die Grundklasse das nächste Skript
       return super.hole()}
     // Welche Klaviaturen gehören zu welcher Fassung? Je Fassung null oder {tasten, erste Fassung dieser Klaviaturen}
@@ -59,7 +69,6 @@
       this.klaviaturen=G[0]?G[0].tasten:null;
       G.forEach(g=>{if(!g)return;g.tasten.forEach(t=>{t.beispiele=g.erste?[]:[this];t.slot=g.erste?'klaviatur-'+g.erste:'klaviatur'})});
       return G}
-    titel(text,b){var p=document.createElement('p');p.className='name';p.textContent=text;(b||this).neben.prepend(p);return p}
     // Alle sichtbaren Fassungen. Ein hochgeladenes Stück steht allein.
     get fassungen(){return this.hochgeladen?[this]:[this].concat(this.weitere)}
 
@@ -92,7 +101,6 @@
         x.schlag=true;delete x.m;delete x.name;delete x.oktave})}
     gezeichnet(){
       this.weitere.forEach(b=>{b.hidden=this.hochgeladen;if(this.hochgeladen)b.stoppe()});
-      if(this.ueberschrift)this.ueberschrift.hidden=this.hochgeladen;
       this.faerbe()}
 
     // ---------- Gleiche Töne färben ----------

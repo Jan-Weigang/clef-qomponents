@@ -5,6 +5,7 @@
 // Attribute: abspielen (Play-Knopf rechts über den Noten), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text),
+//   info, title, composer (Text in der Zeile über den Noten: links, mittig, rechts neben den Knöpfen), am Element oder am <script> mit dem MusicXML,
 //   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Zu sehen ist es nur mit loesung. Beide Texte gelten nicht für hochgeladene Stücke.
 // Eigene Klaviatur mit Einstellungen: <qlef-klaviatur …> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //
@@ -25,7 +26,10 @@
     +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--qlef-tinte,#1b1b1b)}'
     +'.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}'
     +'.klingt,.klingt path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important}'
-    +'.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
+    +'.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:0 12px}.neben{flex:1;min-width:0}.rechts{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;min-width:0;max-width:65%}'
+    // Mit title sind linke und rechte Spalte gleich breit, damit er in der Mitte steht. In schmalen Beispielen bekommt er eine eigene Zeile darüber.
+    +'.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--qlef-titelschrift,inherit)}.q-composer{text-align:right}'
+    +'.mittig{flex-wrap:wrap;container-type:inline-size}.mittig>:is(.neben,.rechts){flex:1 1 0;max-width:none}@container (max-width:620px){.mittig>.q-title{order:-1;width:100%;max-width:none;padding:0}.mittig>.rechts{flex-grow:2}}'
     +'.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:rgba(127,127,127,.14)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}'
     +'.zurueck+.play{margin-left:-6px}.zurueck{position:relative;overflow:hidden;width:44px}.zurueck>*{position:relative}.zurueck .uhr{display:none}'
     +'.zurueck.scharf{--rot:var(--qlef-falsch,#c0261c);gap:1px;border-color:var(--rot);box-shadow:0 0 0 1px var(--rot),0 0 14px 4px color-mix(in srgb,var(--rot) 60%,transparent);background:none;color:var(--qlef-falsch,#c0261c);font-size:20px;line-height:1}.zurueck.scharf svg{fill:currentColor}'
@@ -49,11 +53,11 @@
       if(this.shadowRoot)return;
       this.toene=[];this.hochgeladen=false;this.vorzeichen=0;
       var w=this.attachShadow({mode:'open'});
-      w.innerHTML='<style>'+STIL+'</style><slot name="klaviatur"></slot><div class="kopf"><div class="neben"></div></div><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
+      w.innerHTML='<style>'+STIL+'</style><slot name="klaviatur"></slot><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
         +'<details class="loesung" hidden><summary></summary><p></p></details>';
-      // Zeile direkt über den Noten: rechts der Play-Knopf, links daneben Platz für Namen und Legenden
-      this.kopf=w.querySelector('.kopf');this.neben=w.querySelector('.neben');
-      this.feld=w.querySelector('.noten');this.leiste=w.querySelector('.leiste');
+      // Zeile direkt über den Noten: rechts die Knöpfe, links daneben Platz für Angaben und Legenden
+      this.feld=w.querySelector('.noten');this.kopf=this.kopfzeile();this.neben=this.kopf.firstChild;this.feld.before(this.kopf);
+      this.leiste=w.querySelector('.leiste');
       this.beruehren();
       if(this.hasAttribute('hochladen'))this.dateiknopf();
       if(this.hasAttribute('abspielen'))this.spielknopf();
@@ -61,7 +65,7 @@
       // Erst zeichnen, wenn Breite da ist, und neu bei geänderter Breite (iPad gedreht, Hilfe aufgeklappt)
       var breit=0;new ResizeObserver(()=>{var b=this.feld.clientWidth;if(b&&Math.abs(b-breit)>1){breit=b;this.zeichne()}}).observe(this.feld);
       // XML und Klaviaturen im Element sind erst da, wenn die Seite fertig gelesen ist
-      var los=()=>{this.ordneKlaviaturen();this.hole()};
+      var los=()=>{this.ordneKlaviaturen();this.leseAngaben();this.hole()};
       if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',los);else los()}
     disconnectedCallback(){this.stoppe()}
     // ---------- Eigene Klaviaturen ----------
@@ -87,6 +91,21 @@
       var gleich=K.slice(1).filter(x=>x.leiter.slice().sort().join()===k.leiter.slice().sort().join()).map(x=>x.name);
       return k.name+': '+k.leiter.join(' ')+(gleich.length?', gleiche Töne wie '+gleich.join(' und '):'')+(k.fremd.length?', leiterfremd: '+k.fremd.join(' '):'')}
 
+    // ---------- Angaben über den Noten: info links, title mittig, composer rechts neben den Knöpfen ----------
+    kopfzeile(){var z=document.createElement('div');z.className='kopf';z.innerHTML='<div class="neben"></div><div class="rechts"></div>';return z}
+    get angabenzeile(){return this.kopf} // zum Überschreiben: In welcher Zeile stehen sie?
+    // Was am <script> steht, gilt vor dem, was am Element steht
+    leseAngaben(){
+      var s=this.querySelector('script[type="application/xml"]');this.angaben={};
+      ['info','title','composer'].forEach(n=>{this.angaben[n]=(s&&s.getAttribute(n)||this.getAttribute(n)||'').trim()});
+      this.removeAttribute('title'); // sonst zeigt der Browser ihn überall im Beispiel als Tooltip
+      this.zeigeAngaben()}
+    // Zu einem hochgeladenen Stück passen sie nicht
+    zeigeAngaben(){
+      var z=this.angabenzeile,a=this.angaben,p=n=>{var e=document.createElement('p');e.className='angabe q-'+n;e.textContent=a[n];return e};
+      z.querySelectorAll('.angabe').forEach(e=>e.remove());z.classList.toggle('mittig',!!a.title&&!this.hochgeladen);if(this.hochgeladen)return;
+      if(a.info)z.querySelector('.neben').prepend(p('info'));if(a.title)z.querySelector('.neben').after(p('title'));if(a.composer)z.querySelector('.rechts').prepend(p('composer'))}
+
     // ---------- Stück laden ----------
     hole(){
       var s=this.querySelector('script[type="application/xml"]'),src=this.getAttribute('src');
@@ -109,7 +128,7 @@
         var text='';o.OnXMLRead=t=>{text=t;return this.hasAttribute('tonnamen')?this.mitNamen(t,o.namen=new Set()):t}; // auch bei .mxl der entpackte Text
         return o.load(xml).then(()=>{
           if(nr!==this.nr)return false; // inzwischen wurde ein anderes Stück geladen
-          this.feld.replaceChildren(neu);this.osmd=o;this.hochgeladen=!!hochgeladen;this.melde('');this.zeichne();
+          this.feld.replaceChildren(neu);this.osmd=o;this.hochgeladen=!!hochgeladen;this.zeigeAngaben();this.melde('');this.zeichne();
           this.dispatchEvent(new CustomEvent('qlef-geladen',{bubbles:true,composed:true,detail:{xml:text,hochgeladen:this.hochgeladen}}));return true})
       }).catch(e=>{console.error('Noten:',e);if(nr===this.nr)this.melde('Diese Datei lässt sich nicht als MusicXML lesen.');return false})}
     // Tonnamen als Liedtext in die Datei schreiben, dann schafft OSMD von selbst Platz. Vorhandener Text bleibt darüber stehen.
@@ -295,7 +314,7 @@
       var b=document.createElement('button');b.type='button';
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="los" d="M7 4.5v15l12.5-7.5z"/><path class="halt" d="M6 6h12v12H6z"/></svg>';
       b.zeige=an=>{b.className=an?'play an':'play';b.title=an?'Stopp':name;b.setAttribute('aria-label',b.title)};b.zeige(false);
-      b.addEventListener('click',tu);return (zeile||this.kopf).appendChild(b)}
+      b.addEventListener('click',tu);return (zeile||this.kopf).querySelector('.rechts').appendChild(b)}
     // Zurücksetzen mit Refresh-Symbol, links neben dem Play-Knopf. Der erste Druck zeigt nur ein rotes Fragezeichen, erst der zweite löscht.
     // Dafür bleiben 2 Sekunden, so lange läuft im Knopf die Uhr leer (Dauer auch im Stil .uhr). Tippen woandershin bricht ab.
     zurueckknopf(name,tu,zeile){
@@ -309,7 +328,7 @@
       b.addEventListener('click',()=>{
         if(!b.classList.contains('scharf'))return scharf(true);
         scharf();this.stoppe();this.wische(b,tu)});
-      (zeile||this.kopf).querySelector('.neben').after(b);return b}
+      var r=(zeile||this.kopf).querySelector('.rechts');r.insertBefore(b,r.querySelector('.play'));return b}
     // Zurücksetzen sichtbar machen: Ein Bild des alten Stands liegt kurz über dem neuen und wird vom Knopf aus weggewischt
     wische(b,tu){
       var alt=b.closest('.kopf').nextElementSibling,r=alt.getBoundingClientRect(),w=document.createElement('div'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,

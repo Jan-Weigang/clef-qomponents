@@ -81,6 +81,16 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </qlef-notenblatt></script>
 </article>
+<article data-option="info" data-stueck="lied">
+<h3><code>info</code>, <code>title</code>, <code>composer</code></h3>
+<p>Text in der Zeile über den Noten: <code>info</code> links für kurze Hinweise, <code>title</code> in der Mitte, <code>composer</code> rechts neben den Knöpfen. Jede Angabe geht auch allein. In schmalen Beispielen rückt der Titel in eine eigene Zeile darüber. Die drei dürfen auch am <code>&lt;script&gt;</code> mit dem MusicXML stehen.</p>
+<script type="text/plain" data-name="nur info"><qlef-notenblatt abspielen info="Takt 1 bis 7">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="alle drei"><qlef-notenblatt abspielen info="Melodie" title="Joy to the World" composer="Lowell Mason">
+  [Noten]
+</qlef-notenblatt></script>
+</article>
 <article data-option="tempo" data-stueck="lied">
 <h3><code>tempo</code></h3>
 <p>Viertel pro Minute. Ohne Angabe gilt das Tempo der Datei, sonst 90.</p>
@@ -201,10 +211,10 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-stueck="lied moll" data-option="Fassungen">
 <h3>Zwei Fassungen vergleichen</h3>
-<p>Jedes weitere MusicXML im Element ist eine Fassung. <code>data-name</code> gibt ihr einen Namen.</p>
+<p>Jedes weitere MusicXML im Element ist eine Fassung. <code>info</code> gibt ihr einen Namen, <code>title</code> und <code>composer</code> gehen hier auch.</p>
 <script type="text/plain"><qlef-notenblatt abspielen tempo="80">
-  [Noten data-name="in Dur"]
-  [Noten data-name="in Moll"]
+  [Noten info="in Dur"]
+  [Noten info="in Moll"]
 </qlef-notenblatt></script>
 </article>
 <article data-option="notenfarben" data-stueck="lied">
@@ -640,14 +650,14 @@ article{margin-top:44px;scroll-margin-top:16px}
 <p>Stehen in <a href="#qlef-notenblatt/Fassungen"><code>&lt;qlef-notenblatt&gt;</code></a> mehrere Fassungen, gehört jede Klaviatur zu den Noten, die nach ihr kommen, bis zur nächsten Klaviatur.</p>
 <script type="text/plain" data-name="jede Fassung hat eine"><qlef-notenblatt tonvorrat abspielen tempo="80">
   <qlef-klaviatur>
-  [Noten data-name="in Dur"]
+  [Noten info="in Dur"]
   <qlef-klaviatur>
-  [Noten data-name="in Moll"]
+  [Noten info="in Moll"]
 </qlef-notenblatt></script>
 <script type="text/plain" data-name="eine für beide"><qlef-notenblatt tonvorrat abspielen tempo="80">
   <qlef-klaviatur>
-  [Noten data-name="in Dur"]
-  [Noten data-name="in Moll"]
+  [Noten info="in Dur"]
+  [Noten info="in Moll"]
 </qlef-notenblatt></script>
 </article>
 <article data-option="umfang" data-stueck="lied">
