@@ -2,6 +2,7 @@
 //   <qlef-markieren>…</qlef-markieren>                   jeden leitereigenen Ton antippen
 //   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
 //                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
+//                                                          Ohne Zahlen auf der Klaviatur zählen dort die Punkte die Töne jeder Stimme durch (1. 2. 3.)
 //   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 //   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
@@ -62,7 +63,7 @@
         var b=this.wahl.appendChild(document.createElement('button'));b.type='button';b.className='s'+(i+1);
         b.innerHTML='<svg viewBox="0 0 34 6" aria-hidden="true"><path d="M2 3H32"/></svg><span></span>';b.lastChild.textContent=this.titel(i);
         b.addEventListener('click',()=>{this.aktiv=i;this.male();this.markiere()})}
-      this.knopf('Checken',()=>this.checke());
+      this.pruefknopf=this.knopf('Checken',()=>this.checke());
       this.knopf('Markierungen löschen',()=>{this.stoppe();this.leere();this.male();this.markiere()});
       this.leere()}
     titel(s){return this.bass?'Basstöne':'Stimme '+(s+1)}
@@ -72,6 +73,8 @@
     gezeichnet(){
       if(this.osmd!==this.stueck){this.stueck=this.osmd;this.weit=false;this.leere()}
       this.ordne();
+      // Bei Stimmen ohne gesucht gibt es nicht immer einen Vorschlag. Dann hätte „Checken“ nichts zu prüfen.
+      this.pruefknopf.hidden=!!this.anzahl&&!this.ziel&&!this.gesucht.text;
       this.toene.forEach((x,i)=>{
         var a=this.einsatz[i];if(a===undefined)return;
         if(this.gesperrt(a)){x.kopf.classList.add('grau');return}
@@ -123,7 +126,7 @@
         if(s!==undefined&&(z.farben=z.farben||[]).indexOf(farbe(s))<0)z.farben.push(farbe(s))};
       if(!this.anzahl)[...this.eigen].sort((a,b)=>T[a].m-T[b].m).forEach(a=>merke(a));
       this.wege.forEach((v,s)=>v.forEach(a=>merke(a,s)));
-      var M=this.momente||[],wege=this.anzahl?this.wege.map((v,s)=>({farbe:farbe(s),strich:STRICH[s],zahlen:this.zahlenIn('klaviatur'),punkte:v.map(a=>({m:T[a].m,ort:M.length<2?0:M.findIndex(t=>Math.abs(t-T[a].t)<1e-6)/(M.length-1)}))})):null;
+      var M=this.momente||[],wege=this.anzahl?this.wege.map((v,s)=>({farbe:farbe(s),strich:STRICH[s],zahlen:this.zahlenIn('klaviatur'),nummern:!this.ziel&&!this.zahlenIn('klaviatur'),punkte:v.map(a=>({m:T[a].m,ort:M.length<2?0:M.findIndex(t=>Math.abs(t-T[a].t)<1e-6)/(M.length-1)}))})):null;
       this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:l,wege:wege}}))}
 
     // ---------- Zeichnen ----------

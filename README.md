@@ -113,7 +113,7 @@ Leuchtet mit, sobald Noten klingen, und markiert mit `tonvorrat` an der Aufgabe 
       <script type="application/xml"> … </script>
     </qlef-notenblatt>
 
-Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<qlef-notenblatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<qlef-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</qlef-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
+Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Punkte zählen die Töne jeder Stimme durch (1. 2. 3.), außer wenn `abstaende` dort Halbtonschritte zeigt. Töne einer Stimme, die auf derselben Taste zu dicht beieinander lägen, teilen sich einen Punkt. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<qlef-notenblatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<qlef-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</qlef-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
 
 | Attribut | Wirkung |
 |---|---|
@@ -148,7 +148,7 @@ Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob e
     <qlef-markieren stimmen="bass" gesucht="E C F♯ E">
     <qlef-markieren stimmen="3" gesucht="E D♯ E / G F♯ G / H H H">
 
-Ohne `gesucht` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
+Ohne `gesucht` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind, sonst fehlt der Knopf „Checken“. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
 
 Farben: `--qlef-eigen`, `--qlef-falsch`, `--qlef-stimme-1` bis `--qlef-stimme-4`.
 
