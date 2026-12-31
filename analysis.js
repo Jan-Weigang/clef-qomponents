@@ -2,6 +2,7 @@
 //   NOTEN.analyse.tonarten(toene,vorzeichen)  Liste, beste zuerst: {name,leiter,fremd,fehlt}
 //   NOTEN.analyse.skala('E','moll')           ['E','F♯','G','A','H','C','D']
 //   NOTEN.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0)
+//   NOTEN.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
 // Es sind Vorschläge nach Regeln, kein Gehör: Blue Notes, Modi und mehrdeutige Stellen muss die Lehrkraft prüfen.
 NOTEN.analyse=(function(){
   var L='CDEFGAH',H=[0,2,4,5,7,9,11],
@@ -39,4 +40,7 @@ NOTEN.analyse=(function(){
     }).sort(function(a,b){return a.punkte-b.punkte})
       // Cis-Moll und Des-Moll klingen gleich: nur die besser passende Schreibweise behalten
       .filter(function(k,i,A){return A.findIndex(function(x){return x.art===k.art&&hoehe(x.leiter[0])===hoehe(k.leiter[0])})===i})}
-  return {tonarten:tonarten,skala:skala,hoehe:hoehe,name:name}})();
+  // Intervalle: Stufe aus den Stammtönen (0 = Prime), Größe aus den Halbtonschritten
+  var STUFEN=['Prime','Sekunde','Terz','Quarte','Quinte','Sexte','Septime','Oktave'],REIN=[0,5,7,12],GROSS=[0,2,4,5,7,9,11,12];
+  function groesse(st,h){var d=h-GROSS[st];return (REIN.indexOf(GROSS[st])>=0?{'-1':'verm.',0:'reine',1:'überm.'}:{'-2':'verm.','-1':'kleine',0:'große',1:'überm.'})[d]||''}
+  return {tonarten:tonarten,skala:skala,hoehe:hoehe,name:name,groesse:groesse,STUFEN:STUFEN}})();

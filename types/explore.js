@@ -47,11 +47,9 @@
   }
 
   // ---------- Intervall herleiten ----------
-  var STUFEN=['Prime','Sekunde','Terz','Quarte','Quinte','Sexte','Septime','Oktave'],ROEM=['I.','II.','III.','IV.','V.','VI.','VII.','VIII.'],
-    REIN=[0,5,7,12],GROSS=[0,2,4,5,7,9,11,12],LANG={'überm.':'übermäßige','verm.':'verminderte'},
+  var STUFEN=NOTEN.analyse.STUFEN,groesse=NOTEN.analyse.groesse,ROEM=['I.','II.','III.','IV.','V.','VI.','VII.','VIII.'],
+    LANG={'überm.':'übermäßige','verm.':'verminderte'},
     STUFE_MS=620,HTS_MS=430,PAUSE=700,FLUG_MS=950;
-  // Größe zu Stufe und HTS, '' wenn es sie nicht gibt
-  function groesse(st,h){var d=h-GROSS[st];return (REIN.indexOf(GROSS[st])>=0?{'-1':'verm.',0:'reine',1:'überm.'}:{'-2':'verm.','-1':'kleine',0:'große',1:'überm.'})[d]||''}
   function tabelle(){
     var z='<tr><th scope="col">HTS</th>'+STUFEN.map(s=>'<th scope="col">'+s+'</th>').join('')+'</tr>';
     for(var h=12;h>=0;h--)z+='<tr><th scope="row">'+h+'</th>'+STUFEN.map((s,st)=>{var g=groesse(st,h);return '<td'+(g&&!LANG[g]?' class="haupt"':'')+'>'+g+'</td>'}).join('')+'</tr>';
