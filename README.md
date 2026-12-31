@@ -117,7 +117,10 @@ Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen lö
 | `abstaende` | Halbtonschritte als Zahl an jeder Linie, in den Noten und auf der Klaviatur |
 | `abstaende="klaviatur"` | nur auf der Klaviatur, mit `abstaende="noten"` nur in den Noten |
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
+| `gesucht="Tritonus"` | zwei Töne antippen, die dieses Intervall ergeben, nacheinander oder im selben Akkord. Auch `kleine Terz`, `Terz` (jede Größe) oder `5` (Halbtonschritte). `stimmen` gilt dann nicht |
 | `grau` | der erste Akkord ist nur zum Hören da |
+
+Mit `gesucht` prüft „Checken“ das Intervall selbst, `loesung` ändert nur den angezeigten Text. Bei Namen wie `kleine Terz` zählt auch die Schreibweise (D – E♯ ist keine), beim Tritonus und bei Zahlen nur der Klang. Intervalle über eine Oktave hinaus gelten nicht.
 
 Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“.
 
