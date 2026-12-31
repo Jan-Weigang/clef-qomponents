@@ -8,8 +8,10 @@
 //   plaetze   Zahl der Plätze, wenn es keine Lösung gibt (sonst 8)
 //   schritte  zeigt nach dem Checken Zeichen zwischen den Noten: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //   Der Knopf „Hilfestellung“ zeigt dieselben Zeichen schon beim Eintragen, berechnet aus der Eingabe. Antippen zeigt den Schritt auf der Klaviatur.
+//   schritte-klaviatur  zeigt dieselben Zeichen auch auf der Klaviatur, sobald sie unter den Noten stehen (Name vorläufig, siehe AUF_TASTEN)
 //   merksatz  dazu ein Wort pro Schritt; ohne Wert wählt die Engine den passenden Merksatz
 (function(){
+  var AUF_TASTEN='schritte-klaviatur';
   // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
   var NS='http://www.w3.org/2000/svg',H=262,A=22,UNTEN=172,TIEF=26,HOCH=42,LINKS=84,BUCHSTABEN='CDEFGAH',HALB=[0,2,4,5,7,9,11],
     SAETZE=[['Gustav Gans hat ganz goldenes gelocktes Haar',[2,2,1,2,2,2,1]],['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig',[2,1,2,2,1,3,1]]],
@@ -68,7 +70,7 @@
       if(this.eigeneKlaviatur)this.eintrag.style.marginTop='calc(88px - 5%)'; // Platz für die Vorzeichen über hohen Tönen
       this.leiste.after(this.eintrag,this.knoepfe);
       this.pruefknopf=this.eigenerKnopf('Checken',()=>this.pruefe());
-      var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.zeigeHilfe();if(!this.hilfe)this.markiereEingabe()});h.setAttribute('aria-pressed','false');
+      var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();if(!this.hilfe||this.hasAttribute(AUF_TASTEN))this.markiereEingabe()});h.setAttribute('aria-pressed','false');
       if(this.hasAttribute('abspielen')){
         var k=this.eigenerKnopf('Eingabe abspielen',()=>{
           var l=this.plaetze.filter(x=>x.ton),aktiv=k.textContent==='Stopp';this.stoppe();if(aktiv||!l.length)return;
@@ -106,7 +108,7 @@
     // ---------- Notenzeile ----------
     bereite(){
       var M=this.moegliche(),fehler=M[0]&&M[0].fehler;
-      this.erlaubt=fehler?[]:M;this.plaetze=[];this.zug=null;
+      this.erlaubt=fehler?[]:M;this.plaetze=[];this.zug=null;this.geloest=false;
       this.pruefknopf.hidden=!this.erlaubt.length;if(fehler)this.melde(fehler);
       // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
       var vor=[].concat.apply([],this.erlaubt.map(x=>x.toene.map(t=>t.v)));
@@ -134,7 +136,7 @@
         for(var i=0,l=x.mitte-b/2-4,z=t.v>0?'♯':'♭';i<Math.abs(t.v);i++){l-=this.G[z].b*A/this.G.abstand;this.zeichen(z,l,hoehe(t.s),g)}}
       neu('text',{x:x.mitte,y:H-8,'class':t?'name':'nummer'},g).textContent=t?name(t):x.i+1}
     // Wer einen Ton ändert, löscht damit dessen rote Farbe
-    geaendert(x){if(!x.ton)this.schliesse();x.falsch=false;this.melde('');this.male(x);if(this.hilfe)this.zeigeHilfe();this.markiereEingabe()}
+    geaendert(x){if(!x.ton)this.schliesse();x.falsch=false;this.geloest=false;this.melde('');this.male(x);if(this.hilfe)this.zeigeHilfe();this.markiereEingabe()}
 
     // ---------- Eingabe ----------
     // Vorzeichen über dem Ton. So schmal wie ein Platz, damit die Nachbarn frei bleiben.
@@ -187,7 +189,13 @@
     markiere(){if(this.eigeneKlaviatur)this.markiereEingabe();else super.markiere()}
     markiereEingabe(){
       var da={},l=[];this.plaetze.forEach(x=>{if(!x.ton)return;var m=midi(x.ton);if(!da[m]){da[m]=1;l.push({m:m,name:name(x.ton)})}});
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l}}))}
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l,schritte:this.tastenSchritte(this.plaetze.map(x=>x.ton))}}))}
+    // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
+    tastenSchritte(T){
+      if(!this.hasAttribute(AUF_TASTEN)||!this.hilfe&&!this.geloest)return;
+      return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--noten-akzent,#0a7d72)':'var(--noten-tinte,#1b1b1b)'}))}
+    // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
+    abstand(a,b){var v=Math.abs(midi(b)-midi(a)),S=v===3&&Math.abs(b.s-a.s)!==1?null:SCHRITT[v];return {von:midi(a),bis:midi(b),v:v,S:S,text:S?S[1]:v+' HTS'}}
 
     // ---------- Prüfen ----------
     pruefe(){
@@ -198,7 +206,7 @@
       if(!k.fest&&d>0&&d%7===0&&L[L.length-1].s+d<=HOCH)L=L.map(t=>({s:t.s+d,v:t.v}));
       L.forEach((t,i)=>{var x=this.plaetze[i];x.falsch=!!x.ton&&(x.ton.s!==t.s||x.ton.v!==t.v);if(!x.ton)leer++;else if(x.falsch)f++;this.male(x)});
       // Mit Hilfestellung bleiben die Zeichen der Eingabe stehen, bis alles stimmt. Sonst verriete die Lösung, wo der Fehler sitzt.
-      if((this.hasAttribute('schritte')||this.hasAttribute('merksatz'))&&(!this.hilfe||!f&&!leer))this.zeigeSchritte(k,L);
+      if((this.hasAttribute('schritte')||this.hasAttribute('merksatz'))&&(!this.hilfe||!f&&!leer)){this.zeigeSchritte(k,L);this.geloest=!f&&!leer;if(this.geloest&&this.hasAttribute(AUF_TASTEN))this.markiereEingabe()}
       var offen=[f?(f===1?'Ein Ton stimmt':f+' Töne stimmen')+(art==='moeglich'?' nicht mit der möglichen typischen Lösung überein':' noch nicht')+', rot markiert.':'',
         leer?(leer===1?'Ein Ton fehlt':leer+' Töne fehlen')+' noch.':''].filter(Boolean).join(' ');
       this.melde(offen||(art==='moeglich'?'Passt zu einer möglichen typischen Lösung: '+k.name+'.':'Alles richtig.')
@@ -215,9 +223,9 @@
       this.satz=neu('g',{'class':'schritte'},this.svg);
       T.slice(1).forEach((b,i)=>{
         var a=T[i];if(!a||!b)return;
-        var v=Math.abs(midi(b)-midi(a)),S=SCHRITT[v];if(v===3&&Math.abs(b.s-a.s)!==1)S=null; // kleine Terz statt übermäßiger Sekunde
+        var s=this.abstand(a,b),v=s.v,S=s.S;
         if(!S&&!spruenge)return; // Tonwiederholungen und Sprünge der Lösung bekommen kein Zeichen
-        var x0=this.plaetze[i].mitte+5,x1=this.plaetze[i+1].mitte-5,m=(x0+x1)/2,y=H+4,text=S?S[1]:v+' HTS',
+        var x0=this.plaetze[i].mitte+5,x1=this.plaetze[i+1].mitte-5,m=(x0+x1)/2,y=H+4,text=s.text,
           g=neu('g',{'class':'schritt '+(S?S[0]:'sprung'),role:'button',tabindex:0,'aria-pressed':'false','aria-label':name(a)+' – '+name(b)+': '+(S?{ht:'Halbton',gt:'Ganzton',ues:'übermäßige Sekunde'}[S[0]]:v+' Halbtonschritte')+', auf der Klaviatur zeigen'},this.satz);
         neu('rect',{'class':'feld',x:x0-3,y:H-3,width:x1-x0+6,height:61},g);
         neu('path',{d:S?S[2]:SPRUNG,transform:'translate('+x0+' '+y+') scale('+(x1-x0)/100+' .75)'},g);
@@ -228,10 +236,12 @@
     // Beide Töne nacheinander, auf der Klaviatur bleiben sie mit dem Zeichen dazwischen stehen
     zeigeSchritt(g,a,b,zeichen){
       this.stoppe();this.satz.querySelectorAll('.schritt').forEach(x=>x.setAttribute('aria-pressed',x===g));
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen}}));
+      var schritte=this.tastenSchritte([a,b]);
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:schritte?null:zeichen,schritte:schritte}}));
       this.spiele([a,b].map((x,i)=>({m:midi(x),t:i/4,d:1/4,system:0,kopf:document.createElement('i')})))}
   },[
     ['schritte','Halb- und Ganztonschritte nach dem Checken zeigen'],
+    [AUF_TASTEN,'Schritte auch auf der Klaviatur zeigen'],
     ['merksatz','Dazu den passenden Merksatz']
   ]);
 })();
