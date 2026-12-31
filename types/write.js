@@ -303,9 +303,10 @@
       var k=this.gemeint(),eigene=(this.getAttribute('merksatz')||'').split(/\s+/).filter(Boolean);
       return eigene.length&&!this.hochgeladen&&k===this.erlaubt[0]?eigene:merksatz(abstaende(k.toene))}
     // ---------- Hilfestellung beim Akkord ----------
+    // Der Platz für die Hilfestellung ist von Anfang an da, damit darunter nichts springt, wenn sie erscheint
     maleAkkordhilfe(an){
       if(this.satz)this.satz.remove();this.satz=neu('g',{'class':'schritte'},this.svg);
-      var plan=an&&this.hilft('bauplan')&&this.erlaubt[0]?this.erlaubt[0].akkorde:[],zeilen=Math.max.apply(null,[0].concat(plan.map(a=>a.halb.length+1)));
+      var plan=this.hilft('bauplan')&&this.erlaubt[0]?this.erlaubt[0].akkorde:[],zeilen=Math.max.apply(null,[0].concat(plan.map(a=>a.halb.length+1)));
       this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(H+(zeilen?zeilen*ZEILE+8:0)));if(!an)return;
       this.plaetze.forEach((x,i)=>{if(this.hilft('intervalle'))this.maleIntervalle(x);if(this.hilft('terzen'))this.maleTerzen(x);if(plan[i])this.malePlan(x,plan[i])})}
     // Name eines Intervalls aus Stufen und Halbtonschritten, ab der None mit „+ Okt.“
@@ -344,7 +345,7 @@
       zeile(0,a.art,'art');for(var i=1;i<n;i++)zeile(n-i,this.intervall(a.stufen[i]-a.stufen[i-1],a.halb[i]-a.halb[i-1]));zeile(n,'Grundton')}
     maleSchritte(T,worte,spruenge){
       if(this.satz)this.satz.remove();
-      this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(T.length?H+60:H));
+      this.svg.setAttribute('viewBox','0 0 '+this.breite+' '+(this.hilfen.length?H+60:H));
       this.satz=neu('g',{'class':'schritte'},this.svg);
       T.slice(1).forEach((b,i)=>{
         var a=T[i],mitte=(this.plaetze[i].mitte+this.plaetze[i+1].mitte)/2;

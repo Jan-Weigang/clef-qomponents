@@ -26,7 +26,7 @@
       +'.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--qlef-papier,#fff);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}'
       +'.k strong{display:block;font-size:22px}.k span{font-size:16px}.k.leer strong{opacity:.5}.k[aria-expanded=true]{outline:3px solid var(--qlef-klang,var(--qlef-akzent,#0a7d72));outline-offset:2px}'
       +'.k.eigen{border-color:var(--qlef-eigen,#2b5fa8)}.k.fremd{border-color:color-mix(in srgb,var(--qlef-fremd,#0a7d72) 60%,var(--qlef-papier,#fff));background:color-mix(in srgb,var(--qlef-fremd,#0a7d72) 14%,var(--qlef-papier,#fff))}'
-      +'.legende{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:16px}.legende span{display:flex;align-items:center;gap:7px}.legende .k{min-width:0;width:26px;height:20px;padding:0}'
+      +'.legende{display:flex;flex-wrap:wrap;gap:4px 18px;flex:1 0 100%;margin:0;font-size:16px}.legende span{display:flex;align-items:center;gap:7px}.legende .k{min-width:0;width:26px;height:20px;padding:0}'
       +'.k.falsch{border-color:var(--qlef-falsch,#c81e1e);border-style:dashed}.k.falsch strong{color:var(--qlef-falsch,#c81e1e)}'
       +'.auswahl{position:absolute;z-index:5;box-sizing:border-box;width:max-content;max-width:100%;padding:12px 14px 14px;background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
       +'.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,56px));gap:6px;margin-bottom:12px}'
@@ -46,8 +46,8 @@
     connectedCallback(){
       if(this.shadowRoot)return;
       var w=this.attachShadow({mode:'open'}),S=QLEF.stufen;
-      w.innerHTML='<style>'+STIL+'</style><div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group" hidden></div><p class="legende" hidden></p>';var fuss=w.appendChild(QLEF.fussleiste());
-      this.auswahl=w.querySelector('.auswahl');this.meldung=fuss.meldung;this.legende=w.querySelector('.legende');this.offen=-1;this.geprueft=false;
+      w.innerHTML='<style>'+STIL+'</style><div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group" hidden></div>';var fuss=w.appendChild(QLEF.fussleiste());
+      this.auswahl=w.querySelector('.auswahl');this.meldung=fuss.meldung;this.legende=neu('p',{className:'legende',hidden:true},fuss);this.offen=-1;this.geprueft=false;
       this.auslassen=this.getAttribute('leiterfremd')==='auslassen';
       this.namen=liste(this.getAttribute('akkorde'));
       this.leiter=this.hasAttribute('leiter')?liste(this.getAttribute('leiter')):S.leiter(this.getAttribute('tonart'));

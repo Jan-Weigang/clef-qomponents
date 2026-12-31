@@ -40,7 +40,7 @@
       if(this.legende){if(this.kopf.querySelector('.q-title,.q-composer'))this.kopf.after(this.legende);else this.neben.appendChild(this.legende)}}
     // Die erste Fassung zeichnet dieses Element selbst, jede weitere ein eigenes darunter
     hole(){
-      var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),ende=this.shadowRoot.querySelector('.loesung');
+      var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),ende=this.fuss;
       if(alle.length>1){
         var K=this.verteile(alle);
         alle.slice(1).forEach((s,i)=>{

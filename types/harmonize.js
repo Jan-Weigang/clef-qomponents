@@ -150,7 +150,7 @@
       w.addEventListener('keydown',e=>{if(e.key==='Escape')this.schliesse(true)});
       this.daneben=e=>{var weg=e.composedPath();if(weg.indexOf(p)<0&&weg.indexOf(this.schicht)<0&&!weg.some(n=>n.localName==='qlef-klaviatur'))this.schliesse()};
 
-      var l=this.hoerLoesung=neu('button',{type:'button',textContent:'Lösung anhören',hidden:true},w.querySelector('.loesung'));
+      var l=this.hoerLoesung=neu('button',{type:'button',textContent:'Lösung anhören',hidden:true},w.querySelector('div.loesung'));
       l.addEventListener('click',()=>{
         if(this.halt)return this.stoppe();
         this.spiele(this.mitAkkorden(this.musterakkorde()),()=>{l.textContent='Lösung anhören'});if(this.halt)l.textContent='Stopp'})}

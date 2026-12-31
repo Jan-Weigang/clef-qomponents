@@ -23,7 +23,7 @@
       +FARBEN.map(function(f,s){var v='var(--qlef-stimme-'+(s+1)+','+f+')';
         return '.s'+(s+1)+':not(.marke),.s'+(s+1)+' path{fill:'+v+'!important;stroke:'+v+'!important}.marke.s'+(s+1)+'{stroke:'+v+';stroke-width:2;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}.wahl .s'+(s+1)+' path{stroke-width:4;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}'}).join('')
       +'.marke.zahl{fill:var(--qlef-papier,#fff);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--qlef-tinte,#1b1b1b);stroke:none;font-weight:700;font-family:var(--qlef-schrift,system-ui,sans-serif)}'
-      +'@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty{display:none}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
+      +'@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
       +'.wahl button[aria-pressed=true]{border-color:var(--qlef-klang,var(--qlef-akzent,#0a7d72));box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
 
   function ton(n){return n==='B'?'B♭':n} // ein einzelnes B meint im Deutschen B♭
@@ -76,6 +76,10 @@
       this.ordne();
       // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen
       this.pruefknopf.hidden=!this.hasAttribute('checken')||!!this.anzahl&&!this.ziel&&!this.gesucht.text;
+      // Platz für alle Knöpfe, die intervalle noch bringen kann, damit darunter beim Markieren nichts springt
+      if(this.anzahl&&this.hasAttribute('intervalle')){
+        this.paare.style.minHeight='';this.paare.innerHTML='<button>F♯ – F♯</button>'.repeat(this.anzahl*Math.max(0,this.momente.length-1));
+        this.paare.style.minHeight=this.paare.offsetHeight+'px'}
       this.toene.forEach((x,i)=>{
         var a=this.einsatz[i];if(a===undefined)return;
         if(this.gesperrt(a)){x.kopf.classList.add('grau');return}
