@@ -39,7 +39,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `abspielen` | Play-Knopf rechts über den Noten. Beim Abspielen läuft ein Strich mit, Farbe `--noten-zeiger` (`transparent` blendet ihn aus) |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
-| `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<noten-klaviatur …></noten-klaviatur>` in der Aufgabe, siehe unten |
+| `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<noten-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
 | `tonnamen` | Namen unter den Noten, für `<noten-blatt>` und `<noten-anhoeren>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
@@ -107,11 +107,11 @@ Leuchtet mit, sobald Noten klingen, und markiert mit `tonvorrat` an der Aufgabe 
     <noten-klaviatur klebt></noten-klaviatur>              für die ganze Seite
 
     <noten-blatt>
-      <noten-klaviatur umfang="C3 C5"></noten-klaviatur>   nur für diese Aufgabe, steht über ihr
+      <noten-klaviatur umfang="C3 C5">   nur für diese Aufgabe, steht über ihr
       <script type="application/xml"> … </script>
     </noten-blatt>
 
-Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<noten-anhoeren>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<noten-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</noten-klaviatur>` darf nicht fehlen.
+Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<noten-anhoeren>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<noten-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</noten-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
 
 | Attribut | Wirkung |
 |---|---|

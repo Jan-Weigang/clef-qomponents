@@ -6,7 +6,7 @@
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text),
 //   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Zu sehen ist es nur mit loesung. Beide Texte gelten nicht für hochgeladene Stücke.
-// Eigene Klaviatur mit Einstellungen: <noten-klaviatur …></noten-klaviatur> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
+// Eigene Klaviatur mit Einstellungen: <noten-klaviatur …> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--noten-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
@@ -36,6 +36,9 @@
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
   function osmd(schrift){return Promise.all([NOTEN.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
 
+  // Fehlt </noten-klaviatur>, steckt der Browser alles Folgende in die Klaviatur hinein. Es gehört dahinter.
+  NOTEN.auspacken=function(k){while(k.lastChild)k.after(k.lastChild)};
+
   NOTEN.Aufgabe=class extends HTMLElement{
     connectedCallback(){
       if(this.shadowRoot)return;
@@ -61,6 +64,7 @@
     get eigeneKlaviatur(){return this.klaviaturen!==undefined?!!this.klaviaturen:this.hasAttribute('klaviatur')||this.geschriebene.length>0}
     // this.klaviaturen: alle, die dieses Beispiel zeigen. Jede kennt umgekehrt ihre beispiele, das erste davon zeigt sie am Anfang.
     ordneKlaviaturen(){
+      this.querySelectorAll('noten-klaviatur').forEach(NOTEN.auspacken);
       var K=this.geschriebene;
       if(!K.length&&this.hasAttribute('klaviatur')){
         if(this.getAttribute('klaviatur'))console.warn('klaviatur hat keinen Wert mehr. Einstellungen gehören an ein <noten-klaviatur> in der Aufgabe.');

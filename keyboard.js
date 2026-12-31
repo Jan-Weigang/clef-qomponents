@@ -1,5 +1,5 @@
 // Klaviatur, leuchtet mit, wenn irgendwo auf der Seite Noten klingen:
-//   <noten-klaviatur></noten-klaviatur>
+//   <noten-klaviatur>   das schließende </noten-klaviatur> darf fehlen
 // Außerhalb einer Aufgabe gehört sie zur ganzen Seite, innerhalb nur zu dieser Aufgabe und steht über ihr.
 // Attribute: umfang="C3 C5" (tiefste und höchste Taste, sonst F3 bis C6 und bei Bedarf weiter),
 //   notenzeile="violine", "bass" oder "violine bass" (Noten unter den Tasten in diesen Schlüsseln, ohne Wert violine), beide jederzeit umschaltbar,
@@ -59,6 +59,8 @@
     connectedCallback(){
       if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.messe();this.baue();new ResizeObserver(()=>this.linien()).observe(this);
         new ResizeObserver(()=>{this.male();if(this.hasAttribute('klebt')&&this.isConnected)document.documentElement.style.setProperty('--noten-klaviatur-platz',this.offsetHeight+'px')}).observe(this)}
+      // Erst wenn die Seite fertig gelesen ist, vorher steckt der Browser noch Neues hinein
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>NOTEN.auspacken(this),{once:true});else NOTEN.auspacken(this);
       // Woher ein Ereignis kommt, auch aus dem Inneren einer Aufgabe mit mehreren Fassungen
       var gilt=e=>{var f=this.getAttribute('fuer'),q=e.composedPath()[0];return this.beispiele?this.beispiele.indexOf(q)>=0:f?e.target.id===f:!q.eigeneKlaviatur};
       this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiele||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang,e.detail.schritte)}};
