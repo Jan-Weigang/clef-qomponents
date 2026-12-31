@@ -419,13 +419,19 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="checken">
 <h3><code>checken</code></h3>
-<p>Fügt den Knopf „Checken“ hinzu. Falsche Stufen werden rot, richtige zeigen, ob der Akkord leitereigen oder leiterfremd ist (gefüllt). Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
+<p>Fügt den Knopf „Checken“ hinzu. Falsche Stufen werden rot, richtige zeigen, ob der Akkord leitereigen ist oder nicht (leicht eingefärbt), dazu erscheint eine Legende. Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
 <script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken></qlef-stufen></script>
 </article>
 <article data-option="stufen">
 <h3><code>stufen</code></h3>
 <p>Schränkt die Auswahl ein, zum Beispiel für den Anfang.</p>
 <script type="text/plain"><qlef-stufen tonart="C-Dur" akkorde="C F G Am" stufen="I ii iii IV V vi" checken></qlef-stufen></script>
+</article>
+<article data-option="leiterfremd">
+<h3><code>leiterfremd</code></h3>
+<p>Mit <code>auslassen</code> steht in der Auswahl zusätzlich „? nicht leitereigen“. Bei leiterfremden Akkorden ist das richtig, die genaue Stufe aber auch. Mit <code>bestimmen</code> brauchen auch sie ihre genaue Stufe, das gilt ebenso ohne das Attribut.</p>
+<script type="text/plain" data-name="auslassen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" checken></qlef-stufen></script>
+<script type="text/plain" data-name="bestimmen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="bestimmen" checken></qlef-stufen></script>
 </article>
 <article data-option="leiter">
 <h3><code>leiter</code></h3>
