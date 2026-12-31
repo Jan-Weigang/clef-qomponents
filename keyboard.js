@@ -3,7 +3,6 @@
 // Außerhalb einer Aufgabe gehört sie zur ganzen Seite, innerhalb nur zu dieser Aufgabe und steht über ihr.
 // Attribute: umfang="C3 C5" (tiefste und höchste Taste, sonst F3 bis C6 und bei Bedarf weiter),
 //   notenzeile="violine", "bass" oder "violine bass" (Noten unter den Tasten in diesen Schlüsseln, ohne Wert violine), beide jederzeit umschaltbar,
-//   hilfestellung (zeigt beim Eintragen Halb- und Ganztonschritte auch auf den Tasten, sobald sie unter den Noten stehen),
 //   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --noten-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
 //   --noten-klaviatur-oben (CSS): Abstand für eine klebende Kopfzeile der Seite. Ihre eigene Höhe meldet eine klebende Klaviatur der Seite als --noten-klaviatur-platz.
 //  
@@ -64,9 +63,9 @@
       this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiele||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang,e.detail.schritte)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
-    static get observedAttributes(){return ['notenzeile','umfang','hilfestellung']}
+    static get observedAttributes(){return ['notenzeile','umfang']}
     attributeChangedCallback(n){
-      if(!this.shadowRoot)return;if(n==='hilfestellung')return this.linien();
+      if(!this.shadowRoot)return;
       var a=this.schluessel;this.notenzeile();if(n==='umfang'||a!==this.schluessel){this.messe();this.baue();this.markiere(this.marken,null,this.wege,null,this.schritte)}}
     // Tasten am Anfang. fest: umfang ist angegeben, dann wächst die Klaviatur nicht mit dem Stück.
     messe(){
@@ -121,7 +120,7 @@
         if(!i)t.classList.add('erster')});
       var feld=this.shadowRoot.querySelector('.tasten');feld.querySelectorAll('.zeichen').forEach(x=>x.remove());
       this.wege=wege;this.schritte=schritte;this.linien();
-      if(zeichen&&!(schritte&&this.hasAttribute('hilfestellung'))&&l[1]&&this.tasten[l[0].m]&&this.tasten[l[1].m]){
+      if(zeichen&&!schritte&&l[1]&&this.tasten[l[0].m]&&this.tasten[l[1].m]){
         var mitte=l.slice(0,2).map(x=>{var s=this.tasten[x.m].style;return parseFloat(s.left)+parseFloat(s.width)/2}).sort((a,b)=>a-b),z=document.createElementNS(NS,'svg');
         z.setAttribute('class','zeichen');z.setAttribute('viewBox','0 0 100 20');z.setAttribute('preserveAspectRatio','none');z.style.left=mitte[0]+'%';z.style.width=mitte[1]-mitte[0]+'%';
         var p=z.appendChild(document.createElementNS(NS,'path'));p.setAttribute('d',zeichen);feld.appendChild(z)}
@@ -130,7 +129,7 @@
     linien(){
       var feld=this.shadowRoot.querySelector('.tasten');feld.querySelectorAll('.wege').forEach(x=>x.remove());
       if(!feld.clientWidth)return;
-      if(this.wege)this.maleWege(feld,this.wege);if(this.schritte&&this.hasAttribute('hilfestellung'))this.maleSchritte(feld,this.schritte);if(this.zaehlung)this.maleZaehlung(feld,this.zaehlung)}
+      if(this.wege)this.maleWege(feld,this.wege);if(this.schritte)this.maleSchritte(feld,this.schritte);if(this.zaehlung)this.maleZaehlung(feld,this.zaehlung)}
     flaeche(feld){
       var svg=document.createElementNS(NS,'svg');svg.setAttribute('class','wege');svg.setAttribute('aria-hidden','true');feld.appendChild(svg);
       return (t,o,text)=>{var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);if(text!=null)n.textContent=text;svg.appendChild(n)}}

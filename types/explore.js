@@ -187,11 +187,11 @@
   // ---------- Modi-Rad ----------
   // S Schritte in Halbtönen, W Merksatz, M Namen der Modi, K Kurznamen für die Radmitte, T Erklärungen, G Grundton
   var SKALEN={
-    'kirche':{G:'A♭',S:[2,2,1,2,2,2,1],W:['Gustav','Gans','hat','ganz','goldenes','gelocktes','Haar'],
-      M:['Ionisch','Dorisch','Phrygisch','Lydisch','Mixolydisch','Äolisch','Lokrisch'],
+    'kirche':{G:'A♭',S:NOTEN.analyse.FAMILIEN.kirche.schritte,W:['Gustav','Gans','hat','ganz','goldenes','gelocktes','Haar'],
+      M:NOTEN.analyse.FAMILIEN.kirche.modi,
       T:['Entspricht der Dur-Tonleiter.','Wie natürlich Moll, aber mit großer 6.','Wie natürlich Moll, aber mit kleiner 2.','Wie Dur, aber mit übermäßiger 4.','Wie Dur, aber mit kleiner 7.','Entspricht der natürlichen Moll-Tonleiter.','Wie natürlich Moll, aber mit kleiner 2 und verminderter 5.']},
-    'harmonisch-moll':{G:'F',S:[2,1,2,2,1,3,1],W:['Gierige','Hamster','genießen','ganze','Haselnüsse','übermäßig','hastig'],
-      M:['harmonisch-Moll','Lokrisch ♮6','Ionisch ♯5','Dorisch ♯4','Phrygisch-Dominant','Lydisch ♯2','Ultralokrisch'],
+    'harmonisch-moll':{G:'F',S:NOTEN.analyse.FAMILIEN['harmonisch-moll'].schritte,W:['Gierige','Hamster','genießen','ganze','Haselnüsse','übermäßig','hastig'],
+      M:NOTEN.analyse.FAMILIEN['harmonisch-moll'].modi,
       K:['harm. Moll','Lokrisch ♮6','Ionisch ♯5','Dorisch ♯4','Phryg.-Dom.','Lydisch ♯2','Ultralokrisch'],
       T:['Wie natürlich Moll, aber mit großer 7.','Wie Lokrisch, aber mit großer 6.','Wie Ionisch (Dur), aber mit übermäßiger 5.','Wie Dorisch, aber mit übermäßiger 4.','Wie Phrygisch, aber mit großer 3.','Wie Lydisch, aber mit übermäßiger 2.','Wie Lokrisch, aber mit verminderter 4 und verminderter 7.']}
   };
