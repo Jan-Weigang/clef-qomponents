@@ -39,6 +39,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 |---|---|
 | `src` | Adresse einer MusicXML-Datei (`.musicxml`, `.xml`, `.mxl`), braucht einen Server |
 | `abspielen` | Play-Knopf rechts über den Noten. Beim Abspielen läuft ein Strich mit, Farbe `--qlef-zeiger` (`transparent` blendet ihn aus) |
+| `info`, `title`, `composer` | Text in der Zeile über den Noten: `info` links für kurze Hinweise, `title` mittig, `composer` rechts neben den Knöpfen. Geht auch am `<script>` mit dem MusicXML und gilt dort vor dem am Element. Bei hochgeladenen Stücken fehlen sie |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<qlef-klaviatur …>` in der Aufgabe, siehe unten |
@@ -58,6 +59,8 @@ Unten schließt eine farbige Leiste jede Aufgabe ab: links „Hilfestellung“ u
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
+`title` hat in HTML schon eine Bedeutung, den Tooltip beim Darüberfahren. Die Engine liest das Attribut deshalb aus und entfernt es vom Element. In eigenem Code steht der Titel danach in `element.angaben.title`.
+
 ## `<qlef-notenblatt>`: Farben, Rap und mehrere Fassungen
 
 Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben genannten:
@@ -73,11 +76,11 @@ Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben g
 Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Knopf:
 
     <qlef-notenblatt abspielen tempo="90" notenfarben="button" loesung>
-      <script type="application/xml" data-name="Version 1"> … MusicXML … </script>
-      <script type="application/xml" data-name="Version 2" src="/static/stuecke/version-2.musicxml"></script>
+      <script type="application/xml" info="Version 1"> … MusicXML … </script>
+      <script type="application/xml" info="Version 2" src="/static/stuecke/version-2.musicxml"></script>
     </qlef-notenblatt>
 
-Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--qlef-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
+`info` ist zugleich der Name der Fassung, sonst `title`, sonst zählt die Engine durch. Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--qlef-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
 
 ## Erkunden (`types/explore.js`)
 
