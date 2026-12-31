@@ -136,7 +136,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="loesung" data-stueck="lied" data-vor="offen">
 <h3><code>loesung</code></h3>
-<p>Fügt eine Lösung zum Aufklappen hinzu. Ohne eigenen Text steht dort das Gesuchte.</p>
+<p>Fügt in der Leiste unten den Knopf „Lösung“ hinzu, der sie auf- und zuklappt. Ohne eigenen Text steht dort das Gesuchte.</p>
 <script type="text/plain" data-name="ohne Text"><qlef-notenblatt loesung>
   [Noten]
 </qlef-notenblatt></script>
@@ -814,7 +814,7 @@ QLEF.bereit.then(function(){
   // ---------- Vorab eintragen, damit eine Option gleich zu sehen ist: data-vor="name angaben" ----------
   // Jede Funktion bekommt das Element und gibt false zurück, solange es noch nicht so weit ist
   var VORAB={
-    offen:function(n){var d=n.shadowRoot.querySelector('.loesung');if(d.hidden)return false;d.open=true},
+    offen:function(n){var d=n.shadowRoot.querySelector('.loesung');if(!d.querySelector('p').textContent)return false;n.oeffneLoesung(true)},
     stimmen:function(n){
       if(!n.momente||!n.momente.length)return false;
       n.wege=n.wege.map(function(w,s){return n.momente.map(function(t){

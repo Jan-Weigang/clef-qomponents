@@ -11,7 +11,7 @@
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--qlef-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
 // Neuer Aufgabentyp: von QLEF.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
-//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), Play-Knöpfe mit this.playknopf(name,tu), Zurücksetzen mit this.zurueckknopf(name,tu)
+//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), „Checken“ und „Hilfestellung“ in der Leiste unten mit this.fussknopf(art,text,tu), Play-Knöpfe mit this.playknopf(name,tu), Zurücksetzen mit this.zurueckknopf(name,tu)
 //   gezeichnet()   nach jedem Zeichnen: this.toene ist neu, Markierungen wieder anbringen
 //   getippt(ton)   ein Notenkopf wurde angetippt
 //   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
@@ -21,6 +21,33 @@
 //   m Tonhöhe (MIDI, klingend), name (H, B♭), oktave, t Einsatz und d Dauer in ganzen Noten, takt (ab 0), system (Notenzeile im Takt, ab 0),
 //   stimme, kopf (SVG des Notenkopfs), schild (mit tonnamen: SVG des Namens darunter), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
 (function(){
+  // ---------- Leiste unten in jeder Aufgabe ----------
+  // Links Hilfestellung und Lösung, rechts Checken, die Rückmeldung darüber in eigener Zeile. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
+  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung oder checken
+  var ZEICHEN={
+    hilfe:'M9 21h6v-1.6H9zM12 2.5a7 7 0 0 0-4 12.7v2.4h8v-2.4a7 7 0 0 0-4-12.7zm2.2 11.4-.2.2v1.6h-4v-1.6l-.2-.2a5 5 0 1 1 4.4 0z',
+    loesung:'M12 5C6.800 5 3 9.300 1.800 12 3 14.700 6.800 19 12 19s9-4.300 10.200-7C21 9.300 17.200 5 12 5zm0 12c-3.900 0-6.800-2.900-8-5 1.200-2.100 4.100-5 8-5s6.800 2.900 8 5c-1.200 2.100-4.100 5-8 5zm0-8.200a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z',
+    checken:'M9.300 18.600 3 12.300l1.900-1.900 4.400 4.400L19.100 5 21 6.900z',
+    letzter:'M9 4 3.500 9.500 9 15v-3.800h5a3.400 3.400 0 0 1 0 6.800H8v2h6a5.400 5.400 0 0 0 0-10.800H9z'};
+  function zeichen(art){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ZEICHEN[art]+'"/></svg>'}
+  QLEF.fussleiste=function(){
+    var f=document.createElement('div');f.className='fuss';f.innerHTML='<p class="meldung" role="status"></p><div class="hilfen"></div>';
+    f.meldung=f.firstChild;
+    f.knopf=function(art,text,tu){
+      var b=document.createElement('button');b.type='button';b.className=art;b.innerHTML=zeichen(art)+'<span></span>';b.lastChild.textContent=text;b.addEventListener('click',tu);
+      return (art==='checken'?f:f.children[1]).appendChild(b)};
+    return f};
+  // Reicht bis an den Rand der Aufgabe, deshalb die 12px aus :host
+  QLEF.fussleiste.stil='.fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 15%,var(--qlef-papier,#fff));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}'
+    +'.fuss:not(:has(button:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(button:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.hilfen{display:flex;gap:6px}'
+    +'.fuss button{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--qlef-papier,#fff)}'
+    +'.fuss svg{flex:none;width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}.fuss button:hover{background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 12%,var(--qlef-papier,#fff))}'
+    +'.fuss button:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 24%,var(--qlef-papier,#fff));border-color:var(--qlef-akzent,#0a7d72);box-shadow:inset 0 0 0 1px var(--qlef-akzent,#0a7d72)}'
+    +'.fuss .checken{margin-left:auto;padding-right:18px;font-weight:700;color:var(--qlef-papier,#fff);background:var(--qlef-akzent,#0a7d72);border-color:var(--qlef-akzent,#0a7d72)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--qlef-akzent,#0a7d72);filter:brightness(1.12)}'
+    +'.fuss button:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:2px}'
+    +'@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss button,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}'
+    +'@media print{.fuss{margin:0;padding:0;background:none}.fuss button{display:none}}';
+
   var STIL=':host{display:block;color:var(--qlef-tinte,#1b1b1b);background:var(--qlef-papier,#fff);font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}'
     +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--qlef-tinte,#1b1b1b)}'
     +'.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}'
@@ -33,11 +60,12 @@
     +'.wisch{position:absolute;z-index:4;pointer-events:none}.wisch>:first-child{margin:0!important;width:100%;height:100%;overflow:hidden;background:var(--qlef-papier,#fff)}.wisch>i{position:absolute;top:0;bottom:0;left:100%;width:3px;border-radius:2px;background:#8a8a8a;box-shadow:0 0 14px 4px rgba(138,138,138,.55)}.zurueck span:empty{display:none}'
     +'.play:not(.an) .halt,.play.an .los{display:none}'
     +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--qlef-klang,var(--qlef-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
-    +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
+    +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty{display:none}'+QLEF.fussleiste.stil
+    +'.letzter{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.letzter+.zurueck{margin-left:-6px}.letzter:hover{background:rgba(127,127,127,.14)}.letzter svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}'
     +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
     +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:2px}'
-    +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
-    +'@media print{.leiste,.play,.zurueck,.zeitstrich,.wisch{display:none!important}.noten{overflow:visible}}';
+    +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.loesung{margin-top:12px}.loesung p{margin:2px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
+    +'@media print{.leiste,.play,.zurueck,.letzter,.zeitstrich,.wisch{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
   function osmd(schrift){return Promise.all([QLEF.skript('lib/opensheetmusicdisplay.min.js'),schrift&&Promise.all(['','bold '].map(function(f){return document.fonts.load(f+'16px '+schrift)})).catch(function(){})])}
 
@@ -49,8 +77,8 @@
       if(this.shadowRoot)return;
       this.toene=[];this.hochgeladen=false;this.vorzeichen=0;
       var w=this.attachShadow({mode:'open'});
-      w.innerHTML='<style>'+STIL+'</style><slot name="klaviatur"></slot><div class="kopf"><div class="neben"></div></div><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
-        +'<details class="loesung" hidden><summary></summary><p></p></details>';
+      w.innerHTML='<style>'+STIL+'</style><slot name="klaviatur"></slot><div class="kopf"><div class="neben"></div></div><div class="noten"></div><div class="leiste"></div>'
+        +'<div class="loesung" hidden><b></b><p></p></div>';w.appendChild(this.fuss=QLEF.fussleiste());
       // Zeile direkt über den Noten: rechts der Play-Knopf, links daneben Platz für Namen und Legenden
       this.kopf=w.querySelector('.kopf');this.neben=w.querySelector('.neben');
       this.feld=w.querySelector('.noten');this.leiste=w.querySelector('.leiste');
@@ -58,6 +86,8 @@
       if(this.hasAttribute('hochladen'))this.dateiknopf();
       if(this.hasAttribute('abspielen'))this.spielknopf();
       this.aufbau();
+      if(this.hasAttribute('loesung')){this.loesungsknopf=this.fuss.knopf('loesung','Lösung',()=>this.oeffneLoesung(!this.loesungOffen));this.loesungsknopf.hidden=true;this.oeffneLoesung(false)}
+      w.append(w.querySelector('.loesung'),this.fuss); // auch unter allem, was aufbau() angehängt hat
       // Erst zeichnen, wenn Breite da ist, und neu bei geänderter Breite (iPad gedreht, Hilfe aufgeklappt)
       var breit=0;new ResizeObserver(()=>{var b=this.feld.clientWidth;if(b&&Math.abs(b-breit)>1){breit=b;this.zeichne()}}).observe(this.feld);
       // XML und Klaviaturen im Element sind erst da, wenn die Seite fertig gelesen ist
@@ -290,11 +320,16 @@
       return l&&!this.hochgeladen?{text:l,art:'lehrkraft',titel:'Lösung'}:this.gesucht}
     zeigeLoesung(){
       if(!this.hasAttribute('loesung'))return;
-      var d=this.shadowRoot.querySelector('.loesung'),l=this.loesung;d.hidden=!l.text;
-      d.querySelector('summary').textContent=l.titel;
+      var d=this.shadowRoot.querySelector('.loesung'),l=this.loesung;this.loesungsknopf.hidden=!l.text;d.hidden=!l.text||!this.loesungOffen;
+      d.querySelector('b').textContent=l.titel;
       d.querySelector('p').textContent=l.text+(l.art==='moeglich'?'. Automatisch bestimmt, andere Deutungen sind möglich.':'')}
 
+    oeffneLoesung(auf){
+      this.loesungOffen=auf;this.loesungsknopf.setAttribute('aria-expanded',auf);this.shadowRoot.querySelector('.loesung').hidden=!auf||this.loesungsknopf.hidden}
+
     // ---------- Helfer ----------
+    // Knopf in der Leiste unten: art checken (rechts) oder hilfe (links)
+    fussknopf(art,text,tu){return this.fuss.knopf(art,text,tu)}
     knopf(text,tu){var b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',tu);return this.leiste.appendChild(b)}
     // Play-Symbol, rechts über den Noten oder in einer anderen Zeile. knopf.zeige(true) macht daraus Stopp.
     playknopf(name,tu,zeile){
@@ -316,6 +351,9 @@
         if(!b.classList.contains('scharf'))return scharf(true);
         scharf();this.stoppe();this.wische(b,tu)});
       (zeile||this.kopf).querySelector('.neben').after(b);return b}
+    // Nimmt nur den letzten Eintrag zurück, links neben dem Knopf zum Zurücksetzen
+    letzterknopf(name,tu,zurueck){
+      var b=document.createElement('button');b.type='button';b.className='letzter';b.innerHTML=zeichen('letzter');b.title=name;b.setAttribute('aria-label',name);b.addEventListener('click',tu);zurueck.before(b);return b}
     // Zurücksetzen sichtbar machen: Ein Bild des alten Stands liegt kurz über dem neuen und wird vom Knopf aus weggewischt
     wische(b,tu){
       var alt=b.closest('.kopf').nextElementSibling,r=alt.getBoundingClientRect(),w=document.createElement('div'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,
@@ -328,7 +366,7 @@
       b.querySelector('.kreis').animate([{transform:'none'},{transform:'rotate(360deg)'}],zeit);
       w.lastChild.animate([{left:'100%'},{left:'0%'}],zeit);
       w.firstChild.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 100% 0 0)'}],zeit).onfinish=()=>w.remove()}
-    melde(text){this.shadowRoot.querySelector('.meldung').textContent=text}
+    melde(text){this.fuss.meldung.textContent=text}
   };
 
   // ---------- Drucken ----------

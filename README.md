@@ -45,7 +45,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
 | `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>`. Ein Name färbt sich mit seinem Notenkopf |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
-| `loesung` | Lösung zum Aufklappen. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
+| `loesung` | Knopf „Lösung“ in der Leiste unten, klappt sie auf und zu. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
 | `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Auf der Seite zu sehen ist es nur mit `loesung` |
 | `checken` | Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Ohne `checken` gibt es keinen Knopf, auch nicht mit `gesucht` |
 | `fehler-markieren` | zusammen mit `checken`: Fehler werden rot, und es steht da, wie viel noch fehlt |
@@ -53,6 +53,8 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt, was in diesem Moment liegt. Ziehen spielt Moment für Moment.
 
 Beim Markieren, Eintragen und Harmonisieren setzt der Knopf mit dem Refresh-Symbol rechts über den Noten alles zurück. Er löscht erst beim zweiten Druck.
+
+Unten schließt eine farbige Leiste jede Aufgabe ab: links „Hilfestellung“ und „Lösung“, rechts „Checken“, die Rückmeldung in einer eigenen Zeile darüber. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
@@ -338,7 +340,7 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
 
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
-      aufbau(){this.knopf('Checken',()=>this.melde('…'))}   // einmal am Anfang
+      aufbau(){this.fussknopf('checken','Checken',()=>this.melde('…'))}   // einmal am Anfang
       gezeichnet(){}                                        // nach jedem Zeichnen: Markierungen neu anbringen
       getippt(ton){super.getippt(ton)}                      // ein Notenkopf wurde angetippt
       moment(toene){super.moment(toene)}                    // daneben getippt
@@ -349,7 +351,7 @@ Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute be
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
-`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.klingt(toene)` und `this.imMoment(t)`.
+`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.fussknopf(art,text,tu)` (Knopf in der Leiste unten, `art` ist `checken` oder `hilfe`), `this.klingt(toene)` und `this.imMoment(t)`.
 Ereignisse: `qlef-geladen`, `qlef-bereit` (neu gezeichnet), `qlef-klingt`, `qlef-markiert`, `qlef-taste`.
 
 ## Grenzen

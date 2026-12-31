@@ -29,7 +29,7 @@
     // ---------- Fassungen ----------
     // Die erste Fassung zeichnet dieses Element selbst, jede weitere ein eigenes darunter
     hole(){
-      var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),ende=this.shadowRoot.querySelector('.meldung');
+      var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),ende=this.shadowRoot.querySelector('.loesung');
       if(alle.length>1){
         this.namen=alle.map((s,i)=>s.dataset.name||'Fassung '+(i+1));
         var K=this.verteile(alle);
