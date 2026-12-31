@@ -2,9 +2,9 @@
 //   QLEF.klang.ton(60)                      Taste kurz anschlagen, auch als Liste [60,64,67]
 //   QLEF.klang.folge(toene,{zeig,ende,lauf})  toene: {m,t,d} mit Tonhöhe, Einsatz und Dauer in ms, schlag:true = Klopfen
 //                                            lauf(ms) kommt vor jedem Bild mit der Zeit seit dem ersten Ton, nach der Uhr des Klangs
-//   QLEF.klang.stopp()
+//   QLEF.klang.stopp()                      beendet die Folge und alles, was von ton() noch nachklingt
 QLEF.klang=(function(){
-  var LAUT=.6,NACHKLANG=[.25,.35,.09],ac=null,puffer=null,wartet=null,laeuft=null;
+  var LAUT=.6,NACHKLANG=[.25,.35,.09],ac=null,puffer=null,wartet=null,laeuft=null,einzeln=[];
   // Safari auf dem iPad erlaubt Ton erst beim Loslassen. Bis dahin wartet der zuletzt gewünschte Ton.
   function wach(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();ac.onstatechange=nachholen}
     if(ac.state!=='running'){var p=ac.resume();if(p&&p.then)p.then(nachholen,function(){})}}catch(e){}}
@@ -32,15 +32,18 @@ QLEF.klang=(function(){
     var n=Math.round(ac.sampleRate*.05),b=ac.createBuffer(1,n,ac.sampleRate),w=b.getChannelData(0),q=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
     for(var i=0;i<n;i++)w[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
     f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(LAUT,t);q.buffer=b;q.connect(f).connect(g).connect(ac.destination);q.start(t);return {q:q,g:g}}
-  function ton(m,ms){bereit(function(){[].concat(m).forEach(function(n){anschlag(n,ms||900)})},1500)}
-  function stopp(){if(laeuft)laeuft()}
+  // In wenigen Millisekunden ausblenden, hartes Abschneiden würde knacken
+  function leise(l){l.forEach(function(k){try{k.g.gain.cancelScheduledValues(ac.currentTime);k.g.gain.setTargetAtTime(0,ac.currentTime,.02);k.q.stop(ac.currentTime+.15)}catch(e){}})}
+  function ton(m,ms){bereit(function(){[].concat(m).forEach(function(n){
+    var k=anschlag(n,ms||900);einzeln.push(k);k.q.onended=function(){einzeln=einzeln.filter(function(x){return x!==k})}})},1500)}
+  function stopp(){if(laeuft)laeuft();wartet=null;leise(einzeln);einzeln=[]}
   // zeig(liste) bekommt bei jedem Wechsel die gerade klingenden Einträge aus toene, ende() kommt am Schluss und beim Anhalten
   function folge(toene,o){
     stopp();o=o||{};
     var uhren=[],quellen=[],schluss=Math.max.apply(null,toene.map(function(x){return x.t+x.d}).concat(0));
     function halt(){
       if(laeuft!==halt)return;laeuft=wartet=null;uhren.forEach(clearTimeout);
-      quellen.forEach(function(k){try{k.g.gain.cancelScheduledValues(ac.currentTime);k.g.gain.setTargetAtTime(0,ac.currentTime,.02);k.q.stop(ac.currentTime+.15)}catch(e){}});
+      leise(quellen);
       if(o.zeig)o.zeig([]);if(o.ende)o.ende()}
     laeuft=halt;uhren.push(setTimeout(halt,5000)); // kommt kein Ton zustande, nicht ewig warten
     bereit(function(){

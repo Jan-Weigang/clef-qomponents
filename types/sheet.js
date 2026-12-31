@@ -1,11 +1,11 @@
 // Notenblatt: Noten zeigen, antippen und abspielen. Alle Attribute der Grundklasse gelten, siehe score.js.
 //   <qlef-notenblatt abspielen tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
 // Dazu, einzeln oder zusammen:
-//   faerben          gleiche Töne haben dieselbe Farbe, egal in welcher Oktave. Darüber steht, welche Töne vorkommen.
-//   faerben="knopf"  erst nach Tippen auf „Gleiche Töne färben“
-//   rap              alles klopft im Rhythmus, ohne Tonhöhe, mit Kreuzen als Notenköpfen
-//   rap="1"          nur Notenzeile 1 (von oben), der Rest klingt normal. Mehrere: rap="1 3"
-//   rap="x"          nur Noten, die schon in der Datei Kreuze als Köpfe haben
+//   notenfarben           gleiche Töne haben dieselbe Farbe, egal in welcher Oktave, mit tonnamen auch die Namen darunter. Darüber steht, welche Töne vorkommen.
+//   notenfarben="button"  erst nach Tippen auf „Gleiche Töne färben“
+//   rap                   alles klopft im Rhythmus, ohne Tonhöhe, mit Kreuzen als Notenköpfen
+//   rap="1"               nur Notenzeile 1 (von oben), der Rest klingt normal. Mehrere: rap="1 3"
+//   rap="x"               nur Noten, die schon in der Datei Kreuze als Köpfe haben
 //   Mehrere Fassungen: mehrere <script type="application/xml" data-name="Version 1"> im selben Element, statt Inhalt geht auch src="…".
 //                    Sie stehen untereinander. Der Lösungsvorschlag nennt die Takte, in denen sie sich unterscheiden.
 //   Klaviaturen dazu: Jedes <qlef-klaviatur> gehört zu den Fassungen, die im HTML danach kommen, bis zur nächsten Klaviatur.
@@ -19,10 +19,10 @@
       this.weitere=[];
       // Vor dem Stil der Grundklasse, damit das Leuchten beim Abspielen die Tonfarbe überdeckt
       var s=document.createElement('style');s.textContent=STIL;this.shadowRoot.prepend(s);
-      this.farbig=this.hasAttribute('faerben');
+      this.farbig=this.hasAttribute('notenfarben');
       if(!this.farbig)return;
       this.legende=document.createElement('p');this.legende.className='farben';this.neben.appendChild(this.legende);
-      if(this.getAttribute('faerben')==='knopf'){
+      if(this.getAttribute('notenfarben')==='button'){
         this.farbig=false;
         var k=this.knopf('Gleiche Töne färben',()=>{this.farbig=!this.farbig;k.setAttribute('aria-pressed',this.farbig);this.faerbe()});k.setAttribute('aria-pressed',false)}}
 
@@ -101,9 +101,9 @@
     faerbe(){
       if(!this.legende)return;
       var alle=[].concat.apply([],this.fassungen.map(b=>b.toene)),namen={},pc=[];
-      alle.forEach(x=>{x.kopf.classList.remove('ton');if(this.farbig&&x.m!==undefined&&!namen[x.m%12]){namen[x.m%12]=x.name;pc.push(x.m%12)}});
+      alle.forEach(x=>{[x.kopf,x.schild].forEach(e=>e&&e.classList.remove('ton'));if(this.farbig&&x.m!==undefined&&!namen[x.m%12]){namen[x.m%12]=x.name;pc.push(x.m%12)}});
       var schritt=pc.length>7?22:132/Math.max(1,pc.length-1),farbe=p=>'hsl('+Math.round(280+schritt*pc.indexOf(p))%360+' 85% var(--qlef-tonhell,36%))';
-      alle.forEach(x=>{if(this.farbig&&x.m!==undefined){x.kopf.classList.add('ton');x.kopf.style.setProperty('--farbe',farbe(x.m%12))}});
+      alle.forEach(x=>{if(this.farbig&&x.m!==undefined)[x.kopf,x.schild].forEach(e=>{if(e){e.classList.add('ton');e.style.setProperty('--farbe',farbe(x.m%12))}})});
       this.legende.hidden=!pc.length;this.legende.textContent='Gleiche Farbe, gleicher Ton:';
       pc.forEach(p=>{var b=this.legende.appendChild(document.createElement('b'));b.textContent=namen[p];b.style.setProperty('--farbe',farbe(p))})}
 
@@ -133,7 +133,7 @@
       var paar=viele?A+' und '+B+' ':'Die Fassungen ';
       return aus.length?paar+'unterscheiden sich in '+aus.join(', ')+'.':paar+'klingen gleich.'}
   },[
-    ['faerben','Gleiche Töne färben',[[null,'nein'],['','sofort'],['knopf','erst per Knopf']]],
+    ['notenfarben','Gleiche Töne färben',[[null,'nein'],['','sofort'],['button','erst per Knopf']]],
     ['rap','Ohne Tonhöhe klopfen (Rap)',[[null,'nein'],['','alle Noten'],['1','nur oberste Notenzeile'],['x','nur Kreuznoten der Datei']]]
   ]);
 })();

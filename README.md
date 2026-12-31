@@ -43,7 +43,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<qlef-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
-| `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>` |
+| `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>`. Ein Name färbt sich mit seinem Notenkopf |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `loesung` | Lösung zum Aufklappen. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
 | `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Auf der Seite zu sehen ist es nur mit `loesung` |
@@ -60,15 +60,15 @@ Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben g
 
 | Attribut | Bedeutung |
 |---|---|
-| `faerben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu eine Zeile mit den Tonnamen |
-| `faerben="knopf"` | Farben erst nach Tippen auf „Gleiche Töne färben“ |
+| `notenfarben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu eine Zeile mit den Tonnamen. Mit `tonnamen` färben sich auch die Namen unter den Noten |
+| `notenfarben="button"` | Farben erst nach Tippen auf „Gleiche Töne färben“ |
 | `rap` | alles ohne Tonhöhe: Kreuze als Notenköpfe, Klopfen statt Klavier |
 | `rap="1"` | nur Notenzeile 1 von oben, der Rest klingt normal. Mehrere: `rap="1 3"` |
 | `rap="x"` | nur Noten, die in der Datei schon Kreuze haben |
 
 Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Knopf:
 
-    <qlef-notenblatt abspielen tempo="90" faerben="knopf" loesung>
+    <qlef-notenblatt abspielen tempo="90" notenfarben="button" loesung>
       <script type="application/xml" data-name="Version 1"> … MusicXML … </script>
       <script type="application/xml" data-name="Version 2" src="/static/stuecke/version-2.musicxml"></script>
     </qlef-notenblatt>
@@ -115,7 +115,7 @@ Leuchtet mit, sobald Noten klingen, und markiert mit `tonvorrat` an der Aufgabe 
       <script type="application/xml"> … </script>
     </qlef-notenblatt>
 
-Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<qlef-notenblatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<qlef-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</qlef-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
+Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Punkte zählen die Töne jeder Stimme durch (1. 2. 3.), außer wenn `abstaende` dort Halbtonschritte zeigt. Töne einer Stimme, die auf derselben Taste zu dicht beieinander lägen, teilen sich einen Punkt. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<qlef-notenblatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<qlef-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</qlef-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
 
 | Attribut | Wirkung |
 |---|---|
@@ -142,7 +142,7 @@ Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen lö
 
 Steht in `gesucht` ein Intervall, prüft „Checken“ das Intervall selbst. Mit `loesung` stehen passende Stellen zum Aufklappen da, mit `loesung="…"` dein eigener Text. Bei Namen wie `kleine Terz` zählt auch die Schreibweise (D – E♯ ist keine), beim Tritonus und bei Zahlen nur der Klang. Intervalle über eine Oktave hinaus gelten nicht.
 
-Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“.
+Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“. Bei `stimmen` gibt es den Knopf nur mit `gesucht` oder `loesung`.
 
 „Checken“ vergleicht mit dem Gesuchten. In `gesucht` steht deshalb eine Tonart oder eine Folge von Tönen:
 
@@ -150,7 +150,7 @@ Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob e
     <qlef-markieren stimmen="bass" gesucht="E C F♯ E">
     <qlef-markieren stimmen="3" gesucht="E D♯ E / G F♯ G / H H H">
 
-Ohne `gesucht` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
+Ohne eigenen Text in `gesucht` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind, sonst fehlt der Knopf „Checken“. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
 
 Farben: `--qlef-eigen`, `--qlef-falsch`, `--qlef-stimme-1` bis `--qlef-stimme-4`.
 
@@ -184,7 +184,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
 | `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
 | `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit. Ohne Wert wählt die Engine den passenden Satz |
-| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt faerben>` |
+| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt notenfarben>` |
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
@@ -216,13 +216,25 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Anti
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
 | `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
-| `hilfestellung="schritte"` | nur bei der Tonleiter: Knopf „Hilfestellung“. Er zeigt Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
+| `hilfestellung="…"` | Knopf „Hilfestellung“ bei Tonleiter und Akkord, siehe unten. Mehrere Wörter mit Leerzeichen |
+| `hilfestellung="schritte"` | Tonleiter: Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
 | `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten |
 | `hilfestellung="schritte klaviatur"` | die Zeichen auch auf den Tasten, geht genauso mit `merksatz klaviatur` |
 | `merksatz="…"` | eigene Wörter für `hilfestellung="merksatz"`, sonst wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
 | `abspielen` | Play-Knopf auch über der Eingabe |
 
-Ohne `hilfestellung` gibt es keinen Knopf. Stimmt beim Checken alles, erscheint die Hilfestellung von selbst. Einen Schritt antippen spielt ihn und zeigt ihn auf der Klaviatur.
+Beim Akkord:
+
+| `hilfestellung` | Das ist zu sehen |
+|---|---|
+| `intervalle` | Zahl der Halbtonschritte zwischen den eingetragenen Tönen, etwa (4), auch wenn sie falsch sind |
+| `bauplan` | dazu der Aufbau des gesuchten Akkords unter dem Platz, der Grundton unten. Namen stehen in `AKKORDE` in `analysis.js` |
+| `terzen` | die eingetragenen Töne klein daneben, in Terzen umgeschichtet. Der unterste ist der Grundton. Geht das nicht auf, steht dort „keine Terzen“ |
+| `klaviatur` | Punkte und Linien mit der Zahl der Halbtonschritte auf den Tasten, nur vom zuletzt bearbeiteten Akkord |
+
+Alles zusammen: `hilfestellung="bauplan terzen klaviatur"`. Auf Handys wird die Schrift dabei klein.
+
+Ohne `hilfestellung` gibt es keinen Knopf. Stimmt beim Checken alles, erscheint die Hilfestellung von selbst. Einen Schritt oder ein Intervall antippen spielt beide Töne und zeigt sie auf der Klaviatur. Beim Tonvorrat gibt es keine Hilfestellung.
 
 **Namen für `gesucht`:** `E-Moll`, `fis-moll`, `B-Dur`, `E-Mixolydisch`, `A harmonisch Moll`, `C melodisch Moll` (aufwärts), `A-Moll-Pentatonik`. Dazu alle Kirchentonarten und Modi der harmonischen Molltonleiter. Groß und klein ist egal, `F♯`, `F#` und `Fis` bedeuten dasselbe, `B` ist B♭. Akkorde: `Em`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Hø`, `H°7`, `Dsus2`, `Dsus4`, `C6`, `Am6`. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `analysis.js`.
 
@@ -294,9 +306,10 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `checken` | Knopf „Checken“. Erst danach erscheinen Farben und eigene Markierungen. Ohne `checken` wird nichts geprüft oder verraten |
 | `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
 | `stufen` | nur diese Stufen anbieten, sonst alle üblichen |
+| `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. Leere Kästen zeigen dann ein Plus |
 | `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
 
-Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `qlef-stufen` mit `detail.stufen`. In der Werkstatt fehlt es, weil es kein Stück braucht.
+Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `qlef-stufen` mit `detail.stufen`, `?` heißt dort nicht leitereigen. Nach dem Checken erklärt eine Legende die Farben. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
 ## `<qlef-tafel>`: Tonleitern und Akkorde mit Beschriftung
 
