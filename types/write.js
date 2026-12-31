@@ -253,7 +253,7 @@
       if(this.aufgabe!=='tonleiter'||!this.hilft('klaviatur')||!this.hilfe&&!this.geloest)return;
       return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,zeichen:s.S?s.S[2]:SPRUNG,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--qlef-akzent,#0a7d72)':'var(--qlef-tinte,#1b1b1b)'}))}
     // Akkordtöne als Punkte und Linien wie beim Markieren. Die eckige Klammer steht nur für den Ganzton.
-    tastenWeg(T){return [{farbe:'var(--qlef-stimme-1,#b8400a)',zahlen:this.hilft('klaviatur'),punkte:T.map(midi).filter((m,i,l)=>l.indexOf(m)===i).map(m=>({m:m,ort:.5}))}]}
+    tastenWeg(T){return [{farbe:'var(--qlef-stimme-1,#b8400a)',linie:'var(--qlef-tinte,#1b1b1b)',schilder:this.hilft('klaviatur'),punkte:T.map(midi).filter((m,i,l)=>l.indexOf(m)===i).map(m=>({m:m}))}]}
     sortiert(x){return x.toene.slice().sort((a,b)=>a.s-b.s||a.v-b.v)}
     // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
     abstand(a,b){var v=Math.abs(midi(b)-midi(a)),S=v===3&&Math.abs(b.s-a.s)!==1?null:SCHRITT[v];return {von:midi(a),bis:midi(b),v:v,S:S,text:S?S[1]:v+' HTS'}}
