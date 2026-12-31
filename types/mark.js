@@ -1,9 +1,9 @@
 // Markieren: leitereigene Töne antippen oder Stimmen durch die Akkorde verfolgen, dann „Checken“.
-//   <noten-markieren>…</noten-markieren>                   jeden leitereigenen Ton antippen
-//   <noten-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
+//   <qlef-markieren>…</qlef-markieren>                   jeden leitereigenen Ton antippen
+//   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
 //                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
-//   <noten-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
-//   <noten-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
+//   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
+//   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
 // graue-takte="1": Diese Takte sind nur zum Hören da. Mehrere mit Leerzeichen: graue-takte="1 3". Gezählt wird ab 1, ein Auftakt zählt mit.
 //
@@ -15,14 +15,14 @@
 (function(){
   var NS='http://www.w3.org/2000/svg',FARBEN=['#b8400a','#2f7a0c','#7a2fc4','#0f5e9c'],STRICH=['','6 4','.1 4','10 3 2 3'],
     NOTE='[A-H][♯♭#b]*',TRENNER='[\\s,;–-]+',
-    STIL='.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--noten-eigen,#2456c9)!important;stroke:var(--noten-eigen,#2456c9)!important}.marke.ring{stroke:var(--noten-eigen,#2456c9)}'
-      +'.falsch,.falsch path{fill:var(--noten-falsch,#c81e1e)!important;stroke:var(--noten-falsch,#c81e1e)!important}.marke.ring.rot{stroke:var(--noten-falsch,#c81e1e);stroke-width:2.2}'
-      +'.klingt.klingt,.klingt.klingt path{stroke:var(--noten-klang,var(--noten-akzent,#0a7d72))!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:3px}'
-      +FARBEN.map(function(f,s){var v='var(--noten-stimme-'+(s+1)+','+f+')';
+    STIL='.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--qlef-eigen,#2456c9)!important;stroke:var(--qlef-eigen,#2456c9)!important}.marke.ring{stroke:var(--qlef-eigen,#2456c9)}'
+      +'.falsch,.falsch path{fill:var(--qlef-falsch,#c81e1e)!important;stroke:var(--qlef-falsch,#c81e1e)!important}.marke.ring.rot{stroke:var(--qlef-falsch,#c81e1e);stroke-width:2.2}'
+      +'.klingt.klingt,.klingt.klingt path{stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:3px}'
+      +FARBEN.map(function(f,s){var v='var(--qlef-stimme-'+(s+1)+','+f+')';
         return '.s'+(s+1)+':not(.marke),.s'+(s+1)+' path{fill:'+v+'!important;stroke:'+v+'!important}.marke.s'+(s+1)+'{stroke:'+v+';stroke-width:2;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}.wahl .s'+(s+1)+' path{stroke-width:4;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}'}).join('')
-      +'.marke.zahl{fill:var(--noten-papier,#fff);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--noten-tinte,#1b1b1b);stroke:none;font-weight:700;font-family:var(--noten-schrift,system-ui,sans-serif)}'
+      +'.marke.zahl{fill:var(--qlef-papier,#fff);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--qlef-tinte,#1b1b1b);stroke:none;font-weight:700;font-family:var(--qlef-schrift,system-ui,sans-serif)}'
       +'@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty{display:none}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
-      +'.wahl button[aria-pressed=true]{border-color:var(--noten-klang,var(--noten-akzent,#0a7d72));box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
+      +'.wahl button[aria-pressed=true]{border-color:var(--qlef-klang,var(--qlef-akzent,#0a7d72));box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
 
   function ton(n){return n==='B'?'B♭':n} // ein einzelnes B meint im Deutschen B♭
   // Tonleiter aus dem Lösungstext: mindestens vier Töne hintereinander, sonst der Name der Tonart
@@ -30,7 +30,7 @@
     var m=text.match(new RegExp('(?:^|[\\s:(])('+NOTE+'(?:'+TRENNER+NOTE+'){3,})(?![\\wäöüß♯♭])'));
     if(m)return m[1].split(new RegExp(TRENNER)).map(ton);
     m=text.match(/(?:^|\s)([A-Ha-h][♯♭#b]?)[- ](?:(harmonisch|natürlich)[- ])?(dur|moll)(?![a-zäöü])/i);
-    return m?NOTEN.analyse.skala(ton(m[1][0].toUpperCase()+m[1].slice(1).replace('#','♯').replace(/b/i,'♭')),(/harm/i.test(m[2]||'')?'harmonisch-':'')+m[3].toLowerCase()):null}
+    return m?QLEF.analyse.skala(ton(m[1][0].toUpperCase()+m[1].slice(1).replace('#','♯').replace(/b/i,'♭')),(/harm/i.test(m[2]||'')?'harmonisch-':'')+m[3].toLowerCase()):null}
   // Wege der Stimmen: durch / getrennt, je eine Folge von Tönen
   function wege(text){
     var l=text.split('/').map(function(s){return s.replace(/\([^)]*\)/g,' ').replace(/^.*:/,'').split(new RegExp('[\\s.,;–-]+')).filter(Boolean)}),gut=new RegExp('^'+NOTE+'$');
@@ -38,7 +38,7 @@
   // Gesuchtes Intervall: {name, h Halbtonschritte, st Stufe ab 0, art} – was offen ist, fehlt. null = nicht lesbar
   var GROESSEN={klein:'kleine',gross:'große',rein:'reine',uebermaessig:'überm.',ueberm:'überm.',vermindert:'verm.',verm:'verm.'},LANG={'überm.':'übermäßige','verm.':'verminderte'};
   function intervall(text){
-    var A=NOTEN.analyse,t=text.trim().toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ü/g,'ue'),m;
+    var A=QLEF.analyse,t=text.trim().toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ü/g,'ue'),m;
     if(t==='tritonus')return {name:'Tritonus',h:6,tritonus:true};
     if(m=/^(\d+)\s*(hts|halbtonschritte?)?$/.exec(t))return +m[1]<=12?{name:m[1]+(m[1]==='1'?' Halbtonschritt':' Halbtonschritte'),h:+m[1]}:null;
     m=/^(?:([a-z]+?)(?:er?)?\.?\s+)?([a-z]+)$/.exec(t);if(!m)return null;
@@ -46,10 +46,10 @@
     if(!art)return {name:A.STUFEN[st],st:st};
     for(var h=0;h<=13;h++)if(A.groesse(st,h)===art)return {name:(LANG[art]||art)+' '+A.STUFEN[st],st:st,h:h,art:art};
     return null}
-  function gleich(a,b){return NOTEN.analyse.hoehe(a)===NOTEN.analyse.hoehe(b)}
+  function gleich(a,b){return QLEF.analyse.hoehe(a)===QLEF.analyse.hoehe(b)}
   function menge(n,einer,viele){return n===1?einer:n+' '+viele}
 
-  NOTEN.typ('noten-markieren','Töne oder Stimmen markieren',class extends NOTEN.Aufgabe{
+  QLEF.typ('qlef-markieren','Töne oder Stimmen markieren',class extends QLEF.Aufgabe{
     aufbau(){
       var st=this.getAttribute('stimmen');
       this.ziel=intervall(this.getAttribute('gesucht')||'');// anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
@@ -118,13 +118,13 @@
     // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder die Wege aller Stimmen in deren Farben
     markiere(){
       if(!this.weit&&this.toene.length){this.weit=true;super.markiere()} // einmal alle Töne, damit die Klaviatur weit genug wird
-      var l=[],da={},T=this.toene,farbe=s=>'var(--noten-stimme-'+(s+1)+','+FARBEN[s]+')',merke=(a,s)=>{
+      var l=[],da={},T=this.toene,farbe=s=>'var(--qlef-stimme-'+(s+1)+','+FARBEN[s]+')',merke=(a,s)=>{
         var x=T[a],z=da[x.m];if(!z)l.push(z=da[x.m]={m:x.m,name:x.name});
         if(s!==undefined&&(z.farben=z.farben||[]).indexOf(farbe(s))<0)z.farben.push(farbe(s))};
       if(!this.anzahl)[...this.eigen].sort((a,b)=>T[a].m-T[b].m).forEach(a=>merke(a));
       this.wege.forEach((v,s)=>v.forEach(a=>merke(a,s)));
       var M=this.momente||[],wege=this.anzahl?this.wege.map((v,s)=>({farbe:farbe(s),strich:STRICH[s],zahlen:this.zahlenIn('klaviatur'),punkte:v.map(a=>({m:T[a].m,ort:M.length<2?0:M.findIndex(t=>Math.abs(t-T[a].t)<1e-6)/(M.length-1)}))})):null;
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l,wege:wege}}))}
+      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:l,wege:wege}}))}
 
     // ---------- Zeichnen ----------
     male(){
@@ -172,7 +172,7 @@
     wiederhole(x,y,k){
       var f=[];for(var i=0;i<60;i++)f.push({m:x.m,t:i*1600,d:600,noten:x},{m:y.m,t:i*1600+600,d:600,noten:y});
       clearTimeout(this.uhr);k.classList.add('laeuft');k.setAttribute('aria-pressed','true');
-      this.halt=NOTEN.klang.folge(f,{zeig:l=>this.klingt(l.map(z=>z.noten)),ende:()=>{this.halt=null;k.classList.remove('laeuft');k.setAttribute('aria-pressed','false')}})}
+      this.halt=QLEF.klang.folge(f,{zeig:l=>this.klingt(l.map(z=>z.noten)),ende:()=>{this.halt=null;k.classList.remove('laeuft');k.setAttribute('aria-pressed','false')}})}
 
     // ---------- Lösung ----------
     vorschlag(){
@@ -200,7 +200,7 @@
     // Stufe, Halbtonschritte und Größe zwischen zwei Tönen, wie sie geschrieben sind
     abstand(a,b){
       var s=[a,b].map(i=>{var x=this.toene[i];return {m:x.m,s:7*x.oktave+'CDEFGAH'.indexOf(x.name[0]==='B'?'H':x.name[0])}}).sort((p,q)=>p.s-q.s||p.m-q.m),st=s[1].s-s[0].s,h=s[1].m-s[0].m;
-      return {st:st,h:h,art:st<8?NOTEN.analyse.groesse(st,h):''}}
+      return {st:st,h:h,art:st<8?QLEF.analyse.groesse(st,h):''}}
     // Ohne Stufe im Ziel (Tritonus, Zahl) zählt nur der Klang, sonst auch die Schreibweise
     trifft(l){var z=this.ziel;return z.st===undefined?Math.abs(l.h)===z.h:l.st===z.st&&(z.art?l.art===z.art:!!l.art)}
     // Alle Paare, die passen, die nächstgelegenen zuerst, gleiche Töne nur einmal
@@ -225,8 +225,8 @@
       if(this.trifft(l)){this.male();return this.melde('Richtig, '+(zahl?z.h===1?'das ist ':'das sind ':'das ist '+(z.tritonus?'ein ':'eine '))+z.name+'.')}
       v.forEach(a=>this.falsch.add(a));this.male();
       this.melde(Math.abs(l.h)>12?'Diese Töne liegen mehr als eine Oktave auseinander.'
-        :z.art&&l.st===z.st?'Eine '+NOTEN.analyse.STUFEN[z.st]+' ist es, aber '+kein+(LANG[z.art]||z.art)+'.'
-        :z.art&&l.h===z.h?'Der Abstand klingt richtig, aber so geschrieben ist es '+kein+NOTEN.analyse.STUFEN[z.st]+'.'
+        :z.art&&l.st===z.st?'Eine '+QLEF.analyse.STUFEN[z.st]+' ist es, aber '+kein+(LANG[z.art]||z.art)+'.'
+        :z.art&&l.h===z.h?'Der Abstand klingt richtig, aber so geschrieben ist es '+kein+QLEF.analyse.STUFEN[z.st]+'.'
         :(zahl?z.h===1?'Das ist ':'Das sind ':'Das ist ')+kein+z.name+'.')}
     checke(){
       if(this.ziel){this.falsch.clear();return this.checkeZiel()}
@@ -234,7 +234,7 @@
       if(!l.text)z=['Für dieses Stück gibt es keinen Lösungsvorschlag.'];
       else{
         z=!this.anzahl?this.checkeLeiter(l):l.art==='lehrkraft'?this.checkeWege(l):this.bass?this.checkeBass():this.checkeKurz();
-        if(!z){console.warn('noten-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in types/mark.js:',l.text);z=['Diese Lösung lässt sich nicht automatisch prüfen.']}
+        if(!z){console.warn('qlef-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in types/mark.js:',l.text);z=['Diese Lösung lässt sich nicht automatisch prüfen.']}
         else{if(!z.length)z.push('Alles richtig.');if(l.art==='moeglich')z.push('Verglichen mit einer möglichen typischen Lösung, andere Deutungen sind möglich.')}}
       this.male();this.melde(z.join(' '))}
     // Jede Prüfung füllt this.falsch und gibt Sätze zurück: leer = alles richtig, null = Lösung nicht lesbar

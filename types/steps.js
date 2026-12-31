@@ -1,11 +1,11 @@
 // Aufgabentyp „Schrittweise erklären“: Ein Beispiel baut sich Schritt für Schritt auf.
-//   <noten-schritte>
+//   <qlef-schritte>
 //     <script type="application/xml"> … MusicXML … </script>
 //     <ol>
 //       <li data-dazu="ton:1">Text zum Schritt</li>
 //       <li data-dazu="terz:1 quinte:1 name:1">…</li>
 //     </ol>
-//   </noten-schritte>
+//   </qlef-schritte>
 // Ohne <ol> und bei hochgeladenen Stücken schlägt die Engine die Schritte selbst vor.
 //
 // Eine Spalte ist ein Einsatz: alle Noten, die gleichzeitig beginnen, über alle Notenzeilen. Gezählt wird ab 1, Pausen zählen nicht.
@@ -17,20 +17,20 @@
 // data-farbe="1-3": Diese Töne bekommen Farben, und mit ihnen alle gleichen Töne im Beispiel
 // data-spiel="1-7": Diese Spalten klingen, sonst die neuen. data-spiel="" lässt den Schritt stumm
 // data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang
-// Attribute zusätzlich zu <noten-blatt>: namen="Em F♯° *" und stufen="i ii° *" ersetzen die Vorschläge (ein Eintrag pro Spalte, * = nichts),
+// Attribute zusätzlich zu <qlef-notenblatt>: namen="Em F♯° *" und stufen="i ii° *" ersetzen die Vorschläge (ein Eintrag pro Spalte, * = nichts),
 //   merksatz="Gustav Gans …" (ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit; ohne Wert wählt die Engine den passenden),
-//   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-farbe, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <noten-blatt faerben>),
+//   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-farbe, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <qlef-notenblatt faerben>),
 //   tonart="E-Moll" (Bezug der Stufen), leiter="1-8" (Spalten der Tonleiter), vorlage (zeigt die Schritte als HTML zum Kopieren und Ändern)
 (function(){
-  var TOENE=['ton','terz','quinte','septime'],NS='http://www.w3.org/2000/svg',WEG=1100,A=NOTEN.analyse,
+  var TOENE=['ton','terz','quinte','septime'],NS='http://www.w3.org/2000/svg',WEG=1100,A=QLEF.analyse,
     // Beschriftung unter den Noten von oben nach unten: Höhe der Reihe und Schriftgröße
     REIHEN={schritt:[24,13],tonname:[22,16],stufe:[31,25],name:[21,16]},
     STIL='.schritte{display:grid;list-style:none;margin:10px 0 0;padding:0;font-size:1.12em}.schritte li{grid-area:1/1;max-width:62ch;visibility:hidden}.schritte li.jetzt{visibility:visible}'
       +'.gang{align-items:center}.gang button{min-height:44px;min-width:6.2em}.gang button:disabled{opacity:.4;cursor:default}.herkunft{margin:10px 0 0;font-size:.85em}'
-      +'.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--noten-neu,#b3541e)}.noten .farbig{fill:hsl(var(--farbton) 80% var(--noten-farbig-hell,36%))}'
-      +'.noten .schild{fill:currentColor;stroke:none;text-anchor:middle;font-family:var(--noten-schrift,system-ui,sans-serif)}.noten .schild.neu{fill:var(--noten-neu,#b3541e)}'
-      +'.noten .schild.farbig{fill:hsl(var(--farbton) 80% var(--noten-farbig-hell,36%))}'
-      +'.noten .linie{stroke:currentColor;fill:none}.noten .linie.neu{stroke:var(--noten-neu,#b3541e);fill:none}'
+      +'.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--qlef-neu,#b3541e)}.noten .farbig{fill:hsl(var(--farbton) 80% var(--qlef-farbig-hell,36%))}'
+      +'.noten .schild{fill:currentColor;stroke:none;text-anchor:middle;font-family:var(--qlef-schrift,system-ui,sans-serif)}.noten .schild.neu{fill:var(--qlef-neu,#b3541e)}'
+      +'.noten .schild.farbig{fill:hsl(var(--farbton) 80% var(--qlef-farbig-hell,36%))}'
+      +'.noten .linie{stroke:currentColor;fill:none}.noten .linie.neu{stroke:var(--qlef-neu,#b3541e);fill:none}'
       +'textarea{display:block;box-sizing:border-box;width:100%;height:220px;margin-top:8px;font:14px/1.4 ui-monospace,monospace}'
       +'@media(prefers-reduced-motion:no-preference){.weich :is(.teil,.osmd-staffline){transition:opacity .35s,transform 1.1s ease-in-out,translate 1.1s cubic-bezier(.2,.8,.4,1)}.weich .danach{animation:da .3s .9s backwards}@keyframes da{from{opacity:0}}}'
       +'@media print{.schritte{display:block;list-style:decimal;padding-left:28px}.schritte li{visibility:visible}.gang{display:none}.noten .verdeckt:not(.ersetzt){opacity:1}}';
@@ -61,7 +61,7 @@
     return (v<0?'♭':'♯').repeat(Math.abs(v))+(klein?z.toLowerCase():z)+a.zusatz.replace(/^m(?!aj)/,'')}
   function reihe(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' und '+l[l.length-1]}
 
-  NOTEN.typ('noten-schritte','Schrittweise erklären',class extends NOTEN.Aufgabe{
+  QLEF.typ('qlef-schritte','Schrittweise erklären',class extends QLEF.Aufgabe{
     aufbau(){
       var w=this.shadowRoot,k=(t,f)=>this.gang.appendChild(this.knopf(t,f));
       w.appendChild(document.createElement('style')).textContent=STIL;
@@ -129,20 +129,20 @@
     merkworte(){
       if(!this.hasAttribute('merksatz'))return [];
       var w=this.hochgeladen?'':this.getAttribute('merksatz').trim(),M=this.leiter.map(i=>this.spalten[i-1][0].m0);
-      return [''].concat(w?w.split(/\s+/):NOTEN.merksatz(M.slice(1).map((m,i)=>m-M[i])))}
+      return [''].concat(w?w.split(/\s+/):QLEF.merksatz(M.slice(1).map((m,i)=>m-M[i])))}
     reihenhoehe(r){return REIHEN[r][0]+(r==='schritt'&&this.worte.length>1?17:0)}
     // „ton:2-8 name:1“ wird zu ['t0:2',…,'name:1'], nur was es im Stück gibt
     teile(t){
       var l=[];(t||'').split(/\s+/).filter(Boolean).forEach(s=>{
         var q=s.split(':'),k=TOENE.indexOf(q[0]);
-        if(k<0&&q[0]!=='alle'&&!REIHEN[q[0]]&&q[0]!=='zahl')return console.warn('noten-schritte: unbekannter Teil „'+q[0]+'“');
+        if(k<0&&q[0]!=='alle'&&!REIHEN[q[0]]&&q[0]!=='zahl')return console.warn('qlef-schritte: unbekannter Teil „'+q[0]+'“');
         (q[1]?spalten(q[1]):this.spalten.map((x,i)=>i+1)).forEach(i=>{
           var S=this.spalten[i-1];if(!S)return;
           if(q[0]==='alle')S.forEach((x,j)=>l.push('t'+j+':'+i));else if(k>=0){if(S[k])l.push('t'+k+':'+i)}else l.push(q[0]+':'+i)})});
       return l}
     pruefe(p){
       var n=this.teile(p.dazu),q={text:p.text,neu:n,weg:this.teile(p.weg),hoch:this.teile(p.hoch),tief:this.teile(p.tief),farbe:spalten(p.farbe).filter(i=>this.spalten[i-1]),wandern:+p.wandern||0,tempo:p.tempo,roh:p};
-      if(q.wandern&&!this.istLeiter()){console.warn('noten-schritte: data-wandern braucht eine Tonleiter vom Grundton bis zur Oktave');q.wandern=0}
+      if(q.wandern&&!this.istLeiter()){console.warn('qlef-schritte: data-wandern braucht eine Tonleiter vom Grundton bis zur Oktave');q.wandern=0}
       var S=spalten(p.spiel).filter(i=>this.spalten[i-1]);
       if(p.spiel===undefined){
         if(q.wandern)S=this.leiter;
@@ -178,7 +178,7 @@
       svg.querySelectorAll('.osmd-lyrics').forEach(e=>{var b=e.getBBox(),z=reihe(e),m=b.x+b.width/2,x=alle.filter(n=>reihe(n.el)===z).sort((a,c)=>Math.abs(a.x0-m)-Math.abs(c.x0-m))[0];if(x)this.lied.push({el:e,toene:this.spalten[x.sp-1]})});
       this.beschrifte(svg,reihe);
       var F={};this.spalten.forEach(s=>s.forEach(x=>{if(x.m&&F[x.m%12]===undefined)F[x.m%12]=Object.keys(F).length}));
-      // Farbton je Tonhöhe: eigene Nummern wie bei <noten-blatt faerben>, sonst möglichst verschiedene Farben
+      // Farbton je Tonhöhe: eigene Nummern wie bei <qlef-notenblatt faerben>, sonst möglichst verschiedene Farben
       var E=this.hochgeladen?[]:zahlen(this.getAttribute('farben')),gross=Math.max.apply(null,E.concat(1)),T=this.farbton={};
       for(var p in F)T[p]=(200+F[p]*137.5)%360;
       this.spalten.forEach((s,i)=>{if(E[i]>=0)s.forEach(x=>{if(x.m)T[x.m%12]=(280+132/gross*E[i])%360})});
@@ -287,7 +287,7 @@
       this.zurueck.disabled=!k;this.weiter.textContent=k&&k===P.length-1?'Von vorn':'Weiter';this.weiter.disabled=P.length<2;this.nochmal.disabled=!p.spiel.length;
       this.zaehler.textContent='Schritt '+(k+1)+' von '+P.length;
       if(vor)this.fuehreVor();else{this.setze(k);this.male()}
-      this.dispatchEvent(new CustomEvent('noten-schritt',{bubbles:true,composed:true,detail:{schritt:k+1,von:P.length}}))}
+      this.dispatchEvent(new CustomEvent('qlef-schritt',{bubbles:true,composed:true,detail:{schritt:k+1,von:P.length}}))}
     // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
     fuehreVor(nochmal){
       var k=this.stand,p=this.plan[k],S=p.spiel,klang=null,uhr=0,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,
@@ -308,7 +308,7 @@
         if(!F.length)return halt();
         // Wandernde Töne erst ankommen lassen
         if((p.hoch.length||p.tief.length)&&!nochmal&&!ruhig)F.forEach(x=>{x.t+=WEG});
-        var h=NOTEN.klang.folge(F,{ende:halt,zeig:l=>{
+        var h=QLEF.klang.folge(F,{ende:halt,zeig:l=>{
           if(this.halt!==halt)return;var X=[].concat.apply([],l.map(x=>x.noten));
           if(aufbauen&&X.length){X.forEach(x=>{p.neu.forEach(t=>{if(+t.split(':')[1]===x.sp)this.da[t]=1});if(p.farbe.indexOf(x.sp)>=0)this.farben[x.m0%12]=1});this.male()}
           this.klingt(X)}});

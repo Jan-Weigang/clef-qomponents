@@ -1,29 +1,29 @@
 // Tafel: Tonleitern und Akkorde mit Beschriftung, zum Zeigen und Nachschlagen. Kurze Schreibweise statt MusicXML.
-//   <noten-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen merksatz></noten-tafel>
-//   <noten-tafel toene="A4+C5+E5 F4+A4+C5 H4+D♯5+F♯5" namen="Am F H" stufen="i ♭VI II" fremd="3"></noten-tafel>
+//   <qlef-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen merksatz></qlef-tafel>
+//   <qlef-tafel toene="A4+C5+E5 F4+A4+C5 H4+D♯5+F♯5" namen="Am F H" stufen="i ♭VI II" fremd="3"></qlef-tafel>
 // toene: ganze Noten mit Oktave, + verbindet die Töne eines Akkords, | ist ein Taktstrich, || ein Doppelstrich. F♮4 zeigt das Auflösungszeichen immer.
 //   Ohne Taktstriche bekommt jeder Akkord einen eigenen Takt, Einzeltöne stehen in einem Takt.
 // Ein Eintrag pro Spalte, * = nichts, _ = Leerzeichen:
 //   namen (über den Noten), stufen (darunter), text (kleine Zeile darunter)
 // Nummern von Spalten, gezählt ab 1:
 //   fremd    leiterfremde Akkorde: andere Farbe und ein Kasten
-//   punkte   Punkt unter der Spalte, Farbe wie die Spalte oder aus --noten-tafel-punkt (transparent blendet ihn aus)
+//   punkte   Punkt unter der Spalte, Farbe wie die Spalte oder aus --qlef-tafel-punkt (transparent blendet ihn aus)
 //   marken   eigene Markierungen des Projekts, etwa marken="moll:1,2 wechsel:4,5"
 // tonnamen   Namen der Töne unter den Noten, bei Akkorden der unterste Ton
 // schritte   Zeichen und Kürzel für Halbton, Ganzton und übermäßige Sekunde zwischen den Tönen
 // merksatz   dazu ein Wort pro Schritt; ohne Wert wählt die Engine den passenden
 // farben     eine feste Farbe pro Ton; mit Wert ("0 1 2 0") eine eigene Nummer pro Spalte
-// Dazu alles von <noten-blatt>, etwa abspielen und tempo.
+// Dazu alles von <qlef-notenblatt>, etwa abspielen und tempo.
 //
-// Eigene Markierungen: Einträge in NOTEN.marken mit kurz und tafel. Alle Angaben in tafel sind freiwillig, Farben sind CSS-Farben.
-//   NOTEN.marken=[{kurz:'wechsel',name:'Halbtonwechsel',tafel:{linie:'#a9c2ff'}},
+// Eigene Markierungen: Einträge in QLEF.marken mit kurz und tafel. Alle Angaben in tafel sind freiwillig, Farben sind CSS-Farben.
+//   QLEF.marken=[{kurz:'wechsel',name:'Halbtonwechsel',tafel:{linie:'#a9c2ff'}},
 //                 {kurz:'ziel',tafel:{farbe:'#8a2be2',kasten:'#f3e8ff',rahmen:'#8a2be2',schein:'rgba(138,43,226,.1)',text:'Ziel',textfarbe:'#8a2be2'}}]
 //   linie = dicker Strich unter dem Akkordnamen, schein = weiches Leuchten um den Kasten, text = Wort unter der Spalte
 (function(){
   var NS='http://www.w3.org/2000/svg',
-    STIL='.noten text{font-family:var(--noten-schrift,system-ui,sans-serif);text-anchor:middle;font-weight:700;stroke:none}.noten .spalte{color:var(--farbe);fill:var(--farbe)}'
-      +'.kasten{fill:var(--noten-tafel-kasten,color-mix(in srgb,var(--noten-fremd,#0a7d72) 14%,var(--noten-papier,#fff)));stroke:var(--noten-tafel-rahmen,var(--noten-fremd,#0a7d72));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--noten-tafel-punkt,var(--farbe))}'
-      +'.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--noten-tafel-ht,var(--noten-akzent,#0a7d72))}.ues{color:var(--noten-tafel-ues,var(--noten-hts,#7a3fb5))}',
+    STIL='.noten text{font-family:var(--qlef-schrift,system-ui,sans-serif);text-anchor:middle;font-weight:700;stroke:none}.noten .spalte{color:var(--farbe);fill:var(--farbe)}'
+      +'.kasten{fill:var(--qlef-tafel-kasten,color-mix(in srgb,var(--qlef-fremd,#0a7d72) 14%,var(--qlef-papier,#fff)));stroke:var(--qlef-tafel-rahmen,var(--qlef-fremd,#0a7d72));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--qlef-tafel-punkt,var(--farbe))}'
+      +'.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--qlef-tafel-ht,var(--qlef-akzent,#0a7d72))}.ues{color:var(--qlef-tafel-ues,var(--qlef-hts,#7a3fb5))}',
     // Schritte nach Zahl der Halbtöne: Klasse und Kürzel
     SCHRITT={1:['ht','HT'],2:['gt','GT'],3:['ues','ÜS']};
   function nummern(t){return (t||'').split(/[\s,]+/).filter(Boolean).map(Number)}
@@ -48,8 +48,8 @@
       return '<measure number="'+(i+1)+'"><attributes>'+(i?'':'<divisions>1</divisions><key><fifths>0</fifths></key>')+zeit+(i?'':'<clef><sign>G</sign><line>2</line></clef>')+'</attributes>'+t.join('')
         +(i===takte.length-1?strich('light-heavy'):enden[i]==='||'?strich('light-light'):'')+'</measure>'}).join('')+'</part></score-partwise>'}
 
-  // Ohne NOTEN.typ, weil die Werkstatt ein Stück braucht und die Tafel keins hat
-  customElements.define('noten-tafel',class extends NOTEN.Aufgabe{
+  // Ohne QLEF.typ, weil die Werkstatt ein Stück braucht und die Tafel keins hat
+  customElements.define('qlef-tafel',class extends QLEF.Aufgabe{
     aufbau(){this.shadowRoot.prepend(Object.assign(document.createElement('style'),{textContent:STIL}))}
     hole(){
       var t=this.getAttribute('toene'),x;if(!t||!t.trim())return this.melde('Hier fehlen die Töne, zum Beispiel toene="C4 D4 E4".');
@@ -58,7 +58,7 @@
     // marken="moll:1,2 wechsel:4,5" wird zu [{n:[1,2],t:{…},name}]
     leseMarken(){
       return (this.getAttribute('marken')||'').split(/\s+/).filter(Boolean).map(w=>{
-        var q=w.split(':'),m=(NOTEN.marken||[]).find(m=>m.kurz===q[0]);if(!m||!m.tafel){console.warn('noten-tafel: Die Markierung „'+q[0]+'“ fehlt in NOTEN.marken');return null}
+        var q=w.split(':'),m=(QLEF.marken||[]).find(m=>m.kurz===q[0]);if(!m||!m.tafel){console.warn('qlef-tafel: Die Markierung „'+q[0]+'“ fehlt in QLEF.marken');return null}
         return {n:nummern(q[1]),t:m.tafel,name:m.name}}).filter(Boolean)}
     zeichne(){
       if(!this.osmd||!this.feld.clientWidth)return;
@@ -83,7 +83,7 @@
       var X=S.map(s=>{var b=s[0].kopf.getBBox();return b.x+b.width/2});
       S.forEach((s,i)=>{
         var n=i+1,r=rand[reihe[i]],F=fremd.indexOf(n)>=0,M=this.marken.filter(m=>m.n.indexOf(n)>=0),wert=k=>M.reduce((a,m)=>m.t[k]||a,''),y=r.u,feld=[],
-          farbe=wert('farbe')||(farben?'hsl('+(280+132/Math.max(1,groesste(farben))*farben[i])%360+' 85% var(--noten-tonhell,36%))':this.akkorde?F?'var(--noten-fremd,#0a7d72)':'var(--noten-eigen,#2456c9)':'currentColor'),
+          farbe=wert('farbe')||(farben?'hsl('+(280+132/Math.max(1,groesste(farben))*farben[i])%360+' 85% var(--qlef-tonhell,36%))':this.akkorde?F?'var(--qlef-fremd,#0a7d72)':'var(--qlef-eigen,#2456c9)':'currentColor'),
           setze=(t,gross,y,c)=>{var e=neu('text',{x:X[i],y:y,'font-size':gross,'class':'spalte'},vorn,t);e.style.setProperty('--farbe',c||farbe);feld.push(e)},
           schreib=(t,gross,h,c)=>{y+=h;if(t)setze(t,gross,y,c)};
         if(farbe!=='currentColor')s.forEach(x=>{x.el.classList.add('spalte');x.el.style.setProperty('--farbe',farbe)});
@@ -108,7 +108,7 @@
     // Zwischen den Tönen. Am Zeilenumbruch fehlt der Platz, dort entfällt das Zeichen.
     maleSchritte(S,X,reihe,rand,vorn){
       if(this.akkorde||!this.hasAttribute('merksatz')&&!this.hasAttribute('schritte'))return;
-      var H=S.slice(1).map((s,i)=>s[0].m-S[i][0].m),satz=(this.getAttribute('merksatz')||'').trim(),W=!this.hasAttribute('merksatz')?[]:satz?worte(satz):NOTEN.merksatz(H),
+      var H=S.slice(1).map((s,i)=>s[0].m-S[i][0].m),satz=(this.getAttribute('merksatz')||'').trim(),W=!this.hasAttribute('merksatz')?[]:satz?worte(satz):QLEF.merksatz(H),
         tief=(this.hasAttribute('tonnamen')?26:0)+(this.hasAttribute('stufen')?28:0)+(this.hasAttribute('text')?24:0)+10,T=[];
       H.forEach((h,i)=>{
         var q=SCHRITT[Math.abs(h)];if(!q||reihe[i]!==reihe[i+1])return;

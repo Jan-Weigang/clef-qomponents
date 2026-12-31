@@ -1,5 +1,5 @@
 // Notenblatt: Noten zeigen, antippen und abspielen. Alle Attribute der Grundklasse gelten, siehe score.js.
-//   <noten-blatt abspielen tempo="80"><script type="application/xml">…</script></noten-blatt>
+//   <qlef-notenblatt abspielen tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
 // Dazu, einzeln oder zusammen:
 //   faerben          gleiche Töne haben dieselbe Farbe, egal in welcher Oktave. Darüber steht, welche Töne vorkommen.
 //   faerben="knopf"  erst nach Tippen auf „Gleiche Töne färben“
@@ -8,13 +8,13 @@
 //   rap="x"          nur Noten, die schon in der Datei Kreuze als Köpfe haben
 //   Mehrere Fassungen: mehrere <script type="application/xml" data-name="Version 1"> im selben Element, statt Inhalt geht auch src="…".
 //                    Sie stehen untereinander. Der Lösungsvorschlag nennt die Takte, in denen sie sich unterscheiden.
-//   Klaviaturen dazu: Jedes <noten-klaviatur> gehört zu den Fassungen, die im HTML danach kommen, bis zur nächsten Klaviatur.
+//   Klaviaturen dazu: Jedes <qlef-klaviatur> gehört zu den Fassungen, die im HTML danach kommen, bis zur nächsten Klaviatur.
 (function(){
-  var STIL='.name{margin:0 0 4px;font-weight:700}noten-blatt{padding:0;margin-top:18px}'
+  var STIL='.name{margin:0 0 4px;font-weight:700}qlef-notenblatt{padding:0;margin-top:18px}'
     +'.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}'
-    +'button[aria-pressed=true]{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
+    +'button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
 
-  NOTEN.typ('noten-blatt','Noten zeigen und spielen',class extends NOTEN.Aufgabe{
+  QLEF.typ('qlef-notenblatt','Noten zeigen und spielen',class extends QLEF.Aufgabe{
     aufbau(){
       this.weitere=[];
       // Vor dem Stil der Grundklasse, damit das Leuchten beim Abspielen die Tonfarbe überdeckt
@@ -35,15 +35,15 @@
         var K=this.verteile(alle);
         this.ueberschrift=this.titel(this.namen[0]);
         alle.slice(1).forEach((s,i)=>{
-          var b=document.createElement('noten-blatt');
+          var b=document.createElement('qlef-notenblatt');
           ['abspielen','tempo','zoom','rap','tonnamen','tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
           if(s.getAttribute('src'))b.setAttribute('src',s.getAttribute('src'));else b.appendChild(s.cloneNode(true));
           // Der Platz für Klaviaturen wird an die Fassung weitergereicht, die sie zeigt
           var k=K[i+1];if(k){b.klaviaturen=k.tasten;k.tasten.forEach(t=>{t.beispiele.push(b)});if(k.erste===i+1){var p=document.createElement('slot');p.name='klaviatur-'+(i+1);p.slot='klaviatur';b.appendChild(p)}}
           b.setAttribute('role','group');b.setAttribute('aria-label',this.namen[i+1]);
           // Nach außen meldet nur das ganze Beispiel, dass es fertig ist
-          b.addEventListener('noten-geladen',e=>e.stopPropagation());
-          b.addEventListener('noten-bereit',e=>{e.stopPropagation();this.faerbe();this.zeigeLoesung()});
+          b.addEventListener('qlef-geladen',e=>e.stopPropagation());
+          b.addEventListener('qlef-bereit',e=>{e.stopPropagation();this.faerbe();this.zeigeLoesung()});
           this.shadowRoot.insertBefore(b,ende);this.weitere.push(b);b.ueberschrift=this.titel(this.namen[i+1],b)})}
       if(alle[0]&&alle[0].getAttribute('src')){this.setAttribute('src',alle[0].getAttribute('src'));alle.forEach(s=>s.remove())} // sonst nähme die Grundklasse das nächste Skript
       return super.hole()}
@@ -53,7 +53,7 @@
       if(!this.klaviaturen)return G;
       if(!this.geschriebene.length){jetzt={tasten:this.klaviaturen,erste:0};return alle.map(()=>jetzt)} // Kurzform klaviatur: eine für alle
       [].forEach.call(this.children,e=>{
-        if(e.localName==='noten-klaviatur'){if(!offen)jetzt={tasten:[],erste:G.length};offen=true;jetzt.tasten.push(e)}
+        if(e.localName==='qlef-klaviatur'){if(!offen)jetzt={tasten:[],erste:G.length};offen=true;jetzt.tasten.push(e)}
         else if(alle.indexOf(e)>=0){offen=false;G.push(jetzt)}});
       if(offen){var l=G[G.length-1];if(l)l.tasten=l.tasten.concat(jetzt.tasten);else{jetzt.erste=G.length-1;G[G.length-1]=jetzt}} // hinter allen Noten: zur letzten Fassung
       this.klaviaturen=G[0]?G[0].tasten:null;
@@ -102,7 +102,7 @@
       if(!this.legende)return;
       var alle=[].concat.apply([],this.fassungen.map(b=>b.toene)),namen={},pc=[];
       alle.forEach(x=>{x.kopf.classList.remove('ton');if(this.farbig&&x.m!==undefined&&!namen[x.m%12]){namen[x.m%12]=x.name;pc.push(x.m%12)}});
-      var schritt=pc.length>7?22:132/Math.max(1,pc.length-1),farbe=p=>'hsl('+Math.round(280+schritt*pc.indexOf(p))%360+' 85% var(--noten-tonhell,36%))';
+      var schritt=pc.length>7?22:132/Math.max(1,pc.length-1),farbe=p=>'hsl('+Math.round(280+schritt*pc.indexOf(p))%360+' 85% var(--qlef-tonhell,36%))';
       alle.forEach(x=>{if(this.farbig&&x.m!==undefined){x.kopf.classList.add('ton');x.kopf.style.setProperty('--farbe',farbe(x.m%12))}});
       this.legende.hidden=!pc.length;this.legende.textContent='Gleiche Farbe, gleicher Ton:';
       pc.forEach(p=>{var b=this.legende.appendChild(document.createElement('b'));b.textContent=namen[p];b.style.setProperty('--farbe',farbe(p))})}
@@ -112,7 +112,7 @@
     schlageAn(l){
       l=l.filter(x=>!x.pause);if(!l.some(x=>x.schlag))return super.schlageAn(l);
       var da={};this.stoppe();clearTimeout(this.uhr);
-      NOTEN.klang.folge(l.filter(x=>{var k=x.schlag?'schlag':x.m;return da[k]?false:da[k]=true}).map(x=>({m:x.m,schlag:x.schlag,t:0,d:700})),{zeig:a=>this.klingt(a.length?l:[])})}
+      QLEF.klang.folge(l.filter(x=>{var k=x.schlag?'schlag':x.m;return da[k]?false:da[k]=true}).map(x=>({m:x.m,schlag:x.schlag,t:0,d:700})),{zeig:a=>this.klingt(a.length?l:[])})}
 
     // ---------- Lösung ----------
     // Bei mehreren Fassungen: Wo unterscheiden sie sich von der ersten? Sonst die Tonart wie in der Grundklasse.

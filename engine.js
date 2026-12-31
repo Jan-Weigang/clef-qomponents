@@ -17,12 +17,12 @@
     'types/explore.js'
   ];
   var basis=document.currentScript.src.replace(/[^/]*$/,'');
-  window.NOTEN={basis:basis,typen:{}};
+  window.QLEF={basis:basis,typen:{}};
   // Lädt ein Skript höchstens einmal
   var geladen={};
-  NOTEN.skript=function(pfad){
+  QLEF.skript=function(pfad){
     return geladen[pfad]=geladen[pfad]||new Promise(function(ja,nein){
       var s=document.createElement('script');s.src=basis+pfad;s.async=false;s.onload=ja;
       s.onerror=function(){nein(new Error(pfad+' fehlt'))};document.head.appendChild(s)})};
-  NOTEN.bereit=Promise.all(TEILE.map(NOTEN.skript));
+  QLEF.bereit=Promise.all(TEILE.map(QLEF.skript));
 })();

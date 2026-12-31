@@ -3,32 +3,32 @@
      <html data-stil="hell">  oder  <html data-stil="dunkel">, jederzeit umschaltbar
    Ohne data-stil bleibt alles neutral. */
 [data-stil]{
-  --noten-schrift:"Atkinson Hyperlegible","Notenzeichen",system-ui,sans-serif;--noten-titelschrift:"Space Grotesk","Notenzeichen",sans-serif;
-  --noten-ecken:3px;--noten-knopf-ecken:3px;
-  background:var(--seite);color:var(--noten-tinte);scrollbar-color:var(--linie) var(--seite)}
-[data-stil] body{background:var(--seite);color:var(--noten-tinte);font-family:var(--noten-schrift)}
-[data-stil] :is(h1,h2,h3){font-family:var(--noten-titelschrift);color:var(--titelfarbe);line-height:1.15;text-wrap:balance}
+  --qlef-schrift:"Atkinson Hyperlegible","Notenzeichen",system-ui,sans-serif;--qlef-titelschrift:"Space Grotesk","Notenzeichen",sans-serif;
+  --qlef-ecken:3px;--qlef-knopf-ecken:3px;
+  background:var(--seite);color:var(--qlef-tinte);scrollbar-color:var(--linie) var(--seite)}
+[data-stil] body{background:var(--seite);color:var(--qlef-tinte);font-family:var(--qlef-schrift)}
+[data-stil] :is(h1,h2,h3){font-family:var(--qlef-titelschrift);color:var(--titelfarbe);line-height:1.15;text-wrap:balance}
 [data-stil] a{color:var(--titelfarbe)}
 
 [data-stil=hell]{color-scheme:light;
   --seite:#d6e3ef;--titelfarbe:#17335e;--linie:#8a6420;
-  --noten-papier:#f7fafd;--noten-tinte:#14233d;--noten-akzent:#835a0e;--noten-klang:#b3740c;--noten-aktiv:#e6b653;--noten-aktiv-schrift:#14233d;--noten-marke:#a5cdf0;--noten-marke-dunkel:#2b66a0;--noten-stufe:#0b7f82;--noten-stufe-flaeche:#7fd4cd;--noten-stufe-schrift:#14233d}
+  --qlef-papier:#f7fafd;--qlef-tinte:#14233d;--qlef-akzent:#835a0e;--qlef-klang:#b3740c;--qlef-aktiv:#e6b653;--qlef-aktiv-schrift:#14233d;--qlef-marke:#a5cdf0;--qlef-marke-dunkel:#2b66a0;--qlef-stufe:#0b7f82;--qlef-stufe-flaeche:#7fd4cd;--qlef-stufe-schrift:#14233d}
 
 /* Dunkel: dieselben Rollen wie hell (blaue Überschriften und Markierungen, Messing für Knöpfe und Linien) auf warmem, fast neutralem Grau.
    Noten und Tasten sind gedämpft statt weiß, damit sie nicht blenden. */
 [data-stil=dunkel]{color-scheme:dark;
   --seite:#1f1e1c;--titelfarbe:#a6c8ea;--linie:#a37b38;
-  --noten-papier:#2b2927;--noten-tinte:#d5cfc5;--noten-akzent:#dfaa4c;--noten-aktiv:#dfaa4c;--noten-aktiv-schrift:#2b2927;--noten-marke:#86b6e0;--noten-marke-dunkel:#336b9c;
-  --noten-tonhell:68%;--noten-farbig-hell:68%;--noten-stimme-1:#ff9560;--noten-stimme-2:#86d65a;--noten-stimme-3:#c598ff;--noten-stimme-4:#62bbff;
-  --noten-stufe:#6ccbc4;--noten-stufe-flaeche:#6ccbc4;--noten-hts:#cb9cff;--noten-neu:#ff9560;--noten-eigen:#7fb0ff;--noten-fremd:#4ed3c2;--noten-falsch:#ff8175}
+  --qlef-papier:#2b2927;--qlef-tinte:#d5cfc5;--qlef-akzent:#dfaa4c;--qlef-aktiv:#dfaa4c;--qlef-aktiv-schrift:#2b2927;--qlef-marke:#86b6e0;--qlef-marke-dunkel:#336b9c;
+  --qlef-tonhell:68%;--qlef-farbig-hell:68%;--qlef-stimme-1:#ff9560;--qlef-stimme-2:#86d65a;--qlef-stimme-3:#c598ff;--qlef-stimme-4:#62bbff;
+  --qlef-stufe:#6ccbc4;--qlef-stufe-flaeche:#6ccbc4;--qlef-hts:#cb9cff;--qlef-neu:#ff9560;--qlef-eigen:#7fb0ff;--qlef-fremd:#4ed3c2;--qlef-falsch:#ff8175}
 
 /* Klaviatur: warme Tasten unter rotem Filz. Eine leichte Schattierung liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
 [data-stil]{
-  --noten-klaviatur-leiste:3.5px solid #bb525d;--noten-tasten-rand:1px solid #4a3d55;--noten-tasten-ecken:0 0 5px 5px;
-  --noten-weiss:#f6eee2;--noten-weiss-schrift:#5f5168;--noten-schwarz:#2b2035;--noten-schwarz-hoehe:62%;--noten-schwarz-rand:1px solid #140d1b;
-  --noten-weiss-glanz:linear-gradient(rgba(30,18,40,.13),rgba(30,18,40,0) 12%,rgba(30,18,40,0) 95%,rgba(30,18,40,.13));
-  --noten-weiss-schatten:0 1px 2px rgba(10,5,15,.25);
-  --noten-schwarz-glanz:linear-gradient(rgba(255,255,255,0) 60%,rgba(255,255,255,.1));
-  --noten-schwarz-schatten:inset 0 -3px 0 rgba(255,255,255,.1),1px 2px 3px rgba(10,5,15,.35);
-  --noten-gedrueckt:inset 0 3px 4px rgba(10,5,15,.28)}
-[data-stil=dunkel]{--noten-klaviatur-leiste:3.5px solid #8a1b2b;--noten-weiss:#d8d0c3;--noten-weiss-schrift:#4f4750;--noten-schwarz:#272223;--noten-tasten-rand:1px solid #2b2624;--noten-schwarz-rand:1px solid #100d0d}
+  --qlef-klaviatur-leiste:3.5px solid #bb525d;--qlef-tasten-rand:1px solid #4a3d55;--qlef-tasten-ecken:0 0 5px 5px;
+  --qlef-weiss:#f6eee2;--qlef-weiss-schrift:#5f5168;--qlef-schwarz:#2b2035;--qlef-schwarz-hoehe:62%;--qlef-schwarz-rand:1px solid #140d1b;
+  --qlef-weiss-glanz:linear-gradient(rgba(30,18,40,.13),rgba(30,18,40,0) 12%,rgba(30,18,40,0) 95%,rgba(30,18,40,.13));
+  --qlef-weiss-schatten:0 1px 2px rgba(10,5,15,.25);
+  --qlef-schwarz-glanz:linear-gradient(rgba(255,255,255,0) 60%,rgba(255,255,255,.1));
+  --qlef-schwarz-schatten:inset 0 -3px 0 rgba(255,255,255,.1),1px 2px 3px rgba(10,5,15,.35);
+  --qlef-gedrueckt:inset 0 3px 4px rgba(10,5,15,.28)}
+[data-stil=dunkel]{--qlef-klaviatur-leiste:3.5px solid #8a1b2b;--qlef-weiss:#d8d0c3;--qlef-weiss-schrift:#4f4750;--qlef-schwarz:#272223;--qlef-tasten-rand:1px solid #2b2624;--qlef-schwarz-rand:1px solid #100d0d}

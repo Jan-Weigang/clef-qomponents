@@ -1,16 +1,16 @@
-// Grundklasse aller Notenbeispiele aus MusicXML, <noten-blatt> selbst steht in types/sheet.js: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
-//   <noten-blatt src="stueck.musicxml" tempo="90"></noten-blatt>          braucht einen Server
-//   <noten-blatt><script type="application/xml">…</script></noten-blatt>  läuft auch per Doppelklick
+// Grundklasse aller Notenbeispiele aus MusicXML, <qlef-notenblatt> selbst steht in types/sheet.js: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
+//   <qlef-notenblatt src="stueck.musicxml" tempo="90"></qlef-notenblatt>          braucht einen Server
+//   <qlef-notenblatt><script type="application/xml">…</script></qlef-notenblatt>  läuft auch per Doppelklick
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
 // Attribute: abspielen (Play-Knopf rechts über den Noten), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text),
 //   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Zu sehen ist es nur mit loesung. Beide Texte gelten nicht für hochgeladene Stücke.
-// Eigene Klaviatur mit Einstellungen: <noten-klaviatur …> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
+// Eigene Klaviatur mit Einstellungen: <qlef-klaviatur …> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //
-// Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--noten-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
+// Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--qlef-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
-// Neuer Aufgabentyp: von NOTEN.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
+// Neuer Aufgabentyp: von QLEF.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
 //   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), Play-Knöpfe mit this.playknopf(name,tu)
 //   gezeichnet()   nach jedem Zeichnen: this.toene ist neu, Markierungen wieder anbringen
 //   getippt(ton)   ein Notenkopf wurde angetippt
@@ -21,25 +21,25 @@
 //   m Tonhöhe (MIDI, klingend), name (H, B♭), oktave, t Einsatz und d Dauer in ganzen Noten, takt (ab 0), system (Notenzeile im Takt, ab 0),
 //   stimme, kopf (SVG des Notenkopfs), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
 (function(){
-  var STIL=':host{display:block;color:var(--noten-tinte,#1b1b1b);background:var(--noten-papier,#fff);font:17px/1.45 var(--noten-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--noten-ecken,8px)}'
-    +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--noten-tinte,#1b1b1b)}'
-    +'.eigene,::slotted(noten-klaviatur){padding:0;margin-bottom:12px}'
-    +'.klingt,.klingt path{fill:var(--noten-klang,var(--noten-akzent,#0a7d72))!important;stroke:var(--noten-klang,var(--noten-akzent,#0a7d72))!important}'
+  var STIL=':host{display:block;color:var(--qlef-tinte,#1b1b1b);background:var(--qlef-papier,#fff);font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}'
+    +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--qlef-tinte,#1b1b1b)}'
+    +'.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}'
+    +'.klingt,.klingt path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important}'
     +'.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
-    +'.play{flex:none;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.play:hover{background:rgba(127,127,127,.14)}.play svg{width:22px;height:22px;fill:var(--noten-akzent,#0a7d72)}.play:not(.an) .halt,.play.an .los{display:none}'
-    +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--noten-zeiger,var(--noten-klang,var(--noten-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
+    +'.play{flex:none;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.play:hover{background:rgba(127,127,127,.14)}.play svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}.play:not(.an) .halt,.play.an .los{display:none}'
+    +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--qlef-klang,var(--qlef-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
-    +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
-    +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:2px}'
+    +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
+    +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:2px}'
     +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
     +'@media print{.leiste,.play,.zeitstrich{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
-  function osmd(schrift){return Promise.all([NOTEN.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
+  function osmd(schrift){return Promise.all([QLEF.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
 
-  // Fehlt </noten-klaviatur>, steckt der Browser alles Folgende in die Klaviatur hinein. Es gehört dahinter.
-  NOTEN.auspacken=function(k){while(k.lastChild)k.after(k.lastChild)};
+  // Fehlt </qlef-klaviatur>, steckt der Browser alles Folgende in die Klaviatur hinein. Es gehört dahinter.
+  QLEF.auspacken=function(k){while(k.lastChild)k.after(k.lastChild)};
 
-  NOTEN.Aufgabe=class extends HTMLElement{
+  QLEF.Aufgabe=class extends HTMLElement{
     connectedCallback(){
       if(this.shadowRoot)return;
       this.toene=[];this.hochgeladen=false;this.vorzeichen=0;
@@ -60,15 +60,15 @@
       if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',los);else los()}
     disconnectedCallback(){this.stoppe()}
     // ---------- Eigene Klaviaturen ----------
-    get geschriebene(){return [].slice.call(this.querySelectorAll(':scope>noten-klaviatur'))}
+    get geschriebene(){return [].slice.call(this.querySelectorAll(':scope>qlef-klaviatur'))}
     get eigeneKlaviatur(){return this.klaviaturen!==undefined?!!this.klaviaturen:this.hasAttribute('klaviatur')||this.geschriebene.length>0}
     // this.klaviaturen: alle, die dieses Beispiel zeigen. Jede kennt umgekehrt ihre beispiele, das erste davon zeigt sie am Anfang.
     ordneKlaviaturen(){
-      this.querySelectorAll('noten-klaviatur').forEach(NOTEN.auspacken);
+      this.querySelectorAll('qlef-klaviatur').forEach(QLEF.auspacken);
       var K=this.geschriebene;
       if(!K.length&&this.hasAttribute('klaviatur')){
-        if(this.getAttribute('klaviatur'))console.warn('klaviatur hat keinen Wert mehr. Einstellungen gehören an ein <noten-klaviatur> in der Aufgabe.');
-        var k=document.createElement('noten-klaviatur');k.className='eigene';this.shadowRoot.querySelector('slot[name=klaviatur]').after(k);K=[k]}
+        if(this.getAttribute('klaviatur'))console.warn('klaviatur hat keinen Wert mehr. Einstellungen gehören an ein <qlef-klaviatur> in der Aufgabe.');
+        var k=document.createElement('qlef-klaviatur');k.className='eigene';this.shadowRoot.querySelector('slot[name=klaviatur]').after(k);K=[k]}
       if(!K.length){if(!this.klaviaturen)this.klaviaturen=null;return}
       K.forEach(k=>{k.slot='klaviatur';k.beispiele=[this]});this.klaviaturen=K}
 
@@ -78,7 +78,7 @@
     getippt(x){this.schlageAn([x])}
     moment(l){this.schlageAn(l)}
     vorschlag(){
-      var K=NOTEN.analyse.tonarten(this.toene,this.vorzeichen),k=K[0];if(!k)return '';
+      var K=QLEF.analyse.tonarten(this.toene,this.vorzeichen),k=K[0];if(!k)return '';
       var gleich=K.slice(1).filter(x=>x.leiter.slice().sort().join()===k.leiter.slice().sort().join()).map(x=>x.name);
       return k.name+': '+k.leiter.join(' ')+(gleich.length?', gleiche Töne wie '+gleich.join(' und '):'')+(k.fremd.length?', leiterfremd: '+k.fremd.join(' '):'')}
 
@@ -92,7 +92,7 @@
     // Text oder Datei (.musicxml, .xml, .mxl). Verspricht true, wenn das Stück lesbar ist.
     lade(xml,hochgeladen){
       var nr=this.nr=(this.nr||0)+1;this.stoppe();
-      var schrift=getComputedStyle(this).getPropertyValue('--noten-schrift').trim();
+      var schrift=getComputedStyle(this).getPropertyValue('--qlef-schrift').trim();
       return osmd(schrift).then(()=>{
         var neu=document.createElement('div'),o=new opensheetmusicdisplay.OpenSheetMusicDisplay(neu,{autoResize:false,backend:'svg',drawTitle:false,drawSubtitle:false,drawComposer:false,drawLyricist:false,drawCredits:false,
           drawPartNames:false,drawPartAbbreviations:false,drawMetronomeMarks:false,defaultColorMusic:'currentColor'});
@@ -102,7 +102,7 @@
         return o.load(xml).then(()=>{
           if(nr!==this.nr)return false; // inzwischen wurde ein anderes Stück geladen
           this.feld.replaceChildren(neu);this.osmd=o;this.hochgeladen=!!hochgeladen;this.melde('');this.zeichne();
-          this.dispatchEvent(new CustomEvent('noten-geladen',{bubbles:true,composed:true,detail:{xml:text,hochgeladen:this.hochgeladen}}));return true})
+          this.dispatchEvent(new CustomEvent('qlef-geladen',{bubbles:true,composed:true,detail:{xml:text,hochgeladen:this.hochgeladen}}));return true})
       }).catch(e=>{console.error('Noten:',e);if(nr===this.nr)this.melde('Diese Datei lässt sich nicht als MusicXML lesen.');return false})}
     // Tonnamen als Liedtext in die Datei schreiben, dann schafft OSMD von selbst Platz. Vorhandener Text bleibt darüber stehen.
     mitNamen(text){
@@ -116,7 +116,7 @@
         liste(p,'note').forEach(n=>{
           if(!n.querySelector('chord'))fertig();
           var s=wert(n,'pitch>step');if(!s||n.querySelector('grace,tie[type=stop]')||!this.benannt(erste+(+wert(n,'staff')||1)-1,n))return;
-          var v=Math.round(+wert(n,'pitch>alter')||0);klang.push({n:n,name:NOTEN.analyse.name(s==='B'?'H':s,v),h:7*wert(n,'pitch>octave')+'CDEFGAB'.indexOf(s)})});
+          var v=Math.round(+wert(n,'pitch>alter')||0);klang.push({n:n,name:QLEF.analyse.name(s==='B'?'H':s,v),h:7*wert(n,'pitch>octave')+'CDEFGAB'.indexOf(s)})});
         fertig();erste+=zeilen});
       return new XMLSerializer().serializeToString(d)}
     benannt(){return true} // zum Überschreiben: Bekommt diese Note einen Namen? system ab 0, note aus der Datei
@@ -132,8 +132,8 @@
       this.gezeichnet();this.zeigeLoesung();
       // Die Klaviatur zeigt zuerst die Töne des obersten Beispiels, danach die des zuletzt berührten
       if(this.eigeneKlaviatur){if((this.klaviaturen||[]).some(k=>k.beispiele[0]===this))this.markiere()}
-      else if(this.getRootNode()===document&&(!NOTEN.erstes||NOTEN.erstes===this||this.compareDocumentPosition(NOTEN.erstes)&4)){NOTEN.erstes=this;this.markiere()}
-      this.dispatchEvent(new CustomEvent('noten-bereit',{bubbles:true,composed:true}))}
+      else if(this.getRootNode()===document&&(!QLEF.erstes||QLEF.erstes===this||this.compareDocumentPosition(QLEF.erstes)&4)){QLEF.erstes=this;this.markiere()}
+      this.dispatchEvent(new CustomEvent('qlef-bereit',{bubbles:true,composed:true}))}
     lies(){
       var toene=[],o=this.osmd;
       o.GraphicSheet.MeasureList.forEach((zeilen,takt)=>zeilen.forEach((mass,system)=>{
@@ -145,7 +145,7 @@
           var koepfe=g.getNoteheadSVGs()||[];x.kopf=koepfe[g.vfnoteIndex]||koepfe[0]||x.el;
           if(p&&!pause){
             var i='CDEFGAH'[[0,2,4,5,7,9,11].indexOf(p.FundamentalNote)];
-            x.m=n.halfTone+12+(n.ParentStaff.ParentInstrument.PlaybackTranspose||0);x.name=NOTEN.analyse.name(i,p.AccidentalHalfTones);x.oktave=p.Octave+3}
+            x.m=n.halfTone+12+(n.ParentStaff.ParentInstrument.PlaybackTranspose||0);x.name=QLEF.analyse.name(i,p.AccidentalHalfTones);x.oktave=p.Octave+3}
           toene.push(x)})))}));
       this.toene=toene.sort((a,b)=>a.t-b.t||a.system-b.system||(a.m||0)-(b.m||0));
       var tonart=((o.Sheet.SourceMeasures[0]||{}).FirstInstructionsStaffEntries||[]).map(e=>e&&e.Instructions.filter(i=>i instanceof opensheetmusicdisplay.KeyInstruction)[0]).filter(Boolean)[0];
@@ -198,7 +198,7 @@
     spiele(liste,fertig,feld){
       var f=this.klangfolge(liste);if(!f.length)return;clearTimeout(this.uhr);
       var z=this.zeitstrich(f,feld&&liste,feld||this.feld);
-      this.halt=NOTEN.klang.folge(f,{zeig:l=>this.klingt([].concat.apply([],l.map(x=>x.noten))),lauf:z.lauf,ende:()=>{this.halt=null;z.weg();if(fertig)fertig()}})}
+      this.halt=QLEF.klang.folge(f,{zeig:l=>this.klingt([].concat.apply([],l.map(x=>x.noten))),lauf:z.lauf,ende:()=>{this.halt=null;z.weg();if(fertig)fertig()}})}
     stoppe(){if(this.halt)this.halt()}
     spielknopf(){
       var k=this.playknopf('Abspielen',()=>{if(this.halt)return this.stoppe();this.markiere();this.spiele(null,()=>k.zeige(false));k.zeige(!!this.halt)})}
@@ -236,17 +236,17 @@
         weg:()=>{if(strich)strich.remove()}}}
     // Kurz anschlagen und zeigen
     schlageAn(l){
-      l=l.filter(x=>!x.pause&&!x.schlag);if(!l.length)return;this.stoppe();NOTEN.klang.stopp();
-      this.klingt(l);NOTEN.klang.ton(l.map(x=>x.m).filter((m,i,a)=>a.indexOf(m)===i));clearTimeout(this.uhr);this.uhr=setTimeout(()=>this.klingt([]),700)}
+      l=l.filter(x=>!x.pause&&!x.schlag);if(!l.length)return;this.stoppe();QLEF.klang.stopp();
+      this.klingt(l);QLEF.klang.ton(l.map(x=>x.m).filter((m,i,a)=>a.indexOf(m)===i));clearTimeout(this.uhr);this.uhr=setTimeout(()=>this.klingt([]),700)}
     // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen. Markiert werden sie nur mit dem Attribut tonvorrat, Platz haben sie immer.
     get zeigtTonvorrat(){return this.hasAttribute('tonvorrat')}
     markiere(){
       var l=[],da={};this.toene.forEach(x=>{if(x.m!==undefined&&!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:this.zeigtTonvorrat?l:[],umfang:l.map(x=>x.m)}}))}
+      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:this.zeigtTonvorrat?l:[],umfang:l.map(x=>x.m)}}))}
     // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
     klingt(liste){
       this.feld.querySelectorAll('.klingt').forEach(k=>k.classList.remove('klingt'));liste.forEach(x=>x.kopf.classList.add('klingt'));
-      this.dispatchEvent(new CustomEvent('noten-klingt',{bubbles:true,composed:true,detail:{toene:liste.filter(x=>x.m!==undefined).map(x=>x.m),namen:Object.fromEntries(liste.filter(x=>x.name).map(x=>[x.m,x.name]))}}))}
+      this.dispatchEvent(new CustomEvent('qlef-klingt',{bubbles:true,composed:true,detail:{toene:liste.filter(x=>x.m!==undefined).map(x=>x.m),namen:Object.fromEntries(liste.filter(x=>x.name).map(x=>[x.m,x.name]))}}))}
 
     // ---------- Lösung ----------
     // gesucht: Dagegen wird gecheckt. art: lehrkraft (Attribut gesucht), vorschlag (hinterlegtes Stück) oder moeglich (hochgeladenes Stück)
@@ -279,17 +279,17 @@
   // Auf dem Papier gilt eine andere Breite als am Bildschirm. Zuerst sollen die Skripte der Seite ausgeblendete Teile zeigen, deshalb meldet sich dieser Schritt erst an, wenn die Seite fertig geladen ist.
   var gedruckt=[];
   function vorDruck(){
-    gedruckt=NOTEN.alle().filter(a=>a.osmd&&a.feld.clientWidth);
-    gedruckt.forEach(a=>{a.feld.style.width=getComputedStyle(a).getPropertyValue('--noten-druckbreite').trim()||'680px'});gedruckt.forEach(a=>a.zeichne())}
+    gedruckt=QLEF.alle().filter(a=>a.osmd&&a.feld.clientWidth);
+    gedruckt.forEach(a=>{a.feld.style.width=getComputedStyle(a).getPropertyValue('--qlef-druckbreite').trim()||'680px'});gedruckt.forEach(a=>a.zeichne())}
   function bereit(){window.addEventListener('beforeprint',vorDruck)}
   if(document.readyState==='complete')bereit();else window.addEventListener('load',bereit);
   window.addEventListener('afterprint',()=>{var l=gedruckt;gedruckt=[];l.forEach(a=>{a.feld.style.width=''});l.forEach(a=>a.zeichne())});
-  // Alle Beispiele der Seite, auch die Fassungen im Inneren von <noten-blatt>
-  NOTEN.alle=function(wurzel){
-    var aus=[];(wurzel||document).querySelectorAll('*').forEach(e=>{if(e instanceof NOTEN.Aufgabe){aus.push(e);if(e.shadowRoot)aus=aus.concat(NOTEN.alle(e.shadowRoot))}});return aus};
+  // Alle Beispiele der Seite, auch die Fassungen im Inneren von <qlef-notenblatt>
+  QLEF.alle=function(wurzel){
+    var aus=[];(wurzel||document).querySelectorAll('*').forEach(e=>{if(e instanceof QLEF.Aufgabe){aus.push(e);if(e.shadowRoot)aus=aus.concat(QLEF.alle(e.shadowRoot))}});return aus};
 
   // Aufgabentyp anmelden: Tag, Titel für die Werkstatt und Klasse
   // felder: Einstellungen in der Werkstatt als [Attribut, Beschriftung, Auswahl]. Ohne Auswahl ein Haken, 'text' ein Textfeld,
   //   sonst eine Liste [[Wert, Beschriftung], …]; der Wert null lässt das Attribut weg.
-  NOTEN.typ=function(tag,titel,klasse,felder){NOTEN.typen[tag]={titel:titel,felder:felder||[]};customElements.define(tag,klasse)};
+  QLEF.typ=function(tag,titel,klasse,felder){QLEF.typen[tag]={titel:titel,felder:felder||[]};customElements.define(tag,klasse)};
 })();
