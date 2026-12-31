@@ -126,13 +126,13 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="tonnamen" data-stueck="lied">
 <h3><code>tonnamen</code></h3>
-<p>Schreibt die Namen unter die Noten, bei Akkorden von unten nach oben. Liedtext bleibt darüber stehen. Gedacht für <code>&lt;noten-blatt&gt;</code> und <code>&lt;noten-anhoeren&gt;</code>.</p>
-<script type="text/plain" data-name="Notenblatt"><noten-blatt tonnamen>
+<p>Schreibt die Namen unter die Noten, bei Akkorden von unten nach oben. Liedtext bleibt darüber stehen. Gedacht für <code>&lt;noten-blatt&gt;</code>.</p>
+<script type="text/plain" data-name="nur Namen"><noten-blatt tonnamen>
   [Noten]
 </noten-blatt></script>
-<script type="text/plain" data-name="Anhören"><noten-anhoeren tonnamen faerben>
+<script type="text/plain" data-name="mit Farben"><noten-blatt tonnamen faerben>
   [Noten]
-</noten-anhoeren></script>
+</noten-blatt></script>
 </article>
 <article data-option="loesung" data-stueck="lied" data-vor="offen">
 <h3><code>loesung</code></h3>
@@ -191,7 +191,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 
 <section id="noten-blatt" data-titel="Notenblatt" data-gruppe="Aufgaben">
 <h1>Notenblatt <code>&lt;noten-blatt&gt;</code></h1>
-<p>Zeigt Noten, die sich antippen und abspielen lassen. Auf einem Notenkopf klingt ein Ton, daneben alles, was in diesem Moment liegt. Ziehen spielt Moment für Moment.</p>
+<p>Zeigt Noten, die sich antippen und abspielen lassen. Auf einem Notenkopf klingt ein Ton, daneben alles, was in diesem Moment liegt. Ziehen spielt Moment für Moment. Dazu gelten die <a href="#gemeinsam">Optionen für alle</a>, etwa <a href="#gemeinsam/abspielen"><code>abspielen</code></a> für den Play-Knopf.</p>
 <article data-stueck="akkorde">
 <h3>Beispiel</h3>
 <p>Tippe auf einen einzelnen Ton und dann neben den Akkord.</p>
@@ -199,36 +199,30 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </noten-blatt></script>
 </article>
-<p style="margin-top:36px">Eigene Optionen hat das Notenblatt nicht, es gelten die <a href="#gemeinsam">Optionen für alle</a>.</p>
-</section>
-
-<section id="noten-anhoeren" data-titel="Anhören" data-gruppe="Aufgaben">
-<h1>Anhören <code>&lt;noten-anhoeren&gt;</code></h1>
-<p>Spielt Noten im Rhythmus ab und lässt Fassungen vergleichen. Der Play-Knopf ist immer dabei.</p>
 <article data-stueck="lied moll" data-option="Fassungen">
 <h3>Zwei Fassungen vergleichen</h3>
 <p>Jedes weitere MusicXML im Element ist eine Fassung. <code>data-name</code> gibt ihr einen Namen.</p>
-<script type="text/plain"><noten-anhoeren tempo="80">
+<script type="text/plain"><noten-blatt abspielen tempo="80">
   [Noten data-name="in Dur"]
   [Noten data-name="in Moll"]
-</noten-anhoeren></script>
+</noten-blatt></script>
 </article>
 <article data-option="faerben" data-stueck="lied">
 <h3><code>faerben</code></h3>
 <p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven.</p>
-<script type="text/plain" data-name="sofort"><noten-anhoeren faerben>
+<script type="text/plain" data-name="sofort"><noten-blatt abspielen faerben>
   [Noten]
-</noten-anhoeren></script>
-<script type="text/plain" data-name="erst per Knopf"><noten-anhoeren faerben="knopf">
+</noten-blatt></script>
+<script type="text/plain" data-name="erst per Knopf"><noten-blatt abspielen faerben="knopf">
   [Noten]
-</noten-anhoeren></script>
+</noten-blatt></script>
 </article>
 <article data-option="rap" data-stueck="lied">
 <h3><code>rap</code></h3>
 <p>Der Rhythmus klopft ohne Tonhöhe, die Notenköpfe werden zu Kreuzen. <code>rap="1"</code> gilt nur für die oberste Notenzeile, <code>rap="x"</code> nur für Noten, die in der Datei schon Kreuze haben.</p>
-<script type="text/plain"><noten-anhoeren rap tempo="80">
+<script type="text/plain"><noten-blatt abspielen rap tempo="80">
   [Noten]
-</noten-anhoeren></script>
+</noten-blatt></script>
 </article>
 </section>
 
@@ -625,18 +619,18 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="mehrere" data-stueck="lied moll">
 <h3>Mehrere Klaviaturen in einer Aufgabe</h3>
-<p>Stehen in <a href="#noten-anhoeren"><code>&lt;noten-anhoeren&gt;</code></a> mehrere Fassungen, gehört jede Klaviatur zu den Noten, die nach ihr kommen, bis zur nächsten Klaviatur.</p>
-<script type="text/plain" data-name="jede Fassung hat eine"><noten-anhoeren tonvorrat tempo="80">
+<p>Stehen in <a href="#noten-blatt/Fassungen"><code>&lt;noten-blatt&gt;</code></a> mehrere Fassungen, gehört jede Klaviatur zu den Noten, die nach ihr kommen, bis zur nächsten Klaviatur.</p>
+<script type="text/plain" data-name="jede Fassung hat eine"><noten-blatt tonvorrat abspielen tempo="80">
   <noten-klaviatur>
   [Noten data-name="in Dur"]
   <noten-klaviatur>
   [Noten data-name="in Moll"]
-</noten-anhoeren></script>
-<script type="text/plain" data-name="eine für beide"><noten-anhoeren tonvorrat tempo="80">
+</noten-blatt></script>
+<script type="text/plain" data-name="eine für beide"><noten-blatt tonvorrat abspielen tempo="80">
   <noten-klaviatur>
   [Noten data-name="in Dur"]
   [Noten data-name="in Moll"]
-</noten-anhoeren></script>
+</noten-blatt></script>
 </article>
 <article data-option="umfang" data-stueck="lied">
 <h3><code>umfang</code></h3>

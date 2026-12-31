@@ -7,7 +7,7 @@
     'analysis.js',
     'score.js',
     'keyboard.js',
-    'types/listen.js',
+    'types/sheet.js',
     'types/mark.js',
     'types/write.js',
     'types/harmonize.js',

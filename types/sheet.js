@@ -1,6 +1,6 @@
-// Aufgabentyp „Anhören“: Noten im Rhythmus abspielen, die klingenden Töne leuchten mit.
-//   <noten-anhoeren tempo="80"><script type="application/xml">…</script></noten-anhoeren>
-// Zusatzfunktionen, einzeln oder zusammen:
+// Notenblatt: Noten zeigen, antippen und abspielen. Alle Attribute der Grundklasse gelten, siehe score.js.
+//   <noten-blatt abspielen tempo="80"><script type="application/xml">…</script></noten-blatt>
+// Dazu, einzeln oder zusammen:
 //   faerben          gleiche Töne haben dieselbe Farbe, egal in welcher Oktave. Darüber steht, welche Töne vorkommen.
 //   faerben="knopf"  erst nach Tippen auf „Gleiche Töne färben“
 //   rap              alles klopft im Rhythmus, ohne Tonhöhe, mit Kreuzen als Notenköpfen
@@ -10,16 +10,15 @@
 //                    Sie stehen untereinander. Der Lösungsvorschlag nennt die Takte, in denen sie sich unterscheiden.
 //   Klaviaturen dazu: Jedes <noten-klaviatur> gehört zu den Fassungen, die im HTML danach kommen, bis zur nächsten Klaviatur.
 (function(){
-  var STIL='.name{margin:0 0 4px;font-weight:700}noten-anhoeren{padding:0;margin-top:18px}'
+  var STIL='.name{margin:0 0 4px;font-weight:700}noten-blatt{padding:0;margin-top:18px}'
     +'.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}'
     +'button[aria-pressed=true]{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
 
-  NOTEN.typ('noten-anhoeren','Anhören',class extends NOTEN.Aufgabe{
+  NOTEN.typ('noten-blatt','Noten zeigen und spielen',class extends NOTEN.Aufgabe{
     aufbau(){
       this.weitere=[];
       // Vor dem Stil der Grundklasse, damit das Leuchten beim Abspielen die Tonfarbe überdeckt
       var s=document.createElement('style');s.textContent=STIL;this.shadowRoot.prepend(s);
-      if(!this.hasAttribute('abspielen'))this.spielknopf();
       this.farbig=this.hasAttribute('faerben');
       if(!this.farbig)return;
       this.legende=document.createElement('p');this.legende.className='farben';this.neben.appendChild(this.legende);
@@ -36,8 +35,8 @@
         var K=this.verteile(alle);
         this.ueberschrift=this.titel(this.namen[0]);
         alle.slice(1).forEach((s,i)=>{
-          var b=document.createElement('noten-anhoeren');
-          ['tempo','zoom','rap','tonnamen','tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
+          var b=document.createElement('noten-blatt');
+          ['abspielen','tempo','zoom','rap','tonnamen','tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
           if(s.getAttribute('src'))b.setAttribute('src',s.getAttribute('src'));else b.appendChild(s.cloneNode(true));
           // Der Platz für Klaviaturen wird an die Fassung weitergereicht, die sie zeigt
           var k=K[i+1];if(k){b.klaviaturen=k.tasten;k.tasten.forEach(t=>{t.beispiele.push(b)});if(k.erste===i+1){var p=document.createElement('slot');p.name='klaviatur-'+(i+1);p.slot='klaviatur';b.appendChild(p)}}

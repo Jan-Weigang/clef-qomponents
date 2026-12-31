@@ -19,7 +19,7 @@
 // data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang
 // Attribute zusätzlich zu <noten-blatt>: namen="Em F♯° *" und stufen="i ii° *" ersetzen die Vorschläge (ein Eintrag pro Spalte, * = nichts),
 //   merksatz="Gustav Gans …" (ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit; ohne Wert wählt die Engine den passenden),
-//   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-farbe, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <noten-anhoeren faerben>),
+//   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-farbe, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <noten-blatt faerben>),
 //   tonart="E-Moll" (Bezug der Stufen), leiter="1-8" (Spalten der Tonleiter), vorlage (zeigt die Schritte als HTML zum Kopieren und Ändern)
 (function(){
   var TOENE=['ton','terz','quinte','septime'],NS='http://www.w3.org/2000/svg',WEG=1100,A=NOTEN.analyse,
@@ -178,7 +178,7 @@
       svg.querySelectorAll('.osmd-lyrics').forEach(e=>{var b=e.getBBox(),z=reihe(e),m=b.x+b.width/2,x=alle.filter(n=>reihe(n.el)===z).sort((a,c)=>Math.abs(a.x0-m)-Math.abs(c.x0-m))[0];if(x)this.lied.push({el:e,toene:this.spalten[x.sp-1]})});
       this.beschrifte(svg,reihe);
       var F={};this.spalten.forEach(s=>s.forEach(x=>{if(x.m&&F[x.m%12]===undefined)F[x.m%12]=Object.keys(F).length}));
-      // Farbton je Tonhöhe: eigene Nummern wie bei <noten-anhoeren>, sonst möglichst verschiedene Farben
+      // Farbton je Tonhöhe: eigene Nummern wie bei <noten-blatt faerben>, sonst möglichst verschiedene Farben
       var E=this.hochgeladen?[]:zahlen(this.getAttribute('farben')),gross=Math.max.apply(null,E.concat(1)),T=this.farbton={};
       for(var p in F)T[p]=(200+F[p]*137.5)%360;
       this.spalten.forEach((s,i)=>{if(E[i]>=0)s.forEach(x=>{if(x.m)T[x.m%12]=(280+132/gross*E[i])%360})});
