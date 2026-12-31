@@ -126,11 +126,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="tonnamen" data-stueck="lied">
 <h3><code>tonnamen</code></h3>
-<p>Schreibt die Namen unter die Noten, bei Akkorden von unten nach oben. Liedtext bleibt darüber stehen. Gedacht für <code>&lt;qlef-notenblatt&gt;</code>.</p>
+<p>Schreibt die Namen unter die Noten, bei Akkorden von unten nach oben. Ein Name färbt sich mit seinem Notenkopf. Liedtext bleibt darüber stehen. Gedacht für <code>&lt;qlef-notenblatt&gt;</code>.</p>
 <script type="text/plain" data-name="nur Namen"><qlef-notenblatt tonnamen>
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="mit Farben"><qlef-notenblatt tonnamen faerben>
+<script type="text/plain" data-name="mit Farben"><qlef-notenblatt tonnamen notenfarben>
   [Noten]
 </qlef-notenblatt></script>
 </article>
@@ -207,13 +207,13 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten data-name="in Moll"]
 </qlef-notenblatt></script>
 </article>
-<article data-option="faerben" data-stueck="lied">
-<h3><code>faerben</code></h3>
-<p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven.</p>
-<script type="text/plain" data-name="sofort"><qlef-notenblatt abspielen faerben>
+<article data-option="notenfarben" data-stueck="lied">
+<h3><code>notenfarben</code></h3>
+<p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven. Mit <code>tonnamen</code> färben sich auch die Namen unter den Noten.</p>
+<script type="text/plain" data-name="sofort"><qlef-notenblatt abspielen notenfarben>
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="erst per Knopf"><qlef-notenblatt abspielen faerben="knopf">
+<script type="text/plain" data-name="erst per Button"><qlef-notenblatt abspielen notenfarben="button">
   [Noten]
 </qlef-notenblatt></script>
 </article>
@@ -238,8 +238,12 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="stimmen" data-stueck="akkorde" data-vor="stimmen">
 <h3><code>stimmen</code></h3>
-<p>Lernende verfolgen einzelne Stimmen durch die Akkorde. Jede Stimme bekommt eine Farbe.</p>
+<p>Lernende verfolgen einzelne Stimmen durch die Akkorde. Jede Stimme bekommt eine Farbe. Auf der Klaviatur zählen die Punkte ihre Töne durch: 1., 2., 3. Liegen zwei Töne einer Stimme auf derselben Taste zu dicht beieinander, teilen sie sich einen Punkt.</p>
+<p>Mit <code>gesucht</code> oder <code>loesung</code> kommt der Knopf „Checken“ dazu. Ohne eigenes <code>gesucht</code> prüft er, ob jede Stimme in jedem Akkord einen Ton hat und ob alle zusammen den kürzesten Weg gehen, bei <code>stimmen="bass"</code>, ob überall der tiefste Ton markiert ist. Den kürzesten Weg kennt die Engine nur, wenn immer genau so viele Töne klingen, wie Stimmen verlangt sind. Sonst fehlt der Knopf.</p>
 <script type="text/plain" data-name="drei Stimmen"><qlef-markieren stimmen="3" klaviatur>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="mit Checken"><qlef-markieren stimmen="3" klaviatur loesung>
   [Noten]
 </qlef-markieren></script>
 <script type="text/plain" data-name="eine Stimme"><qlef-markieren stimmen="1" klaviatur>
@@ -251,7 +255,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="abstaende" data-stueck="akkorde" data-vor="stimmen">
 <h3><code>abstaende</code></h3>
-<p>Schreibt an jede Linie, wie viele Halbtonschritte es sind.</p>
+<p>Schreibt an jede Linie, wie viele Halbtonschritte es sind. Stehen diese Zahlen auf der Klaviatur, bleiben die Punkte dort ohne Nummern.</p>
 <script type="text/plain" data-name="überall"><qlef-markieren stimmen="3" abstaende klaviatur>
   [Noten]
 </qlef-markieren></script>
@@ -423,13 +427,19 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="checken">
 <h3><code>checken</code></h3>
-<p>Fügt den Knopf „Checken“ hinzu. Falsche Stufen werden rot, richtige zeigen, ob der Akkord leitereigen oder leiterfremd ist (gefüllt). Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
+<p>Fügt den Knopf „Checken“ hinzu. Falsche Stufen werden rot, richtige zeigen, ob der Akkord leitereigen ist oder nicht (leicht eingefärbt), dazu erscheint eine Legende. Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
 <script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken></qlef-stufen></script>
 </article>
 <article data-option="stufen">
 <h3><code>stufen</code></h3>
 <p>Schränkt die Auswahl ein, zum Beispiel für den Anfang.</p>
 <script type="text/plain"><qlef-stufen tonart="C-Dur" akkorde="C F G Am" stufen="I ii iii IV V vi" checken></qlef-stufen></script>
+</article>
+<article data-option="leiterfremd">
+<h3><code>leiterfremd</code></h3>
+<p>Mit <code>auslassen</code> steht in der Auswahl zusätzlich „? nicht leitereigen“. Bei leiterfremden Akkorden ist das richtig, die genaue Stufe aber auch. Mit <code>bestimmen</code> brauchen auch sie ihre genaue Stufe, das gilt ebenso ohne das Attribut.</p>
+<script type="text/plain" data-name="auslassen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" checken></qlef-stufen></script>
+<script type="text/plain" data-name="bestimmen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="bestimmen" checken></qlef-stufen></script>
 </article>
 <article data-option="leiter">
 <h3><code>leiter</code></h3>

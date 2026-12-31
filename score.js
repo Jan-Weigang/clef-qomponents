@@ -19,13 +19,13 @@
 //
 // this.toene: ein Eintrag pro Notenkopf oder Pause, nach Einsatz geordnet:
 //   m Tonhöhe (MIDI, klingend), name (H, B♭), oktave, t Einsatz und d Dauer in ganzen Noten, takt (ab 0), system (Notenzeile im Takt, ab 0),
-//   stimme, kopf (SVG des Notenkopfs), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
+//   stimme, kopf (SVG des Notenkopfs), schild (mit tonnamen: SVG des Namens darunter), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
 (function(){
   var STIL=':host{display:block;color:var(--qlef-tinte,#1b1b1b);background:var(--qlef-papier,#fff);font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}'
     +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--qlef-tinte,#1b1b1b)}'
     +'.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}'
     +'.klingt,.klingt path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important}'
-    +'.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
+    +'.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
     +'.play{flex:none;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.play:hover{background:rgba(127,127,127,.14)}.play svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}.play:not(.an) .halt,.play.an .los{display:none}'
     +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--qlef-klang,var(--qlef-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
@@ -34,7 +34,7 @@
     +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
     +'@media print{.leiste,.play,.zeitstrich{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
-  function osmd(schrift){return Promise.all([QLEF.skript('lib/opensheetmusicdisplay.min.js'),schrift&&document.fonts.load('16px '+schrift).catch(function(){})])}
+  function osmd(schrift){return Promise.all([QLEF.skript('lib/opensheetmusicdisplay.min.js'),schrift&&Promise.all(['','bold '].map(function(f){return document.fonts.load(f+'16px '+schrift)})).catch(function(){})])}
 
   // Fehlt </qlef-klaviatur>, steckt der Browser alles Folgende in die Klaviatur hinein. Es gehört dahinter.
   QLEF.auspacken=function(k){while(k.lastChild)k.after(k.lastChild)};
@@ -98,21 +98,26 @@
           drawPartNames:false,drawPartAbbreviations:false,drawMetronomeMarks:false,defaultColorMusic:'currentColor'});
         // Ränder wie im Text statt wie auf Papier
         var R=o.EngravingRules;R.PageTopMargin=R.PageBottomMargin=1;R.PageLeftMargin=R.PageRightMargin=.5;if(schrift)R.DefaultFontFamily=schrift;
-        var text='';o.OnXMLRead=t=>{text=t;return this.hasAttribute('tonnamen')?this.mitNamen(t):t}; // auch bei .mxl der entpackte Text
+        // OSMD misst Liedtext in normaler Schrift. Die Tonnamen sind fett und brauchen mehr Platz, sonst stoßen Akkorde aneinander.
+        var M=R.TextMeasurer,messen=M.computeTextWidthToHeightRatio;
+        M.computeTextWidthToHeightRatio=function(t){return o.namen&&o.namen.has(t)?M.computeTextWidthInCssFont(t,'bold 20px '+R.DefaultFontFamily)/20:messen.apply(M,arguments)};
+        var text='';o.OnXMLRead=t=>{text=t;return this.hasAttribute('tonnamen')?this.mitNamen(t,o.namen=new Set()):t}; // auch bei .mxl der entpackte Text
         return o.load(xml).then(()=>{
           if(nr!==this.nr)return false; // inzwischen wurde ein anderes Stück geladen
           this.feld.replaceChildren(neu);this.osmd=o;this.hochgeladen=!!hochgeladen;this.melde('');this.zeichne();
           this.dispatchEvent(new CustomEvent('qlef-geladen',{bubbles:true,composed:true,detail:{xml:text,hochgeladen:this.hochgeladen}}));return true})
       }).catch(e=>{console.error('Noten:',e);if(nr===this.nr)this.melde('Diese Datei lässt sich nicht als MusicXML lesen.');return false})}
     // Tonnamen als Liedtext in die Datei schreiben, dann schafft OSMD von selbst Platz. Vorhandener Text bleibt darüber stehen.
-    mitNamen(text){
+    // texte sammelt, was unter den Noten steht
+    mitNamen(text,texte){
       var d=new DOMParser().parseFromString(text.trim(),'application/xml'),erste=0;if(d.querySelector('parsererror'))return text;
       var liste=(e,q)=>[].slice.call(e.querySelectorAll(q)),wert=(n,q)=>(n.querySelector(q)||{}).textContent,nr=Math.max.apply(null,liste(d,'lyric').map(l=>parseInt(l.getAttribute('number'))||1).concat(0))+1;
+      this.namenvers=String(nr);
       liste(d,'part').forEach(p=>{
         var klang=[],zeilen=Math.max.apply(null,liste(p,'staves').map(s=>+s.textContent).concat(1)),
           fertig=()=>{
             if(!klang.length)return;var l=d.createElementNS(klang[0].n.namespaceURI,'lyric'),e=(t,x)=>{l.appendChild(d.createElementNS(l.namespaceURI,t)).textContent=x};
-            l.setAttribute('number',nr);e('syllabic','single');e('text',klang.sort((a,b)=>a.h-b.h).map(x=>x.name).join(' '));klang[0].n.appendChild(l);klang=[]};
+            l.setAttribute('number',nr);var namen=klang.sort((a,b)=>a.h-b.h).map(x=>x.name).join(' ');e('syllabic','single');e('text',namen);texte.add(namen);klang[0].n.appendChild(l);klang=[]};
         liste(p,'note').forEach(n=>{
           if(!n.querySelector('chord'))fertig();
           var s=wert(n,'pitch>step');if(!s||n.querySelector('grace,tie[type=stop]')||!this.benannt(erste+(+wert(n,'staff')||1)-1,n))return;
@@ -143,13 +148,27 @@
             t:n.getAbsoluteTimestamp().RealValue,d:n.Length.RealValue,pause:pause,schlag:!pause&&!p,vorschlagsnote:!!n.IsGraceNote,haelt:!!band&&band.StartNote!==n,el:g.getSVGGElement()};
           if(n.PrintObject===false||!x.el)return;
           var koepfe=g.getNoteheadSVGs()||[];x.kopf=koepfe[g.vfnoteIndex]||koepfe[0]||x.el;
+          x.note=n;
           if(p&&!pause){
             var i='CDEFGAH'[[0,2,4,5,7,9,11].indexOf(p.FundamentalNote)];
             x.m=n.halfTone+12+(n.ParentStaff.ParentInstrument.PlaybackTranspose||0);x.name=QLEF.analyse.name(i,p.AccidentalHalfTones);x.oktave=p.Octave+3}
           toene.push(x)})))}));
       this.toene=toene.sort((a,b)=>a.t-b.t||a.system-b.system||(a.m||0)-(b.m||0));
+      if(this.hasAttribute('tonnamen'))this.beschildere();
       var tonart=((o.Sheet.SourceMeasures[0]||{}).FirstInstructionsStaffEntries||[]).map(e=>e&&e.Instructions.filter(i=>i instanceof opensheetmusicdisplay.KeyInstruction)[0]).filter(Boolean)[0];
       this.vorzeichen=tonart?tonart.Key:0}
+    // Tonnamen unter den Noten: aus dem Liedtext von OSMD ein eigenes Stück Text pro Ton machen, damit sich jeder Name mit seinem Notenkopf färben kann
+    beschildere(){
+      this.osmd.GraphicSheet.MeasureList.forEach(z=>z.forEach(m=>{if(m)m.staffEntries.forEach(s=>s.LyricsEntries.forEach(g=>{
+        var l=g.LyricsEntry,text=l.VerseNumber===this.namenvers&&g.GraphicalLabel.SVGNode;text=text&&(text.localName==='text'?text:text.querySelector('text'));if(!text)return;
+        var frei=this.toene.filter(x=>x.name&&!x.haelt&&x.note.ParentVoiceEntry===l.Parent);
+        var namen=text.textContent.split(' ');text.textContent='';
+        namen.forEach((n,i)=>{
+          if(i)text.append(' ');
+          var t=text.appendChild(document.createElementNS(text.namespaceURI,'tspan')),k=frei.findIndex(x=>x.name===n);t.textContent=n;t.setAttribute('class','name-ton');
+          if(k>=0)frei.splice(k,1)[0].schild=t})}))}));
+      // Übergebundene Noten haben keinen eigenen Namen, es gilt der vom Anfang des Bogens
+      this.toene.forEach(x=>{if(x.haelt){var a=this.toene.find(y=>y.note===x.note.NoteTie.StartNote);if(a)x.schild=a.schild}})}
     // Klingende Töne im Moment t, auch liegende
     imMoment(t){return this.toene.filter(x=>!x.pause&&!x.vorschlagsnote&&x.t<=t+1e-6&&t<x.t+x.d-1e-6)}
     // Was liegt an dieser Stelle? {kopf} direkt getroffen, {t} nächster Moment in derselben Notenzeile, sonst null
@@ -236,7 +255,7 @@
         weg:()=>{if(strich)strich.remove()}}}
     // Kurz anschlagen und zeigen
     schlageAn(l){
-      l=l.filter(x=>!x.pause&&!x.schlag);if(!l.length)return;this.stoppe();QLEF.klang.stopp();
+      l=l.filter(x=>!x.pause&&!x.schlag);if(!l.length)return;this.stoppe();QLEF.klang.stopp(); // auch der zuletzt angetippte Akkord verstummt
       this.klingt(l);QLEF.klang.ton(l.map(x=>x.m).filter((m,i,a)=>a.indexOf(m)===i));clearTimeout(this.uhr);this.uhr=setTimeout(()=>this.klingt([]),700)}
     // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen. Markiert werden sie nur mit dem Attribut tonvorrat, Platz haben sie immer.
     get zeigtTonvorrat(){return this.hasAttribute('tonvorrat')}
@@ -245,7 +264,7 @@
       this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:this.zeigtTonvorrat?l:[],umfang:l.map(x=>x.m)}}))}
     // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
     klingt(liste){
-      this.feld.querySelectorAll('.klingt').forEach(k=>k.classList.remove('klingt'));liste.forEach(x=>x.kopf.classList.add('klingt'));
+      this.feld.querySelectorAll('.klingt').forEach(k=>k.classList.remove('klingt'));liste.forEach(x=>{x.kopf.classList.add('klingt');if(x.schild)x.schild.classList.add('klingt')});
       this.dispatchEvent(new CustomEvent('qlef-klingt',{bubbles:true,composed:true,detail:{toene:liste.filter(x=>x.m!==undefined).map(x=>x.m),namen:Object.fromEntries(liste.filter(x=>x.name).map(x=>[x.m,x.name]))}}))}
 
     // ---------- Lösung ----------
