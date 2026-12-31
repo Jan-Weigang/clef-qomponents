@@ -58,7 +58,7 @@
       if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.von=+this.getAttribute('von')||53;this.bis=+this.getAttribute('bis')||84;this.baue();new ResizeObserver(()=>this.linien()).observe(this);
         new ResizeObserver(()=>{this.male();if(this.hasAttribute('klebt')&&this.isConnected)document.documentElement.style.setProperty('--noten-klaviatur-platz',this.offsetHeight+'px')}).observe(this);this.notenzeile()}
       var gilt=e=>{var f=this.getAttribute('fuer');return this.beispiel?e.target===this.beispiel:f?e.target.id===f:!e.target.eigeneKlaviatur};
-      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiel||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang)}};
+      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiel||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang,e.detail.schritte)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
     static get observedAttributes(){return ['notenzeile']}
@@ -94,7 +94,8 @@
     // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
     // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {farbe,strich,zahlen,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks, zahlen = HTS an den Linien
     // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
-    markiere(l,zeichen,wege,umfang){
+    // schritte: Abstände von Taste zu Taste als Linie mit Kürzel, je Schritt {von,bis,text,farbe,sprung}, sprung = gestrichelt
+    markiere(l,zeichen,wege,umfang,schritte){
       var von=this.von,bis=this.bis;
       l.map(x=>x.m).concat(umfang||[]).forEach(m=>{if(!this.hasAttribute('von'))while(m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;if(!this.hasAttribute('bis'))while(m>bis)bis+=HELL[(bis+1)%12]?1:2});
       if(von!==this.von||bis!==this.bis){this.von=von;this.bis=bis;this.baue()}
@@ -104,7 +105,7 @@
         if(wege)return t.classList.add('benannt');t.classList.add('mark');
         if(!i)t.classList.add('erster')});
       var feld=this.shadowRoot.querySelector('.tasten');feld.querySelectorAll('.zeichen').forEach(x=>x.remove());
-      this.wege=wege;this.linien();
+      this.wege=wege;this.schritte=schritte;this.linien();
       if(zeichen&&l[1]&&this.tasten[l[0].m]&&this.tasten[l[1].m]){
         var mitte=l.slice(0,2).map(x=>{var s=this.tasten[x.m].style;return parseFloat(s.left)+parseFloat(s.width)/2}).sort((a,b)=>a-b),z=document.createElementNS(NS,'svg');
         z.setAttribute('class','zeichen');z.setAttribute('viewBox','0 0 100 20');z.setAttribute('preserveAspectRatio','none');z.style.left=mitte[0]+'%';z.style.width=mitte[1]-mitte[0]+'%';
@@ -114,7 +115,7 @@
     linien(){
       var feld=this.shadowRoot.querySelector('.tasten');feld.querySelectorAll('.wege').forEach(x=>x.remove());
       if(!feld.clientWidth)return;
-      if(this.wege)this.maleWege(feld,this.wege);if(this.zaehlung)this.maleZaehlung(feld,this.zaehlung)}
+      if(this.wege)this.maleWege(feld,this.wege);if(this.schritte)this.maleSchritte(feld,this.schritte);if(this.zaehlung)this.maleZaehlung(feld,this.zaehlung)}
     flaeche(feld){
       var svg=document.createElementNS(NS,'svg');svg.setAttribute('class','wege');svg.setAttribute('aria-hidden','true');feld.appendChild(svg);
       return (t,o,text)=>{var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);if(text!=null)n.textContent=text;svg.appendChild(n)}}
@@ -137,6 +138,25 @@
         voll.push({x:gut.x,y:gut.y,r:r});
         neu('circle',{'class':'zahl',cx:gut.x,cy:gut.y,r:r,style:'stroke:'+w.farbe});
         neu('text',{x:gut.x,y:gut.y,dy:'.35em',style:'font-size:'+(r*1.45)+'px'},Math.abs(p.m-q.m))})})}
+    // Abstände einer Tonleiter in der Darstellung von zaehle: oben Linie an Linie, das Kürzel darüber.
+    // Was sich dort überschneidet (Sprünge, auf- und abwärts verschiedene Töne), rückt auf die weißen Tasten darunter, das Kürzel steht dann auf der Linie.
+    maleSchritte(feld,schritte){
+      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,schmal=B<600,da={},bahnen=[[],[],[]],h=schmal?11:15,Y;
+      var l=schritte.map(s=>Object.assign({},s,{a:Math.min(s.von,s.bis),b:Math.max(s.von,s.bis)})).filter(s=>{var k=s.a+'-'+s.b;return s.a<s.b&&this.tasten[s.a]&&this.tasten[s.b]&&!da[k]&&(da[k]=1)});
+      // Schritte zuerst, damit ein Sprung ihnen nicht den Platz oben nimmt
+      l.sort((p,q)=>!!p.sprung-!!q.sprung||p.a-q.a).forEach(s=>{
+        var n=s.sprung?1:0;while(n<2&&bahnen[n].some(q=>q.a<s.b&&s.a<q.b))n++;
+        s.x0=this.mitte(s.a,B);s.x1=this.mitte(s.b,B);s.n=n;bahnen[n].push(s)});
+      // Zwei Bahnen unten rücken zusammen, damit die Tonnamen frei bleiben
+      Y=bahnen[2].length?[H*.34,H*.58,H*.72]:[H*.34,H*.67];l.forEach(s=>{s.y=Y[s.n]});var rechts=-99,oben=false;
+      ['rand',''].forEach(k=>l.forEach(s=>neu('line',Object.assign({'class':k,x1:s.x0,y1:s.y,x2:s.x1,y2:s.y},k?{}:{style:'stroke:'+s.farbe,'stroke-dasharray':s.sprung?'3 6':'none'}))));
+      l.forEach(s=>[s.x0,s.x1].forEach(x=>neu('circle',{cx:x,cy:s.y,r:schmal?3:4.5,style:'fill:var(--noten-tinte,#1b1b1b)'})));
+      l.forEach(s=>{
+        var x=(s.x0+s.x1)/2,y=s.y,b=h*.62*s.text.length+(schmal?2:6),h1=s.n&&bahnen[2].length?Math.min(h,13):h;
+        // Stößt ein Kürzel an das vorige, steht es eine Reihe höher
+        if(!s.n){oben=x-b/2<rechts+1&&!oben;rechts=x+b/2;y-=oben?schmal?20:25:schmal?9:14}
+        neu('rect',{x:x-b/2,y:y-h1/2,width:b,height:h1,rx:h1/2,style:'fill:var(--noten-papier,#fff);stroke-width:1.5;stroke:'+s.farbe});
+        neu('text',{x:x,y:y,dy:'.35em',style:'fill:'+s.farbe+';font-size:'+h*.74+'px'},s.text)})}
     // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen je eine 1. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.
     zaehle(z){this.zaehlung=z;this.linien()}
     maleZaehlung(feld,z){

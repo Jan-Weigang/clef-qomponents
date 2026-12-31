@@ -186,6 +186,7 @@ Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück 
 | `loesung` | Töne der Reihe nach, jeder liegt über dem vorigen. Die ganze Leiter darf auch eine Oktave höher stehen. Mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage. Ein `B` ohne Zeichen heißt B♭ |
 | `plaetze` | Zahl der Plätze, wenn es keine Lösung gibt, sonst 8 |
 | `schritte` | zeigt nach dem Checken Halbton (Winkel), Ganzton (eckige Klammer) und übermäßige Sekunde (Bogen) |
+| `schritte-klaviatur` | zeigt die Abstände der eingetragenen Töne zusätzlich auf der Klaviatur, in den Farben der Zeichen unter den Noten: mit „Hilfestellung“ sofort, mit `schritte` oder `merksatz` nach dem Checken, wenn alles stimmt. Gilt für die eigene Klaviatur (`klaviatur`) und die der Seite. Der Name ist vorläufig |
 | `merksatz` | dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
 | `abspielen` | dazu ein Knopf „Eingabe abspielen“ |
 
