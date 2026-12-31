@@ -335,6 +335,14 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfestellung="schritte"></qlef-eintragen></script>
 <script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur"></qlef-eintragen></script>
 </article>
+<article data-option="hilfestellung beim Akkord" data-vor="toene G4+H4+E5 G4+C5+E5 F♯4+H4+D♯5">
+<h3><code>hilfestellung</code> beim Akkord</h3>
+<p><code>intervalle</code> zeigt neben dem Akkord die Zahl der Halbtonschritte zwischen den eingetragenen Tönen, <code>bauplan</code> dazu den Aufbau des gesuchten Akkords. <code>terzen</code> schichtet die eingetragenen Töne um, dann steht der Grundton unten. <code>klaviatur</code> zeigt den Akkord, den du gerade bearbeitest, mit Punkten, Linien und Halbtonschritten auf den Tasten.</p>
+<script type="text/plain" data-name="Halbtonschritte"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="intervalle"></qlef-eintragen></script>
+<script type="text/plain" data-name="Bauplan und Klaviatur"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan klaviatur"></qlef-eintragen></script>
+<script type="text/plain" data-name="Terzen"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="terzen"></qlef-eintragen></script>
+<script type="text/plain" data-name="alles"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur"></qlef-eintragen></script>
+</article>
 <article data-option="merksatz" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
 <h3><code>merksatz</code></h3>
 <p>Eigene Wörter für <code>hilfestellung="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
@@ -804,7 +812,7 @@ QLEF.bereit.then(function(){
       n.male();n.markiere()},
     toene:function(n,l){
       if(!n.plaetze||!n.plaetze.length)return false;
-      l.forEach(function(t,i){var x=n.plaetze[i];if(!x)return;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0};n.male(x)});
+      l.forEach(function(w,i){var x=n.plaetze[i];if(!x)return;w.split('+').forEach(function(t,j){x.aktiv=j;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0}});n.male(x)});
       n.markiereEingabe();if(n.erlaubt.length)n.pruefe()},
     akkorde:function(n,l){
       if(!n.leiter||n.osmd!==n.zweizeilig)return false;

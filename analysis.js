@@ -2,7 +2,7 @@
 //   QLEF.analyse.tonarten(toene,vorzeichen)  Liste, beste zuerst: {name,leiter,fremd,fehlt}
 //   QLEF.analyse.skala('E','moll')           ['E','F♯','G','A','H','C','D']
 //   QLEF.analyse.leiter('e-mixolydisch')     {name:'E-Mixolydisch',toene:['E','F♯','G♯','A','H','C♯','D']}, unbekannt: null. Auch 'fis-moll', 'F♯ harmonisch Moll'
-//   QLEF.analyse.akkord('Em')                {name:'Em',toene:['E','G','H']}, unbekannt: null. Arten in AKKORDE
+//   QLEF.analyse.akkord('Em')                {name:'Em',art:'Moll',halb:[0,3,7],stufen:[0,2,4],toene:['E','G','H']}, unbekannt: null. Arten in AKKORDE
 //   QLEF.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0)
 //   QLEF.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
 // Es sind Vorschläge nach Regeln, kein Gehör: Blue Notes, Modi und mehrdeutige Stellen muss die Lehrkraft prüfen.
@@ -26,9 +26,11 @@ QLEF.analyse=(function(){
     ['Dur-Pentatonik',[0,2,4,7,9],[0,1,2,4,5]],['Moll-Pentatonik',[0,3,5,7,10],[0,2,3,4,6]]];
   Object.keys(FAMILIEN).forEach(function(f){var F=FAMILIEN[f];F.modi.forEach(function(n,m){
     var h=0;LEITERN.push([n,F.schritte.map(function(_,i){var x=h;h+=F.schritte[(m+i)%7];return x})])})});
-  // Akkorde: Zeichen hinter dem Grundton, Halbtöne und Stufen. Mehrere Schreibweisen sind mit Leerzeichen getrennt, – = ohne Zeichen.
-  var AKKORDE=[['– dur',[0,4,7]],['m moll',[0,3,7]],['° o dim',[0,3,6]],['+ aug',[0,4,8]],['7',[0,4,7,10]],['maj7 j7',[0,4,7,11]],['m7',[0,3,7,10]],
-    ['ø m7♭5 m7b5',[0,3,6,10]],['°7 o7 dim7',[0,3,6,9]],['sus2',[0,2,7],[0,1,4]],['sus4',[0,5,7],[0,3,4]],['6',[0,4,7,9],[0,2,4,5]],['m6',[0,3,7,9],[0,2,4,5]]];
+  // Akkorde: Zeichen hinter dem Grundton, Name, Halbtöne und Stufen. Mehrere Schreibweisen sind mit Leerzeichen getrennt, – = ohne Zeichen.
+  var AKKORDE=[['– dur','Dur',[0,4,7]],['m moll','Moll',[0,3,7]],['° o dim','vermindert',[0,3,6]],['+ aug','übermäßig',[0,4,8]],
+    ['7','Dur mit kleiner 7',[0,4,7,10]],['maj7 j7','Dur mit großer 7',[0,4,7,11]],['m7','Moll mit kleiner 7',[0,3,7,10]],
+    ['ø m7♭5 m7b5','halbvermindert',[0,3,6,10]],['°7 o7 dim7','vermindert mit 7',[0,3,6,9]],['sus2','sus2',[0,2,7],[0,1,4]],['sus4','sus4',[0,5,7],[0,3,4]],
+    ['6','Dur mit 6',[0,4,7,9],[0,2,4,5]],['m6','Moll mit 6',[0,3,7,9],[0,2,4,5]]];
   function klein(t){return t.toLowerCase().replace(/[-\s]+/g,' ').replace(/^natürlich(es)? /,'').trim()}
   // 'fis', 'F♯', 'Es' oder 'b' wird zum Tonnamen, sonst null. B allein ist B♭.
   function grundton(t){
@@ -43,7 +45,7 @@ QLEF.analyse=(function(){
   function akkord(text){
     var q=/^([A-Ha-h](?:is|es|s(?!us)|♯|#|♭|b)?)(-?)(.*)$/.exec(text.trim());if(!q||!q[2]&&/[a-h]/.test(text.trim()[0]))return null;
     var g=grundton(q[1]),art=q[2]?q[3].toLowerCase():q[3]||'–',e=g&&(!q[2]||/^(dur|moll)$/.test(art))&&AKKORDE.filter(function(x){return x[0].split(' ').indexOf(art)>=0})[0];
-    return e?{name:g+e[0].split(' ')[0].replace('–',''),toene:baue(g,e[1],e[2]||[0,2,4,6])}:null}
+    return e?{name:g+e[0].split(' ')[0].replace('–',''),art:e[1],halb:e[2],stufen:e[3]||[0,2,4,6].slice(0,e[2].length),toene:baue(g,e[2],e[3]||[0,2,4,6])}:null}
   function zeichen(s){return s.join('').replace(/[^♯♭]/g,'').length}
   // Alle Tonarten einmal vorbereiten; bei gleichem Klang (Cis/Des) die Schreibweise mit weniger Vorzeichen
   var ALLE=[];
