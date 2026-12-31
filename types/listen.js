@@ -35,7 +35,7 @@
         this.ueberschrift=this.titel(this.namen[0],this.legende||this.feld);
         alle.slice(1).forEach((s,i)=>{
           var b=document.createElement('noten-anhoeren');
-          ['tempo','zoom','rap','tonnamen','ohne-tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
+          ['tempo','zoom','rap','tonnamen','tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
           if(s.getAttribute('src'))b.setAttribute('src',s.getAttribute('src'));else b.appendChild(s.cloneNode(true));
           b.setAttribute('role','group');b.setAttribute('aria-label',this.namen[i+1]);
           // Nach außen meldet nur das ganze Beispiel, dass es fertig ist

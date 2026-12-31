@@ -126,6 +126,8 @@
     klingt(l){
       if(this.akkorde&&l.length){l=this.imMoment(l[0].t);this.zuletzt=l[0].t;this.markiere()}
       super.klingt(l)}
+    // Ein angetippter Akkord erscheint immer auf der Klaviatur, eine Tonleiter nur mit tonvorrat
+    get zeigtTonvorrat(){return !!this.akkorde||super.zeigtTonvorrat}
     markiere(){
       if(!this.akkorde||!this.toene.length)return super.markiere();
       if(this.zuletzt===undefined)return; // noch nichts angetippt: Die Töne zu bestimmen kann die Aufgabe sein

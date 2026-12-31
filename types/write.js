@@ -1,10 +1,10 @@
 // Aufgabentyp Eintragen: Töne in eine leere Notenzeile setzen und prüfen.
-//   <noten-eintragen loesung="E F♯ G A H C D E" merksatz></noten-eintragen>              ohne Stück
+//   <noten-eintragen gesucht="E F♯ G A H C D E" merksatz></noten-eintragen>              ohne Stück
 //   <noten-eintragen abspielen><script type="application/xml">…</script></noten-eintragen> mit Stück: gesucht ist seine Tonleiter
 // Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Über dem Ton stehen dann ♯, ♮ und ♭ zur Wahl.
 // Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht.
 // Attribute zusätzlich zu denen von <noten-blatt>:
-//   loesung   Töne in Leserichtung. Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
+//   gesucht   Töne in Leserichtung. Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   plaetze   Zahl der Plätze, wenn es keine Lösung gibt (sonst 8)
 //   schritte  zeigt nach dem Checken Zeichen zwischen den Noten: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //   Der Knopf „Hilfestellung“ zeigt dieselben Zeichen schon beim Eintragen, berechnet aus der Eingabe. Antippen zeigt den Schritt auf der Klaviatur.
@@ -88,7 +88,7 @@
     hole(){
       if(this.mitStueck)return super.hole();
       // Nur zum Hochladen gedacht: Die Zeile kommt mit dem Stück
-      if(this.hasAttribute('hochladen')&&!this.hasAttribute('loesung'))return;
+      if(this.hasAttribute('hochladen')&&!this.hasAttribute('gesucht'))return;
       this.bereite();this.zeigeLoesung()}
     disconnectedCallback(){super.disconnectedCallback();this.schliesse()}
     // Neu gezeichnet wird auch beim Drehen des iPads, dabei bleibt die Eingabe stehen
@@ -100,7 +100,7 @@
       var l=k.leiter.join(' ');return super.vorschlag().replace(l,l+' '+k.leiter[0])}
     // Erlaubte Lösungen, die beste zuerst. Beim automatischen Vorschlag gilt auch die Tonart mit denselben Tönen (G-Dur und E-Moll).
     moegliche(){
-      var l=this.loesung;if(l.art==='lehrkraft')return [lies(l.text)];
+      var l=this.gesucht;if(l.art==='lehrkraft')return [lies(l.text)];
       var K=NOTEN.analyse.tonarten(this.toene,this.vorzeichen);if(!K.length)return [];
       function menge(k){return k.leiter.slice().sort().join()}
       return K.filter(k=>menge(k)===menge(K[0])).map(k=>lies(k.name+': '+k.leiter.join(' ')))}
@@ -199,7 +199,7 @@
 
     // ---------- Prüfen ----------
     pruefe(){
-      var erster=this.plaetze[0].ton,art=this.loesung.art,
+      var erster=this.plaetze[0].ton,art=this.gesucht.art,
         k=erster&&this.erlaubt.filter(x=>name(x.toene[0])===name(erster))[0]||this.erlaubt[0],L=k.toene,f=0,leer=0;
       // Wer eine Oktave höher begonnen hat, darf dort bleiben
       var d=erster?erster.s-L[0].s:0;

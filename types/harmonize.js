@@ -5,10 +5,10 @@
 //   tonart="E-Moll"            auch „G-Dur“ oder „A-harmonisch Moll“. Ohne Angabe bestimmt die Engine die Tonart aus der Melodie
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   stufen="i II iv V"         nur diese Stufen anbieten, Schreibweise siehe akkord()
-//   loesung="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
+//   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   merken                     das Gerät merkt sich die Akkorde, braucht eine id
-// tonart, leiter, stufen und loesung gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
+// tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
 // Eigene Markierungen legt das Projekt fest, direkt nach engine.js. Die Engine selbst bringt keine mit:
 //   NOTEN.marken=[
@@ -284,14 +284,14 @@
       return aus}
     vorschlag(){return this.osmd===this.zweizeilig?this.schreibText(this.typisch()):''}
     schreibText(l){var n=x=>x?x.stufe+' ('+x.name+')':'–';return this.jeTakt(l).map((p,i)=>this.taktname(i)+': '+n(p[0])+(p[1]?' / '+n(p[1]):'')).join(', ')}
-    // Attribut loesung als Akkorde, null wenn es freier Text ist. Fehlende Takte bleiben leer
+    // Attribut gesucht als Akkorde, null wenn es freier Text ist. Fehlende Takte bleiben leer
     eigeneLoesung(){
-      var t=this.getAttribute('loesung');if(t===null||this.hochgeladen||!this.leiter)return null;
+      var t=this.getAttribute('gesucht');if(t===null||this.hochgeladen||!this.leiter)return null;
       var l=liste(t).map(s=>s.split('/').map(s=>/^[–-]$/.test(s)?null:akkord(s,this.leiter,this.weit)||false));
       if(!l.length||l.length>this.takte||l.some((p,i)=>p.indexOf(false)>=0||p.length>(this.teilung[i]?2:1)))return null;
       return [].concat.apply([],Array.from({length:this.takte},(_,i)=>[(l[i]||[])[0]||null,(l[i]||[])[1]||null]))}
     musterakkorde(){return this.eigeneLoesung()||this.typisch()}
-    get loesung(){var l=super.loesung,e=this.eigeneLoesung();if(e)l.text=this.schreibText(e);return l}
+    get gesucht(){var l=super.gesucht,e=this.eigeneLoesung();if(e)l.text=this.schreibText(e);return l}
     zeigeLoesung(){
       if(this.osmd!==this.zweizeilig)return;
       super.zeigeLoesung();this.hoerLoesung.hidden=this.loesung.art==='lehrkraft'&&!this.eigeneLoesung()}

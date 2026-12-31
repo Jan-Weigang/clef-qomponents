@@ -13,7 +13,7 @@ Alle drei laufen per Doppelklick. Neue Optionen bekommen auch ein Beispiel in `r
     <script src="clef-qomponents/engine.js"></script>
 
     <noten-klaviatur klebt notenzeile></noten-klaviatur>
-    <noten-blatt abspielen zeige-loesung tempo="80">
+    <noten-blatt abspielen loesung tempo="80">
       <script type="application/xml"> … MusicXML … </script>
     </noten-blatt>
 
@@ -40,20 +40,20 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | eigene Klaviatur über der Aufgabe, zeigt nur, was hier markiert ist und klingt. `klaviatur="notenzeile"` mit Noten darunter, `klaviatur="klavier"` mit Violin- und Bassschlüssel |
-| `gespielt="unten"` | eigene Klaviatur: Klingende Tasten sind nur unten markiert, die Farbe der markierten Töne bleibt sichtbar. Geht auch direkt an `<noten-klaviatur>` |
-| `ohne-tonvorrat` | die Klaviatur markiert die Töne des Beispiels nicht vorab, etwa wenn die Tonleiter gesucht ist. Klingende leuchten weiter |
+| `tastenlicht="unten"` | eigene Klaviatur: Klingende Tasten sind nur unten markiert, die Farbe der markierten Töne bleibt sichtbar. Geht auch direkt an `<noten-klaviatur>` |
+| `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
 | `tonnamen` | Namen unter den Noten, für `<noten-blatt>` und `<noten-anhoeren>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
-| `zeige-loesung` | Lösung zum Aufklappen |
-| `loesung` | ersetzt den Vorschlag der Engine |
+| `loesung` | Lösung zum Aufklappen. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
+| `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Auf der Seite zu sehen ist es nur mit `loesung` |
 
 Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt, was in diesem Moment liegt. Ziehen spielt Moment für Moment.
 
-Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
+Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
 ## Aufgabentyp Anhören: `<noten-anhoeren>`
 
-Spielt die Noten im Rhythmus, die klingenden Töne leuchten mit. Der Knopf ist immer da, `tempo`, `zoom`, `hochladen`, `zeige-loesung` und `loesung` gelten wie oben. Zusätzlich:
+Spielt die Noten im Rhythmus, die klingenden Töne leuchten mit. Der Knopf ist immer da, `tempo`, `zoom`, `hochladen`, `loesung` und `gesucht` gelten wie oben. Zusätzlich:
 
 | Attribut | Bedeutung |
 |---|---|
@@ -65,7 +65,7 @@ Spielt die Noten im Rhythmus, die klingenden Töne leuchten mit. Der Knopf ist i
 
 Mehrere Fassungen stehen untereinander, jede mit eigenem Knopf:
 
-    <noten-anhoeren tempo="90" faerben="knopf" zeige-loesung>
+    <noten-anhoeren tempo="90" faerben="knopf" loesung>
       <script type="application/xml" data-name="Version 1"> … MusicXML … </script>
       <script type="application/xml" data-name="Version 2" src="/static/stuecke/version-2.musicxml"></script>
     </noten-anhoeren>
@@ -99,7 +99,7 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 | `merksatz` | sieben eigene Wörter, eins pro Schritt ab dem ersten Modus |
 | `tempo` | Töne pro Minute, sonst 140 |
 
-`zeige-loesung` und `loesung` gelten wie oben. Der eigene Lösungstext gehört zum Anfangszustand, zu jeder anderen Auswahl schlägt die Engine etwas vor. `src`, `hochladen` und `abspielen` haben hier keine Wirkung, und in der Werkstatt fehlen die beiden, weil es kein Stück zu hinterlegen gibt.
+`loesung` und `gesucht` gelten wie oben. Der eigene Lösungstext gehört zum Anfangszustand, zu jeder anderen Auswahl schlägt die Engine etwas vor. `src`, `hochladen` und `abspielen` haben hier keine Wirkung, und in der Werkstatt fehlen die beiden, weil es kein Stück zu hinterlegen gibt.
 
 ## `<noten-klaviatur>`
 
@@ -118,19 +118,19 @@ Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen lö
 | `abstaende="klaviatur"` | nur auf der Klaviatur, mit `abstaende="noten"` nur in den Noten |
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
 | `gesucht="Tritonus"` | zwei Töne antippen, die dieses Intervall ergeben, nacheinander oder im selben Akkord. Auch `kleine Terz`, `Terz` (jede Größe) oder `5` (Halbtonschritte). `stimmen` gilt dann nicht |
-| `grau` | der erste Akkord ist nur zum Hören da |
+| `graue-takte="1"` | diese Takte sind nur zum Hören da, mehrere mit Leerzeichen: `graue-takte="1 3"`. Gezählt wird ab 1, ein Auftakt zählt mit |
 
-Mit `gesucht` prüft „Checken“ das Intervall selbst, `loesung` ändert nur den angezeigten Text. Bei Namen wie `kleine Terz` zählt auch die Schreibweise (D – E♯ ist keine), beim Tritonus und bei Zahlen nur der Klang. Intervalle über eine Oktave hinaus gelten nicht.
+Steht in `gesucht` ein Intervall, prüft „Checken“ das Intervall selbst. Mit `loesung` stehen passende Stellen zum Aufklappen da, mit `loesung="…"` dein eigener Text. Bei Namen wie `kleine Terz` zählt auch die Schreibweise (D – E♯ ist keine), beim Tritonus und bei Zahlen nur der Klang. Intervalle über eine Oktave hinaus gelten nicht.
 
 Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“.
 
-„Checken“ liest den Text der Lösung. In `loesung` steht deshalb eine Tonart oder eine Folge von Tönen:
+„Checken“ vergleicht mit dem Gesuchten. In `gesucht` steht deshalb eine Tonart oder eine Folge von Tönen:
 
-    <noten-markieren loesung="E-Dorisch: E F♯ G A H C♯ D">
-    <noten-markieren stimmen="bass" loesung="E C F♯ E">
-    <noten-markieren stimmen="3" loesung="E D♯ E / G F♯ G / H H H">
+    <noten-markieren gesucht="E-Dorisch: E F♯ G A H C♯ D">
+    <noten-markieren stimmen="bass" gesucht="E C F♯ E">
+    <noten-markieren stimmen="3" gesucht="E D♯ E / G F♯ G / H H H">
 
-Ohne `loesung` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
+Ohne `gesucht` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
 
 Farben: `--noten-eigen`, `--noten-falsch`, `--noten-stimme-1` bis `--noten-stimme-4`.
 
@@ -176,17 +176,17 @@ Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und 
 
 Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Über dem Ton stehen dann ♯, ♮ und ♭ zur Wahl.
 
-    <noten-eintragen loesung="E F♯ G A H C D E" merksatz></noten-eintragen>
+    <noten-eintragen gesucht="E F♯ G A H C D E" merksatz></noten-eintragen>
 
-    <noten-eintragen abspielen zeige-loesung schritte>
+    <noten-eintragen abspielen loesung schritte>
       <script type="application/xml"> … MusicXML … </script>
     </noten-eintragen>
 
-Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück ist die Tonleiter des Stücks gesucht. Dann schlägt die Engine die Lösung vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Mit `loesung` gilt nur diese eine Antwort.
+Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück ist die Tonleiter des Stücks gesucht. Dann schlägt die Engine die Lösung vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Mit `gesucht` gilt nur diese eine Antwort.
 
 | Attribut | Bedeutung |
 |---|---|
-| `loesung` | Töne der Reihe nach, jeder liegt über dem vorigen. Die ganze Leiter darf auch eine Oktave höher stehen. Mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage. Ein `B` ohne Zeichen heißt B♭ |
+| `gesucht` | Töne der Reihe nach, jeder liegt über dem vorigen. Die ganze Leiter darf auch eine Oktave höher stehen. Mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage. Ein `B` ohne Zeichen heißt B♭ |
 | `plaetze` | Zahl der Plätze, wenn es keine Lösung gibt, sonst 8 |
 | `schritte` | zeigt nach dem Checken Halbton (Winkel), Ganzton (eckige Klammer) und übermäßige Sekunde (Bogen) |
 | `schritte-klaviatur` | zeigt die Abstände der eingetragenen Töne zusätzlich auf der Klaviatur, mit denselben Zeichen und Farben wie unter den Noten: mit „Hilfestellung“ sofort, mit `schritte` oder `merksatz` nach dem Checken, wenn alles stimmt. Gilt für die eigene Klaviatur (`klaviatur`) und die der Seite. Der Name ist vorläufig |
@@ -219,7 +219,7 @@ Fertiges Aussehen, hell und dunkel: `fonts.css` und `styles.css` einbinden und a
 
 Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akkord in Stufen wählen, der Takt klingt sofort mit der Melodie.
 
-    <noten-harmonie id="lied" abspielen zeige-loesung merken tonart="E-Moll" stufen="i II iv V" loesung="i iv – V">
+    <noten-harmonie id="lied" abspielen loesung merken tonart="E-Moll" stufen="i II iv V" gesucht="i iv – V">
       <script type="application/xml"> … MusicXML … </script>
     </noten-harmonie>
 
@@ -228,14 +228,14 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 | `tonart` | „E-Moll“, „G-Dur“, „A-harmonisch Moll“. Sonst bestimmt die Engine sie aus der Melodie |
 | `leiter` | eigene Leiter statt `tonart`, Grundton zuerst: `E F♯ G A H C D` |
 | `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
-| `loesung` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
+| `gesucht` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
 | `lage="weit"` | Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel, mit Umkehrungen |
 | `merken` | das Gerät merkt sich die Akkorde, braucht eine `id` |
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
 
 Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind gefüllt, die Farben kommen aus `--noten-eigen` und `--noten-fremd`.
-Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `loesung` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
+Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
 
 Eigene Markierungen legt das Projekt direkt nach `engine.js` fest, die Engine bringt keine mit:
 
@@ -257,7 +257,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `akkorde` | Akkordnamen: Dur ohne Zusatz, `m`, `°`, `+`. Bei `maj7`, `7` und `m7` zählt nur der Dreiklang |
 | `tonart`, `leiter` | wie bei `<noten-harmonie>`, eins von beiden ist nötig |
 | `checken` | Knopf „Checken“. Erst danach erscheinen Farben und eigene Markierungen. Ohne `checken` wird nichts geprüft oder verraten |
-| `loesung` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
+| `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
 | `stufen` | nur diese Stufen anbieten, sonst alle üblichen |
 | `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
 
@@ -279,7 +279,7 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 | `farben` | feste Farbe pro Ton, mit Wert eine eigene Nummer pro Spalte |
 | `marken` | eigene Markierungen, etwa `marken="ziel:2 schluss:1,2"` |
 
-`abspielen`, `tempo`, `klaviatur` und `ohne-tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `NOTEN.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--noten-eigen`, `--noten-fremd`, `--noten-tafel-kasten`, `--noten-tafel-rahmen`, `--noten-tafel-ht`, `--noten-tafel-ues`, `--noten-tafel-punkt` (`transparent` blendet die Punkte aus). Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
+`abspielen`, `tempo`, `klaviatur` und `tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `NOTEN.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--noten-eigen`, `--noten-fremd`, `--noten-tafel-kasten`, `--noten-tafel-rahmen`, `--noten-tafel-ht`, `--noten-tafel-ues`, `--noten-tafel-punkt` (`transparent` blendet die Punkte aus). Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
 
 ## Neuer Aufgabentyp
 
@@ -297,7 +297,7 @@ Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute be
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
-`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.loesung`, `this.spiele(toene,fertig)`, `this.stoppe()`, `this.klingt(toene)` und `this.imMoment(t)`.
+`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.klingt(toene)` und `this.imMoment(t)`.
 Ereignisse: `noten-geladen`, `noten-bereit` (neu gezeichnet), `noten-klingt`, `noten-markiert`, `noten-taste`.
 
 ## Grenzen

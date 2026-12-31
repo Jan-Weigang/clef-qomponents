@@ -28,7 +28,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="listen">Anhören</h2>
 <p>Hört beide Fassungen. In welchen Takten unterscheiden sie sich, und wie verändert das die Wirkung?</p>
-<noten-anhoeren tempo="80" faerben="knopf" zeige-loesung>
+<noten-anhoeren tonvorrat tempo="80" faerben="knopf" loesung>
 <script type="application/xml" data-name="Fassung 1">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -61,7 +61,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </script>
 </noten-anhoeren>
 <h3>Zusatz: Rhythmus ohne Tonhöhe</h3>
-<noten-anhoeren tempo="80" rap>
+<noten-anhoeren tonvorrat tempo="80" rap>
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -81,21 +81,21 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="mark">Markieren</h2>
 <p>Markiere alle leitereigenen Töne und checke dein Ergebnis.</p>
-<noten-markieren abspielen zeige-loesung>
+<noten-markieren abspielen loesung>
 <script type="application/xml">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><tie type="start"/><voice>1</voice><type>half</type><notations><tied type="start"/></notations></note></measure><measure number="3"><note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><tie type="stop"/><voice>1</voice><type>whole</type><notations><tied type="stop"/></notations></note></measure><measure number="4"><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
 </script>
 </noten-markieren>
 <h3>Zusatz: Stimmen verfolgen</h3>
 <p>Wähle eine Stimme und tippe in jedem Akkord ihren Ton an. Die Zahlen zeigen die Halbtonschritte.</p>
-<noten-markieren abspielen zeige-loesung stimmen="3" abstaende>
+<noten-markieren abspielen loesung stimmen="3" abstaende>
 <script type="application/xml">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
 </script>
 </noten-markieren>
 <h3>Zusatz: Basstöne</h3>
 <p>Verfolge die Basstöne. Diese Aufgabe hat ihre eigene Klaviatur.</p>
-<noten-markieren klaviatur="notenzeile" abspielen zeige-loesung stimmen="bass" abstaende intervalle>
+<noten-markieren klaviatur="notenzeile" abspielen loesung stimmen="bass" abstaende intervalle>
 <script type="application/xml">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
 </script>
@@ -103,10 +103,10 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="write">Eintragen</h2>
 <p>Trage die E-Moll-Tonleiter ein: Antippen setzt einen Ton oder spielt ihn noch einmal, Ziehen verschiebt ihn. Darüber wählst du ♯, ♮ oder ♭. Die Hilfestellung zeigt die Schritte zwischen deinen Tönen, Antippen zeigt sie auf der Klaviatur.</p>
-<noten-eintragen klaviatur gespielt="unten" schritte-klaviatur loesung="E F♯ G A H C D E" merksatz abspielen zeige-loesung></noten-eintragen>
+<noten-eintragen klaviatur tastenlicht="unten" schritte-klaviatur gesucht="E F♯ G A H C D E" merksatz abspielen loesung></noten-eintragen>
 <h3>Zusatz: Tonleiter eines Stücks finden</h3>
 <p>Welche Tonleiter steckt in dieser Melodie?</p>
-<noten-eintragen klaviatur gespielt="unten" abspielen zeige-loesung schritte>
+<noten-eintragen klaviatur tastenlicht="unten" abspielen loesung schritte>
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -126,7 +126,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="harmonize">Harmonisieren</h2>
 <p>Wähle für jeden Takt einen Akkord und höre ihn zusammen mit der Melodie. Mit dem kleinen Plus daneben wechselt der Akkord im Takt.</p>
-<noten-harmonie id="lied" abspielen zeige-loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
+<noten-harmonie tonvorrat id="lied" abspielen loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -145,7 +145,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </noten-harmonie>
 <h3>Zusatz: Weite Akkorde im Bassschlüssel</h3>
 <p>Dieselbe Melodie. Die Akkorde stehen in weiter Lage, der Grundton liegt immer unten.</p>
-<noten-harmonie lage="weit" id="lied-weit" abspielen zeige-loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
+<noten-harmonie tonvorrat lage="weit" id="lied-weit" abspielen loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -169,7 +169,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="chart">Tafel</h2>
 <p>Tonleitern und Akkorde mit Beschriftung, zum Zeigen und Nachschlagen. Tippe auf einen Akkord, dann klingt er ganz.</p>
-<noten-tafel toene="A3 H3 C4 D4 E4 F4 G♯4 A4" tonnamen schritte></noten-tafel>
+<noten-tafel tonvorrat toene="A3 H3 C4 D4 E4 F4 G♯4 A4" tonnamen schritte></noten-tafel>
 <br>
 <noten-tafel toene="A4+C5+E5 F4+A4+C5 D4+F4+A4 E4+G♯4+H4 A4+C5+E5" namen="Am F Dm E Am" stufen="i ♭VI iv V i" fremd="4" abspielen></noten-tafel>
 
@@ -219,7 +219,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="upload">Eigenes Stück untersuchen</h2>
 <p>Das Stück bleibt auf dem Gerät und wird nirgendwohin geschickt. Die Lösung heißt hier „Mögliche typische Lösung“.</p>
-<noten-markieren hochladen abspielen zeige-loesung></noten-markieren>
+<noten-markieren hochladen abspielen loesung></noten-markieren>
 </main>
 <script src="engine.js"></script>
 <script>
