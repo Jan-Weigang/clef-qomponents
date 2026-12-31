@@ -1,10 +1,11 @@
 // Aufgabentyp „Stufen eintragen“: Akkordkästen ohne Noten. Auf einen Kasten tippen, im Popover die Stufe wählen.
-//   <qlef-stufen tonart="E-Moll" akkorde="Em Am H C" checken></qlef-stufen>
+//   <qlef-stufen tonart="E-Moll" akkorde="Em Am H C" checken fehler-markieren></qlef-stufen>
 // Attribute:
 //   akkorde="Em Am H C"        Akkordnamen: Dur ohne Zusatz, m, ° oder dim, + . Bei „maj7“, „7“ und „m7“ zählt nur der Dreiklang
 //   tonart="E-Moll"            auch „G-Dur“ oder „A-harmonisch Moll“
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
-//   checken                    Knopf „Checken“: falsche Stufen werden rot, richtige bekommen die Farben und QLEF.marken wie beim Harmonisieren
+//   checken                    Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen die Farben und QLEF.marken wie beim Harmonisieren
+//   fehler-markieren           beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben auch dann, wenn noch nicht alles stimmt
 //   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete
 //   stufen="i ii° II iv V"     nur diese Stufen anbieten, sonst alle üblichen
 //   leiterfremd="auslassen"    in der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei jedem leiterfremden Akkord als richtig, die genaue Stufe auch.
@@ -74,8 +75,11 @@
       if(s==='?')return !!l&&this.istFremd(l);
       return !!a&&!!l&&a.grund===l.grund&&a.art===l.art}
     checke(){
-      this.schliesse();this.geprueft=true;this.male();
-      var leer=this.stufen.filter(s=>!s).length,falsch=this.stufen.filter((s,i)=>s&&!this.stimmt(i)).length;
+      this.schliesse();
+      var leer=this.stufen.filter(s=>!s).length,falsch=this.stufen.filter((s,i)=>s&&!this.stimmt(i)).length,zeige=this.hasAttribute('fehler-markieren');
+      // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel
+      this.geprueft=zeige||!falsch&&!leer;this.male();
+      if(!this.geprueft){this.meldung.textContent='Noch nicht richtig.';return}
       this.meldung.textContent=[falsch?menge(falsch,'Eine Stufe stimmt','Stufen stimmen')+' noch nicht, rot markiert.':'',leer?menge(leer,'Eine Stufe fehlt','Stufen fehlen')+' noch.':''].filter(Boolean).join(' ')||'Alles richtig.'}
 
     // ---------- Kästen ----------

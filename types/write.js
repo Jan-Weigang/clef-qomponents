@@ -1,5 +1,5 @@
 // Aufgabentyp Eintragen: Töne in eine leere Notenzeile setzen und prüfen.
-//   <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></qlef-eintragen>          Tonleiter
+//   <qlef-eintragen gesucht="E-Moll" checken hilfestellung="merksatz klaviatur"></qlef-eintragen>  Tonleiter
 //   <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen>           beliebig viele Töne in beliebiger Reihenfolge
 //   <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>                            ein Platz pro Akkord
 //   <qlef-eintragen abspielen><script type="application/xml">…</script></qlef-eintragen>           mit Stück: gesucht ist seine Tonleiter
@@ -7,6 +7,7 @@
 // Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton.
 // Attribute zusätzlich zu denen von <qlef-notenblatt>:
 //   aufgabe   tonleiter (voreingestellt), tonvorrat oder akkord
+//   checken   Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
@@ -146,7 +147,7 @@
     bereite(){
       var M=this.moegliche(),fehler=M[0]&&M[0].fehler;
       this.erlaubt=fehler?[]:M;this.plaetze=[];this.jetzt=null;this.zug=null;this.geloest=false;
-      this.pruefknopf.hidden=!this.erlaubt.length;if(fehler)this.melde(fehler);
+      this.pruefknopf.hidden=!this.hasAttribute('checken')||!this.erlaubt.length;if(fehler)this.melde(fehler);
       // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
       var vor=[].concat.apply([],this.erlaubt.map(x=>x.toene.map(t=>t.v)));
       this.reihe=[].concat(vor.indexOf(2)>=0?2:[],1,0,-1,vor.indexOf(-2)>=0?-2:[]);
@@ -288,6 +289,9 @@
     ergebnis(f,leer,k,dazu,mangel){
       var moeglich=this.gesucht.art==='moeglich',offen=[f?(f===1?'Ein Ton stimmt':f+' Töne stimmen')+(moeglich?' nicht mit der möglichen typischen Lösung überein':' noch nicht')+', rot markiert.':'',
         mangel,leer?(leer===1?'Ein Ton fehlt':leer+' Töne fehlen')+' noch.':''].filter(Boolean).join(' ');
+      // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel
+      if(offen&&!this.hasAttribute('fehler-markieren')){
+        this.plaetze.forEach(x=>{x.toene.forEach(t=>{t.falsch=false});this.male(x)});offen=moeglich?'Passt noch nicht zur möglichen typischen Lösung.':'Noch nicht richtig.'}
       this.melde(offen||(moeglich?'Passt zu einer möglichen typischen Lösung'+(k.name?': '+k.name:'')+'.':'Alles richtig.')+dazu)}
     // Hilfestellung: Zeichen zwischen benachbarten Tönen der Eingabe, ob richtig oder falsch, dazu die Wörter der gesuchten Tonleiter
     zeigeHilfe(){
@@ -362,6 +366,8 @@
       this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen,wege:akkord?this.tastenWeg([a,b]):null,schritte:akkord?null:this.tastenSchritte([a,b])}}));
       this.spiele([a,b].map((x,i)=>({m:midi(x),t:i/4,d:1/4,system:0,kopf:x.g})),null,this.eintrag)}
   },[
+    ['checken','Knopf „Checken“, meldet nur richtig oder falsch'],
+    ['fehler-markieren','Checken markiert Fehler rot und sagt, was fehlt'],
     ['aufgabe','Eingetragen wird',[[null,'die Tonleiter'],['tonvorrat','der Tonvorrat, Reihenfolge egal'],['akkord','Akkorde']]],
     ['hilfestellung','Hilfestellung',[[null,'keine'],['intervalle','Akkord: Halbtonschritte'],['bauplan','Akkord: Halbtonschritte und Bauplan'],['terzen','Akkord: in Terzen umgeschichtet'],['bauplan terzen klaviatur','Akkord: alles, auch auf der Klaviatur'],['schritte','Tonleiter: Halb- und Ganztonschritte'],['schritte klaviatur','Tonleiter: Schritte, auch auf der Klaviatur'],['merksatz','Tonleiter: Schritte und Merksatz'],['merksatz klaviatur','Tonleiter: Schritte und Merksatz, auch auf der Klaviatur']]]
   ]);
