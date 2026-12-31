@@ -194,20 +194,22 @@
     // folge aus klangfolge(). eigene: Töne einer eigenen Notenzeile, sonst gelten alle Noten und Pausen aus this.toene.
     zeitstrich(folge,eigene,feld){
       var ganze=240000/this.tempo,ab=folge.reduce((a,x)=>x.t<a.t?x:a).noten[0].t,schluss=Math.max.apply(null,folge.map(x=>x.t+x.d)),
-        rand=feld.getBoundingClientRect(),dx=feld.scrollLeft-feld.clientLeft-rand.left,dy=feld.scrollTop-feld.clientTop-rand.top,zeilen={},masse=new Set(),P=[],
+        rand=feld.getBoundingClientRect(),dx=feld.scrollLeft-feld.clientLeft-rand.left,dy=feld.scrollTop-feld.clientTop-rand.top,zeilen={},masse=new Set(),koepfe=[],P=[],
         ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,strich=null;
-      // Höhe und rechtes Ende jeder Druckzeile
-      var linien=(z,l)=>{var q=zeilen[z]=zeilen[z]||{o:1e9,u:-1e9,r:0};[].forEach.call(l,p=>{var r=p.getBoundingClientRect();if(r.width>5&&r.height<4){q.o=Math.min(q.o,r.top);q.u=Math.max(q.u,r.bottom);q.r=Math.max(q.r,r.right)}});return q};
+      // Höhe und rechtes Ende jeder Druckzeile. Aus getBBox, weil getBoundingClientRect in Firefox den Strich großzügig mitrechnet
+      var linien=(z,l)=>{var q=zeilen[z]=zeilen[z]||{o:1e9,u:-1e9,r:0};[].forEach.call(l,p=>{var b=p.getBBox(),M=p.getScreenCTM();if(b.width>5&&b.height<1){var y=M.f+M.d*b.y;q.o=Math.min(q.o,y);q.u=Math.max(q.u,y);q.r=Math.max(q.r,M.e+M.a*(b.x+b.width))}});return q};
       if(eigene)linien(0,feld.querySelectorAll('svg>.linie'));
       (eigene||this.toene).forEach(x=>{
         if(x.vorschlagsnote)return;
         var r=x.kopf.getBoundingClientRect(),z=eigene?0:this.zeile(x),mitte=r.left+r.width/2;
         if(!eigene){
           var m=x.el.closest('.vf-measure');if(m&&!masse.has(m)){masse.add(m);linien(z,m.querySelectorAll('.vf-stave path'))}
-          if(!x.pause){zeilen[z].o=Math.min(zeilen[z].o,r.top);zeilen[z].u=Math.max(zeilen[z].u,r.bottom)}
+          if(!x.pause)koepfe.push({z:z,o:r.top,u:r.bottom});
           // Eine Ganztaktpause steht in der Taktmitte, gemeint ist der Taktanfang
           if(x.pause&&m&&x.d>=this.osmd.Sheet.SourceMeasures[x.takt].Duration.RealValue-1e-6)mitte=m.querySelector('.vf-stave').getBoundingClientRect().left+20}
         P.push({t:(x.t-ab)*ganze,x:mitte,z:z,pause:x.pause})});
+      // Der Strich ragt in jeder Zeile gleich weit über die Notenlinien, so weit wie die höchste und die tiefste Note es brauchen
+      var oben=10,unten=10;koepfe.forEach(k=>{oben=Math.max(oben,zeilen[k.z].o-k.o+4);unten=Math.max(unten,k.u-zeilen[k.z].u+4)});
       // Ein Punkt pro Moment, Noten vor Pausen
       P.sort((a,b)=>a.t-b.t||!!a.pause-!!b.pause);P=P.filter((p,i)=>p.t>-1&&(!i||p.t-P[i-1].t>1));
       var n=P.findIndex(p=>p.t>=schluss-1),danach=n<0?null:P[n];if(n>=0)P.length=n;
@@ -218,7 +220,7 @@
           var p=P[i],q=P[i+1]||danach||{t:schluss,x:eigene?p.x:zeilen[p.z].r,z:p.z},z=zeilen[p.z],
             x=p.x+(ruhig?0:((q.z===p.z?q.x:z.r)-p.x)*Math.max(0,Math.min(1,(ms-p.t)/(q.t-p.t))));
           if(!strich){strich=document.createElement('div');strich.className='zeitstrich';strich.setAttribute('aria-hidden','true');feld.appendChild(strich)}
-          strich.style.height=z.u-z.o+20+'px';strich.style.transform='translate('+(x+dx)+'px,'+(z.o-10+dy)+'px)'},
+          strich.style.height=z.u-z.o+oben+unten+'px';strich.style.transform='translate('+(x+dx)+'px,'+(z.o-oben+dy)+'px)'},
         weg:()=>{if(strich)strich.remove()}}}
     // Kurz anschlagen und zeigen
     schlageAn(l){
