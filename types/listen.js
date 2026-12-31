@@ -21,7 +21,7 @@
       if(!this.hasAttribute('abspielen'))this.spielknopf();
       this.farbig=this.hasAttribute('faerben');
       if(!this.farbig)return;
-      this.legende=document.createElement('p');this.legende.className='farben';this.shadowRoot.insertBefore(this.legende,this.feld);
+      this.legende=document.createElement('p');this.legende.className='farben';this.neben.appendChild(this.legende);
       if(this.getAttribute('faerben')==='knopf'){
         this.farbig=false;
         var k=this.knopf('Gleiche Töne färben',()=>{this.farbig=!this.farbig;k.setAttribute('aria-pressed',this.farbig);this.faerbe()});k.setAttribute('aria-pressed',false)}}
@@ -32,7 +32,7 @@
       var alle=[].slice.call(this.querySelectorAll('script[type="application/xml"]')),ende=this.shadowRoot.querySelector('.meldung');
       if(alle.length>1){
         this.namen=alle.map((s,i)=>s.dataset.name||'Fassung '+(i+1));
-        this.ueberschrift=this.titel(this.namen[0],this.legende||this.feld);
+        this.ueberschrift=this.titel(this.namen[0]);
         alle.slice(1).forEach((s,i)=>{
           var b=document.createElement('noten-anhoeren');
           ['tempo','zoom','rap','tonnamen','ohne-tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
@@ -41,10 +41,10 @@
           // Nach außen meldet nur das ganze Beispiel, dass es fertig ist
           b.addEventListener('noten-geladen',e=>e.stopPropagation());
           b.addEventListener('noten-bereit',e=>{e.stopPropagation();this.faerbe();this.zeigeLoesung()});
-          this.shadowRoot.insertBefore(b,ende);this.weitere.push(b);b.ueberschrift=this.titel(this.namen[i+1],b.feld,b.shadowRoot)})}
+          this.shadowRoot.insertBefore(b,ende);this.weitere.push(b);b.ueberschrift=this.titel(this.namen[i+1],b)})}
       if(alle[0]&&alle[0].getAttribute('src')){this.setAttribute('src',alle[0].getAttribute('src'));alle.forEach(s=>s.remove())} // sonst nähme die Grundklasse das nächste Skript
       return super.hole()}
-    titel(text,vor,wurzel){var p=document.createElement('p');p.className='name';p.textContent=text;return (wurzel||this.shadowRoot).insertBefore(p,vor)}
+    titel(text,b){var p=document.createElement('p');p.className='name';p.textContent=text;(b||this).neben.prepend(p);return p}
     // Alle sichtbaren Fassungen. Ein hochgeladenes Stück steht allein.
     get fassungen(){return this.hochgeladen?[this]:[this].concat(this.weitere)}
 
