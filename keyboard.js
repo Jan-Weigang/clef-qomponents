@@ -19,7 +19,7 @@
     +'.w{height:100%;background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-weiss,#fff);color:var(--noten-weiss-schrift,#666);--schatten:var(--noten-weiss-schatten,0 0 transparent)}.s{height:var(--noten-schwarz-hoehe,60%);background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-schwarz,#2b2b2b);color:#fff;border:var(--noten-schwarz-rand,var(--noten-tasten-rand,1px solid #333));border-radius:var(--noten-schwarz-ecken,var(--noten-tasten-ecken,0 0 5px 5px));--schatten:var(--noten-schwarz-schatten,0 0 transparent);z-index:1}'
     +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-marke,#f2cd7e);color:#222}.s.mark{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-marke-dunkel,#8f5f14);color:#fff}'
     +'.w.benannt{color:#111}'
-    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege .rand{stroke:var(--noten-papier,#fff);stroke-width:6}.wege circle{stroke:var(--noten-papier,#fff);stroke-width:1.5}.wege .zahl{fill:var(--noten-papier,#fff)}.wege text{fill:var(--noten-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--noten-papier,#fff)}'
+    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--noten-papier,#fff);stroke-width:6}.wege circle{stroke:var(--noten-papier,#fff);stroke-width:1.5}.wege .zahl{fill:var(--noten-papier,#fff)}.wege text{fill:var(--noten-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--noten-papier,#fff)}'
     +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
     +'.w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}.s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}'
     // gespielt="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
@@ -94,7 +94,7 @@
     // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
     // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {farbe,strich,zahlen,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks, zahlen = HTS an den Linien
     // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
-    // schritte: Abstände von Taste zu Taste als Linie mit Kürzel, je Schritt {von,bis,text,farbe,sprung}, sprung = gestrichelt
+    // schritte: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {von,bis,text,farbe,zeichen,sprung}, zeichen = Pfad 100 breit und 20 hoch, sprung = gestrichelt
     markiere(l,zeichen,wege,umfang,schritte){
       var von=this.von,bis=this.bis;
       l.map(x=>x.m).concat(umfang||[]).forEach(m=>{if(!this.hasAttribute('von'))while(m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;if(!this.hasAttribute('bis'))while(m>bis)bis+=HELL[(bis+1)%12]?1:2});
@@ -138,23 +138,23 @@
         voll.push({x:gut.x,y:gut.y,r:r});
         neu('circle',{'class':'zahl',cx:gut.x,cy:gut.y,r:r,style:'stroke:'+w.farbe});
         neu('text',{x:gut.x,y:gut.y,dy:'.35em',style:'font-size:'+(r*1.45)+'px'},Math.abs(p.m-q.m))})})}
-    // Abstände einer Tonleiter in der Darstellung von zaehle: oben Linie an Linie, das Kürzel darüber.
-    // Was sich dort überschneidet (Sprünge, auf- und abwärts verschiedene Töne), rückt auf die weißen Tasten darunter, das Kürzel steht dann auf der Linie.
+    // Abstände einer Tonleiter mit denselben Zeichen wie unter den Noten, das Kürzel sitzt oben in der Öffnung.
+    // Was sich dort überschneidet (Sprünge, auf- und abwärts verschiedene Töne), rückt auf die weißen Tasten darunter.
     maleSchritte(feld,schritte){
-      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,schmal=B<600,da={},bahnen=[[],[],[]],h=schmal?11:15,Y;
+      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,schmal=B<600,da={},bahnen=[[],[],[]],h=schmal?11:15,tief=schmal?7:12;
       var l=schritte.map(s=>Object.assign({},s,{a:Math.min(s.von,s.bis),b:Math.max(s.von,s.bis)})).filter(s=>{var k=s.a+'-'+s.b;return s.a<s.b&&this.tasten[s.a]&&this.tasten[s.b]&&!da[k]&&(da[k]=1)});
       // Schritte zuerst, damit ein Sprung ihnen nicht den Platz oben nimmt
       l.sort((p,q)=>!!p.sprung-!!q.sprung||p.a-q.a).forEach(s=>{
         var n=s.sprung?1:0;while(n<2&&bahnen[n].some(q=>q.a<s.b&&s.a<q.b))n++;
-        s.x0=this.mitte(s.a,B);s.x1=this.mitte(s.b,B);s.n=n;bahnen[n].push(s)});
-      // Zwei Bahnen unten rücken zusammen, damit die Tonnamen frei bleiben
-      Y=bahnen[2].length?[H*.34,H*.58,H*.72]:[H*.34,H*.67];l.forEach(s=>{s.y=Y[s.n]});var rechts=-99,oben=false;
-      ['rand',''].forEach(k=>l.forEach(s=>neu('line',Object.assign({'class':k,x1:s.x0,y1:s.y,x2:s.x1,y2:s.y},k?{}:{style:'stroke:'+s.farbe,'stroke-dasharray':s.sprung?'3 6':'none'}))));
-      l.forEach(s=>[s.x0,s.x1].forEach(x=>neu('circle',{cx:x,cy:s.y,r:schmal?3:4.5,style:'fill:var(--noten-tinte,#1b1b1b)'})));
+        s.x0=this.mitte(s.a,B)+2.5;s.x1=this.mitte(s.b,B)-2.5;s.n=n;bahnen[n].push(s)});
+      // Unterkante der Zeichen: oben über den Namen der schwarzen Tasten, unten über denen der weißen
+      var Y=bahnen[2].length?[H*.6-(schmal?19:24),H*.6+2,H*.6+(schmal?13:16)]:[H*.6-(schmal?19:24),H*.6+(schmal?11:15)],rechts=-99,oben=false;
+      ['rand',''].forEach(k=>l.forEach(s=>{var t=s.n?schmal?6:9:tief,o=s.sprung?Y[s.n]-t:Y[s.n]-t*(s.zeichen.indexOf('H')>0?.85:1);
+        neu('path',Object.assign({'class':k,d:s.zeichen,transform:'translate('+s.x0+' '+o+') scale('+(s.x1-s.x0)/100+' '+t/20+')'},k?{style:'stroke-width:'+(schmal?4.5:6)}:{style:'stroke-width:'+(schmal?2:3)+';stroke:'+s.farbe,'stroke-dasharray':s.sprung?'3 6':'none'}))}));
       l.forEach(s=>{
-        var x=(s.x0+s.x1)/2,y=s.y,b=h*.62*s.text.length+(schmal?2:6),h1=s.n&&bahnen[2].length?Math.min(h,13):h;
+        var x=(s.x0+s.x1)/2,b=h*.62*s.text.length+(schmal?2:4),h1=s.n?Math.min(h,13):h,y=Y[s.n]-(s.n?schmal?3:4.5:tief+h/2-(schmal?1:0));
         // Stößt ein Kürzel an das vorige, steht es eine Reihe höher
-        if(!s.n){oben=x-b/2<rechts+1&&!oben;rechts=x+b/2;y-=oben?schmal?20:25:schmal?9:14}
+        if(!s.n){oben=x-b/2<rechts+1&&!oben;rechts=x+b/2;if(oben)y=Math.max(h/2+1,y-h-1)}
         neu('rect',{x:x-b/2,y:y-h1/2,width:b,height:h1,rx:h1/2,style:'fill:var(--noten-papier,#fff);stroke-width:1.5;stroke:'+s.farbe});
         neu('text',{x:x,y:y,dy:'.35em',style:'fill:'+s.farbe+';font-size:'+h*.74+'px'},s.text)})}
     // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen je eine 1. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.

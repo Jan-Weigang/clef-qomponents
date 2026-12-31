@@ -193,7 +193,7 @@
     // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
     tastenSchritte(T){
       if(!this.hasAttribute(AUF_TASTEN)||!this.hilfe&&!this.geloest)return;
-      return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--noten-akzent,#0a7d72)':'var(--noten-tinte,#1b1b1b)'}))}
+      return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,zeichen:s.S?s.S[2]:SPRUNG,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--noten-akzent,#0a7d72)':'var(--noten-tinte,#1b1b1b)'}))}
     // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
     abstand(a,b){var v=Math.abs(midi(b)-midi(a)),S=v===3&&Math.abs(b.s-a.s)!==1?null:SCHRITT[v];return {von:midi(a),bis:midi(b),v:v,S:S,text:S?S[1]:v+' HTS'}}
 
