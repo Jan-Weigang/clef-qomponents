@@ -324,7 +324,8 @@
     stelle(e){return this.mit(this.sichtbar(),()=>super.stelle(e))}
     imMoment(t){return super.imMoment(t).filter(x=>x.da)}
     klangfolge(l){return super.klangfolge(l||this.sichtbar())}
-    // Die Klaviatur zeigt die Töne des Schritts, ohne neue Töne alles Sichtbare
+    // Die Klaviatur zeigt die Töne des Schritts, ohne neue Töne alles Sichtbare. Das gehört zur Erklärung und braucht kein tonvorrat.
+    get zeigtTonvorrat(){return !!this.plan||super.zeigtTonvorrat}
     markiere(){
       if(!this.plan)return super.markiere();
       var S=this.jetzt?this.jetzt.spiel:[],V=this.sichtbar(),l=V.filter(x=>S.indexOf(x.sp)>=0||x.quelle);

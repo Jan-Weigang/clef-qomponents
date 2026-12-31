@@ -7,7 +7,7 @@
 //   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --noten-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
 //   --noten-klaviatur-oben (CSS): Abstand für eine klebende Kopfzeile der Seite. Ihre eigene Höhe meldet eine klebende Klaviatur der Seite als --noten-klaviatur-platz.
 //  
-//   gespielt="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
+//   tastenlicht="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
 // Eine Klaviatur in einer Aufgabe ordnet score.js zu: beispiele nennt dann die Notenbeispiele, die sie zeigt.
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
 // Jede gespielte Taste meldet das Ereignis noten-taste mit detail.m (MIDI-Nummer).
@@ -24,9 +24,9 @@
     +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege .rand{stroke:var(--noten-papier,#fff);stroke-width:6}.wege circle{stroke:var(--noten-papier,#fff);stroke-width:1.5}.wege .zahl{fill:var(--noten-papier,#fff)}.wege text{fill:var(--noten-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--noten-papier,#fff)}'
     +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
     +'.w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}.s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}'
-    // gespielt="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
+    // tastenlicht="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
     +'button{--streifen:29px}.w{--grund:var(--noten-weiss,#fff)}.s{--grund:var(--noten-schwarz,#2b2b2b)}.w.mark{--grund:var(--noten-marke,#f2cd7e)}.s.mark{--grund:var(--noten-marke-dunkel,#8f5f14)}'
-    +':host([gespielt=unten]) .w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--noten-aktiv,var(--noten-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}:host([gespielt=unten]) .s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--noten-aktiv,var(--noten-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}'
+    +':host([tastenlicht=unten]) .w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--noten-aktiv,var(--noten-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}:host([tastenlicht=unten]) .s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--noten-aktiv,var(--noten-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}'
     +'.zeichen{position:absolute;top:64%;height:12%;z-index:2;pointer-events:none;overflow:visible}.zeichen path{fill:none;stroke:#14181f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
     +'button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
     +'.zeile{height:84px;margin-top:8px}.zeile svg{display:block;width:100%;height:100%;overflow:visible}.zeile path{fill:currentColor;stroke:none}.zeile .linie{stroke:currentColor;stroke-width:1;fill:none}'

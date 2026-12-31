@@ -5,7 +5,7 @@
 //   tonart="E-Moll"            auch „G-Dur“ oder „A-harmonisch Moll“
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   checken                    Knopf „Checken“: falsche Stufen werden rot, richtige bekommen die Farben und NOTEN.marken wie beim Harmonisieren
-//   loesung="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete
+//   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete
 //   stufen="i ii° II iv V"     nur diese Stufen anbieten, sonst alle üblichen
 //   merken                     das Gerät merkt sich die Eingaben, braucht eine id
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
@@ -60,7 +60,7 @@
     // ---------- Lösung ----------
     akkord(s){return s?NOTEN.stufen.akkord(s,this.leiter):null}
     stimmt(i){
-      var a=this.akkord(this.stufen[i]),fest=liste(this.getAttribute('loesung'))[i],l=fest?this.akkord(fest):lies(this.namen[i]);
+      var a=this.akkord(this.stufen[i]),fest=liste(this.getAttribute('gesucht'))[i],l=fest?this.akkord(fest):lies(this.namen[i]);
       return !!a&&!!l&&a.grund===l.grund&&a.art===l.art}
     checke(){
       this.schliesse();this.geprueft=true;this.male();

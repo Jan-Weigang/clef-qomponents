@@ -4,7 +4,8 @@
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
 // Attribute: abspielen (Knopf zum Abspielen), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
-//   ohne-tonvorrat (die Klaviatur markiert die Töne des Beispiels nicht, weil sie gesucht sind; klingende leuchten weiter), zeige-loesung (Lösung zum Aufklappen), loesung="…" (ersetzt den Vorschlag, gilt nicht für hochgeladene Stücke).
+//   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text),
+//   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Zu sehen ist es nur mit loesung. Beide Texte gelten nicht für hochgeladene Stücke.
 // Eigene Klaviatur mit Einstellungen: <noten-klaviatur …></noten-klaviatur> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--noten-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
@@ -194,24 +195,28 @@
     schlageAn(l){
       l=l.filter(x=>!x.pause&&!x.schlag);if(!l.length)return;this.stoppe();NOTEN.klang.stopp();
       this.klingt(l);NOTEN.klang.ton(l.map(x=>x.m).filter((m,i,a)=>a.indexOf(m)===i));clearTimeout(this.uhr);this.uhr=setTimeout(()=>this.klingt([]),700)}
-    // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen
+    // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen. Markiert werden sie nur mit dem Attribut tonvorrat, Platz haben sie immer.
+    get zeigtTonvorrat(){return this.hasAttribute('tonvorrat')}
     markiere(){
       var l=[],da={};this.toene.forEach(x=>{if(x.m!==undefined&&!da[x.m]){da[x.m]=1;l.push({m:x.m,name:x.name})}});
-      var geheim=this.hasAttribute('ohne-tonvorrat');
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:geheim?[]:l,umfang:l.map(x=>x.m)}}))}
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:this.zeigtTonvorrat?l:[],umfang:l.map(x=>x.m)}}))}
     // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
     klingt(liste){
       this.feld.querySelectorAll('.klingt').forEach(k=>k.classList.remove('klingt'));liste.forEach(x=>x.kopf.classList.add('klingt'));
       this.dispatchEvent(new CustomEvent('noten-klingt',{bubbles:true,composed:true,detail:{toene:liste.filter(x=>x.m!==undefined).map(x=>x.m),namen:Object.fromEntries(liste.filter(x=>x.name).map(x=>[x.m,x.name]))}}))}
 
     // ---------- Lösung ----------
-    // art: lehrkraft (Attribut loesung), vorschlag (hinterlegtes Stück) oder moeglich (hochgeladenes Stück)
-    get loesung(){
-      var l=this.getAttribute('loesung');
+    // gesucht: Dagegen wird gecheckt. art: lehrkraft (Attribut gesucht), vorschlag (hinterlegtes Stück) oder moeglich (hochgeladenes Stück)
+    get gesucht(){
+      var l=this.getAttribute('gesucht');
       if(l!==null&&!this.hochgeladen)return {text:l,art:'lehrkraft',titel:'Lösung'};
       return this.hochgeladen?{text:this.vorschlag(),art:'moeglich',titel:'Mögliche typische Lösung'}:{text:this.vorschlag(),art:'vorschlag',titel:'Lösungsvorschlag'}}
+    // loesung: Das steht zum Aufklappen da, ohne eigenen Text dasselbe wie gesucht
+    get loesung(){
+      var l=this.getAttribute('loesung');
+      return l&&!this.hochgeladen?{text:l,art:'lehrkraft',titel:'Lösung'}:this.gesucht}
     zeigeLoesung(){
-      if(!this.hasAttribute('zeige-loesung'))return;
+      if(!this.hasAttribute('loesung'))return;
       var d=this.shadowRoot.querySelector('.loesung'),l=this.loesung;d.hidden=!l.text;
       d.querySelector('summary').textContent=l.titel;
       d.querySelector('p').textContent=l.text+(l.art==='moeglich'?'. Automatisch bestimmt, andere Deutungen sind möglich.':'')}

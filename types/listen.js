@@ -37,7 +37,7 @@
         this.ueberschrift=this.titel(this.namen[0],K[0]&&K[0].allein?platz:this.legende||this.feld);
         alle.slice(1).forEach((s,i)=>{
           var b=document.createElement('noten-anhoeren');
-          ['tempo','zoom','rap','tonnamen','ohne-tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
+          ['tempo','zoom','rap','tonnamen','tonvorrat'].forEach(a=>{if(this.hasAttribute(a))b.setAttribute(a,this.getAttribute(a))});
           if(s.getAttribute('src'))b.setAttribute('src',s.getAttribute('src'));else b.appendChild(s.cloneNode(true));
           // Der Platz für Klaviaturen wird an die Fassung weitergereicht, die sie zeigt
           var k=K[i+1];if(k){b.klaviaturen=k.tasten;k.tasten.forEach(t=>{t.beispiele.push(b)});if(k.erste===i+1){var p=document.createElement('slot');p.name='klaviatur-'+(i+1);p.slot='klaviatur';b.appendChild(p)}}
