@@ -1,6 +1,6 @@
 // Aufgabentyp „Harmonisieren“: Oben steht die Melodie, darunter wählen Lernende pro Takt einen Akkord in Stufen und hören ihn mit.
 // Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf der dritten Zählzeit.
-//   <noten-harmonie abspielen tonart="E-Moll" stufen="i II iv V"> … MusicXML wie bei <noten-blatt> … </noten-harmonie>
+//   <qlef-harmonie abspielen tonart="E-Moll" stufen="i II iv V"> … MusicXML wie bei <qlef-notenblatt> … </qlef-harmonie>
 // Zusätzliche Attribute:
 //   tonart="E-Moll"            auch „G-Dur“ oder „A-harmonisch Moll“. Ohne Angabe bestimmt die Engine die Tonart aus der Melodie
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
@@ -11,7 +11,7 @@
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
 // Eigene Markierungen legt das Projekt fest, direkt nach engine.js. Die Engine selbst bringt keine mit:
-//   NOTEN.marken=[
+//   QLEF.marken=[
 //     {name:'Tonika',wenn:function(a){return a.stufe==='i'},css:'box-shadow:0 0 8px gold'},
 //     {name:'Terzverwandt',wechsel:function(a,b){return a.dur&&b.dur&&(b.grund-a.grund+12)%12===4},css:'text-decoration:underline',cssVon:'…',cssNach:'…'}];
 // wenn prüft einen Akkord, wechsel zwei benachbarte. css gilt für jeden beteiligten Kasten, cssVon nur für den ersten, cssNach nur für den zweiten.
@@ -25,17 +25,17 @@
     ABSTAND=37,HOCH=56, // Abstand des Akkordkastens zur Notenzeile und seine Höhe in px
     STIL=':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}'
       +'.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}'
-      +'.takt:hover{background:rgba(127,127,127,.12)}.takt[aria-expanded=true]{background:rgba(127,127,127,.18);box-shadow:inset 0 0 0 2px var(--noten-klang,var(--noten-akzent,#0a7d72))}'
-      +'.k{box-sizing:border-box;display:block;min-width:46px;height:'+HOCH+'px;padding:4px 7px;border:2px solid var(--noten-eigen,#2b5fa8);border-radius:4px;background:var(--noten-papier,#fff);color:var(--noten-tinte,#1b1b1b);font-weight:400;line-height:1.25;text-align:center;white-space:nowrap}'
-      +'.k strong{display:block;font-size:20px}.k span{font-size:15px}.k.fremd{border-color:var(--noten-fremd,#0a7d72);background:var(--noten-fremd,#0a7d72);color:var(--noten-papier,#fff)}'
+      +'.takt:hover{background:rgba(127,127,127,.12)}.takt[aria-expanded=true]{background:rgba(127,127,127,.18);box-shadow:inset 0 0 0 2px var(--qlef-klang,var(--qlef-akzent,#0a7d72))}'
+      +'.k{box-sizing:border-box;display:block;min-width:46px;height:'+HOCH+'px;padding:4px 7px;border:2px solid var(--qlef-eigen,#2b5fa8);border-radius:4px;background:var(--qlef-papier,#fff);color:var(--qlef-tinte,#1b1b1b);font-weight:400;line-height:1.25;text-align:center;white-space:nowrap}'
+      +'.k strong{display:block;font-size:20px}.k span{font-size:15px}.k.fremd{border-color:var(--qlef-fremd,#0a7d72);background:var(--qlef-fremd,#0a7d72);color:var(--qlef-papier,#fff)}'
       +'.k.leer{border-style:dashed;border-color:currentColor;opacity:.65}.k.leer strong{line-height:42px}'
       +'.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}'
-      +'.auswahl{position:absolute;z-index:5;box-sizing:border-box;width:max-content;max-width:100%;padding:12px 14px 14px;background:var(--noten-papier,#fff);border:2px solid var(--noten-akzent,#0a7d72);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
+      +'.auswahl{position:absolute;z-index:5;box-sizing:border-box;width:max-content;max-width:100%;padding:12px 14px 14px;background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}'
       +'.auswahl p{margin:0 0 10px;font-weight:700}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}'
-      +'.stufen .k[aria-pressed=true]{outline:3px solid var(--noten-tinte,#1b1b1b);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
-      +'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:8px;background:var(--noten-papier,#fff);color:inherit}'
+      +'.stufen .k[aria-pressed=true]{outline:3px solid var(--qlef-tinte,#1b1b1b);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
+      +'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;background:var(--qlef-papier,#fff);color:inherit}'
       +'@media print{.auswahl{display:none}.k.leer{visibility:hidden}}';
-  NOTEN.marken=NOTEN.marken||[];
+  QLEF.marken=QLEF.marken||[];
   function neu(t,o,in_){var n=document.createElement(t);for(var k in o)n[k]=o[k];return in_?in_.appendChild(n):n}
   function mod(x){return (x%12+12)%12}
 
@@ -43,7 +43,7 @@
   function akkord(text,leiter,weit){
     var q=/^([♭♯b#]*)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)([°o+]?)$/.exec(text);if(!q)return null;
     var gross=q[2]===q[2].toUpperCase();if(q[3]&&gross!==(q[3]==='+'))return null;
-    var A=NOTEN.analyse,n=ZAHL.indexOf(q[2].toUpperCase()),vor=q[1].replace(/b/g,'♭').replace(/#/g,'♯'),
+    var A=QLEF.analyse,n=ZAHL.indexOf(q[2].toUpperCase()),vor=q[1].replace(/b/g,'♭').replace(/#/g,'♯'),
       art=q[3]?q[3]==='+'?'uebermaessig':'vermindert':gross?'dur':'moll',
       grund=mod(A.hoehe(leiter[0])+HALB[n]+vor.split('').reduce(function(s,z){return s+(z==='♯'?1:-1)},0)),
       l0=STAMM.indexOf(leiter[0][0]==='B'?'H':leiter[0][0])+n,pc=leiter.map(A.hoehe),
@@ -57,16 +57,16 @@
   // „E-Moll“ wird zur Leiter. Ohne Treffer null
   function leiterAus(text){
     var q=/^\s*([A-H][♭♯b#]?)[\s-]+(harmonisch[\s-]+)?(dur|moll)\s*$/i.exec(text||'');if(!q||q[2]&&/dur/i.test(q[3]))return null;
-    return NOTEN.analyse.skala(q[1][0].toUpperCase()+q[1].slice(1),q[2]?'harmonisch-moll':q[3].toLowerCase())}
+    return QLEF.analyse.skala(q[1][0].toUpperCase()+q[1].slice(1),q[2]?'harmonisch-moll':q[3].toLowerCase())}
   // Eigene Markierungen des Projekts, die auf Akkord x zutreffen: [Markierung, CSS]
   function markenFuer(x,vor,nach){
-    return NOTEN.marken.reduce(function(l,m){
+    return QLEF.marken.reduce(function(l,m){
       if(m.wenn&&m.wenn(x))l.push([m,m.css]);
       if(m.wechsel){var her=vor&&m.wechsel(vor,x),hin=nach&&m.wechsel(x,nach);
         if(her||hin)l.push([m,[m.css,hin&&m.cssVon,her&&m.cssNach].filter(Boolean).join(';')])}
       return l},[])}
-  NOTEN.stufen={akkord:akkord,leiter:leiterAus,marken:markenFuer}; // auch für types/degrees.js
-  function geschlecht(leiter){var pc=leiter.map(NOTEN.analyse.hoehe);return pc.indexOf(mod(pc[0]+3))<0&&pc.indexOf(mod(pc[0]+4))>=0?'dur':'moll'}
+  QLEF.stufen={akkord:akkord,leiter:leiterAus,marken:markenFuer}; // auch für types/degrees.js
+  function geschlecht(leiter){var pc=leiter.map(QLEF.analyse.hoehe);return pc.indexOf(mod(pc[0]+3))<0&&pc.indexOf(mod(pc[0]+4))>=0?'dur':'moll'}
 
   // ---------- MusicXML um eine Notenzeile mit Akkorden erweitern ----------
   // Länge in Vierteln, die sich als eine Note schreiben lässt: [Viertel, Name, Punkte]
@@ -78,7 +78,7 @@
   function erweitere(xml,akkorde,teilung,weit){
     var d=new DOMParser().parseFromString(xml,'application/xml'),w=d.documentElement,teil=kinder(w,'part')[0],teile=kinder(w,'part-list')[0];
     if(w.nodeName!=='score-partwise'||!teil||!teile)return null;
-    var ns=w.namespaceURI,id='noten-akkorde',div=1,soll=4,schlaege=4,art=4;
+    var ns=w.namespaceURI,id='qlef-akkorde',div=1,soll=4,schlaege=4,art=4;
     function el(name,in_,text){var n=in_.appendChild(d.createElementNS(ns,name));if(text!==undefined)n.textContent=text;return n}
     var sp=el('score-part',teile);sp.setAttribute('id',id);el('part-name',sp,NAME);
     var P=el('part',w);P.setAttribute('id',id);
@@ -123,7 +123,7 @@
       kinder(mass,'barline').forEach(function(b){var s=kinder(b,'bar-style')[0];if(s){var x=el('barline',M);x.setAttribute('location',b.getAttribute('location')||'right');x.appendChild(s.cloneNode(true))}})});
     return new XMLSerializer().serializeToString(d)}
 
-  NOTEN.typ('noten-harmonie','Harmonisieren',class extends NOTEN.Aufgabe{
+  QLEF.typ('qlef-harmonie','Harmonisieren',class extends QLEF.Aufgabe{
     aufbau(){
       var w=this.shadowRoot;neu('style',{textContent:STIL},w);
       // Zwei Plätze pro Takt: Platz j gehört zu Takt j>>1, ungerade j sind der zweite Akkord
@@ -132,7 +132,7 @@
       // Tippen auf einen Takt soll nicht zusätzlich die Noten darunter anschlagen
       ['pointerdown','pointermove','click'].forEach(n=>this.schicht.addEventListener(n,e=>e.stopPropagation()));
       this.schicht.addEventListener('pointerenter',()=>{if(!this.halt)this.klingt([])});
-      this.addEventListener('noten-geladen',e=>{if(e.target===this)this.xml=e.detail.xml},true);
+      this.addEventListener('qlef-geladen',e=>{if(e.target===this)this.xml=e.detail.xml},true);
 
       var t=this.tonartwahl=neu('label',{className:'tonart',hidden:true,textContent:'Tonart'},this.leiste);
       neu('select',{},t).addEventListener('change',e=>{this.schliesse();this.richte(e.target.value);this.schreibe()});
@@ -149,7 +149,7 @@
       this.weiter=k('Nächster Takt',()=>this.oeffne((this.offen|1)+1));
       k('Fertig',()=>this.schliesse(true));
       w.addEventListener('keydown',e=>{if(e.key==='Escape')this.schliesse(true)});
-      this.daneben=e=>{var weg=e.composedPath();if(weg.indexOf(p)<0&&weg.indexOf(this.schicht)<0&&!weg.some(n=>n.localName==='noten-klaviatur'))this.schliesse()};
+      this.daneben=e=>{var weg=e.composedPath();if(weg.indexOf(p)<0&&weg.indexOf(this.schicht)<0&&!weg.some(n=>n.localName==='qlef-klaviatur'))this.schliesse()};
 
       var l=this.hoerLoesung=neu('button',{type:'button',textContent:'Lösung anhören',hidden:true},w.querySelector('.loesung'));
       l.addEventListener('click',()=>{
@@ -184,8 +184,8 @@
       this.leiter=leiterAus(tonart)||(a('leiter')?liste(a('leiter')):leiterAus(a('tonart')));
       if(!this.leiter){
         if(a('tonart'))this.melde('Die Tonart „'+a('tonart')+'“ ist unbekannt. Möglich sind zum Beispiel „E-Moll“ und „G-Dur“.');
-        K=NOTEN.analyse.tonarten(this.melodie().map(x=>x.pause||x.schlag?x:Object.assign({},x,{m:x.m-mod(x.m-NOTEN.analyse.hoehe(x.name))})),this.vorzeichen);
-        this.leiter=K.length?K[0].leiter:NOTEN.analyse.skala('C','dur')}
+        K=QLEF.analyse.tonarten(this.melodie().map(x=>x.pause||x.schlag?x:Object.assign({},x,{m:x.m-mod(x.m-QLEF.analyse.hoehe(x.name))})),this.vorzeichen);
+        this.leiter=K.length?K[0].leiter:QLEF.analyse.skala('C','dur')}
       var art=geschlecht(this.leiter),falsch=[];this.angebot=[];
       liste(a('stufen')||ANGEBOT[art]).forEach(s=>{var x=akkord(s,this.leiter,this.weit);if(x)this.angebot.push(x);else falsch.push(s)});
       if(falsch.length)this.melde('Unbekannte Stufen: '+falsch.join(' '));
@@ -256,7 +256,7 @@
     hoerTakt(j){this.markiere();this.spiele(this.toene.filter(x=>x.takt===j>>1))}
 
     // ---------- Merken ----------
-    get merkname(){return this.id&&this.hasAttribute('merken')&&!this.hochgeladen?'noten-harmonie:'+location.pathname+'#'+this.id:''}
+    get merkname(){return this.id&&this.hasAttribute('merken')&&!this.hochgeladen?'qlef-harmonie:'+location.pathname+'#'+this.id:''}
     gemerkt(){try{return this.merkname&&JSON.parse(localStorage.getItem(this.merkname))||[]}catch(e){return []}}
     speichere(){if(this.merkname)try{localStorage.setItem(this.merkname,JSON.stringify(this.jeTakt(this.akkorde).map(p=>p[1]?(p[0]?p[0].stufe:'')+'/'+p[1].stufe:p[0]&&p[0].stufe)))}catch(e){}}
 
@@ -266,7 +266,7 @@
     melodie(){return this.toene.filter(x=>x.system<this.osmd.GraphicSheet.MeasureList[x.takt].length-1)}
     // Ein Akkord pro Takt (der zweite Platz bleibt leer), der möglichst viel Melodie enthält, mit üblichen Wegen (Beginn und Schluss auf der Tonika, Dominante vor Tonika)
     typisch(){
-      var A=NOTEN.analyse,wahl=this.angebot,n=this.takte,T=Array.from({length:n},()=>[]);
+      var A=QLEF.analyse,wahl=this.angebot,n=this.takte,T=Array.from({length:n},()=>[]);
       this.melodie().forEach(x=>{if(x.m!==undefined&&!x.vorschlagsnote)T[x.takt].push(x)});
       var orte=T.map((l,i)=>i).filter(i=>T[i].length&&!this.auftakt(i)),aus=Array(2*n).fill(null);if(!orte.length||!wahl.length)return aus;
       var tonika=x=>/^i$/i.test(x.stufe),
@@ -297,7 +297,7 @@
       super.zeigeLoesung();this.hoerLoesung.hidden=this.loesung.art==='lehrkraft'&&!this.eigeneLoesung()}
     // Melodie mit anderen Akkorden, nur zum Hören: Die Noten auf dem Blatt bleiben
     mitAkkorden(l){
-      var M=this.osmd.Sheet.SourceMeasures,tp=this.melodie().filter(x=>x.m!==undefined).map(x=>mod(x.m-NOTEN.analyse.hoehe(x.name)))[0]||0,aus=this.melodie();
+      var M=this.osmd.Sheet.SourceMeasures,tp=this.melodie().filter(x=>x.m!==undefined).map(x=>mod(x.m-QLEF.analyse.hoehe(x.name)))[0]||0,aus=this.melodie();
       l.forEach((x,j)=>{
         if(!x)return;var i=j>>1,ab=l[j|1]?this.teilung[i].ab:0,d=M[i].Duration.RealValue;
         x.toene.forEach(t=>aus.push({m:t.m+(tp>6?tp-12:tp),name:t.name,t:M[i].AbsoluteTimestamp.RealValue+(j&1?ab:0),d:j&1?d-ab:ab||d,takt:i,system:-1,kopf:neu('i')}))});

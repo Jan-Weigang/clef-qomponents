@@ -1,8 +1,8 @@
 // Aufgabentyp „Erkunden“: zwei Bausteine zum Ausprobieren. Sie brauchen kein MusicXML, die Noten entstehen aus den gewählten Tönen.
-//   <noten-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></noten-intervall>
+//   <qlef-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></qlef-intervall>
 //     Zwei Töne wählen, die Herleitung läuft animiert ab: erst Stammtöne in den Noten zählen (Spalte der Tabelle), dann HTS auf der Klaviatur (Zeile).
 //     Bringt seine eigene Klaviatur mit. Von außen starten: element.leiteHer('F4','H4')
-//   <noten-modi skala="kirche" grundton="A♭" modus="Dorisch"></noten-modi>
+//   <qlef-modi skala="kirche" grundton="A♭" modus="Dorisch"></qlef-modi>
 //     Rad mit dem Merksatz: drehen wählt den Modus, Noten und Schritte stehen darunter. Beim Drehen laufen sie als Band mit, genau so weit wie das Rad.
 // Attribute in der README. Beide stehen nicht in der Werkstatt, weil es kein Stück zum Hinterlegen gibt.
 (function(){
@@ -11,7 +11,7 @@
   function el(p,t,o,text){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);if(text!=null)n.textContent=text;return p.appendChild(n)}
 
   // ---------- Töne: {m Tonhöhe, s Stammton durchgezählt (C0 = 0), v Vorzeichen, n Name} ----------
-  function ton(s,v){return {m:12*(Math.floor(s/7)+1)+HALB[s%7]+v,s:s,v:v,n:NOTEN.analyse.name(FOLGE[s%7],v)}}
+  function ton(s,v){return {m:12*(Math.floor(s/7)+1)+HALB[s%7]+v,s:s,v:v,n:QLEF.analyse.name(FOLGE[s%7],v)}}
   // „E♭4“, „Eb4“, „F#4“, „H3“ lesen, sonst null
   function lies(t){
     var q=/^([A-H])([♭b♯#]?)([1-7])$/.exec((t||'').trim());if(!q)return null;
@@ -26,7 +26,7 @@
       +'<barline location="right"><bar-style>light-heavy</bar-style></barline></measure></part></score-partwise>'}
 
   // ---------- Gemeinsames ----------
-  class Erkunden extends NOTEN.Aufgabe{
+  class Erkunden extends QLEF.Aufgabe{
     // Es gibt kein Stück: nichts zu laden, kein Knopf für Dateien. Abspielen hat jeder Baustein selbst.
     hole(){this.anfang=this.zustand;return this.zeig()}
     dateiknopf(){}
@@ -47,34 +47,34 @@
   }
 
   // ---------- Intervall herleiten ----------
-  var STUFEN=NOTEN.analyse.STUFEN,groesse=NOTEN.analyse.groesse,ROEM=['I.','II.','III.','IV.','V.','VI.','VII.','VIII.'],
+  var STUFEN=QLEF.analyse.STUFEN,groesse=QLEF.analyse.groesse,ROEM=['I.','II.','III.','IV.','V.','VI.','VII.','VIII.'],
     LANG={'überm.':'übermäßige','verm.':'verminderte'},
     STUFE_MS=620,HTS_MS=430,PAUSE=700,FLUG_MS=950;
   function tabelle(){
     var z='<tr><th scope="col">HTS</th>'+STUFEN.map(s=>'<th scope="col">'+s+'</th>').join('')+'</tr>';
     for(var h=12;h>=0;h--)z+='<tr><th scope="row">'+h+'</th>'+STUFEN.map((s,st)=>{var g=groesse(st,h);return '<td'+(g&&!LANG[g]?' class="haupt"':'')+'>'+g+'</td>'}).join('')+'</tr>';
     return '<table>'+z+'<tr><th>HTS</th>'+ROEM.map(r=>'<th>'+r+'</th>').join('')+'</tr></table><p class="kurz">HTS = Halbtonschritte, überm. = übermäßig, verm. = vermindert</p>'}
-  var STIL_INTERVALL=':host{--stufe:var(--noten-stufe,#8a5a00);--hts:var(--noten-hts,#7430b0)}p{margin:0}'
-    +'.klavier,.erst,.dann,.ergebnis{border:2px solid transparent;border-radius:8px;transition:opacity .4s}.klavier{padding:4px 0}.klavier noten-klaviatur{padding:4px 8px}'
+  var STIL_INTERVALL=':host{--stufe:var(--qlef-stufe,#8a5a00);--hts:var(--qlef-hts,#7430b0)}p{margin:0}'
+    +'.klavier,.erst,.dann,.ergebnis{border:2px solid transparent;border-radius:8px;transition:opacity .4s}.klavier{padding:4px 0}.klavier qlef-klaviatur{padding:4px 8px}'
     +'.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 24px;align-items:start;margin-top:10px}.links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.links .leiste{margin:0}'
-    +'.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wahl button{width:100%}.wahl .ton{font-weight:400;border-color:currentColor}.wahl .ton[aria-pressed=true]{border-color:var(--noten-aktiv,var(--noten-akzent,#0a7d72));box-shadow:inset 0 0 0 2px var(--noten-aktiv,var(--noten-akzent,#0a7d72))}'
+    +'.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wahl button{width:100%}.wahl .ton{font-weight:400;border-color:currentColor}.wahl .ton[aria-pressed=true]{border-color:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));box-shadow:inset 0 0 0 2px var(--qlef-aktiv,var(--qlef-akzent,#0a7d72))}'
     +'.wahl .anders{border:0;padding:8px 4px;font-weight:400;font-size:15px;text-decoration:underline}button:disabled{opacity:.4;cursor:default}'
     +'.erst,.dann{padding:8px 12px;border-color:rgba(128,128,128,.35)}.erst{border-left:6px solid var(--stufe)}.dann{border-left:6px solid var(--hts)}.erst>p,.dann>p{display:flex;justify-content:space-between;gap:8px;min-height:1.45em}'
     +'.erst b,.erst output{color:var(--stufe)}.dann b,.dann output{color:var(--hts)}output{font-weight:700;white-space:nowrap}'
-    +'.ruht{opacity:.35}.zaehlt.erst{--noten-klang:var(--stufe);border-color:var(--stufe);background:rgba(217,160,50,.14)}.zaehlt.dann,.zaehlt.klavier{--noten-klang:var(--hts);--noten-aktiv:var(--hts);--noten-aktiv-schrift:var(--noten-papier,#fff);border-color:var(--hts);background:rgba(150,80,220,.12)}'
+    +'.ruht{opacity:.35}.zaehlt.erst{--qlef-klang:var(--stufe);border-color:var(--stufe);background:rgba(217,160,50,.14)}.zaehlt.dann,.zaehlt.klavier{--qlef-klang:var(--hts);--qlef-aktiv:var(--hts);--qlef-aktiv-schrift:var(--qlef-papier,#fff);border-color:var(--hts);background:rgba(150,80,220,.12)}'
     +'.zwischen{opacity:.55}.versteckt{opacity:0}.unter{display:block}.unter text{fill:var(--stufe);font-weight:700;font-size:16px;text-anchor:middle}'
     +'.ergebnis{padding:10px 12px;border-color:rgba(128,128,128,.35);min-height:4.4em}.ergebnis.fertig{border-color:currentColor}.ergebnis p,.flug{font-weight:800;font-size:26px;line-height:1.25}.ergebnis p{display:flex;flex-wrap:wrap;gap:4px 10px}'
     +'.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}'
-    +'.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--noten-papier,#fff),0 0 3px var(--noten-papier,#fff)}'
+    +'.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--qlef-papier,#fff),0 0 3px var(--qlef-papier,#fff)}'
     +'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.25;text-align:center}th,td{padding:3px 1px;border:1px solid rgba(128,128,128,.35);transition:background .25s}tr:first-child th,tr:last-child th{font-size:12px}th:first-child{width:8%}'
     +'td{font-style:italic;opacity:.75}td.haupt{background:rgba(128,128,128,.14);font-style:normal;font-weight:700;opacity:1}.spalte{background:rgba(217,160,50,.28)!important}.reihe{background:rgba(150,80,220,.2)!important}'
-    +'th.spalte{background:var(--noten-stufe-flaeche,var(--stufe))!important;color:var(--noten-stufe-schrift,var(--noten-papier,#fff))}th.reihe{background:var(--hts)!important;color:var(--noten-papier,#fff)}td.treffer{background:var(--hts)!important;color:var(--noten-papier,#fff);font-style:normal;font-weight:700;opacity:1}'
+    +'th.spalte{background:var(--qlef-stufe-flaeche,var(--stufe))!important;color:var(--qlef-stufe-schrift,var(--qlef-papier,#fff))}th.reihe{background:var(--hts)!important;color:var(--qlef-papier,#fff)}td.treffer{background:var(--hts)!important;color:var(--qlef-papier,#fff);font-style:normal;font-weight:700;opacity:1}'
     +'.kurz{font-size:14px;margin-top:6px}@media(max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}table{font-size:12px}tr:first-child th,tr:last-child th{font-size:9.5px}}@media(max-width:480px){table{font-size:10px}tr:first-child th,tr:last-child th{font-size:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
   var nummer=0;
 
-  customElements.define('noten-intervall',class extends Erkunden{
+  customElements.define('qlef-intervall',class extends Erkunden{
     aufbau(){
-      if(!this.id)this.id='noten-intervall-'+ ++nummer; // damit die eigene Klaviatur nur auf diesen Baustein hört
+      if(!this.id)this.id='qlef-intervall-'+ ++nummer; // damit die eigene Klaviatur nur auf diesen Baustein hört
       var w=this.shadowRoot,kasten=document.createElement('div');
       kasten.innerHTML='<style>'+STIL_INTERVALL+'</style><p class="tipp">Tippe auf der Klaviatur zwei Töne an.</p><div class="klavier"></div>'
         +'<div class="zwei"><div class="links"><div class="wahl">'+['Startton','Zielton'].map(t=>'<div><button type="button" class="ton">'+t+' <strong></strong></button><button type="button" class="anders"></button></div>').join('')+'</div>'
@@ -84,7 +84,7 @@
       w.insertBefore(kasten,this.kopf);
       var $=this.$=q=>kasten.querySelector(q);
       $('.erst').append(this.kopf,this.feld);$('.wahl').after(this.leiste);
-      this.k=document.createElement('noten-klaviatur');this.k.setAttribute('fuer',this.id);$('.klavier').appendChild(this.k);
+      this.k=document.createElement('qlef-klaviatur');this.k.setAttribute('fuer',this.id);$('.klavier').appendChild(this.k);
       this.los=this.knopf('Herleiten',()=>this.halt&&!this.hoert?this.stoppe():this.herleiten());
       this.hoer=this.playknopf('Abspielen',()=>this.hoert?this.stoppe():this.anhoeren());
       (this.getAttribute('beispiele')||'').split(',').forEach(b=>{var p=b.trim().split(/\s+/),t=p.map(lies);
@@ -94,7 +94,7 @@
       this.dran=this.T[1]?0:1;this.lage=this.rechne();this.leer();
       // Nur die zuerst gedrückte Taste wählt einen Ton, Wischen spielt nur
       var frei=false;['pointerdown','keydown'].forEach(n=>this.k.addEventListener(n,()=>{frei=true},true));
-      this.k.addEventListener('noten-taste',e=>{if(frei){frei=false;this.waehle(schreibweisen(e.detail.m)[0])}});
+      this.k.addEventListener('qlef-taste',e=>{if(frei){frei=false;this.waehle(schreibweisen(e.detail.m)[0])}});
       kasten.querySelectorAll('.ton').forEach((f,i)=>f.addEventListener('click',()=>{this.dran=this.T[1]?i:i&&1;this.stoppe();this.male()}));
       kasten.querySelectorAll('.anders').forEach((a,i)=>a.addEventListener('click',()=>{this.T[i]=this.andere(this.T[i]);this.zeig()}))}
     // Die Klaviatur gehört hier zum Baustein. Eine hineingeschriebene legt nur deren Einstellungen fest.
@@ -121,7 +121,7 @@
       this.ziffern=this.lage&&this.lage.art?u.xs.map((x,i)=>el(u.svg,'text',{x:x,y:18},ROEM[this.lage.st?i:0])):[];
       this.k.markiere(this.marken());this.male()}
     marken(){return this.T.filter(Boolean).map(t=>({m:t.m,name:t.n}))}
-    markiere(){this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:this.marken()}}));this.zahlen()}
+    markiere(){this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:this.marken()}}));this.zahlen()}
     // Alles Sichtbare aus dem Stand this.z, damit es auch nach dem Neuzeichnen stimmt
     male(){
       var z=this.z,l=this.lage,$=this.$,N=this.alle||[],art=l&&l.art;
@@ -147,12 +147,12 @@
     zahlen(){var z=this.z,l=this.lage;if(this.k.zaehle)this.k.zaehle(l&&z.hts>=0?{von:l.u.m,zahl:z.hts,gesamt:z.treffer}:null)}
     // Endet nie, wenn inzwischen angehalten wurde
     warte(ms){return new Promise(ja=>{this.wecker=setTimeout(ja,ms)})}
-    tasten(l){this.dispatchEvent(new CustomEvent('noten-klingt',{bubbles:true,composed:true,detail:{toene:l}}))}
+    tasten(l){this.dispatchEvent(new CustomEvent('qlef-klingt',{bubbles:true,composed:true,detail:{toene:l}}))}
     // Ablauf beginnen: stoppe() beendet ihn, ebenso ein anderes Beispiel, das zu spielen anfängt. ende() räumt auf.
     beginne(ende){
-      NOTEN.klang.stopp();this.stoppe();clearTimeout(this.uhr);
-      var andere=e=>{if(e.target!==this&&e.target.halt&&e.detail.toene.length)this.stoppe()};document.addEventListener('noten-klingt',andere);
-      this.halt=()=>{this.halt=null;clearTimeout(this.wecker);document.removeEventListener('noten-klingt',andere);this.shadowRoot.querySelectorAll('.flug').forEach(f=>f.remove());this.tasten([]);if(ende)ende();this.male()}}
+      QLEF.klang.stopp();this.stoppe();clearTimeout(this.uhr);
+      var andere=e=>{if(e.target!==this&&e.target.halt&&e.detail.toene.length)this.stoppe()};document.addEventListener('qlef-klingt',andere);
+      this.halt=()=>{this.halt=null;clearTimeout(this.wecker);document.removeEventListener('qlef-klingt',andere);this.shadowRoot.querySelectorAll('.flug').forEach(f=>f.remove());this.tasten([]);if(ende)ende();this.male()}}
     leiteHer(von,bis){
       var t=[lies(von),lies(bis)];if(!t[0]||!t[1])return this.melde('„'+von+' '+bis+'“ sind keine Töne.');
       this.T=t;this.dran=0;return this.zeig().then(ok=>{if(ok)return this.herleiten()})}
@@ -161,14 +161,14 @@
       this.leer();z=this.z;this.beginne(()=>{if(!z.fertig)this.leer()});
       this.scrollIntoView({block:'nearest',behavior:ruhig()?'auto':'smooth'});
       z.ort='noten';
-      for(i=0;i<=l.st;i++){z.stufe=i;this.male();NOTEN.klang.ton(this.alle[i].m,STUFE_MS);await this.warte(STUFE_MS)}
+      for(i=0;i<=l.st;i++){z.stufe=i;this.male();QLEF.klang.ton(this.alle[i].m,STUFE_MS);await this.warte(STUFE_MS)}
       z.name=true;z.flug='name';this.male();await this.fliege(this.zeilen[0].cells[l.st+1],$('.name'));z.flug='';this.male();await this.warte(PAUSE);
       z.ort='tasten';
-      for(i=0;i<=l.h;i++){z.hts=i;this.male();this.tasten([l.u.m+i]);NOTEN.klang.ton(l.u.m+i,HTS_MS);await this.warte(HTS_MS)}
+      for(i=0;i<=l.h;i++){z.hts=i;this.male();this.tasten([l.u.m+i]);QLEF.klang.ton(l.u.m+i,HTS_MS);await this.warte(HTS_MS)}
       this.tasten([]);await this.warte(PAUSE-HTS_MS);
       z.ort=null;z.treffer=true;this.male();await this.warte(PAUSE);
       await this.fliege(this.zeilen[13-l.h].cells[l.st+1],$('.art'));
-      z.art=z.fertig=true;this.male();this.tasten([l.u.m,l.o.m]);NOTEN.klang.ton([l.u.m,l.o.m],1500);await this.warte(1500);this.halt()}
+      z.art=z.fertig=true;this.male();this.tasten([l.u.m,l.o.m]);QLEF.klang.ton([l.u.m,l.o.m],1500);await this.warte(1500);this.halt()}
     // Ein Wort fliegt aus der Tabelle an seinen Platz im Ergebniskasten
     async fliege(zelle,ziel){
       if(ruhig())return;
@@ -180,34 +180,34 @@
     // Nacheinander, dann zusammen
     async anhoeren(){
       if(!this.T[1])return;this.beginne(()=>{this.hoert=false});this.hoert=true;this.male();
-      for(var s of [[[0],650],[[1],650],[[0,1],1400]]){var t=s[0].map(i=>this.T[i].m);this.tasten(t);NOTEN.klang.ton(t,s[1]);await this.warte(s[1])}
+      for(var s of [[[0],650],[[1],650],[[0,1],1400]]){var t=s[0].map(i=>this.T[i].m);this.tasten(t);QLEF.klang.ton(t,s[1]);await this.warte(s[1])}
       this.halt()}
   });
 
   // ---------- Modi-Rad ----------
   // S Schritte in Halbtönen, W Merksatz, M Namen der Modi, K Kurznamen für die Radmitte, T Erklärungen, G Grundton
   var SKALEN={
-    'kirche':{G:'A♭',S:NOTEN.analyse.FAMILIEN.kirche.schritte,W:['Gustav','Gans','hat','ganz','goldenes','gelocktes','Haar'],
-      M:NOTEN.analyse.FAMILIEN.kirche.modi,
+    'kirche':{G:'A♭',S:QLEF.analyse.FAMILIEN.kirche.schritte,W:['Gustav','Gans','hat','ganz','goldenes','gelocktes','Haar'],
+      M:QLEF.analyse.FAMILIEN.kirche.modi,
       T:['Entspricht der Dur-Tonleiter.','Wie natürlich Moll, aber mit großer 6.','Wie natürlich Moll, aber mit kleiner 2.','Wie Dur, aber mit übermäßiger 4.','Wie Dur, aber mit kleiner 7.','Entspricht der natürlichen Moll-Tonleiter.','Wie natürlich Moll, aber mit kleiner 2 und verminderter 5.']},
-    'harmonisch-moll':{G:'F',S:NOTEN.analyse.FAMILIEN['harmonisch-moll'].schritte,W:['Gierige','Hamster','genießen','ganze','Haselnüsse','übermäßig','hastig'],
-      M:NOTEN.analyse.FAMILIEN['harmonisch-moll'].modi,
+    'harmonisch-moll':{G:'F',S:QLEF.analyse.FAMILIEN['harmonisch-moll'].schritte,W:['Gierige','Hamster','genießen','ganze','Haselnüsse','übermäßig','hastig'],
+      M:QLEF.analyse.FAMILIEN['harmonisch-moll'].modi,
       K:['harm. Moll','Lokrisch ♮6','Ionisch ♯5','Dorisch ♯4','Phryg.-Dom.','Lydisch ♯2','Ultralokrisch'],
       T:['Wie natürlich Moll, aber mit großer 7.','Wie Lokrisch, aber mit großer 6.','Wie Ionisch (Dur), aber mit übermäßiger 5.','Wie Dorisch, aber mit übermäßiger 4.','Wie Phrygisch, aber mit großer 3.','Wie Lydisch, aber mit übermäßiger 2.','Wie Lokrisch, aber mit verminderter 4 und verminderter 7.']}
   };
   // Schrittarten nach Zahl der Halbtöne: Klasse, Kürzel, Zeichen im Rad
   var ART={1:['ht','HT','M-17 -126L0 -106L17 -126'],2:['gt','GT','M-17 -124V-108H17V-124'],3:['ues','ÜS','M-19 -126C-19 -100 19 -100 19 -126']},WINKEL=360/7;
-  var STIL_MODI=':host{--ht:var(--noten-stufe,#8a5a00);--ues:var(--noten-hts,#7430b0)}p{margin:0}'
+  var STIL_MODI=':host{--ht:var(--qlef-stufe,#8a5a00);--ues:var(--qlef-hts,#7430b0)}p{margin:0}'
     +'.radfeld{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px 36px;align-items:center;margin-bottom:12px}'
-    +'.rad{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:8px}.rad.zieht{cursor:grabbing}.rad svg{display:block;width:100%;height:auto;overflow:visible}.rad:focus-visible{outline:3px solid var(--noten-akzent,#0a7d72);outline-offset:4px}'
-    +'.rad text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:21px}.flaeche{fill:currentColor;fill-opacity:.07;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}.ht .flaeche{fill:var(--noten-stufe-flaeche,var(--noten-marke,#f2cd7e));fill-opacity:.45}.ues .flaeche{fill:var(--ues);fill-opacity:.25}'
-    +'.vorn .flaeche{stroke:var(--noten-klang,var(--noten-akzent,#0a7d72));stroke-width:5;stroke-opacity:1}.mark{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}'
-    +'.rad circle{fill:var(--noten-papier,#fff);stroke:currentColor;stroke-width:2}.rad .rand text{font-size:16px}.rand.start circle{fill:var(--noten-aktiv,var(--noten-akzent,#0a7d72));stroke:none}.rand.start text{fill:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}'
-    +'.zeiger{fill:var(--noten-klang,var(--noten-akzent,#0a7d72))}.rad .n1{font-family:var(--noten-titelschrift,inherit);font-size:42px;font-weight:800}.rad .n2{font-size:22px}'
-    +'.titel{font-family:var(--noten-titelschrift,inherit);font-size:32px;font-weight:800;line-height:1.2}.satz{font-size:19px;font-weight:700;margin:4px 0}.satz .ht{color:var(--ht)}.satz .ues{color:var(--ues)}'
-    +'fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-weight:700}label{display:flex;gap:9px;align-items:center;padding:4px 0;cursor:pointer}input{accent-color:var(--noten-klang,var(--noten-akzent,#0a7d72));width:18px;height:18px;margin:0}'
+    +'.rad{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:8px}.rad.zieht{cursor:grabbing}.rad svg{display:block;width:100%;height:auto;overflow:visible}.rad:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:4px}'
+    +'.rad text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:21px}.flaeche{fill:currentColor;fill-opacity:.07;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}.ht .flaeche{fill:var(--qlef-stufe-flaeche,var(--qlef-marke,#f2cd7e));fill-opacity:.45}.ues .flaeche{fill:var(--ues);fill-opacity:.25}'
+    +'.vorn .flaeche{stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72));stroke-width:5;stroke-opacity:1}.mark{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}'
+    +'.rad circle{fill:var(--qlef-papier,#fff);stroke:currentColor;stroke-width:2}.rad .rand text{font-size:16px}.rand.start circle{fill:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));stroke:none}.rand.start text{fill:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}'
+    +'.zeiger{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))}.rad .n1{font-family:var(--qlef-titelschrift,inherit);font-size:42px;font-weight:800}.rad .n2{font-size:22px}'
+    +'.titel{font-family:var(--qlef-titelschrift,inherit);font-size:32px;font-weight:800;line-height:1.2}.satz{font-size:19px;font-weight:700;margin:4px 0}.satz .ht{color:var(--ht)}.satz .ues{color:var(--ues)}'
+    +'fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-weight:700}label{display:flex;gap:9px;align-items:center;padding:4px 0;cursor:pointer}input{accent-color:var(--qlef-klang,var(--qlef-akzent,#0a7d72));width:18px;height:18px;margin:0}'
     +'.unter{display:block}.unter text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:15px}.unter .kurz{font-size:13px;font-weight:400}.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}'
-    +'.unter .ht text{fill:var(--ht)}.unter .ht path{stroke:var(--ht);stroke-width:3}.unter .ues text{fill:var(--ues)}.unter .ues path{stroke:var(--ues);stroke-width:3}.unter .an text{fill:var(--noten-akzent,#0a7d72)}.unter .an path{stroke:var(--noten-akzent,#0a7d72);stroke-width:4}'
+    +'.unter .ht text{fill:var(--ht)}.unter .ht path{stroke:var(--ht);stroke-width:3}.unter .ues text{fill:var(--ues)}.unter .ues path{stroke:var(--ues);stroke-width:3}.unter .an text{fill:var(--qlef-akzent,#0a7d72)}.unter .an path{stroke:var(--qlef-akzent,#0a7d72);stroke-width:4}'
     +'.laeuft .vf-stavenote,.laeuft .vf-ledgers,.laeuft .fest,.noten:not(.laeuft) .band{visibility:hidden}'
     +'@media(max-width:760px){.radfeld{grid-template-columns:minmax(0,1fr)}.rad{max-width:380px;width:100%;margin:0 auto}}';
   // As, Es, Des, Fis; B♭ und H bleiben
@@ -222,7 +222,7 @@
   // Notenkopf und Vorzeichen als Zeichen für das laufende Band, einmal pro Seite von OSMD gezeichnet: {kopf, '-2' … '2'}, Mitte des Notenkopfs bei 0/0
   var zeichen;
   function holeZeichen(){
-    return zeichen=zeichen||NOTEN.skript('lib/opensheetmusicdisplay.min.js').then(()=>{
+    return zeichen=zeichen||QLEF.skript('lib/opensheetmusicdisplay.min.js').then(()=>{
       var d=document.body.appendChild(document.createElement('div'));d.style.cssText='position:absolute;left:-9999px;top:0;width:800px;visibility:hidden';
       var o=new opensheetmusicdisplay.OpenSheetMusicDisplay(d,{autoResize:false,backend:'svg',drawTitle:false,drawPartNames:false,defaultColorMusic:'currentColor'});
       return o.load(xml([-2,-1,0,1,2].map((v,i)=>ton(31+i,v)))).then(()=>{
@@ -236,7 +236,7 @@
         return z}).finally(()=>d.remove())}).catch(e=>{console.error('Noten:',e);return null})}
   var NOTEN_HOEHE=100,STILL=1e-4; // Platz für den tiefsten Startton A3; Abweichung vom ganzen Schritt, die noch als Stillstand gilt
 
-  customElements.define('noten-modi',class extends Erkunden{
+  customElements.define('qlef-modi',class extends Erkunden{
     // Die Tonleiter des Rads gehört immer auf die Klaviatur, sie braucht kein tonvorrat
     get zeigtTonvorrat(){return true}
     hole(){return holeZeichen().then(z=>{this.zeichen=z;return super.hole()})}

@@ -12,12 +12,14 @@ Alle drei laufen per Doppelklick. Neue Optionen bekommen auch ein Beispiel in `r
 
     <script src="clef-qomponents/engine.js"></script>
 
-    <noten-klaviatur klebt notenzeile="violine"></noten-klaviatur>
-    <noten-blatt abspielen loesung tempo="80">
+    <qlef-klaviatur klebt notenzeile="violine"></qlef-klaviatur>
+    <qlef-notenblatt abspielen loesung tempo="80">
       <script type="application/xml"> … MusicXML … </script>
-    </noten-blatt>
+    </qlef-notenblatt>
 
-In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.js` einbinden. Dann geht auch `<noten-blatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
+Alle Tags, Ereignisse und Farbvariablen beginnen mit `qlef` (`<qlef-…>`, `qlef-geladen`, `--qlef-…`), das JavaScript-Objekt heißt `QLEF`.
+
+In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.js` einbinden. Dann geht auch `<qlef-notenblatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
 
 ## Aufbau
 
@@ -26,22 +28,22 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `engine.js` | einzige Datei zum Einbinden, lädt alle anderen |
 | `sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `analysis.js` | Lösungsvorschläge: passende Tonarten |
-| `score.js` | Grundklasse `NOTEN.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
-| `keyboard.js` | `<noten-klaviatur>` |
-| `types/` | ein Skript pro Aufgabentyp, `<noten-blatt>` in `sheet.js` |
+| `score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
+| `keyboard.js` | `<qlef-klaviatur>` |
+| `types/` | ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
 | `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert) und Klavieraufnahmen |
 
-## `<noten-blatt>` und alle Aufgabentypen
+## `<qlef-notenblatt>` und alle Aufgabentypen
 
 | Attribut | Bedeutung |
 |---|---|
 | `src` | Adresse einer MusicXML-Datei (`.musicxml`, `.xml`, `.mxl`), braucht einen Server |
-| `abspielen` | Play-Knopf rechts über den Noten. Beim Abspielen läuft ein Strich mit, Farbe `--noten-zeiger` (`transparent` blendet ihn aus) |
+| `abspielen` | Play-Knopf rechts über den Noten. Beim Abspielen läuft ein Strich mit, Farbe `--qlef-zeiger` (`transparent` blendet ihn aus) |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
-| `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<noten-klaviatur …>` in der Aufgabe, siehe unten |
+| `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<qlef-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
-| `tonnamen` | Namen unter den Noten, für `<noten-blatt>` |
+| `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `loesung` | Lösung zum Aufklappen. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
 | `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Auf der Seite zu sehen ist es nur mit `loesung` |
@@ -50,7 +52,7 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
-## `<noten-blatt>`: Farben, Rap und mehrere Fassungen
+## `<qlef-notenblatt>`: Farben, Rap und mehrere Fassungen
 
 Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben genannten:
 
@@ -64,21 +66,21 @@ Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben g
 
 Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Knopf:
 
-    <noten-blatt abspielen tempo="90" faerben="knopf" loesung>
+    <qlef-notenblatt abspielen tempo="90" faerben="knopf" loesung>
       <script type="application/xml" data-name="Version 1"> … MusicXML … </script>
       <script type="application/xml" data-name="Version 2" src="/static/stuecke/version-2.musicxml"></script>
-    </noten-blatt>
+    </qlef-notenblatt>
 
-Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--noten-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
+Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--qlef-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
 
 ## Erkunden (`types/explore.js`)
 
 Zwei Bausteine ohne MusicXML, auch per Doppelklick:
 
-    <noten-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></noten-intervall>
-    <noten-modi skala="kirche" modus="Dorisch"></noten-modi>
+    <qlef-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></qlef-intervall>
+    <qlef-modi skala="kirche" modus="Dorisch"></qlef-modi>
 
-`<noten-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton gewählt.
+`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton gewählt.
 
 | Attribut | Bedeutung |
 |---|---|
@@ -87,7 +89,7 @@ Zwei Bausteine ohne MusicXML, auch per Doppelklick:
 
 Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
-`<noten-modi>` zeigt das Rad mit dem Merksatz. Drehen wählt den Modus. Noten, Tonnamen und Merksatz laufen dabei als Band mit, genau so weit, wie das Rad gedreht ist. Bei gleichem Startton bleiben die Notenköpfe stehen, dann wechseln nur die Vorzeichen und der Merksatz wandert.
+`<qlef-modi>` zeigt das Rad mit dem Merksatz. Drehen wählt den Modus. Noten, Tonnamen und Merksatz laufen dabei als Band mit, genau so weit, wie das Rad gedreht ist. Bei gleichem Startton bleiben die Notenköpfe stehen, dann wechseln nur die Vorzeichen und der Merksatz wandert.
 
 | Attribut | Bedeutung |
 |---|---|
@@ -100,28 +102,28 @@ Aus eigenem Code: `element.leiteHer('F4','H4')`.
 
 `loesung` und `gesucht` gelten wie oben. Der eigene Lösungstext gehört zum Anfangszustand, zu jeder anderen Auswahl schlägt die Engine etwas vor. `src`, `hochladen` und `abspielen` haben hier keine Wirkung, und in der Werkstatt fehlen die beiden, weil es kein Stück zu hinterlegen gibt.
 
-## `<noten-klaviatur>`
+## `<qlef-klaviatur>`
 
 Leuchtet mit, sobald Noten klingen, und markiert mit `tonvorrat` an der Aufgabe deren Töne. Der Ort im HTML entscheidet, wozu sie gehört:
 
-    <noten-klaviatur klebt></noten-klaviatur>              für die ganze Seite
+    <qlef-klaviatur klebt></qlef-klaviatur>              für die ganze Seite
 
-    <noten-blatt>
-      <noten-klaviatur umfang="C3 C5">   nur für diese Aufgabe, steht über ihr
+    <qlef-notenblatt>
+      <qlef-klaviatur umfang="C3 C5">   nur für diese Aufgabe, steht über ihr
       <script type="application/xml"> … </script>
-    </noten-blatt>
+    </qlef-notenblatt>
 
-Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<noten-blatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<noten-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</noten-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
+Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<qlef-notenblatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<qlef-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</qlef-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
 
 | Attribut | Wirkung |
 |---|---|
 | `umfang="C3 C5"` | tiefste und höchste Taste. Töne außerhalb fehlen, die Konsole meldet das. Ohne Angabe F3 bis C6, bei Bedarf weiter |
 | `notenzeile="violine"` | Noten unter den Tasten, auch `"bass"` oder `"violine bass"` |
 | `tastenlicht="unten"` | klingende Tasten nur unten markiert, die Farbe der markierten Töne bleibt sichtbar |
-| `klebt` | bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--noten-klaviatur-breite` |
+| `klebt` | bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--qlef-klaviatur-breite` |
 | `fuer="id"` | bindet eine Klaviatur außerhalb an ein Beispiel |
 
-## `<noten-markieren>`
+## `<qlef-markieren>`
 
 Lernende tippen Töne an und prüfen mit „Checken“. Noch einmal antippen löscht die Markierung.
 
@@ -142,19 +144,19 @@ Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob e
 
 „Checken“ vergleicht mit dem Gesuchten. In `gesucht` steht deshalb eine Tonart oder eine Folge von Tönen:
 
-    <noten-markieren gesucht="E-Dorisch: E F♯ G A H C♯ D">
-    <noten-markieren stimmen="bass" gesucht="E C F♯ E">
-    <noten-markieren stimmen="3" gesucht="E D♯ E / G F♯ G / H H H">
+    <qlef-markieren gesucht="E-Dorisch: E F♯ G A H C♯ D">
+    <qlef-markieren stimmen="bass" gesucht="E C F♯ E">
+    <qlef-markieren stimmen="3" gesucht="E D♯ E / G F♯ G / H H H">
 
 Ohne `gesucht` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
 
-Farben: `--noten-eigen`, `--noten-falsch`, `--noten-stimme-1` bis `--noten-stimme-4`.
+Farben: `--qlef-eigen`, `--qlef-falsch`, `--qlef-stimme-1` bis `--qlef-stimme-4`.
 
-## Schrittweise erklären: `<noten-schritte>`
+## Schrittweise erklären: `<qlef-schritte>`
 
 Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen.
 
-    <noten-schritte tonart="E-Moll">
+    <qlef-schritte tonart="E-Moll">
       <script type="application/xml"> … ein Akkord H E G … </script>
       <ol>
         <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
@@ -162,7 +164,7 @@ Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mi
         <li data-hoch="ton:1">Das H wandert eine Oktave nach oben. Jetzt liegt alles in Terzen.</li>
         <li data-dazu="name:1 stufe:1" data-spiel="1">Der Akkord heißt <b>Em</b>.</li>
       </ol>
-    </noten-schritte>
+    </qlef-schritte>
 
 Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab 1 ohne Pausen. `ton:2-8` meint Spalte 2 bis 8, `ton` allein alle Spalten.
 
@@ -180,27 +182,27 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
 | `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
 | `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit. Ohne Wert wählt die Engine den passenden Satz |
-| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<noten-blatt faerben>` |
+| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt faerben>` |
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
-Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `noten-schritt` mit `detail.schritt` und `detail.von`.
+Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-schritt` mit `detail.schritt` und `detail.von`.
 
-Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--noten-neu`, Helligkeit der Tonfarben: `--noten-farbig-hell` (auf dunklem Papier etwa 70%).
+Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-farbig-hell` (auf dunklem Papier etwa 70%).
 
-## `<noten-eintragen>`: Töne eintragen
+## `<qlef-eintragen>`: Töne eintragen
 
 Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
 
-    <noten-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></noten-eintragen>
+    <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></qlef-eintragen>
 
-    <noten-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></noten-eintragen>
+    <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen>
 
-    <noten-eintragen aufgabe="akkord" gesucht="Em C H"></noten-eintragen>
+    <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>
 
-    <noten-eintragen abspielen loesung hilfestellung="schritte">
+    <qlef-eintragen abspielen loesung hilfestellung="schritte">
       <script type="application/xml"> … MusicXML … </script>
-    </noten-eintragen>
+    </qlef-eintragen>
 
 | `aufgabe` | So wird gecheckt |
 |---|---|
@@ -226,33 +228,33 @@ Ohne `hilfestellung` gibt es keinen Knopf. Stimmt beim Checken alles, erscheint 
 
 **Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Töne gesucht, die im Stück vorkommen. Akkorde schlägt sie nicht vor.
 
-Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--noten-falsch` ist die Farbe falscher Töne.
+Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--qlef-falsch` ist die Farbe falscher Töne.
 
 ## Drucken
 
-Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu, danach wieder wie vorher. `--noten-druckbreite` ändert die Breite (sonst `680px`, passend zu A4 im Hochformat). Knöpfe fehlen auf dem Papier. Ausgeblendete Teile blendet die Seite selbst ein, und zwar in einem Skript bei `beforeprint`; nur mit `@media print` bleiben sie ohne Noten.
+Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu, danach wieder wie vorher. `--qlef-druckbreite` ändert die Breite (sonst `680px`, passend zu A4 im Hochformat). Knöpfe fehlen auf dem Papier. Ausgeblendete Teile blendet die Seite selbst ein, und zwar in einem Skript bei `beforeprint`; nur mit `@media print` bleiben sie ohne Noten.
 
 ## Klaviatur unter einer festen Kopfzeile
 
-`--noten-klaviatur-oben:60px` hält `<noten-klaviatur klebt>` unter einer Kopfzeile von 60 px. Ihre eigene Höhe meldet sie als `--noten-klaviatur-platz` am `<html>`, für `scroll-padding-top`.
+`--qlef-klaviatur-oben:60px` hält `<qlef-klaviatur klebt>` unter einer Kopfzeile von 60 px. Ihre eigene Höhe meldet sie als `--qlef-klaviatur-platz` am `<html>`, für `scroll-padding-top`.
 
 ## Aussehen
 
 Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kommen über CSS-Variablen:
 
-    :root{--noten-tinte:#f3e9dc;--noten-papier:#241a2e;--noten-akzent:#2fd6c4;--noten-schrift:Arial}
+    :root{--qlef-tinte:#f3e9dc;--qlef-papier:#241a2e;--qlef-akzent:#2fd6c4;--qlef-schrift:Arial}
 
-Dazu `--noten-klang` (klingende Noten), `--noten-aktiv` und `--noten-aktiv-schrift` (klingende Tasten, eingeschaltete Knöpfe), sonst gilt überall der Akzent. Außerdem `--noten-stufe-flaeche` und `--noten-stufe-schrift` (Spaltenkopf beim Intervall, Halbtonfelder im Modi-Rad), `--noten-stufe` und `--noten-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--noten-marke`, `--noten-marke-dunkel` (markierte weiße und schwarze Tasten) und `--noten-klaviatur-hoehe`.
+Dazu `--qlef-klang` (klingende Noten), `--qlef-aktiv` und `--qlef-aktiv-schrift` (klingende Tasten, eingeschaltete Knöpfe), sonst gilt überall der Akzent. Außerdem `--qlef-stufe-flaeche` und `--qlef-stufe-schrift` (Spaltenkopf beim Intervall, Halbtonfelder im Modi-Rad), `--qlef-stufe` und `--qlef-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--qlef-marke`, `--qlef-marke-dunkel` (markierte weiße und schwarze Tasten) und `--qlef-klaviatur-hoehe`.
 
 Fertiges Aussehen, hell und dunkel: `fonts.css` und `styles.css` einbinden und am `<html>` `data-stil="hell"` oder `data-stil="dunkel"` setzen, jederzeit umschaltbar. Ohne das Attribut bleibt alles neutral. Welche Variablen es gibt, auch für die Klaviatur, steht in `styles.css`.
 
-## `<noten-harmonie>`: Harmonisieren
+## `<qlef-harmonie>`: Harmonisieren
 
 Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akkord in Stufen wählen, der Takt klingt sofort mit der Melodie.
 
-    <noten-harmonie id="lied" abspielen loesung merken tonart="E-Moll" stufen="i II iv V" gesucht="i iv – V">
+    <qlef-harmonie id="lied" abspielen loesung merken tonart="E-Moll" stufen="i II iv V" gesucht="i iv – V">
       <script type="application/xml"> … MusicXML … </script>
-    </noten-harmonie>
+    </qlef-harmonie>
 
 | Attribut | Bedeutung |
 |---|---|
@@ -265,40 +267,40 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
 
-Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind gefüllt, die Farben kommen aus `--noten-eigen` und `--noten-fremd`.
+Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind gefüllt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
 
 Eigene Markierungen legt das Projekt direkt nach `engine.js` fest, die Engine bringt keine mit:
 
-    <script>NOTEN.marken=[
+    <script>QLEF.marken=[
       {name:'Jinx-Akkord',wenn:a=>a.stufe==='II',css:'box-shadow:0 0 10px 2px #d63fb0'},
       {name:'Zaun-Wechsel',wechsel:(a,b)=>a.dur&&b.dur&&[1,11].includes((b.grund-a.grund+12)%12),css:'text-decoration:underline'}
     ]</script>
 
 `wenn` prüft einen Akkord, `wechsel` zwei benachbarte. Bei `wechsel` gelten `cssVon` und `cssNach` nur für den ersten oder zweiten Kasten. Den Namen lesen Bildschirmleser vor. Alle Eigenschaften eines Akkords stehen im Kopf von `types/harmonize.js`.
 
-## `<noten-stufen>`: Stufen eintragen
+## `<qlef-stufen>`: Stufen eintragen
 
 Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover die Stufe wählen.
 
-    <noten-stufen tonart="E-Moll" akkorde="Em Am H C" checken></noten-stufen>
+    <qlef-stufen tonart="E-Moll" akkorde="Em Am H C" checken></qlef-stufen>
 
 | Attribut | Bedeutung |
 |---|---|
 | `akkorde` | Akkordnamen: Dur ohne Zusatz, `m`, `°`, `+`. Bei `maj7`, `7` und `m7` zählt nur der Dreiklang |
-| `tonart`, `leiter` | wie bei `<noten-harmonie>`, eins von beiden ist nötig |
+| `tonart`, `leiter` | wie bei `<qlef-harmonie>`, eins von beiden ist nötig |
 | `checken` | Knopf „Checken“. Erst danach erscheinen Farben und eigene Markierungen. Ohne `checken` wird nichts geprüft oder verraten |
 | `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
 | `stufen` | nur diese Stufen anbieten, sonst alle üblichen |
 | `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
 
-Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `noten-stufen` mit `detail.stufen`. In der Werkstatt fehlt es, weil es kein Stück braucht.
+Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `qlef-stufen` mit `detail.stufen`. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
-## `<noten-tafel>`: Tonleitern und Akkorde mit Beschriftung
+## `<qlef-tafel>`: Tonleitern und Akkorde mit Beschriftung
 
 Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 
-    <noten-tafel toene="A4+C5+E5 F4+A4+C5 E4+G♯4+H4" namen="Am F E" stufen="i ♭VI V" fremd="3"></noten-tafel>
+    <qlef-tafel toene="A4+C5+E5 F4+A4+C5 E4+G♯4+H4" namen="Am F E" stufen="i ♭VI V" fremd="3"></qlef-tafel>
 
 | Attribut | Bedeutung |
 |---|---|
@@ -310,13 +312,13 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 | `farben` | feste Farbe pro Ton, mit Wert eine eigene Nummer pro Spalte |
 | `marken` | eigene Markierungen, etwa `marken="ziel:2 schluss:1,2"` |
 
-`abspielen`, `tempo`, `klaviatur` und `tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `NOTEN.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--noten-eigen`, `--noten-fremd`, `--noten-tafel-kasten`, `--noten-tafel-rahmen`, `--noten-tafel-ht`, `--noten-tafel-ues`, `--noten-tafel-punkt` (`transparent` blendet die Punkte aus). Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
+`abspielen`, `tempo`, `klaviatur` und `tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `QLEF.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--qlef-eigen`, `--qlef-fremd`, `--qlef-tafel-kasten`, `--qlef-tafel-rahmen`, `--qlef-tafel-ht`, `--qlef-tafel-ues`, `--qlef-tafel-punkt` (`transparent` blendet die Punkte aus). Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
 
 ## Neuer Aufgabentyp
 
 Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
 
-    NOTEN.typ('noten-beispiel','Titel in der Werkstatt',class extends NOTEN.Aufgabe{
+    QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
       aufbau(){this.knopf('Checken',()=>this.melde('…'))}   // einmal am Anfang
       gezeichnet(){}                                        // nach jedem Zeichnen: Markierungen neu anbringen
       getippt(ton){super.getippt(ton)}                      // ein Notenkopf wurde angetippt
@@ -324,12 +326,12 @@ Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
       vorschlag(){return '…'}                               // Lösung als Text
     });
 
-Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `NOTEN.typ` stehen, zum Beispiel `[['abstaende','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
+Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `QLEF.typ` stehen, zum Beispiel `[['abstaende','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
 `this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.klingt(toene)` und `this.imMoment(t)`.
-Ereignisse: `noten-geladen`, `noten-bereit` (neu gezeichnet), `noten-klingt`, `noten-markiert`, `noten-taste`.
+Ereignisse: `qlef-geladen`, `qlef-bereit` (neu gezeichnet), `qlef-klingt`, `qlef-markiert`, `qlef-taste`.
 
 ## Grenzen
 

@@ -11,12 +11,12 @@ body{margin:0;font-size:18px;line-height:1.5}
 main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
 h1{margin:0 0 6px}h2{margin:52px 0 8px;font-size:28px}h3{margin:26px 0 6px;font-size:20px}h2,h3{scroll-margin-top:275px}
 p{max-width:68ch}nav{display:flex;flex-wrap:wrap;gap:6px 18px}
-noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
-.wahl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.wahl button{font:700 16px/1 var(--noten-schrift);padding:11px 14px;border:2px solid var(--noten-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}.wahl button[aria-pressed=true]{background:var(--noten-aktiv);color:var(--noten-aktiv-schrift)}.wahl button:focus-visible{outline:3px solid var(--noten-akzent);outline-offset:2px}
+qlef-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
+.wahl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}.wahl button{font:700 16px/1 var(--qlef-schrift);padding:11px 14px;border:2px solid var(--qlef-akzent);border-radius:3px;background:none;color:inherit;cursor:pointer}.wahl button[aria-pressed=true]{background:var(--qlef-aktiv);color:var(--qlef-aktiv-schrift)}.wahl button:focus-visible{outline:3px solid var(--qlef-akzent);outline-offset:2px}
 </style>
 </head>
 <body>
-<noten-klaviatur klebt notenzeile="violine"></noten-klaviatur>
+<qlef-klaviatur klebt notenzeile="violine"></qlef-klaviatur>
 <main>
 <div class="wahl" id="stil" role="group" aria-label="Aussehen"></div>
 <div class="wahl" id="zeile" role="group" aria-label="Noten unter der Klaviatur"></div>
@@ -28,7 +28,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 
 <h2 id="listen">Anhören</h2>
 <p>Hört beide Fassungen. In welchen Takten unterscheiden sie sich, und wie verändert das die Wirkung?</p>
-<noten-blatt abspielen tonvorrat tempo="80" faerben="knopf" loesung>
+<qlef-notenblatt abspielen tonvorrat tempo="80" faerben="knopf" loesung>
 <script type="application/xml" data-name="Fassung 1">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -59,9 +59,9 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </part>
 </score-partwise>
 </script>
-</noten-blatt>
+</qlef-notenblatt>
 <h3>Zusatz: Rhythmus ohne Tonhöhe</h3>
-<noten-blatt abspielen tonvorrat tempo="80" rap>
+<qlef-notenblatt abspielen tonvorrat tempo="80" rap>
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -77,41 +77,41 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </part>
 </score-partwise>
 </script>
-</noten-blatt>
+</qlef-notenblatt>
 
 <h2 id="mark">Markieren</h2>
 <p>Markiere alle leitereigenen Töne und checke dein Ergebnis.</p>
-<noten-markieren abspielen loesung>
+<qlef-markieren abspielen loesung>
 <script type="application/xml">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><tie type="start"/><voice>1</voice><type>half</type><notations><tied type="start"/></notations></note></measure><measure number="3"><note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><tie type="stop"/><voice>1</voice><type>whole</type><notations><tied type="stop"/></notations></note></measure><measure number="4"><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
 </script>
-</noten-markieren>
+</qlef-markieren>
 <h3>Zusatz: Stimmen verfolgen</h3>
 <p>Wähle eine Stimme und tippe in jedem Akkord ihren Ton an. Die Zahlen zeigen die Halbtonschritte.</p>
-<noten-markieren abspielen loesung stimmen="3" abstaende>
+<qlef-markieren abspielen loesung stimmen="3" abstaende>
 <script type="application/xml">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
 </script>
-</noten-markieren>
+</qlef-markieren>
 <h3>Zusatz: Basstöne</h3>
 <p>Verfolge die Basstöne. Diese Aufgabe hat ihre eigene Klaviatur.</p>
-<noten-markieren abspielen loesung stimmen="bass" abstaende intervalle>
-<noten-klaviatur notenzeile="violine">
+<qlef-markieren abspielen loesung stimmen="bass" abstaende intervalle>
+<qlef-klaviatur notenzeile="violine">
 <script type="application/xml">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
 </script>
-</noten-markieren>
+</qlef-markieren>
 
 <h2 id="write">Eintragen</h2>
 <p>Trage die E-Moll-Tonleiter ein: Antippen setzt einen Ton oder spielt ihn noch einmal, Ziehen verschiebt ihn. Darüber wählst du ♯, ♮ oder ♭. Die Hilfestellung zeigt die Schritte zwischen deinen Tönen, Antippen zeigt sie auf der Klaviatur.</p>
-<noten-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur" abspielen loesung><noten-klaviatur tastenlicht="unten"></noten-eintragen>
+<qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur" abspielen loesung><qlef-klaviatur tastenlicht="unten"></qlef-eintragen>
 <h3>Akkorde</h3>
 <p>Trage Em, C und H ein. Tippe an jedem Platz mehrere Töne übereinander, die Lage ist frei.</p>
-<noten-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur abspielen loesung></noten-eintragen>
+<qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur abspielen loesung></qlef-eintragen>
 <h3>Zusatz: Tonleiter eines Stücks finden</h3>
 <p>Welche Tonleiter steckt in dieser Melodie?</p>
-<noten-eintragen abspielen loesung hilfestellung="schritte">
-<noten-klaviatur tastenlicht="unten">
+<qlef-eintragen abspielen loesung hilfestellung="schritte">
+<qlef-klaviatur tastenlicht="unten">
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -127,11 +127,11 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </part>
 </score-partwise>
 </script>
-</noten-eintragen>
+</qlef-eintragen>
 
 <h2 id="harmonize">Harmonisieren</h2>
 <p>Wähle für jeden Takt einen Akkord und höre ihn zusammen mit der Melodie. Mit dem kleinen Plus daneben wechselt der Akkord im Takt.</p>
-<noten-harmonie tonvorrat id="lied" abspielen loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
+<qlef-harmonie tonvorrat id="lied" abspielen loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -147,10 +147,10 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </part>
 </score-partwise>
 </script>
-</noten-harmonie>
+</qlef-harmonie>
 <h3>Zusatz: Weite Akkorde im Bassschlüssel</h3>
 <p>Dieselbe Melodie. Die Akkorde stehen in weiter Lage, der Grundton liegt immer unten.</p>
-<noten-harmonie tonvorrat lage="weit" id="lied-weit" abspielen loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
+<qlef-harmonie tonvorrat lage="weit" id="lied-weit" abspielen loesung tempo="80" tonart="D-Dur" stufen="I ii IV V vi">
 <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
@@ -166,21 +166,21 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
 </part>
 </score-partwise>
 </script>
-</noten-harmonie>
+</qlef-harmonie>
 
 <h2 id="degrees">Stufen eintragen</h2>
 <p>Die Akkorde stehen in E-Moll. Tippe auf einen Kasten und wähle die Stufe.</p>
-<noten-stufen tonart="E-Moll" akkorde="Em C Am F♯ H Em" checken></noten-stufen>
+<qlef-stufen tonart="E-Moll" akkorde="Em C Am F♯ H Em" checken></qlef-stufen>
 
 <h2 id="chart">Tafel</h2>
 <p>Tonleitern und Akkorde mit Beschriftung, zum Zeigen und Nachschlagen. Tippe auf einen Akkord, dann klingt er ganz.</p>
-<noten-tafel tonvorrat toene="A3 H3 C4 D4 E4 F4 G♯4 A4" tonnamen schritte></noten-tafel>
+<qlef-tafel tonvorrat toene="A3 H3 C4 D4 E4 F4 G♯4 A4" tonnamen schritte></qlef-tafel>
 <br>
-<noten-tafel toene="A4+C5+E5 F4+A4+C5 D4+F4+A4 E4+G♯4+H4 A4+C5+E5" namen="Am F Dm E Am" stufen="i ♭VI iv V i" fremd="4" abspielen></noten-tafel>
+<qlef-tafel toene="A4+C5+E5 F4+A4+C5 D4+F4+A4 E4+G♯4+H4 A4+C5+E5" namen="Am F Dm E Am" stufen="i ♭VI iv V i" fremd="4" abspielen></qlef-tafel>
 
 <h2 id="steps">Schrittweise erklären</h2>
 <h3>Akkord bestimmen</h3>
-<noten-schritte tonart="E-Moll">
+<qlef-schritte tonart="E-Moll">
   <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
@@ -193,9 +193,9 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
     <li data-hoch="ton:1">Schichte um: Das H wandert eine Oktave nach oben. Jetzt liegen alle Töne in Terzen übereinander.</li>
     <li data-dazu="name:1 stufe:1" data-spiel="1">Der Akkord heißt <b>Em</b>. In E-Moll steht er auf Stufe <b>i</b>.</li>
   </ol>
-</noten-schritte>
+</qlef-schritte>
 <h3>Tonleiter umschichten</h3>
-<noten-schritte>
+<qlef-schritte>
   <script type="application/xml">
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
@@ -213,18 +213,18 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
     <li data-dazu="alle tonname schritt zahl">Das ist D-Moll.</li>
     <li data-wandern="2">D und E wandern eine Oktave nach oben. Aus denselben Tönen ist F-Dur geworden.</li>
   </ol>
-</noten-schritte>
+</qlef-schritte>
 
 <h2 id="explore">Erkunden</h2>
 <h3>Intervalle</h3>
 <p>Wähle zwei Töne auf der Klaviatur oder ein Beispiel.</p>
-<noten-intervall start="C4" ziel="A4" beispiele="F4 H4, H3 F4, C4 F♯4"></noten-intervall>
+<qlef-intervall start="C4" ziel="A4" beispiele="F4 H4, H3 F4, C4 F♯4"></qlef-intervall>
 <h3>Modi</h3>
-<noten-modi modus="Dorisch"></noten-modi>
+<qlef-modi modus="Dorisch"></qlef-modi>
 
 <h2 id="upload">Eigenes Stück untersuchen</h2>
 <p>Das Stück bleibt auf dem Gerät und wird nirgendwohin geschickt. Die Lösung heißt hier „Mögliche typische Lösung“.</p>
-<noten-markieren hochladen abspielen loesung></noten-markieren>
+<qlef-markieren hochladen abspielen loesung></qlef-markieren>
 </main>
 <script src="engine.js"></script>
 <script>
@@ -235,7 +235,7 @@ noten-klaviatur[klebt]{border-bottom:2px solid var(--linie)}
     var b=feld.appendChild(document.createElement('button'));b.type='button';b.textContent=n;b.value=n.toLowerCase();b.onclick=function(){W.dataset.stil=b.value;zeig()}});
   zeig();
   // Noten unter der Klaviatur oben
-  var K=document.querySelector('noten-klaviatur'),Z=document.getElementById('zeile');
+  var K=document.querySelector('qlef-klaviatur'),Z=document.getElementById('zeile');
   function zeigZeile(){Z.childNodes.forEach(function(b){b.setAttribute('aria-pressed',b.value===K.getAttribute('notenzeile'))})}
   [['Violinschlüssel',''],['Klaviernoten','klavier']].forEach(function(n){
     var b=Z.appendChild(document.createElement('button'));b.type='button';b.textContent=n[0];b.value=n[1];b.onclick=function(){K.setAttribute('notenzeile',b.value);zeigZeile()}});

@@ -1,42 +1,42 @@
 // Klaviatur, leuchtet mit, wenn irgendwo auf der Seite Noten klingen:
-//   <noten-klaviatur>   das schließende </noten-klaviatur> darf fehlen
+//   <qlef-klaviatur>   das schließende </qlef-klaviatur> darf fehlen
 // Außerhalb einer Aufgabe gehört sie zur ganzen Seite, innerhalb nur zu dieser Aufgabe und steht über ihr.
 // Attribute: umfang="C3 C5" (tiefste und höchste Taste, sonst F3 bis C6 und bei Bedarf weiter),
 //   notenzeile="violine", "bass" oder "violine bass" (Noten unter den Tasten in diesen Schlüsseln, ohne Wert violine), beide jederzeit umschaltbar,
-//   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --noten-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
-//   --noten-klaviatur-oben (CSS): Abstand für eine klebende Kopfzeile der Seite. Ihre eigene Höhe meldet eine klebende Klaviatur der Seite als --noten-klaviatur-platz.
+//   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --qlef-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
+//   --qlef-klaviatur-oben (CSS): Abstand für eine klebende Kopfzeile der Seite. Ihre eigene Höhe meldet eine klebende Klaviatur der Seite als --qlef-klaviatur-platz.
 //  
 //   tastenlicht="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
 // Eine Klaviatur in einer Aufgabe ordnet score.js zu: beispiele nennt dann die Notenbeispiele, die sie zeigt.
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
-// Jede gespielte Taste meldet das Ereignis noten-taste mit detail.m (MIDI-Nummer).
+// Jede gespielte Taste meldet das Ereignis qlef-taste mit detail.m (MIDI-Nummer).
 (function(){
-  var HELL=['C','','D','','E','F','','G','','A','','H'],FREI=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','H'],NS='http://www.w3.org/2000/svg',AKZENT='var(--noten-akzent,#0a7d72)',
-    STIL=':host{display:block;background:var(--noten-papier,#fff);color:var(--noten-tinte,#1b1b1b);font-family:var(--noten-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}'
-    +':host([hidden]){display:none}:host([klebt]){position:sticky;top:var(--noten-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--noten-klaviatur-breite,980px);margin-left:auto;margin-right:auto}'
+  var HELL=['C','','D','','E','F','','G','','A','','H'],FREI=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','H'],NS='http://www.w3.org/2000/svg',AKZENT='var(--qlef-akzent,#0a7d72)',
+    STIL=':host{display:block;background:var(--qlef-papier,#fff);color:var(--qlef-tinte,#1b1b1b);font-family:var(--qlef-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}'
+    +':host([hidden]){display:none}:host([klebt]){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}'
     // Die Klaviatur ist über Variablen gestaltbar, Beispiele in styles.css
-    +'.tasten{position:relative;height:var(--noten-klaviatur-hoehe,98px);touch-action:none;background:var(--noten-klaviatur-grund,none);border:var(--noten-klaviatur-rahmen,0 solid);border-top:var(--noten-klaviatur-leiste,var(--noten-klaviatur-rahmen,0 solid));border-radius:var(--noten-klaviatur-ecken,0)}'
-    +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--noten-tasten-rand,1px solid #333);border-radius:var(--noten-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--noten-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
-    +'.w{height:100%;background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-weiss,#fff);color:var(--noten-weiss-schrift,#666);--schatten:var(--noten-weiss-schatten,0 0 transparent)}.s{height:var(--noten-schwarz-hoehe,60%);background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-schwarz,#2b2b2b);color:#fff;border:var(--noten-schwarz-rand,var(--noten-tasten-rand,1px solid #333));border-radius:var(--noten-schwarz-ecken,var(--noten-tasten-ecken,0 0 5px 5px));--schatten:var(--noten-schwarz-schatten,0 0 transparent);z-index:1}'
-    +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-marke,#f2cd7e);color:#222}.s.mark{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-marke-dunkel,#8f5f14);color:#fff}'
+    +'.tasten{position:relative;height:var(--qlef-klaviatur-hoehe,98px);touch-action:none;background:var(--qlef-klaviatur-grund,none);border:var(--qlef-klaviatur-rahmen,0 solid);border-top:var(--qlef-klaviatur-leiste,var(--qlef-klaviatur-rahmen,0 solid));border-radius:var(--qlef-klaviatur-ecken,0)}'
+    +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--qlef-tasten-rand,1px solid #333);border-radius:var(--qlef-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--qlef-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
+    +'.w{height:100%;background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-weiss,#fff);color:var(--qlef-weiss-schrift,#666);--schatten:var(--qlef-weiss-schatten,0 0 transparent)}.s{height:var(--qlef-schwarz-hoehe,60%);background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-schwarz,#2b2b2b);color:#fff;border:var(--qlef-schwarz-rand,var(--qlef-tasten-rand,1px solid #333));border-radius:var(--qlef-schwarz-ecken,var(--qlef-tasten-ecken,0 0 5px 5px));--schatten:var(--qlef-schwarz-schatten,0 0 transparent);z-index:1}'
+    +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-marke,#f2cd7e);color:#222}.s.mark{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-marke-dunkel,#8f5f14);color:#fff}'
     +'.w.benannt{color:#111}'
-    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--noten-papier,#fff);stroke-width:6}.wege circle{stroke:var(--noten-papier,#fff);stroke-width:1.5}.wege .zahl{fill:var(--noten-papier,#fff)}.wege text{fill:var(--noten-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--noten-papier,#fff)}'
+    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--qlef-papier,#fff);stroke-width:6}.wege circle{stroke:var(--qlef-papier,#fff);stroke-width:1.5}.wege .zahl{fill:var(--qlef-papier,#fff)}.wege text{fill:var(--qlef-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--qlef-papier,#fff)}'
     +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
-    +'.w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}.s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff));--schatten:var(--noten-gedrueckt,0 0 transparent)}'
+    +'.w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff));--schatten:var(--qlef-gedrueckt,0 0 transparent)}.s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff));--schatten:var(--qlef-gedrueckt,0 0 transparent)}'
     // tastenlicht="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
-    +'button{--streifen:29px}.w{--grund:var(--noten-weiss,#fff)}.s{--grund:var(--noten-schwarz,#2b2b2b)}.w.mark{--grund:var(--noten-marke,#f2cd7e)}.s.mark{--grund:var(--noten-marke-dunkel,#8f5f14)}'
-    +':host([tastenlicht=unten]) .w.an{background:var(--noten-weiss-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--noten-aktiv,var(--noten-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}:host([tastenlicht=unten]) .s.an{background:var(--noten-schwarz-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--noten-aktiv,var(--noten-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}'
+    +'button{--streifen:29px}.w{--grund:var(--qlef-weiss,#fff)}.s{--grund:var(--qlef-schwarz,#2b2b2b)}.w.mark{--grund:var(--qlef-marke,#f2cd7e)}.s.mark{--grund:var(--qlef-marke-dunkel,#8f5f14)}'
+    +':host([tastenlicht=unten]) .w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--qlef-aktiv,var(--qlef-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}:host([tastenlicht=unten]) .s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--qlef-aktiv,var(--qlef-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}'
     +'.zeichen{position:absolute;top:64%;height:12%;z-index:2;pointer-events:none;overflow:visible}.zeichen path{fill:none;stroke:#14181f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
     +'button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
     +'.zeile{height:84px;margin-top:8px}.zeile svg{display:block;width:100%;height:100%;overflow:visible}.zeile path{fill:currentColor;stroke:none}.zeile .linie{stroke:currentColor;stroke-width:1;fill:none}'
     +'.zeile.klavier{height:126px}'
-    +'.zeile .an path{fill:var(--noten-klang,var(--noten-akzent,#0a7d72))}.zeile .an .linie{stroke:var(--noten-klang,var(--noten-akzent,#0a7d72))}'
-    +'@media(max-width:760px){.tasten{height:var(--noten-klaviatur-hoehe,78px)}button{font-size:10px!important;--streifen:22px}}';
+    +'.zeile .an path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))}.zeile .an .linie{stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))}'
+    +'@media(max-width:760px){.tasten{height:var(--qlef-klaviatur-hoehe,78px)}button{font-size:10px!important;--streifen:22px}}';
 
   // Schlüssel, Notenkopf und Vorzeichen einmal von OSMD zeichnen lassen und die Umrisse übernehmen
   var glyphen=null;
   function holeGlyphen(){
-    return glyphen=glyphen||NOTEN.skript('lib/opensheetmusicdisplay.min.js').then(function(){
+    return glyphen=glyphen||QLEF.skript('lib/opensheetmusicdisplay.min.js').then(function(){
       var d=document.body.appendChild(document.createElement('div'));d.style.cssText='position:absolute;left:0;top:0;width:900px;visibility:hidden';d.setAttribute('aria-hidden','true');
       // ♮ braucht einen Ton, den die Vorzeichnung verändert (Fis), sonst zeichnet OSMD es nicht
       function note(l,v,z){return '<note><pitch><step>'+l+'</step><alter>'+v+'</alter><octave>4</octave></pitch><duration>1</duration><type>quarter</type><accidental>'+z+'</accidental></note>'}
@@ -49,20 +49,20 @@
         var S=d.querySelectorAll('.vf-clef');nimm(S[0].querySelector('path'),'clef',linien[4]);nimm(S[1].querySelector('path'),'bass',linien[9]);
         d.querySelectorAll('.vf-stavenote').forEach(function(n,i){if(i>2)return;var k=n.querySelector('.vf-notehead'),b=k.getBBox(),mitte=b.y+b.height/2;if(!i)nimm(k,'kopf',mitte);nimm(n.querySelector('.vf-modifiers path'),'♭♮♯'[i],mitte)});
         g.abstand=A;return g}).finally(function(){d.remove()})})}
-  NOTEN.glyphen=holeGlyphen; // auch für Aufgabentypen: Promise auf {clef,bass,kopf,♭,♮,♯,abstand}
+  QLEF.glyphen=holeGlyphen; // auch für Aufgabentypen: Promise auf {clef,bass,kopf,♭,♮,♯,abstand}
 
   // Bis zur ersten Berührung zeigt die Klaviatur das oberste Beispiel, auch wenn andere später fertig werden
   var beruehrt=false;['pointerdown','pointermove','keydown'].forEach(function(n){document.addEventListener(n,function(){beruehrt=true},{capture:true,once:true})});
 
-  customElements.define('noten-klaviatur',class extends HTMLElement{
+  customElements.define('qlef-klaviatur',class extends HTMLElement{
     connectedCallback(){
       if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.messe();this.baue();new ResizeObserver(()=>this.linien()).observe(this);
-        new ResizeObserver(()=>{this.male();if(this.hasAttribute('klebt')&&this.isConnected)document.documentElement.style.setProperty('--noten-klaviatur-platz',this.offsetHeight+'px')}).observe(this)}
+        new ResizeObserver(()=>{this.male();if(this.hasAttribute('klebt')&&this.isConnected)document.documentElement.style.setProperty('--qlef-klaviatur-platz',this.offsetHeight+'px')}).observe(this)}
       // Erst wenn die Seite fertig gelesen ist, vorher steckt der Browser noch Neues hinein
-      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>NOTEN.auspacken(this),{once:true});else NOTEN.auspacken(this);
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>QLEF.auspacken(this),{once:true});else QLEF.auspacken(this);
       // Woher ein Ereignis kommt, auch aus dem Inneren einer Aufgabe mit mehreren Fassungen
       var gilt=e=>{var f=this.getAttribute('fuer'),q=e.composedPath()[0];return this.beispiele?this.beispiele.indexOf(q)>=0:f?e.target.id===f:!q.eigeneKlaviatur};
-      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiele||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang,e.detail.schritte)}};
+      this.horch={'qlef-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'qlef-markiert':e=>{if(gilt(e)&&(beruehrt||!QLEF.erstes||this.beispiele||this.hasAttribute('fuer')||e.target===QLEF.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang,e.detail.schritte)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
     static get observedAttributes(){return ['notenzeile','umfang']}
@@ -74,13 +74,13 @@
       var u=this.getAttribute('umfang'),l=[];(u||'').replace(/([A-H])([♯#♭b]?)(\d)/g,(_,b,v,o)=>{l.push((+o+1)*12+[0,2,4,5,7,9,10,11]['CDEFGABH'.indexOf(b)]+(v?/[♯#]/.test(v)?1:-1:0))});
       if(b(l[0])&&b(l[1])&&l[1]>l[0]){this.fest=true;this.von=HELL[l[0]%12]?l[0]:l[0]-1;this.bis=HELL[l[1]%12]?l[1]:l[1]+1;return}
       function b(m){return m>=12&&m<=120}
-      if(u!==null)console.warn('noten-klaviatur: umfang="'+u+'" ist nicht lesbar, erwartet wird etwa umfang="C3 C5".');
+      if(u!==null)console.warn('qlef-klaviatur: umfang="'+u+'" ist nicht lesbar, erwartet wird etwa umfang="C3 C5".');
       this.fest=false;var tief=this.getAttribute('notenzeile')==='bass';this.von=tief?36:53;this.bis=tief?64:84}
     // Notenzeile anlegen, umstellen oder wegnehmen
     notenzeile(){
       var w=this.shadowRoot,z=w.querySelector('.zeile');if(z)z.remove();if(!this.hasAttribute('notenzeile'))return;
       z=w.appendChild(document.createElement('div'));var l=this.getAttribute('notenzeile').split(/[\s,]+/).filter(Boolean),bass=l.indexOf('bass')>=0;
-      if(l.some(x=>x!=='bass'&&x!=='violine'))console.warn('noten-klaviatur: notenzeile kennt nur violine, bass oder violine bass.');
+      if(l.some(x=>x!=='bass'&&x!=='violine'))console.warn('qlef-klaviatur: notenzeile kennt nur violine, bass oder violine bass.');
       z.className='zeile'+(bass?l.indexOf('violine')>=0?' klavier':' bass':'');z.setAttribute('aria-hidden','true');
       if(this.glyphen)this.male();else holeGlyphen().then(g=>{this.glyphen=g;this.male()},e=>console.error('Notenzeile:',e))}
     baue(){
@@ -94,7 +94,7 @@
         b.style.left=(h?w:w-.31)/W*100+'%';b.style.width=(h?100:62)/W+'%';if(h)w++;
         tasten[m]=b;feld.appendChild(b)}
       this.notenzeile();
-      var spiel=m=>{this.zeig([m]);NOTEN.klang.ton(m);this.dispatchEvent(new CustomEvent('noten-taste',{bubbles:true,composed:true,detail:{m:m}}))};
+      var spiel=m=>{this.zeig([m]);QLEF.klang.ton(m);this.dispatchEvent(new CustomEvent('qlef-taste',{bubbles:true,composed:true,detail:{m:m}}))};
       // Drücken und mit gehaltener Taste über die Klaviatur wischen
       var druck=e=>{var t=wurzel.elementFromPoint(e.clientX,e.clientY);t=t&&t.closest('button');if(t===letzte)return;letzte=t;if(t)spiel(+t.dataset.m);else this.zeig([])};
       feld.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();feld.setPointerCapture(e.pointerId);letzte=null;druck(e)});
@@ -113,7 +113,7 @@
     markiere(l,zeichen,wege,umfang,schritte){
       var von=this.von,bis=this.bis,platz=l.map(x=>x.m).concat(umfang||[]);
       if(!this.fest)platz.forEach(m=>{while(m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;while(m>bis)bis+=HELL[(bis+1)%12]?1:2});
-      else if(!this.gewarnt&&platz.some(m=>m<von||m>bis)){this.gewarnt=true;console.warn('noten-klaviatur: umfang="'+this.getAttribute('umfang')+'" ist zu klein, manche Töne des Beispiels fehlen auf den Tasten.')}
+      else if(!this.gewarnt&&platz.some(m=>m<von||m>bis)){this.gewarnt=true;console.warn('qlef-klaviatur: umfang="'+this.getAttribute('umfang')+'" ist zu klein, manche Töne des Beispiels fehlen auf den Tasten.')}
       if(von!==this.von||bis!==this.bis){this.von=von;this.bis=bis;this.baue()}
       this.marken=l;
       for(var m in this.tasten){this.tasten[m].classList.remove('mark','erster','benannt');this.tasten[m].textContent=HELL[m%12]}
@@ -171,12 +171,12 @@
         var x=(s.x0+s.x1)/2,b=h*.62*s.text.length+(schmal?2:4),h1=s.n?Math.min(h,13):h,y=Y[s.n]-(s.n?schmal?3:4.5:tief+h/2-(schmal?1:0));
         // Stößt ein Kürzel an das vorige, steht es eine Reihe höher
         if(!s.n){oben=x-b/2<rechts+1&&!oben;rechts=x+b/2;if(oben)y=Math.max(h/2+1,y-h-1)}
-        neu('rect',{x:x-b/2,y:y-h1/2,width:b,height:h1,rx:h1/2,style:'fill:var(--noten-papier,#fff);stroke-width:1.5;stroke:'+s.farbe});
+        neu('rect',{x:x-b/2,y:y-h1/2,width:b,height:h1,rx:h1/2,style:'fill:var(--qlef-papier,#fff);stroke-width:1.5;stroke:'+s.farbe});
         neu('text',{x:x,y:y,dy:'.35em',style:'fill:'+s.farbe+';font-size:'+h*.74+'px'},s.text)})}
     // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen je eine 1. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.
     zaehle(z){this.zaehlung=z;this.linien()}
     maleZaehlung(feld,z){
-      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,farbe='var(--noten-hts,#7430b0)',schmal=B<600,o=[],y=H*.34,i;
+      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,farbe='var(--qlef-hts,#7430b0)',schmal=B<600,o=[],y=H*.34,i;
       for(i=0;i<=z.zahl;i++)if(this.tasten[z.von+i])o.push(this.mitte(z.von+i,B));if(!o.length)return;
       var ende=o[o.length-1],strich=(a,b,y)=>['rand',''].forEach(k=>neu('line',{'class':k,x1:a,y1:y,x2:b,y2:y,style:k?'':'stroke:'+farbe})),
         schild=(x,y,b,h,text)=>{neu('rect',{x:x-b/2,y:y-h/2,width:b,height:h,rx:h/2,style:'fill:'+farbe});neu('text',{x:x,y:y,dy:'.35em','class':'hell',style:'font-size:'+h*.72+'px'},text)};

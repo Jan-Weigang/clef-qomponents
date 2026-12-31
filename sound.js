@@ -1,9 +1,9 @@
 // Klavierklang: einzelne Töne und ganze Folgen im Rhythmus. Es klingt immer nur eine Folge.
-//   NOTEN.klang.ton(60)                      Taste kurz anschlagen, auch als Liste [60,64,67]
-//   NOTEN.klang.folge(toene,{zeig,ende,lauf})  toene: {m,t,d} mit Tonhöhe, Einsatz und Dauer in ms, schlag:true = Klopfen
+//   QLEF.klang.ton(60)                      Taste kurz anschlagen, auch als Liste [60,64,67]
+//   QLEF.klang.folge(toene,{zeig,ende,lauf})  toene: {m,t,d} mit Tonhöhe, Einsatz und Dauer in ms, schlag:true = Klopfen
 //                                            lauf(ms) kommt vor jedem Bild mit der Zeit seit dem ersten Ton, nach der Uhr des Klangs
-//   NOTEN.klang.stopp()
-NOTEN.klang=(function(){
+//   QLEF.klang.stopp()
+QLEF.klang=(function(){
   var LAUT=.6,NACHKLANG=[.25,.35,.09],ac=null,puffer=null,wartet=null,laeuft=null;
   // Safari auf dem iPad erlaubt Ton erst beim Loslassen. Bis dahin wartet der zuletzt gewünschte Ton.
   function wach(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();ac.onstatechange=nachholen}
@@ -12,7 +12,7 @@ NOTEN.klang=(function(){
   function bereit(los,frist){wach();wartet={los:los,zeit:Date.now(),frist:frist};nachholen()}
   ['pointerup','touchend','click','keydown'].forEach(function(n){document.addEventListener(n,wach,true)});
   // Aufnahmen gleich beim Laden entpacken, damit der erste Ton nicht wartet
-  NOTEN.skript('lib/piano-samples.js').then(function(){
+  QLEF.skript('lib/piano-samples.js').then(function(){
     var c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,44100,44100),fertig={};
     return Promise.all(Object.keys(KLAVIERTOENE).map(function(m){
       var r=atob(KLAVIERTOENE[m]),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);

@@ -1,12 +1,12 @@
 // Lösungsvorschläge: Welche Tonleiter passt zu diesen Tönen?
-//   NOTEN.analyse.tonarten(toene,vorzeichen)  Liste, beste zuerst: {name,leiter,fremd,fehlt}
-//   NOTEN.analyse.skala('E','moll')           ['E','F♯','G','A','H','C','D']
-//   NOTEN.analyse.leiter('e-mixolydisch')     {name:'E-Mixolydisch',toene:['E','F♯','G♯','A','H','C♯','D']}, unbekannt: null. Auch 'fis-moll', 'F♯ harmonisch Moll'
-//   NOTEN.analyse.akkord('Em')                {name:'Em',toene:['E','G','H']}, unbekannt: null. Arten in AKKORDE
-//   NOTEN.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0)
-//   NOTEN.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
+//   QLEF.analyse.tonarten(toene,vorzeichen)  Liste, beste zuerst: {name,leiter,fremd,fehlt}
+//   QLEF.analyse.skala('E','moll')           ['E','F♯','G','A','H','C','D']
+//   QLEF.analyse.leiter('e-mixolydisch')     {name:'E-Mixolydisch',toene:['E','F♯','G♯','A','H','C♯','D']}, unbekannt: null. Auch 'fis-moll', 'F♯ harmonisch Moll'
+//   QLEF.analyse.akkord('Em')                {name:'Em',toene:['E','G','H']}, unbekannt: null. Arten in AKKORDE
+//   QLEF.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0)
+//   QLEF.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
 // Es sind Vorschläge nach Regeln, kein Gehör: Blue Notes, Modi und mehrdeutige Stellen muss die Lehrkraft prüfen.
-NOTEN.analyse=(function(){
+QLEF.analyse=(function(){
   var L='CDEFGAH',H=[0,2,4,5,7,9,11],
     ARTEN={dur:['Dur',[0,2,4,5,7,9,11]],moll:['Moll',[0,2,3,5,7,8,10]],'harmonisch-moll':['harmonisch Moll',[0,2,3,5,7,8,11]]};
   // H und B♭: das deutsche H ist der Stammton

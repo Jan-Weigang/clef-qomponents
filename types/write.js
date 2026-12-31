@@ -1,11 +1,11 @@
 // Aufgabentyp Eintragen: Töne in eine leere Notenzeile setzen und prüfen.
-//   <noten-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></noten-eintragen>          Tonleiter
-//   <noten-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></noten-eintragen>           beliebig viele Töne in beliebiger Reihenfolge
-//   <noten-eintragen aufgabe="akkord" gesucht="Em C H"></noten-eintragen>                            ein Platz pro Akkord
-//   <noten-eintragen abspielen><script type="application/xml">…</script></noten-eintragen>           mit Stück: gesucht ist seine Tonleiter
+//   <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></qlef-eintragen>          Tonleiter
+//   <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen>           beliebig viele Töne in beliebiger Reihenfolge
+//   <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>                            ein Platz pro Akkord
+//   <qlef-eintragen abspielen><script type="application/xml">…</script></qlef-eintragen>           mit Stück: gesucht ist seine Tonleiter
 // Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
 // Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton.
-// Attribute zusätzlich zu denen von <noten-blatt>:
+// Attribute zusätzlich zu denen von <qlef-notenblatt>:
 //   aufgabe   tonleiter (voreingestellt), tonvorrat oder akkord
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
@@ -23,23 +23,23 @@
     SAETZE=[['Gustav Gans hat ganz goldenes gelocktes Haar',[2,2,1,2,2,2,1]],['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig',[2,1,2,2,1,3,1]]],
     // Art, Kürzel und Zeichen in einem Feld von 100 mal 20
     SCHRITT={1:['ht','HT','M0 0L50 20L100 0'],2:['gt','GT','M0 0V17H100V0'],3:['ues','ÜS','M0 0C0 26 100 26 100 0']},SPRUNG='M0 10H100',
-    STIL='@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--noten-papier,#fff);border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}'
+    STIL='@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}'
       +'.vorzeichen.seitlich{transform:translate(0,-50%)}.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}'
       +'.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}'
       +'.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}'
-      +'.eintrag g:focus-visible .flaeche{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}'
+      +'.eintrag g:focus-visible .flaeche{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}'
       +'.eintrag text{text-anchor:middle;font-size:20px;font-weight:700;fill:currentColor}.eintrag .nummer{font-weight:400;font-size:16px;opacity:.7}'
       +'.eintrag .klingt .flaeche,.eintrag .klingt text{stroke:none}'
-      +'.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--noten-falsch,#c0261c)}'
+      +'.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--qlef-falsch,#c0261c)}'
       +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort{font-size:14px}.eintrag .schritt .kurz{font-size:17px;font-weight:400}'
-      +'.eintrag .ht path{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}.eintrag .ht text{fill:var(--noten-akzent,#0a7d72)}'
-      +'.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:rgba(127,127,127,.14)}.eintrag .schritt[aria-pressed=true] .feld{fill:rgba(127,127,127,.2);stroke:var(--noten-akzent,#0a7d72);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--noten-akzent,#0a7d72);stroke-width:3}'
-      +'button[aria-pressed=true]{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
+      +'.eintrag .ht path{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}.eintrag .ht text{fill:var(--qlef-akzent,#0a7d72)}'
+      +'.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:rgba(127,127,127,.14)}.eintrag .schritt[aria-pressed=true] .feld{fill:rgba(127,127,127,.2);stroke:var(--qlef-akzent,#0a7d72);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}'
+      +'button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
   function neu(t,o,in_){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);return in_.appendChild(n)}
   function hoehe(s){return UNTEN-(s-30)*A/2}
   function grenze(s){return Math.max(TIEF,Math.min(HOCH,s))}
   // Ein Ton ist {s,v}: Stufe (C0 = 0) und Vorzeichen
-  function name(x){return NOTEN.analyse.name(BUCHSTABEN[x.s%7],x.v)}
+  function name(x){return QLEF.analyse.name(BUCHSTABEN[x.s%7],x.v)}
   function midi(x){return 12*(Math.floor(x.s/7)+1)+HALB[x.s%7]+x.v}
 
   // Einen Tonnamen lesen: {l,v,o} mit Buchstabe, Vorzeichen und Oktave oder null. Ein B ohne Zeichen ist deutsch gemeint, also B♭.
@@ -50,10 +50,10 @@
   // Töne gehen als Name („E-Moll“), als Liste („E F♯ G“) oder beides wie aus der Werkstatt („E-Moll: E F♯ G A H C D, gleiche Töne wie G-Dur“).
   function lies(text,aufgabe){
     if(aufgabe==='akkord'){
-      var A=text.split(/[\s,]+/).filter(Boolean),fremd='',l=A.map(function(w){var x=NOTEN.analyse.akkord(w);if(!x)fremd=fremd||w;return x});
+      var A=text.split(/[\s,]+/).filter(Boolean),fremd='',l=A.map(function(w){var x=QLEF.analyse.akkord(w);if(!x)fremd=fremd||w;return x});
       if(fremd||!A.length)return {fehler:'„'+(fremd||text)+'“ ist kein Akkord, den ich kenne. Gemeint sind Namen wie Em, C oder H°.'};
       return {name:'',akkorde:l,toene:[].concat.apply([],l.map(function(x){return x.toene.map(function(n){var t=ton(n);return {s:t.l,v:t.v}})}))}}
-    var leiter=NOTEN.analyse.leiter(text),titel=leiter?leiter.name:(text.match(/^([^:]*):/)||[])[1]||'',fest=false,s=TIEF-1,
+    var leiter=QLEF.analyse.leiter(text),titel=leiter?leiter.name:(text.match(/^([^:]*):/)||[])[1]||'',fest=false,s=TIEF-1,
       worte=leiter?leiter.toene:text.replace(/^[^:]*:/,'').replace(/,\s*(gleiche|leiterfremd)[^]*$/,'').split(/[\s,]+/).filter(Boolean);
     if(!worte.length)return {fehler:'Bei gesucht stehen keine Töne.'};
     // Eine benannte Tonleiter bekommt ihren Grundton oben dazu
@@ -74,9 +74,9 @@
     SAETZE.forEach(function(z){var w=z[0].split(' ');for(var d=0;d<7&&!aus.length;d++)
       if(schritte.every(function(v,i){return v===z[1][(d+i)%7]}))aus=schritte.map(function(v,i){return w[(d+i)%7]})});
     return aus}
-  NOTEN.merksatz=merksatz; // auch für types/steps.js: Halbtöne pro Schritt, ergibt ein Wort pro Schritt oder []
+  QLEF.merksatz=merksatz; // auch für types/steps.js: Halbtöne pro Schritt, ergibt ein Wort pro Schritt oder []
 
-  NOTEN.typ('noten-eintragen','Töne eintragen',class extends NOTEN.Aufgabe{
+  QLEF.typ('qlef-eintragen','Töne eintragen',class extends QLEF.Aufgabe{
     get aufgabe(){var a=(this.getAttribute('aufgabe')||'').trim().toLowerCase();return a==='tonvorrat'||a==='akkord'?a:'tonleiter'}
     // Wörter aus hilfestellung. Ohne Wert gelten die Schritte, nur in einer Tonleiter folgen Töne aufeinander.
     get hilfen(){var h=this.getAttribute('hilfestellung');return h===null||this.aufgabe!=='tonleiter'?[]:h.toLowerCase().split(/[\s,]+/).filter(Boolean).concat('schritte')}
@@ -118,8 +118,8 @@
     vorschlag(){
       // Tonvorrat eines Stücks sind die Töne, die vorkommen. Akkorde schlägt die Engine nicht vor.
       if(this.aufgabe==='akkord')return '';
-      if(this.aufgabe==='tonvorrat')return this.toene.filter(x=>!x.pause&&!x.schlag).map(x=>x.name).filter((n,i,A)=>A.indexOf(n)===i).sort((a,b)=>NOTEN.analyse.hoehe(a)-NOTEN.analyse.hoehe(b)).join(' ');
-      var k=NOTEN.analyse.tonarten(this.toene,this.vorzeichen)[0];if(!k)return '';
+      if(this.aufgabe==='tonvorrat')return this.toene.filter(x=>!x.pause&&!x.schlag).map(x=>x.name).filter((n,i,A)=>A.indexOf(n)===i).sort((a,b)=>QLEF.analyse.hoehe(a)-QLEF.analyse.hoehe(b)).join(' ');
+      var k=QLEF.analyse.tonarten(this.toene,this.vorzeichen)[0];if(!k)return '';
       var l=k.leiter.join(' ');return super.vorschlag().replace(l,l+' '+k.leiter[0])}
     // Zum Aufklappen stehen auch bei einem Namen die Töne da
     get loesung(){
@@ -130,7 +130,7 @@
     moegliche(){
       var l=this.gesucht;if(l.art==='lehrkraft')return [lies(l.text,this.aufgabe)];
       if(this.aufgabe!=='tonleiter')return l.text?[lies(l.text,this.aufgabe)]:[];
-      var K=NOTEN.analyse.tonarten(this.toene,this.vorzeichen);if(!K.length)return [];
+      var K=QLEF.analyse.tonarten(this.toene,this.vorzeichen);if(!K.length)return [];
       function menge(k){return k.leiter.slice().sort().join()}
       return K.filter(k=>menge(k)===menge(K[0])).map(k=>lies(k.name+': '+k.leiter.join(' '),'tonleiter'))}
 
@@ -142,7 +142,7 @@
       // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
       var vor=[].concat.apply([],this.erlaubt.map(x=>x.toene.map(t=>t.v)));
       this.reihe=[].concat(vor.indexOf(2)>=0?2:[],1,0,-1,vor.indexOf(-2)>=0?-2:[]);
-      return NOTEN.glyphen().then(G=>{this.G=G;var k=this.erlaubt[0],p=parseInt(this.getAttribute('plaetze'))||0;
+      return QLEF.glyphen().then(G=>{this.G=G;var k=this.erlaubt[0],p=parseInt(this.getAttribute('plaetze'))||0;
         this.baue(!k?Math.max(1,p||(this.aufgabe==='akkord'?4:8)):k.akkorde?k.akkorde.length:this.aufgabe==='tonvorrat'?Math.max(p,k.toene.length):k.toene.length)},
         e=>{console.error('Notenzeile:',e);this.melde('Die Notenzeile lässt sich nicht zeichnen.')})}
     baue(zahl){
@@ -234,11 +234,11 @@
     markiere(){if(this.eigeneKlaviatur)this.markiereEingabe();else super.markiere()}
     markiereEingabe(){
       var da={},l=[];this.plaetze.forEach(x=>x.toene.forEach(t=>{var m=midi(t);if(!da[m]){da[m]=1;l.push({m:m,name:name(t)})}}));
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l,schritte:this.tastenSchritte(this.plaetze.map(x=>x.ton))}}))}
+      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:l,schritte:this.tastenSchritte(this.plaetze.map(x=>x.ton))}}))}
     // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
     tastenSchritte(T){
       if(this.hilfen.indexOf('klaviatur')<0||!this.hilfe&&!this.geloest)return;
-      return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,zeichen:s.S?s.S[2]:SPRUNG,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--noten-akzent,#0a7d72)':'var(--noten-tinte,#1b1b1b)'}))}
+      return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,zeichen:s.S?s.S[2]:SPRUNG,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--qlef-akzent,#0a7d72)':'var(--qlef-tinte,#1b1b1b)'}))}
     // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
     abstand(a,b){var v=Math.abs(midi(b)-midi(a)),S=v===3&&Math.abs(b.s-a.s)!==1?null:SCHRITT[v];return {von:midi(a),bis:midi(b),v:v,S:S,text:S?S[1]:v+' HTS'}}
 
@@ -302,7 +302,7 @@
     zeigeSchritt(g,a,b,zeichen){
       this.stoppe();this.satz.querySelectorAll('.schritt').forEach(x=>x.setAttribute('aria-pressed',x===g));
       var schritte=this.tastenSchritte([a,b]);
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen,schritte:schritte}}));
+      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen,schritte:schritte}}));
       this.spiele([a,b].map((x,i)=>({m:midi(x),t:i/4,d:1/4,system:0,kopf:document.createElement('i')})))}
   },[
     ['aufgabe','Eingetragen wird',[[null,'die Tonleiter'],['tonvorrat','der Tonvorrat, Reihenfolge egal'],['akkord','Akkorde']]],
