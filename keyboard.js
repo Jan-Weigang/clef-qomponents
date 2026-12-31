@@ -107,7 +107,7 @@
       feld.addEventListener('keyup',()=>this.zeig([]))}
     // Töne des Beispiels: Liste {m,name}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
     // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
-    // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {farbe,strich,zahlen,nummern,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks, zahlen = HTS an den Linien, nummern = Punkte zählen die Töne durch (1. 2. 3.)
+    // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {farbe,strich,zahlen,nummern,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks, ohne ort sitzt der Punkt dort, wo man die Taste anschlägt, zahlen = HTS an den Linien, nummern = Punkte zählen die Töne durch (1. 2. 3.)
     // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
     // schritte: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {von,bis,text,farbe,zeichen,sprung}, zeichen = Pfad 100 breit und 20 hoch, sprung = gestrichelt
     markiere(l,zeichen,wege,umfang,schritte){
@@ -140,7 +140,7 @@
     maleWege(feld,wege){
       var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,lang=Math.max.apply(null,wege.map(w=>w.punkte.length)),R=lang>6?3.5:B<600?4:5.5,N=B<600?7:8,
         schilder=this.marken.filter(x=>this.tasten[x.m]&&!HELL[x.m%12]).map(x=>({x:this.mitte(x.m,B),y:H*.6-13,b:B<600?12:18,h:12})); // zuerst nur die Namen der schwarzen Tasten, die frei bleiben sollen
-      var orte=wege.map(w=>w.punkte.map((p,i)=>({nr:i+1+'.',m:p.m,x:this.mitte(p.m,B),y:(8+p.ort*34)/100*H})).filter(p=>this.tasten[p.m]));
+      var orte=wege.map(w=>w.punkte.map((p,i)=>({nr:i+1+'.',m:p.m,x:this.mitte(p.m,B),y:p.ort===undefined?H*(HELL[p.m%12]?.685:.33):(8+p.ort*34)/100*H})).filter(p=>this.tasten[p.m]));
       wege.forEach((w,s)=>{if(w.nummern)this.nummeriere(orte[s],w.farbe,schilder,N,H)});
       var linien=(w,o,rand)=>o.slice(1).forEach((p,i)=>neu('line',Object.assign({x1:o[i].x,y1:o[i].y,x2:p.x,y2:p.y},rand?{'class':'rand'}:{style:'stroke:'+w.farbe,'stroke-dasharray':w.strich||'none'})));
       wege.forEach((w,s)=>linien(w,orte[s],true));wege.forEach((w,s)=>linien(w,orte[s]));
@@ -151,6 +151,7 @@
       // Zahl der Halbtonschritte auf der Linie. Ist dort kein Platz, rückt sie daneben: nicht auf Punkte, andere Zahlen oder Namen schwarzer Tasten.
       var r=B<600?6.5:8,voll=[].concat.apply([],orte).map(p=>({x:p.x,y:p.y,r:R+1}));
       this.marken.forEach(x=>{if(this.tasten[x.m]&&!HELL[x.m%12])voll.push({x:this.mitte(x.m,B),y:H*.6-13,r:8})});
+      if(wege.some(w=>w.punkte.some(p=>p.ort===undefined)))this.marken.forEach(x=>{if(this.tasten[x.m]&&HELL[x.m%12])voll.push({x:this.mitte(x.m,B),y:H*.86,r:6})}); // tiefe Punkte: auch die Namen der weißen Tasten frei halten
       wege.forEach((w,s)=>{if(w.zahlen)orte[s].slice(1).forEach((p,i)=>{
         var q=orte[s][i],dx=p.x-q.x,dy=p.y-q.y,l=Math.hypot(dx,dy)||1,gut=null;
         [0,1,-1,1.5,-1.5,2.1,-2.1].forEach(a=>[.5,.38,.62,.25,.75].forEach(t=>{
