@@ -204,11 +204,17 @@
         // Systeme untereinander nicht verwechseln: erst die senkrecht nächste Notenzeile, darin die nächste Note
         if(dy<r0){r0=dy;reihe=n}});
       if(!reihe||r0>90)return null;
-      var z=this.zeile(reihe);b=1e9;
+      var z=this.zeile(reihe),rand=this.zeilenrand(z);b=1e9;
+      if(!kopf&&(e.clientX<rand.links-10||e.clientX>rand.rechts+10))return null; // neben einer kurzen Zeile steht nichts
       this.toene.forEach(n=>{if(n.pause||this.zeile(n)!==z)return;x=n.kopf.getBoundingClientRect();var d=Math.abs(x.left+x.width/2-e.clientX);if(d<b){b=d;t=n.t}});
       return t===null&&!kopf?null:{kopf:kopf,t:t}}
     // Nummer der Druckzeile, in der eine Note steht
     zeile(n){return this.osmd.GraphicSheet.MeasureList[n.takt][n.system].ParentMusicSystem.Id}
+    // Linkes und rechtes Ende einer Druckzeile auf dem Bildschirm
+    zeilenrand(z){
+      var svg=this.feld.querySelector('svg'),r=svg.getBoundingClientRect(),f=10*r.width/(svg.viewBox.baseVal.width||r.width),l=1e9,e=-1e9;
+      this.osmd.GraphicSheet.MeasureList.forEach(m=>m.forEach(x=>{if(!x||x.ParentMusicSystem.Id!==z)return;var p=x.PositionAndShape,a=p.AbsolutePosition.x;l=Math.min(l,a);e=Math.max(e,a+p.Size.width)}));
+      return {links:r.left+l*f,rechts:r.left+e*f}}
     beruehren(){
       var f=this.feld,start=null,zieht=false,zuletzt=null;
       f.addEventListener('pointerdown',e=>{if(!e.button){start=e.clientX;zieht=false;zuletzt=null}});

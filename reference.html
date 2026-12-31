@@ -156,13 +156,20 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="gesucht" data-stueck="melodie">
 <h3><code>gesucht</code></h3>
-<p>Nennt das Richtige, gegen das „Checken“ prüft. Ohne Angabe nimmt die Engine ihren eigenen Vorschlag. Auf der Seite steht das Gesuchte nur, wenn du auch <code>loesung</code> setzt.</p>
-<script type="text/plain" data-name="nur checken"><qlef-markieren gesucht="G-Dur">
+<p>Nennt das Richtige, gegen das „Checken“ prüft. Ohne Angabe nimmt die Engine ihren eigenen Vorschlag. Den Knopf bringt erst <code>checken</code>, und auf der Seite steht das Gesuchte nur, wenn du auch <code>loesung</code> setzt. Im Quelltext der Seite ist es immer zu lesen.</p>
+<script type="text/plain" data-name="ohne Lösung"><qlef-markieren gesucht="G-Dur" checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="mit Lösung zum Aufklappen"><qlef-markieren gesucht="G-Dur" loesung>
+<script type="text/plain" data-name="mit Lösung zum Aufklappen"><qlef-markieren gesucht="G-Dur" loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
+</article>
+<article data-option="checken" data-vor="toene E4 F4 G4 A4 H4 C5 D5 E5">
+<h3><code>checken</code> und <code>fehler-markieren</code></h3>
+<p><code>checken</code> bringt den Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Mit <code>fehler-markieren</code> werden Fehler außerdem rot, und es steht da, wie viel noch fehlt. Ohne <code>checken</code> gibt es keinen Knopf, auch wenn etwas gesucht ist. Hier ist ein Fehler eingetragen.</p>
+<script type="text/plain" data-name="nur richtig oder falsch"><qlef-eintragen gesucht="E-Moll" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Fehler markieren"><qlef-eintragen gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="ohne Checken"><qlef-eintragen gesucht="E-Moll"></qlef-eintragen></script>
 </article>
 <article data-option="hochladen" data-stueck="lied">
 <h3><code>hochladen</code></h3>
@@ -242,18 +249,18 @@ article{margin-top:44px;scroll-margin-top:16px}
 <article data-stueck="melodie" data-option="leitereigene Töne">
 <h3>Leitereigene Töne finden</h3>
 <p>Ohne weitere Option sind alle Töne gesucht, die zur Tonleiter gehören. Welche das ist, steht in <code>gesucht</code>, sonst schlägt die Engine eine vor.</p>
-<script type="text/plain"><qlef-markieren abspielen loesung>
+<script type="text/plain"><qlef-markieren abspielen loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
 </article>
 <article data-option="stimmen" data-stueck="akkorde" data-vor="stimmen">
 <h3><code>stimmen</code></h3>
 <p>Lernende verfolgen einzelne Stimmen durch die Akkorde. Jede Stimme bekommt eine Farbe. Auf der Klaviatur zählen die Punkte ihre Töne durch: 1., 2., 3. Liegen zwei Töne einer Stimme auf derselben Taste zu dicht beieinander, teilen sie sich einen Punkt.</p>
-<p>Mit <code>gesucht</code> oder <code>loesung</code> kommt der Knopf „Checken“ dazu. Ohne eigenes <code>gesucht</code> prüft er, ob jede Stimme in jedem Akkord einen Ton hat und ob alle zusammen den kürzesten Weg gehen, bei <code>stimmen="bass"</code>, ob überall der tiefste Ton markiert ist. Den kürzesten Weg kennt die Engine nur, wenn immer genau so viele Töne klingen, wie Stimmen verlangt sind. Sonst fehlt der Knopf.</p>
+<p>Mit <code>checken</code> kommt der Knopf „Checken“ dazu. Ohne eigenes <code>gesucht</code> prüft er, ob jede Stimme in jedem Akkord einen Ton hat und ob alle zusammen den kürzesten Weg gehen, bei <code>stimmen="bass"</code>, ob überall der tiefste Ton markiert ist. Den kürzesten Weg kennt die Engine nur, wenn immer genau so viele Töne klingen, wie Stimmen verlangt sind. Sonst fehlt der Knopf.</p>
 <script type="text/plain" data-name="drei Stimmen"><qlef-markieren stimmen="3" klaviatur>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="mit Checken"><qlef-markieren stimmen="3" klaviatur loesung>
+<script type="text/plain" data-name="mit Checken"><qlef-markieren stimmen="3" klaviatur checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
 <script type="text/plain" data-name="eine Stimme"><qlef-markieren stimmen="1" klaviatur>
@@ -286,16 +293,16 @@ article{margin-top:44px;scroll-margin-top:16px}
 <article data-option="gesucht" data-stueck="bass">
 <h3><code>gesucht</code></h3>
 <p>Lernende markieren zwei Töne, die genau dieses Intervall ergeben, egal wie viele Töne dazwischenliegen. Ein dritter Ton beginnt ein neues Paar. Mit Größe wie <code>kleine Terz</code> zählt auch die Schreibweise, <code>Terz</code> lässt jede Größe gelten, eine Zahl wie <code>7</code> meint Halbtonschritte. <code>stimmen</code> gilt dann nicht, <code>abstaende</code> und <code>intervalle</code> lassen sich dazu einschalten.</p>
-<script type="text/plain" data-name="Tritonus"><qlef-markieren gesucht="Tritonus" loesung>
+<script type="text/plain" data-name="Tritonus"><qlef-markieren gesucht="Tritonus" loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="kleine Terz"><qlef-markieren gesucht="kleine Terz" loesung>
+<script type="text/plain" data-name="kleine Terz"><qlef-markieren gesucht="kleine Terz" loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="Halbtonschritte"><qlef-markieren gesucht="7" loesung>
+<script type="text/plain" data-name="Halbtonschritte"><qlef-markieren gesucht="7" loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="mit Hilfe"><qlef-markieren gesucht="Tritonus" abstaende intervalle klaviatur loesung>
+<script type="text/plain" data-name="mit Hilfe"><qlef-markieren gesucht="Tritonus" abstaende intervalle klaviatur loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
 </article>
@@ -317,52 +324,54 @@ article{margin-top:44px;scroll-margin-top:16px}
 <article data-option="aufgabe">
 <h3><code>aufgabe</code></h3>
 <p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> sind Reihenfolge und Oktave egal. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
-<script type="text/plain" data-name="Tonleiter"><qlef-eintragen aufgabe="tonleiter" gesucht="E-Moll"></qlef-eintragen></script>
-<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen></script>
-<script type="text/plain" data-name="Akkord"><qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen></script>
+<script type="text/plain" data-name="Tonleiter"><qlef-eintragen aufgabe="tonleiter" gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Akkord"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="gesucht">
 <h3><code>gesucht</code></h3>
 <p>Dagegen prüft „Checken“. Ein Name genügt: <code>E-Moll</code>, <code>fis-moll</code>, alle Kirchentonarten, <code>A harmonisch Moll</code> oder <code>A-Moll-Pentatonik</code>, bei Akkorden <code>Em</code>, <code>H°</code> oder <code>D7</code>. Töne gehen auch, mit Oktavzahl gilt genau diese Lage.</p>
-<script type="text/plain" data-name="Name"><qlef-eintragen gesucht="E-Mixolydisch" loesung></qlef-eintragen></script>
-<script type="text/plain" data-name="Akkorde"><qlef-eintragen aufgabe="akkord" gesucht="Am D7 H°" loesung></qlef-eintragen></script>
-<script type="text/plain" data-name="Töne in fester Lage"><qlef-eintragen gesucht="E5 D5 C5 H4"></qlef-eintragen></script>
+<script type="text/plain" data-name="Name"><qlef-eintragen gesucht="E-Mixolydisch" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Akkorde"><qlef-eintragen aufgabe="akkord" gesucht="Am D7 H°" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Töne in fester Lage"><qlef-eintragen gesucht="E5 D5 C5 H4" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-stueck="lied" data-option="mit Stück">
 <h3>Töne eines Stücks finden</h3>
 <p>Steht ein Stück im Element, ist dessen Tonleiter oder Tonvorrat gesucht. <code>gesucht</code> brauchst du dann nicht.</p>
-<script type="text/plain" data-name="Tonleiter"><qlef-eintragen abspielen loesung>
+<script type="text/plain" data-name="Tonleiter"><qlef-eintragen abspielen loesung checken fehler-markieren>
   [Noten]
 </qlef-eintragen></script>
-<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" abspielen loesung>
+<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" abspielen loesung checken fehler-markieren>
   [Noten]
 </qlef-eintragen></script>
 </article>
 <article data-option="hilfestellung" data-vor="toene E4 F♯4 G4 A4 H4 C5 D5 E5">
 <h3><code>hilfestellung</code></h3>
-<p>Bringt bei der Tonleiter den Knopf „Hilfestellung“. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>klaviatur</code> die Zeichen auch auf den Tasten. Stimmt beim Checken alles, erscheint sie von selbst.</p>
-<script type="text/plain" data-name="Merksatz und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur"></qlef-eintragen></script>
-<script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfestellung="schritte"></qlef-eintragen></script>
-<script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur"></qlef-eintragen></script>
+<p>Hilft bei der Tonleiter von Anfang an, auch bei falschen Tönen. Mit dem Zusatz <code>button</code> erscheint die Hilfe erst nach Druck auf „Hilfestellung“ oder wenn beim Checken alles stimmt. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>klaviatur</code> die Zeichen auch auf den Tasten.</p>
+<script type="text/plain" data-name="Merksatz und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfestellung="schritte" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur button" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="hilfestellung beim Akkord" data-vor="toene G4+H4+E5 G4+C5+E5 F♯4+H4+D♯5">
 <h3><code>hilfestellung</code> beim Akkord</h3>
-<p><code>intervalle</code> zeigt neben dem Akkord die Zahl der Halbtonschritte zwischen den eingetragenen Tönen, <code>bauplan</code> dazu den Aufbau des gesuchten Akkords. <code>terzen</code> schichtet die eingetragenen Töne um, dann steht der Grundton unten. <code>klaviatur</code> zeigt den Akkord, den du gerade bearbeitest, mit Punkten, Linien und Halbtonschritten auf den Tasten.</p>
-<script type="text/plain" data-name="Halbtonschritte"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="intervalle"></qlef-eintragen></script>
-<script type="text/plain" data-name="Bauplan und Klaviatur"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan klaviatur"></qlef-eintragen></script>
-<script type="text/plain" data-name="Terzen"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="terzen"></qlef-eintragen></script>
-<script type="text/plain" data-name="alles"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur"></qlef-eintragen></script>
+<p>Auch hier sofort zu sehen, mit dem Zusatz <code>button</code> erst per Button. <code>intervalle</code> zeigt neben dem Akkord die Zahl der Halbtonschritte zwischen den eingetragenen Tönen, <code>bauplan</code> dazu den Aufbau des gesuchten Akkords. <code>terzen</code> schichtet die eingetragenen Töne um, dann steht der Grundton unten. <code>klaviatur</code> zeigt den Akkord, den du gerade bearbeitest, mit Punkten, Linien und Halbtonschritten auf den Tasten.</p>
+<script type="text/plain" data-name="Halbtonschritte"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="intervalle" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Bauplan und Klaviatur"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan klaviatur" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Terzen"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="terzen" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="alles"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur button" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="merksatz" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
 <h3><code>merksatz</code></h3>
 <p>Eigene Wörter für <code>hilfestellung="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
-<script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen"></qlef-eintragen></script>
+<script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
 <p>Zahl der Plätze, wenn nichts gesucht ist. Dann lässt sich frei schreiben, aber nichts checken. Beim Tonvorrat dürfen es auch mehr Plätze sein als gesuchte Töne, damit ihre Zahl nichts verrät.</p>
 <script type="text/plain" data-name="frei schreiben"><qlef-eintragen plaetze="4"></qlef-eintragen></script>
-<script type="text/plain" data-name="mehr Plätze als Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="A-Moll-Pentatonik" plaetze="8"></qlef-eintragen></script>
+<script type="text/plain" data-name="mehr Plätze als Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="A-Moll-Pentatonik" plaetze="8" checken fehler-markieren></qlef-eintragen></script>
 </article>
 </section>
 
@@ -437,24 +446,25 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="checken">
 <h3><code>checken</code></h3>
-<p>Fügt den Knopf „Checken“ hinzu. Falsche Stufen werden rot, richtige zeigen, ob der Akkord leitereigen ist oder nicht (leicht eingefärbt), dazu erscheint eine Legende. Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
-<script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken></qlef-stufen></script>
+<p>Fügt den Knopf „Checken“ hinzu. Allein meldet er nur richtig oder falsch. Mit <code>fehler-markieren</code> werden falsche Stufen rot, richtige zeigen, ob der Akkord leitereigen ist oder nicht (leicht eingefärbt), dazu erscheint eine Legende. Ohne <code>fehler-markieren</code> kommen die Farben, wenn alles stimmt. Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
+<script type="text/plain" data-name="nur richtig oder falsch"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken></qlef-stufen></script>
+<script type="text/plain" data-name="Fehler markieren"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="stufen">
 <h3><code>stufen</code></h3>
 <p>Schränkt die Auswahl ein, zum Beispiel für den Anfang.</p>
-<script type="text/plain"><qlef-stufen tonart="C-Dur" akkorde="C F G Am" stufen="I ii iii IV V vi" checken></qlef-stufen></script>
+<script type="text/plain"><qlef-stufen tonart="C-Dur" akkorde="C F G Am" stufen="I ii iii IV V vi" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="leiterfremd">
 <h3><code>leiterfremd</code></h3>
 <p>Mit <code>auslassen</code> steht in der Auswahl zusätzlich „? nicht leitereigen“. Bei leiterfremden Akkorden ist das richtig, die genaue Stufe aber auch. Mit <code>bestimmen</code> brauchen auch sie ihre genaue Stufe, das gilt ebenso ohne das Attribut.</p>
-<script type="text/plain" data-name="auslassen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" checken></qlef-stufen></script>
-<script type="text/plain" data-name="bestimmen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="bestimmen" checken></qlef-stufen></script>
+<script type="text/plain" data-name="auslassen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" checken fehler-markieren></qlef-stufen></script>
+<script type="text/plain" data-name="bestimmen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="bestimmen" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="leiter">
 <h3><code>leiter</code></h3>
 <p>Eigene Tonleiter statt <code>tonart</code>, Grundton zuerst. Sie legt fest, welche Akkorde leitereigen sind.</p>
-<script type="text/plain"><qlef-stufen leiter="D E F G A H C" akkorde="Dm G Am C" checken></qlef-stufen></script>
+<script type="text/plain"><qlef-stufen leiter="D E F G A H C" akkorde="Dm G Am C" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="merken">
 <h3><code>merken</code></h3>
@@ -823,7 +833,8 @@ QLEF.bereit.then(function(){
     toene:function(n,l){
       if(!n.plaetze||!n.plaetze.length)return false;
       l.forEach(function(w,i){var x=n.plaetze[i];if(!x)return;w.split('+').forEach(function(t,j){x.aktiv=j;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0}});n.male(x)});
-      n.markiereEingabe();if(n.erlaubt.length)n.pruefe()},
+      // Mit Hilfestellung nicht checken, sonst erschiene sie auch ohne Druck auf den Button und verschwände bei der ersten Änderung
+      if(n.hilfen.length)n.zeigeHilfe();n.markiereEingabe();if(n.hasAttribute('checken')&&n.erlaubt.length&&!n.hilfen.length)n.pruefe()},
     akkorde:function(n,l){
       if(!n.leiter||n.osmd!==n.zweizeilig)return false;
       l.forEach(function(s,i){n.akkorde[2*i]=n.finde(s)});n.schreibe()}};
