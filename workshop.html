@@ -76,7 +76,7 @@ NOTEN.bereit.then(function(){
     if($('unten').checked)k.setAttribute('tastenlicht','unten');return k}
   function schnipsel(){
     var t=$('typ').value,a=attribute();if(eigene||$('gesucht').value)a.gesucht=$('gesucht').value;
-    return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='gesucht'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n'+(klaviatur()?klaviatur().outerHTML.replace(/=""/g,'')+'\n':'')+'<script type="application/xml">\n'
+    return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='gesucht'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n'+(klaviatur()?klaviatur().outerHTML.replace(/=""/g,'').replace('</noten-klaviatur>','')+'\n':'')+'<script type="application/xml">\n'
       +xml.trim().replace(/<\/script/gi,'&lt;/script')+'\n<\/script>\n</'+t+'>'}
   // Vorschau neu aufbauen. Ihr Vorschlag wird zur Lösung, solange niemand sie geändert hat.
   function male(){

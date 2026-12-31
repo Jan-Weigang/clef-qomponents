@@ -108,7 +108,7 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </noten-blatt></script>
 <script type="text/plain" data-name="mit Einstellungen"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur umfang="C4 E5" notenzeile="violine"></noten-klaviatur>
+  <noten-klaviatur umfang="C4 E5" notenzeile="violine">
   [Noten]
 </noten-blatt></script>
 </article>
@@ -116,11 +116,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3><code>tonvorrat</code></h3>
 <p>Die Klaviatur markiert alle Töne, die im Beispiel vorkommen. Ohne das Attribut leuchten nur die klingenden Töne. Das passt zu Aufgaben, in denen die Tonleiter gesucht ist.</p>
 <script type="text/plain" data-name="mit Tonvorrat"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur notenzeile="violine"></noten-klaviatur>
+  <noten-klaviatur notenzeile="violine">
   [Noten]
 </noten-blatt></script>
 <script type="text/plain" data-name="ohne"><noten-blatt abspielen>
-  <noten-klaviatur notenzeile="violine"></noten-klaviatur>
+  <noten-klaviatur notenzeile="violine">
   [Noten]
 </noten-blatt></script>
 </article>
@@ -613,12 +613,12 @@ article{margin-top:44px;scroll-margin-top:16px}
 <p>Zeigt Töne auf Tasten und leuchtet mit, sobald Noten klingen. Zu welchen Noten sie gehört, entscheidet der Ort im HTML. Mit <a href="#gemeinsam/tonvorrat"><code>tonvorrat</code></a> an der Aufgabe markiert sie deren Töne schon vorab.</p>
 <article data-option="Ort" data-stueck="lied">
 <h3>In der Aufgabe oder für die ganze Seite</h3>
-<p>Innerhalb einer Aufgabe gehört die Klaviatur nur zu dieser und steht über ihr. Außerhalb gehört sie zur ganzen Seite: Sie gehört zu dem Beispiel, das zuletzt berührt wurde, zeigt aber keine Aufgaben mit eigener Klaviatur. Alle Optionen gelten an beiden Orten, das schließende <code>&lt;/noten-klaviatur&gt;</code> darf nie fehlen.</p>
+<p>Innerhalb einer Aufgabe gehört die Klaviatur nur zu dieser und steht über ihr. Außerhalb gehört sie zur ganzen Seite: Sie gehört zu dem Beispiel, das zuletzt berührt wurde, zeigt aber keine Aufgaben mit eigener Klaviatur. Alle Optionen gelten an beiden Orten. Ein schließendes <code>&lt;/noten-klaviatur&gt;</code> ist nicht nötig.</p>
 <script type="text/plain" data-name="in der Aufgabe"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur></noten-klaviatur>
+  <noten-klaviatur>
   [Noten]
 </noten-blatt></script>
-<script type="text/plain" data-name="für die ganze Seite"><noten-klaviatur></noten-klaviatur>
+<script type="text/plain" data-name="für die ganze Seite"><noten-klaviatur>
 <noten-blatt tonvorrat abspielen>
   [Noten]
 </noten-blatt></script>
@@ -627,13 +627,13 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3>Mehrere Klaviaturen in einer Aufgabe</h3>
 <p>Stehen in <a href="#noten-anhoeren"><code>&lt;noten-anhoeren&gt;</code></a> mehrere Fassungen, gehört jede Klaviatur zu den Noten, die nach ihr kommen, bis zur nächsten Klaviatur.</p>
 <script type="text/plain" data-name="jede Fassung hat eine"><noten-anhoeren tonvorrat tempo="80">
-  <noten-klaviatur></noten-klaviatur>
+  <noten-klaviatur>
   [Noten data-name="in Dur"]
-  <noten-klaviatur></noten-klaviatur>
+  <noten-klaviatur>
   [Noten data-name="in Moll"]
 </noten-anhoeren></script>
 <script type="text/plain" data-name="eine für beide"><noten-anhoeren tonvorrat tempo="80">
-  <noten-klaviatur></noten-klaviatur>
+  <noten-klaviatur>
   [Noten data-name="in Dur"]
   [Noten data-name="in Moll"]
 </noten-anhoeren></script>
@@ -642,11 +642,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3><code>umfang</code></h3>
 <p>Tiefste und höchste Taste, <code>C4</code> ist das eingestrichene C. Töne außerhalb fehlen dann auf den Tasten. Ohne Angabe reicht die Klaviatur von F3 bis C6 und wächst mit dem Stück.</p>
 <script type="text/plain" data-name="C4 bis E5"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur umfang="C4 E5"></noten-klaviatur>
+  <noten-klaviatur umfang="C4 E5">
   [Noten]
 </noten-blatt></script>
 <script type="text/plain" data-name="ohne"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur></noten-klaviatur>
+  <noten-klaviatur>
   [Noten]
 </noten-blatt></script>
 </article>
@@ -654,15 +654,15 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3><code>notenzeile</code></h3>
 <p>Zeigt die Töne auch als Noten, jede genau unter ihrer Taste. Der Wert nennt die Schlüssel.</p>
 <script type="text/plain" data-name="Violinschlüssel"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur notenzeile="violine"></noten-klaviatur>
+  <noten-klaviatur notenzeile="violine">
   [Noten]
 </noten-blatt></script>
 <script type="text/plain" data-name="Bassschlüssel"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur notenzeile="bass"></noten-klaviatur>
+  <noten-klaviatur notenzeile="bass">
   [Noten]
 </noten-blatt></script>
 <script type="text/plain" data-name="beide"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur notenzeile="violine bass"></noten-klaviatur>
+  <noten-klaviatur notenzeile="violine bass">
   [Noten]
 </noten-blatt></script>
 </article>
@@ -670,18 +670,18 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3><code>tastenlicht</code></h3>
 <p>Mit <code>tastenlicht="unten"</code> leuchten klingende Tasten nur am unteren Ende. So bleibt sichtbar, welche Töne markiert sind. Tippe zum Vergleich auf eine Taste.</p>
 <script type="text/plain" data-name="nur unten"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur tastenlicht="unten"></noten-klaviatur>
+  <noten-klaviatur tastenlicht="unten">
   [Noten]
 </noten-blatt></script>
 <script type="text/plain" data-name="ganze Taste"><noten-blatt tonvorrat abspielen>
-  <noten-klaviatur></noten-klaviatur>
+  <noten-klaviatur>
   [Noten]
 </noten-blatt></script>
 </article>
 <article data-option="klebt" data-stueck="lied lied" data-rollt>
 <h3><code>klebt</code></h3>
 <p>Die Klaviatur bleibt beim Scrollen oben stehen. Scrolle im Ergebnis nach unten.</p>
-<script type="text/plain"><noten-klaviatur klebt></noten-klaviatur>
+<script type="text/plain"><noten-klaviatur klebt>
 <noten-blatt tonvorrat>
   [Noten]
 </noten-blatt>
@@ -696,12 +696,12 @@ article{margin-top:44px;scroll-margin-top:16px}
   :root{--noten-klaviatur-oben:60px}
   html{scroll-padding-top:calc(60px + var(--noten-klaviatur-platz,0px))}
 </style>
-<noten-klaviatur klebt></noten-klaviatur></script>
+<noten-klaviatur klebt></script>
 </article>
 <article data-option="fuer" data-stueck="lied moll">
 <h3><code>fuer</code></h3>
 <p>Bindet die Klaviatur an ein Element mit dieser <code>id</code>. Hier reagiert sie auf das zweite Beispiel, das erste ist ihr egal.</p>
-<script type="text/plain"><noten-klaviatur fuer="zweites"></noten-klaviatur>
+<script type="text/plain"><noten-klaviatur fuer="zweites">
 <noten-blatt tonvorrat id="erstes" abspielen>
   [Noten]
 </noten-blatt>
