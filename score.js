@@ -27,7 +27,7 @@
     +'.klingt,.klingt path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important}'
     +'.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
     +'.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:rgba(127,127,127,.14)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}'
-    +'.zurueck+.play{margin-left:-6px}.zurueck.scharf{padding:0 11px;border-color:var(--qlef-falsch,#c0261c);color:var(--qlef-falsch,#c0261c);font-size:15px}.zurueck.scharf svg{fill:currentColor}.zurueck span:empty{display:none}'
+    +'.zurueck+.play{margin-left:-6px}.zurueck{width:44px}.zurueck.scharf{gap:1px;border-color:var(--qlef-falsch,#c0261c);color:var(--qlef-falsch,#c0261c);font-size:20px;line-height:1}.zurueck.scharf svg{fill:currentColor}.zurueck span:empty{display:none}'
     +'.play:not(.an) .halt,.play.an .los{display:none}'
     +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--qlef-klang,var(--qlef-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
@@ -274,14 +274,14 @@
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="los" d="M7 4.5v15l12.5-7.5z"/><path class="halt" d="M6 6h12v12H6z"/></svg>';
       b.zeige=an=>{b.className=an?'play an':'play';b.title=an?'Stopp':name;b.setAttribute('aria-label',b.title)};b.zeige(false);
       b.addEventListener('click',tu);return (zeile||this.kopf).appendChild(b)}
-    // Zurücksetzen mit Refresh-Symbol, links neben dem Play-Knopf. Erst der zweite Druck löscht, damit es nicht aus Versehen passiert.
+    // Zurücksetzen mit Refresh-Symbol, links neben dem Play-Knopf. Der erste Druck zeigt nur ein rotes Fragezeichen, erst der zweite löscht.
     // Ein Doppelklick zählt als ein Druck. Nach 4 Sekunden oder einem Tippen woandershin gilt wieder der erste.
     zurueckknopf(name,tu,zeile){
       var b=document.createElement('button'),uhr=0,seit=0;b.type='button';
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg><span></span>';
       var scharf=an=>{
         clearTimeout(uhr);document.removeEventListener('pointerdown',daneben,true);b.className=an?'zurueck scharf':'zurueck';
-        b.lastChild.textContent=an?'Nochmal drücken':'';b.title=an?'Nochmal drücken: '+name:name;b.setAttribute('aria-label',b.title);
+        b.lastChild.textContent=an?'?':'';b.title=an?'Nochmal drücken: '+name:name;b.setAttribute('aria-label',b.title);
         if(an){seit=performance.now();uhr=setTimeout(()=>scharf(),4000);document.addEventListener('pointerdown',daneben,true)}};
       var daneben=e=>{if(e.composedPath().indexOf(b)<0)scharf()};scharf();
       b.addEventListener('click',()=>{
