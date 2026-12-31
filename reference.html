@@ -126,11 +126,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="tonnamen" data-stueck="lied">
 <h3><code>tonnamen</code></h3>
-<p>Schreibt die Namen unter die Noten, bei Akkorden von unten nach oben. Liedtext bleibt darüber stehen. Gedacht für <code>&lt;qlef-notenblatt&gt;</code>.</p>
+<p>Schreibt die Namen unter die Noten, bei Akkorden von unten nach oben. Ein Name färbt sich mit seinem Notenkopf. Liedtext bleibt darüber stehen. Gedacht für <code>&lt;qlef-notenblatt&gt;</code>.</p>
 <script type="text/plain" data-name="nur Namen"><qlef-notenblatt tonnamen>
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="mit Farben"><qlef-notenblatt tonnamen faerben>
+<script type="text/plain" data-name="mit Farben"><qlef-notenblatt tonnamen notenfarben>
   [Noten]
 </qlef-notenblatt></script>
 </article>
@@ -207,13 +207,13 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten data-name="in Moll"]
 </qlef-notenblatt></script>
 </article>
-<article data-option="faerben" data-stueck="lied">
-<h3><code>faerben</code></h3>
-<p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven.</p>
-<script type="text/plain" data-name="sofort"><qlef-notenblatt abspielen faerben>
+<article data-option="notenfarben" data-stueck="lied">
+<h3><code>notenfarben</code></h3>
+<p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven. Mit <code>tonnamen</code> färben sich auch die Namen unter den Noten.</p>
+<script type="text/plain" data-name="sofort"><qlef-notenblatt abspielen notenfarben>
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="erst per Knopf"><qlef-notenblatt abspielen faerben="knopf">
+<script type="text/plain" data-name="erst per Button"><qlef-notenblatt abspielen notenfarben="button">
   [Noten]
 </qlef-notenblatt></script>
 </article>
