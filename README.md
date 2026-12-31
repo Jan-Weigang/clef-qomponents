@@ -26,9 +26,9 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `engine.js` | einzige Datei zum Einbinden, lädt alle anderen |
 | `sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `analysis.js` | Lösungsvorschläge: passende Tonarten |
-| `score.js` | Grundklasse `NOTEN.Aufgabe` und `<noten-blatt>` |
+| `score.js` | Grundklasse `NOTEN.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
 | `keyboard.js` | `<noten-klaviatur>` |
-| `types/` | ein Skript pro Aufgabentyp |
+| `types/` | ein Skript pro Aufgabentyp, `<noten-blatt>` in `sheet.js` |
 | `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert) und Klavieraufnahmen |
 
 ## `<noten-blatt>` und alle Aufgabentypen
@@ -41,7 +41,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<noten-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
-| `tonnamen` | Namen unter den Noten, für `<noten-blatt>` und `<noten-anhoeren>` |
+| `tonnamen` | Namen unter den Noten, für `<noten-blatt>` |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `loesung` | Lösung zum Aufklappen. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
 | `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Auf der Seite zu sehen ist es nur mit `loesung` |
@@ -50,9 +50,9 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
-## Aufgabentyp Anhören: `<noten-anhoeren>`
+## `<noten-blatt>`: Farben, Rap und mehrere Fassungen
 
-Spielt die Noten im Rhythmus, die klingenden Töne leuchten und ein Strich läuft mit. Der Play-Knopf ist immer da, `tempo`, `zoom`, `hochladen`, `loesung` und `gesucht` gelten wie oben. Zusätzlich:
+Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben genannten:
 
 | Attribut | Bedeutung |
 |---|---|
@@ -62,12 +62,12 @@ Spielt die Noten im Rhythmus, die klingenden Töne leuchten und ein Strich läuf
 | `rap="1"` | nur Notenzeile 1 von oben, der Rest klingt normal. Mehrere: `rap="1 3"` |
 | `rap="x"` | nur Noten, die in der Datei schon Kreuze haben |
 
-Mehrere Fassungen stehen untereinander, jede mit eigenem Knopf:
+Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Knopf:
 
-    <noten-anhoeren tempo="90" faerben="knopf" loesung>
+    <noten-blatt abspielen tempo="90" faerben="knopf" loesung>
       <script type="application/xml" data-name="Version 1"> … MusicXML … </script>
       <script type="application/xml" data-name="Version 2" src="/static/stuecke/version-2.musicxml"></script>
-    </noten-anhoeren>
+    </noten-blatt>
 
 Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--noten-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
 
@@ -111,7 +111,7 @@ Leuchtet mit, sobald Noten klingen, und markiert mit `tonvorrat` an der Aufgabe 
       <script type="application/xml"> … </script>
     </noten-blatt>
 
-Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<noten-anhoeren>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<noten-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</noten-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
+Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<noten-blatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<noten-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</noten-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
 
 | Attribut | Wirkung |
 |---|---|
@@ -180,7 +180,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
 | `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
 | `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit. Ohne Wert wählt die Engine den passenden Satz |
-| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<noten-anhoeren faerben>` |
+| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<noten-blatt faerben>` |
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 

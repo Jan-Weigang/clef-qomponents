@@ -1,4 +1,4 @@
-// Notenbeispiel aus MusicXML: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
+// Grundklasse aller Notenbeispiele aus MusicXML, <noten-blatt> selbst steht in types/sheet.js: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
 //   <noten-blatt src="stueck.musicxml" tempo="90"></noten-blatt>          braucht einen Server
 //   <noten-blatt><script type="application/xml">…</script></noten-blatt>  läuft auch per Doppelklick
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
@@ -284,7 +284,7 @@
   function bereit(){window.addEventListener('beforeprint',vorDruck)}
   if(document.readyState==='complete')bereit();else window.addEventListener('load',bereit);
   window.addEventListener('afterprint',()=>{var l=gedruckt;gedruckt=[];l.forEach(a=>{a.feld.style.width=''});l.forEach(a=>a.zeichne())});
-  // Alle Beispiele der Seite, auch die Fassungen im Inneren von <noten-anhoeren>
+  // Alle Beispiele der Seite, auch die Fassungen im Inneren von <noten-blatt>
   NOTEN.alle=function(wurzel){
     var aus=[];(wurzel||document).querySelectorAll('*').forEach(e=>{if(e instanceof NOTEN.Aufgabe){aus.push(e);if(e.shadowRoot)aus=aus.concat(NOTEN.alle(e.shadowRoot))}});return aus};
 
@@ -292,5 +292,4 @@
   // felder: Einstellungen in der Werkstatt als [Attribut, Beschriftung, Auswahl]. Ohne Auswahl ein Haken, 'text' ein Textfeld,
   //   sonst eine Liste [[Wert, Beschriftung], …]; der Wert null lässt das Attribut weg.
   NOTEN.typ=function(tag,titel,klasse,felder){NOTEN.typen[tag]={titel:titel,felder:felder||[]};customElements.define(tag,klasse)};
-  NOTEN.typ('noten-blatt','Noten zeigen und spielen',class extends NOTEN.Aufgabe{});
 })();
