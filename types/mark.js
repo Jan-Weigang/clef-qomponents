@@ -3,9 +3,11 @@
 //   <noten-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
 //                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
 //   <noten-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
+//   <noten-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
+//                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
 // grau: Der erste Akkord ist nur zum Hören da.
 //
-// Geprüft wird gegen den Text der Lösung (Attribut loesung, sonst Vorschlag). Verstanden wird:
+// Mit gesucht wird das Intervall selbst geprüft. Sonst wird geprüft gegen den Text der Lösung (Attribut loesung, sonst Vorschlag). Verstanden wird:
 //   Tonleiter  loesung="E-Moll"  oder mit Tönen  loesung="E-Dorisch: E F♯ G A H C♯ D"
 //   Basstöne   loesung="E C F♯ E"
 //   Stimmen    loesung="E D♯ E / G F♯ G / H H H"   Reihenfolge der Stimmen egal; Text vor „:“ und in Klammern ist frei
@@ -19,8 +21,8 @@
       +FARBEN.map(function(f,s){var v='var(--noten-stimme-'+(s+1)+','+f+')';
         return '.s'+(s+1)+':not(.marke),.s'+(s+1)+' path{fill:'+v+'!important;stroke:'+v+'!important}.marke.s'+(s+1)+'{stroke:'+v+';stroke-width:2;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}.wahl .s'+(s+1)+' path{stroke-width:4;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}'}).join('')
       +'.marke.zahl{fill:var(--noten-papier,#fff);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--noten-tinte,#1b1b1b);stroke:none;font-weight:700;font-family:var(--noten-schrift,system-ui,sans-serif)}'
-      +'@media print{.wahl,.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty{display:none}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
-      +'.wahl button[aria-pressed=true]{border-color:var(--noten-klang,var(--noten-akzent,#0a7d72));box-shadow:none;font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
+      +'@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty{display:none}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
+      +'.wahl button[aria-pressed=true]{border-color:var(--noten-klang,var(--noten-akzent,#0a7d72));box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--noten-aktiv,var(--noten-akzent,#0a7d72));color:var(--noten-aktiv-schrift,var(--noten-papier,#fff))}';
 
   function ton(n){return n==='B'?'B♭':n} // ein einzelnes B meint im Deutschen B♭
   // Tonleiter aus dem Lösungstext: mindestens vier Töne hintereinander, sonst der Name der Tonart
@@ -33,17 +35,30 @@
   function wege(text){
     var l=text.split('/').map(function(s){return s.replace(/\([^)]*\)/g,' ').replace(/^.*:/,'').split(new RegExp('[\\s.,;–-]+')).filter(Boolean)}),gut=new RegExp('^'+NOTE+'$');
     return l.every(function(w){return w.length&&w.every(function(n){return gut.test(n)})})?l.map(function(w){return w.map(ton)}):null}
+  // Gesuchtes Intervall: {name, h Halbtonschritte, st Stufe ab 0, art} – was offen ist, fehlt. null = nicht lesbar
+  var GROESSEN={klein:'kleine',gross:'große',rein:'reine',uebermaessig:'überm.',ueberm:'überm.',vermindert:'verm.',verm:'verm.'},LANG={'überm.':'übermäßige','verm.':'verminderte'};
+  function intervall(text){
+    var A=NOTEN.analyse,t=text.trim().toLowerCase().replace(/ß/g,'ss').replace(/ä/g,'ae').replace(/ü/g,'ue'),m;
+    if(t==='tritonus')return {name:'Tritonus',h:6,tritonus:true};
+    if(m=/^(\d+)\s*(hts|halbtonschritte?)?$/.exec(t))return +m[1]<=12?{name:m[1]+(m[1]==='1'?' Halbtonschritt':' Halbtonschritte'),h:+m[1]}:null;
+    m=/^(?:([a-z]+?)(?:er?)?\.?\s+)?([a-z]+)$/.exec(t);if(!m)return null;
+    var st=A.STUFEN.findIndex(s=>s.toLowerCase().replace(/e$/,'')===m[2].replace(/e$/,'')),art=m[1]&&GROESSEN[m[1]];if(st<0||m[1]&&!art)return null;
+    if(!art)return {name:A.STUFEN[st],st:st};
+    for(var h=0;h<=13;h++)if(A.groesse(st,h)===art)return {name:(LANG[art]||art)+' '+A.STUFEN[st],st:st,h:h,art:art};
+    return null}
   function gleich(a,b){return NOTEN.analyse.hoehe(a)===NOTEN.analyse.hoehe(b)}
   function menge(n,einer,viele){return n===1?einer:n+' '+viele}
 
   NOTEN.typ('noten-markieren','Töne oder Stimmen markieren',class extends NOTEN.Aufgabe{
     aufbau(){
       var st=this.getAttribute('stimmen');
-      this.bass=st==='bass';this.anzahl=st===null?0:this.bass?1:Math.max(1,Math.min(4,+st||3));
+      this.ziel=intervall(this.getAttribute('gesucht')||'');this.gesucht=!!this.ziel; // anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
+      this.bass=!this.gesucht&&st==='bass';this.anzahl=this.gesucht?1:st===null?0:this.bass?1:Math.max(1,Math.min(4,+st||3));
       var w=this.shadowRoot,s=document.createElement('style');s.textContent=STIL;w.appendChild(s);
       this.wahl=document.createElement('div');this.wahl.className='wahl';this.paare=document.createElement('div');this.paare.className='paare';
       this.leiste.before(this.wahl,this.paare);
-      for(let i=0;i<this.anzahl;i++){
+      if(this.gesucht){this.wahl.textContent='Gesucht: '+this.ziel.name;this.wahl.classList.add('ziel')}
+      else for(let i=0;i<this.anzahl;i++){
         var b=this.wahl.appendChild(document.createElement('button'));b.type='button';b.className='s'+(i+1);
         b.innerHTML='<svg viewBox="0 0 34 6" aria-hidden="true"><path d="M2 3H32"/></svg><span></span>';b.lastChild.textContent=this.titel(i);
         b.addEventListener('click',()=>{this.aktiv=i;this.male();this.markiere()})}
@@ -83,6 +98,7 @@
       super.getippt(x);
       var a=this.einsatz[this.toene.indexOf(x)];if(a===undefined||this.gesperrt(a))return;
       this.falsch.clear();this.melde('');
+      if(this.gesucht){this.paar(a);this.male();return this.markiere()}
       if(!this.anzahl){if(!this.eigen.delete(a))this.eigen.add(a)}
       else{
         // Ein Ton gehört höchstens zu einer Stimme, eine Stimme hat in jedem Moment einen Ton. Noch einmal antippen löscht.
@@ -91,6 +107,10 @@
         if(!weg){this.wege[s].push(a);this.wege[s].sort((p,q)=>T[p].t-T[q].t)}
         this.male();return this.markiere()}
       this.male();this.markiere()}
+    // Gesuchtes Intervall: zwei Töne, auch gleichzeitig klingende. Ein dritter beginnt ein neues Paar.
+    paar(a){
+      var T=this.toene,v=this.wege[0],i=v.indexOf(a);
+      if(i>=0)v.splice(i,1);else if(v.length>1)this.wege[0]=[a];else{v.push(a);v.sort((p,q)=>T[p].t-T[q].t||T[p].m-T[q].m)}}
     luecken(s){return this.momente.filter(t=>!this.klingend(this.wege[s],t).length).length}
     // abstaende gilt für Noten und Klaviatur, mit Wert nur für einen der beiden Orte
     zahlenIn(ort){var a=this.getAttribute('abstaende');return a!==null&&(a===ort||!/^(noten|klaviatur)$/.test(a))}
@@ -123,6 +143,9 @@
       this.wege.forEach((v,s)=>v.slice(1).forEach((b,i)=>{
         var a=v[i];
         var p=this.ort(svg,this.letzterKopf(a)),q=this.ort(svg,b),kl='s'+(s+1),n=Math.abs(this.toene[a].m-this.toene[b].m),x1=p.x+p.b*.7,x2=q.x-q.b*.7,an=(s+.5)/this.anzahl;
+        if(Math.abs(this.toene[a].t-this.toene[b].t)<1e-6){ // gleichzeitig: Bogen rechts neben dem Akkord, sein Scheitel liegt auf 3/4 der Kontrollpunkte
+          var re=Math.max(p.x+p.b,q.x+q.b)-p.b*.3,aus=p.h*2.4;
+          this.svg(svg,'path',{d:'M'+re+' '+p.y+'C'+(re+aus)+' '+p.y+' '+(re+aus)+' '+q.y+' '+re+' '+q.y},kl);zahlen.push([re+aus*.75,(p.y+q.y)/2,p.h,n,kl]);return}
         if(this.zeile(this.toene[this.letzterKopf(a)])!==this.zeile(this.toene[b])){ // Zeilenumbruch: kurz ansetzen und in der nächsten Zeile weiterführen, dort steht die Zahl
           var lang=q.h*1.5*this.anzahl;this.svg(svg,'path',{d:'M'+x1+' '+p.y+'h'+p.h},kl);this.svg(svg,'path',{d:'M'+x2+' '+q.y+'h'+-lang},kl);zahlen.push([x2-lang*(1-an),q.y,q.h,n,kl]);return}
         this.svg(svg,'path',{d:'M'+x1+' '+p.y+'L'+x2+' '+q.y},kl);zahlen.push([x1+(x2-x1)*an,p.y+(q.y-p.y)*an,p.h,n,kl])}));
@@ -152,6 +175,7 @@
 
     // ---------- Lösung ----------
     vorschlag(){
+      if(this.gesucht)return this.fundstellen();
       if(!this.anzahl)return super.vorschlag();
       var w=this.bass?[this.basstoene()]:this.kurzeWege();if(!w||!w[0].length)return '';
       return w.map((v,s)=>{
@@ -172,8 +196,37 @@
         jetzt.map((a,s)=>s).filter(s=>l.indexOf(jetzt[s])<0).sort((p,q)=>hoch(jetzt[p],jetzt[q])).forEach((s,i)=>{w[s].push(neu[i]);jetzt[s]=neu[i]})}
       return w.length?w:null}
 
+    // Stufe, Halbtonschritte und Größe zwischen zwei Tönen, wie sie geschrieben sind
+    abstand(a,b){
+      var s=[a,b].map(i=>{var x=this.toene[i];return {m:x.m,s:7*x.oktave+'CDEFGAH'.indexOf(x.name[0]==='B'?'H':x.name[0])}}).sort((p,q)=>p.s-q.s||p.m-q.m),st=s[1].s-s[0].s,h=s[1].m-s[0].m;
+      return {st:st,h:h,art:st<8?NOTEN.analyse.groesse(st,h):''}}
+    // Ohne Stufe im Ziel (Tritonus, Zahl) zählt nur der Klang, sonst auch die Schreibweise
+    trifft(l){var z=this.ziel;return z.st===undefined?Math.abs(l.h)===z.h:l.st===z.st&&(z.art?l.art===z.art:!!l.art)}
+    // Alle Paare, die passen, die nächstgelegenen zuerst, gleiche Töne nur einmal
+    treffer(){
+      if(!this.frei)return [];
+      var T=this.toene,da={},l=[];
+      this.frei.forEach((a,i)=>this.frei.slice(i+1).forEach(b=>{if(this.trifft(this.abstand(a,b)))l.push([a,b].sort((p,q)=>T[p].t-T[q].t||T[p].m-T[q].m))}));
+      return l.sort((p,q)=>(T[p[1]].t-T[p[0]].t)-(T[q[1]].t-T[q[0]].t)||T[p[0]].t-T[q[0]].t).filter(p=>{var k=p.map(a=>T[a].name+T[a].oktave).sort().join();return !da[k]&&(da[k]=true)})}
+    fundstellen(){
+      var l=this.treffer(),T=this.toene;if(!l.length)return '';
+      return this.ziel.name+': '+l.slice(0,4).map(p=>{var x=T[p[0]],y=T[p[1]],h=Math.abs(x.m-y.m);
+        return x.name+' – '+y.name+' ('+(x.takt===y.takt?'Takt '+(x.takt+1):'Takt '+(x.takt+1)+' und '+(y.takt+1))+(this.ziel.h===undefined||this.ziel.tritonus?', '+h+' HTS':'')+')'}).join(', ')+(l.length>4?' und weitere':'')}
+
     // ---------- Checken ----------
+    checkeZiel(){
+      var z=this.ziel,v=this.wege[0],zahl=z.st===undefined&&!z.tritonus,kein=z.tritonus?'kein ':zahl?'nicht ':'keine ';
+      if(!this.treffer().length)return this.melde('Gesucht: '+z.name+'. Das kommt in diesem Stück nicht vor.');
+      if(v.length<2)return this.melde(v.length?'Markiere noch einen zweiten Ton.':'Markiere zwei Töne.');
+      var l=this.abstand(v[0],v[1]);
+      if(this.trifft(l)){this.male();return this.melde('Richtig, '+(zahl?z.h===1?'das ist ':'das sind ':'das ist '+(z.tritonus?'ein ':'eine '))+z.name+'.')}
+      v.forEach(a=>this.falsch.add(a));this.male();
+      this.melde(Math.abs(l.h)>12?'Diese Töne liegen mehr als eine Oktave auseinander.'
+        :z.art&&l.st===z.st?'Eine '+NOTEN.analyse.STUFEN[z.st]+' ist es, aber '+kein+(LANG[z.art]||z.art)+'.'
+        :z.art&&l.h===z.h?'Der Abstand klingt richtig, aber so geschrieben ist es '+kein+NOTEN.analyse.STUFEN[z.st]+'.'
+        :(zahl?z.h===1?'Das ist ':'Das sind ':'Das ist ')+kein+z.name+'.')}
     checke(){
+      if(this.gesucht){this.falsch.clear();return this.checkeZiel()}
       var l=this.loesung,z=[];this.falsch.clear();
       if(!l.text)z=['Für dieses Stück gibt es keinen Lösungsvorschlag.'];
       else{
@@ -210,6 +263,7 @@
     saetze(){return [].filter.call(arguments,Boolean)}
   },[
     ['stimmen','Was wird markiert?',[[null,'leitereigene Töne'],['1','eine Stimme'],['2','zwei Stimmen'],['3','drei Stimmen'],['4','vier Stimmen'],['bass','Basstöne']]],
+    ['gesucht','Bestimmtes Intervall suchen lassen, etwa Tritonus, kleine Terz oder 6 (statt der Auswahl oben)','text'],
     ['abstaende','Halbtonschritte an den Linien',[[null,'nicht zeigen'],['','in den Noten und auf der Klaviatur'],['noten','nur in den Noten'],['klaviatur','nur auf der Klaviatur']]],
     ['intervalle','Knöpfe zum Wiederholen der Tonschritte'],
     ['grau','Erster Akkord nur zum Hören']
