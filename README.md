@@ -303,7 +303,7 @@ Eigene Markierungen legt das Projekt direkt nach `engine.js` fest, die Engine br
 
 ## `<qlef-stufen>`: Stufen eintragen
 
-Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover die Stufe wählen.
+Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover die Stufe wählen. Ein Plus heißt: Hier fehlt noch etwas.
 
     <qlef-stufen tonart="E-Moll" akkorde="Em Am H C" checken fehler-markieren></qlef-stufen>
 
@@ -315,7 +315,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `fehler-markieren` | zusammen mit `checken`: falsche Stufen werden rot, richtige bekommen ihre Farben sofort |
 | `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
 | `stufen` | nur diese Stufen anbieten, sonst alle üblichen |
-| `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. Leere Kästen zeigen dann ein Plus |
+| `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. |
 | `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
 
 Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `qlef-stufen` mit `detail.stufen`, `?` heißt dort nicht leitereigen. Nach dem Checken erklärt eine Legende die Farben. In der Werkstatt fehlt es, weil es kein Stück braucht.

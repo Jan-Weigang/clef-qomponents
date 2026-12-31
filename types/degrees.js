@@ -87,7 +87,7 @@
       this.felder.forEach((b,i)=>{
         var s=this.stufen[i],x=gut[i],falsch=this.geprueft&&s&&!ok[i],M=x?QLEF.stufen.marken(x,gut[i-1],gut[i+1]):[];
         b.className='k'+(s?'':' leer')+(art[i]?' '+art[i]:'')+(falsch?' falsch':'');b.style.cssText=M.map(m=>m[1]||'').join(';');b.textContent='';
-        neu('strong',{textContent:s||(this.auslassen?'+':'?')},b);neu('span',{textContent:this.namen[i]},b);b.setAttribute('aria-expanded',this.offen===i);
+        neu('strong',{textContent:s||'+'},b);neu('span',{textContent:this.namen[i]},b);b.setAttribute('aria-expanded',this.offen===i);
         b.setAttribute('aria-label',['Akkord '+(i+1),this.namen[i],s?s==='?'?FREMD:'Stufe '+s:'noch keine Stufe'].concat(falsch?'stimmt noch nicht':ok[i]?['richtig'].concat(s==='?'?[]:art[i]==='eigen'?'leitereigen':FREMD).concat(M.map(m=>m[0].name).filter(Boolean)):[]).join(', '))});
       // Die Legende erklärt nur Farben, die gerade zu sehen sind
       this.legende.textContent='';this.legende.hidden=!art.some(Boolean);
