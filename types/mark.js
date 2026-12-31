@@ -52,12 +52,12 @@
   NOTEN.typ('noten-markieren','Töne oder Stimmen markieren',class extends NOTEN.Aufgabe{
     aufbau(){
       var st=this.getAttribute('stimmen');
-      this.ziel=intervall(this.getAttribute('gesucht')||'');this.gesucht=!!this.ziel; // anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
-      this.bass=!this.gesucht&&st==='bass';this.anzahl=this.gesucht?1:st===null?0:this.bass?1:Math.max(1,Math.min(4,+st||3));
+      this.ziel=intervall(this.getAttribute('gesucht')||'');// anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
+      this.bass=!this.ziel&&st==='bass';this.anzahl=this.ziel?1:st===null?0:this.bass?1:Math.max(1,Math.min(4,+st||3));
       var w=this.shadowRoot,s=document.createElement('style');s.textContent=STIL;w.appendChild(s);
       this.wahl=document.createElement('div');this.wahl.className='wahl';this.paare=document.createElement('div');this.paare.className='paare';
       this.leiste.before(this.wahl,this.paare);
-      if(this.gesucht){this.wahl.textContent='Gesucht: '+this.ziel.name;this.wahl.classList.add('ziel')}
+      if(this.ziel){this.wahl.textContent='Gesucht: '+this.ziel.name;this.wahl.classList.add('ziel')}
       else for(let i=0;i<this.anzahl;i++){
         var b=this.wahl.appendChild(document.createElement('button'));b.type='button';b.className='s'+(i+1);
         b.innerHTML='<svg viewBox="0 0 34 6" aria-hidden="true"><path d="M2 3H32"/></svg><span></span>';b.lastChild.textContent=this.titel(i);
@@ -98,7 +98,7 @@
       super.getippt(x);
       var a=this.einsatz[this.toene.indexOf(x)];if(a===undefined||this.gesperrt(a))return;
       this.falsch.clear();this.melde('');
-      if(this.gesucht){this.paar(a);this.male();return this.markiere()}
+      if(this.ziel){this.paar(a);this.male();return this.markiere()}
       if(!this.anzahl){if(!this.eigen.delete(a))this.eigen.add(a)}
       else{
         // Ein Ton gehört höchstens zu einer Stimme, eine Stimme hat in jedem Moment einen Ton. Noch einmal antippen löscht.
@@ -175,7 +175,7 @@
 
     // ---------- Lösung ----------
     vorschlag(){
-      if(this.gesucht)return this.fundstellen();
+      if(this.ziel)return this.fundstellen();
       if(!this.anzahl)return super.vorschlag();
       var w=this.bass?[this.basstoene()]:this.kurzeWege();if(!w||!w[0].length)return '';
       return w.map((v,s)=>{
@@ -226,7 +226,7 @@
         :z.art&&l.h===z.h?'Der Abstand klingt richtig, aber so geschrieben ist es '+kein+NOTEN.analyse.STUFEN[z.st]+'.'
         :(zahl?z.h===1?'Das ist ':'Das sind ':'Das ist ')+kein+z.name+'.')}
     checke(){
-      if(this.gesucht){this.falsch.clear();return this.checkeZiel()}
+      if(this.ziel){this.falsch.clear();return this.checkeZiel()}
       var l=this.loesung,z=[];this.falsch.clear();
       if(!l.text)z=['Für dieses Stück gibt es keinen Lösungsvorschlag.'];
       else{
