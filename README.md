@@ -225,10 +225,10 @@ Beim Akkord:
 
 | `hilfestellung` | Das ist zu sehen |
 |---|---|
-| `intervalle` | Klammern zwischen den eingetragenen Tönen mit Name und Halbtonschritten, etwa „große Terz (4)“, auch wenn sie falsch sind |
+| `intervalle` | Zahl der Halbtonschritte zwischen den eingetragenen Tönen, etwa (4), auch wenn sie falsch sind |
 | `bauplan` | dazu der Aufbau des gesuchten Akkords unter dem Platz, der Grundton unten. Namen stehen in `AKKORDE` in `analysis.js` |
 | `terzen` | die eingetragenen Töne klein daneben, in Terzen umgeschichtet. Der unterste ist der Grundton. Geht das nicht auf, steht dort „keine Terzen“ |
-| `klaviatur` | die Halbtonschritte auch auf den Tasten, nur vom zuletzt bearbeiteten Akkord |
+| `klaviatur` | Punkte und Linien mit der Zahl der Halbtonschritte auf den Tasten, nur vom zuletzt bearbeiteten Akkord |
 
 Alles zusammen: `hilfestellung="bauplan terzen klaviatur"`. Auf Handys wird die Schrift dabei klein.
 

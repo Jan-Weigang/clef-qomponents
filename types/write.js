@@ -15,10 +15,10 @@
 //             merksatz   dazu die Wörter der gesuchten Tonleiter
 //             klaviatur  die Zeichen auch auf den Tasten
 //             Akkord:
-//             intervalle Klammern mit Name und Halbtonschritten zwischen den eingetragenen Tönen
+//             intervalle Zahl der Halbtonschritte zwischen den eingetragenen Tönen, etwa (4)
 //             bauplan    dazu der Aufbau des gesuchten Akkords, der Grundton unten
 //             terzen     die eingetragenen Töne klein daneben, in Terzen umgeschichtet
-//             klaviatur  die Halbtonschritte des bearbeiteten Akkords auch auf den Tasten
+//             klaviatur  der bearbeitete Akkord auf den Tasten als Punkte und Linien mit der Zahl der Halbtonschritte
 //             Stimmt beim Checken alles, erscheint dasselbe von selbst. Antippen spielt einen Schritt und zeigt ihn auf der Klaviatur.
 //   merksatz  eigene Wörter für hilfestellung="merksatz", sonst wählt die Engine den passenden Satz
 (function(){
@@ -36,7 +36,7 @@
       +'.eintrag text{text-anchor:middle;font-size:20px;font-weight:700;fill:currentColor}.eintrag .nummer{font-weight:400;font-size:16px;opacity:.7}'
       +'.eintrag .klingt .flaeche,.eintrag .klingt text{stroke:none}'
       +'.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--qlef-falsch,#c0261c)}'
-      +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--qlef-papier,#fff);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:13px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--qlef-akzent,#0a7d72)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}'
+      +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--qlef-papier,#fff);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--qlef-akzent,#0a7d72)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}'
       +'.eintrag .ht path{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}.eintrag .ht text{fill:var(--qlef-akzent,#0a7d72)}'
       +'.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:rgba(127,127,127,.14)}.eintrag .schritt[aria-pressed=true] .feld{fill:rgba(127,127,127,.2);stroke:var(--qlef-akzent,#0a7d72);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}'
       +'button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
@@ -88,7 +88,7 @@
       var w=h.toLowerCase().split(/[\s,]+/).filter(Boolean);return this.aufgabe==='tonleiter'?w.concat('schritte'):w.indexOf('terzen')<0||w.indexOf('bauplan')>=0?w.concat('intervalle'):w}
     hilft(wort){return this.hilfen.indexOf(wort)>=0}
     // Platz rechts vom Akkord für Intervalle und umgeschichtete Töne
-    get anbau(){return this.aufgabe!=='akkord'?0:(this.hilft('intervalle')?90:0)+(this.hilft('terzen')?90:0)}
+    get anbau(){return this.aufgabe!=='akkord'?0:(this.hilft('intervalle')?30:0)+(this.hilft('terzen')?90:0)}
     aufbau(){
       var w=this.shadowRoot,stil=document.createElement('style');stil.textContent=STIL;w.prepend(stil);
       this.eintrag=document.createElement('div');this.eintrag.className='eintrag';
@@ -247,12 +247,13 @@
       // Mit Hilfestellung auf den Tasten nur der bearbeitete Akkord, sonst lägen mehrere übereinander
       var allein=this.aufgabe==='akkord'&&this.hilft('klaviatur')&&(this.hilfe||this.geloest)&&(this.jetzt||this.plaetze.filter(x=>x.ton)[0]);
       var da={},l=[];(allein?[allein]:this.plaetze).forEach(x=>x.toene.forEach(t=>{var m=midi(t);if(!da[m]){da[m]=1;l.push({m:m,name:name(t)})}}));
-      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:l,schritte:allein?this.tastenIntervalle(this.sortiert(allein)):this.tastenSchritte(this.plaetze.map(x=>x.ton))}}))}
+      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:l,wege:allein?this.tastenWeg(this.sortiert(allein)):null,schritte:this.tastenSchritte(this.plaetze.map(x=>x.ton))}}))}
     // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
     tastenSchritte(T){
       if(this.aufgabe!=='tonleiter'||!this.hilft('klaviatur')||!this.hilfe&&!this.geloest)return;
       return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,zeichen:s.S?s.S[2]:SPRUNG,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--qlef-akzent,#0a7d72)':'var(--qlef-tinte,#1b1b1b)'}))}
-    tastenIntervalle(T){return T.slice(1).map((b,i)=>({von:midi(T[i]),bis:midi(b),text:Math.abs(midi(b)-midi(T[i]))+' HTS',zeichen:SCHRITT[2][2],farbe:'var(--qlef-tinte,#1b1b1b)'}))}
+    // Akkordtöne als Punkte und Linien wie beim Markieren. Die eckige Klammer steht nur für den Ganzton.
+    tastenWeg(T){return [{farbe:'var(--qlef-stimme-1,#b8400a)',zahlen:this.hilft('klaviatur'),punkte:T.map(midi).filter((m,i,l)=>l.indexOf(m)===i).map(m=>({m:m,ort:.5}))}]}
     sortiert(x){return x.toene.slice().sort((a,b)=>a.s-b.s||a.v-b.v)}
     // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
     abstand(a,b){var v=Math.abs(midi(b)-midi(a)),S=v===3&&Math.abs(b.s-a.s)!==1?null:SCHRITT[v];return {von:midi(a),bis:midi(b),v:v,S:S,text:S?S[1]:v+' HTS'}}
@@ -306,19 +307,18 @@
       this.plaetze.forEach((x,i)=>{if(this.hilft('intervalle'))this.maleIntervalle(x);if(this.hilft('terzen'))this.maleTerzen(x);if(plan[i])this.malePlan(x,plan[i])})}
     // Name eines Intervalls aus Stufen und Halbtonschritten, ab der None mit „+ Okt.“
     intervall(st,h){var o=st>7?1:0,g=QLEF.analyse.groesse(st-7*o,h-12*o);return (g?g+' '+QLEF.analyse.STUFEN[st-7*o]+(o?' + Okt.':'')+' ':'')+'('+h+')'}
-    // Klammern rechts der Köpfe, zwischen je zwei benachbarten eingetragenen Tönen
+    // Zahl der Halbtonschritte rechts der Köpfe, zwischen je zwei benachbarten eingetragenen Tönen
     maleIntervalle(x){
       var T=this.sortiert(x),b=this.G.kopf.b*A/this.G.abstand,x0=x.mitte+b/2+(T.some(t=>t.neben)?b:0)+6,l=T.slice(1).map((o,i)=>({u:T[i],o:o,y:(hoehe(T[i].s)+hoehe(o.s))/2}));
       if(!l.length)return;
       // Beschriftungen brauchen Abstand, die Gruppe bleibt dabei auf ihrer Höhe
-      var mitte=l.reduce((s,p)=>s+p.y,0)/l.length;l.forEach((p,i)=>{p.t=i?Math.min(p.y,l[i-1].t-ZEILE):p.y});var weg=mitte-l.reduce((s,p)=>s+p.t,0)/l.length;
+      var mitte=l.reduce((s,p)=>s+p.y,0)/l.length;l.forEach((p,i)=>{p.t=i?Math.min(p.y,l[i-1].t-20):p.y});var weg=mitte-l.reduce((s,p)=>s+p.t,0)/l.length;
       l.forEach(p=>{
-        var h=Math.abs(midi(p.o)-midi(p.u)),y0=hoehe(p.u.s)-2,y1=hoehe(p.o.s)+2,t=p.t+weg,text=this.intervall(p.o.s-p.u.s,h),
-          g=neu('g',{'class':'schritt',role:'button',tabindex:0,'aria-pressed':'false','aria-label':name(p.u)+' – '+name(p.o)+': '+text.replace(/\((\d+)\)/,'$1 Halbtonschritte')+', anhören'},this.satz);
-        neu('rect',{'class':'feld',x:x0-2,y:t-ZEILE/2,width:118,height:ZEILE},g);
-        neu('path',{d:'M'+x0+' '+y0+'H'+(x0+6)+'V'+y1+'H'+x0},g);
-        neu('text',{'class':'links',x:x0+12,y:t,dy:'.35em'},g).textContent=text;
-        var zeig=()=>{this.jetzt=x;this.zeigeSchritt(g,p.u,p.o,SCHRITT[2][2])};
+        var h=Math.abs(midi(p.o)-midi(p.u)),t=p.t+weg,
+          g=neu('g',{'class':'schritt',role:'button',tabindex:0,'aria-pressed':'false','aria-label':name(p.u)+' – '+name(p.o)+': '+h+(h===1?' Halbtonschritt':' Halbtonschritte')+', anhören'},this.satz);
+        neu('rect',{'class':'feld',x:x0-4,y:t-10,width:h>9?42:32,height:20},g);
+        neu('text',{'class':'links',x:x0,y:t,dy:'.35em'},g).textContent='('+h+')';
+        var zeig=()=>{this.jetzt=x;this.zeigeSchritt(g,p.u,p.o)};
         g.addEventListener('click',zeig);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zeig()}})})}
     // Eingetragene Töne so umgeschichtet, dass Terzen übereinander liegen. Ergebnis von unten nach oben oder null, wenn es nicht aufgeht.
     inTerzen(T){
@@ -359,11 +359,11 @@
     // Beide Töne nacheinander, auf der Klaviatur bleiben sie mit dem Zeichen dazwischen stehen
     zeigeSchritt(g,a,b,zeichen){
       this.stoppe();this.satz.querySelectorAll('.schritt').forEach(x=>x.setAttribute('aria-pressed',x===g));
-      var schritte=this.aufgabe==='akkord'?this.hilft('klaviatur')?this.tastenIntervalle([a,b]):undefined:this.tastenSchritte([a,b]);
-      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen,schritte:schritte}}));
+      var akkord=this.aufgabe==='akkord';
+      this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen,wege:akkord?this.tastenWeg([a,b]):null,schritte:akkord?null:this.tastenSchritte([a,b])}}));
       this.spiele([a,b].map((x,i)=>({m:midi(x),t:i/4,d:1/4,system:0,kopf:x.g})),null,this.eintrag)}
   },[
     ['aufgabe','Eingetragen wird',[[null,'die Tonleiter'],['tonvorrat','der Tonvorrat, Reihenfolge egal'],['akkord','Akkorde']]],
-    ['hilfestellung','Hilfestellung',[[null,'keine'],['intervalle','Akkord: Intervalle'],['bauplan','Akkord: Intervalle und Bauplan'],['terzen','Akkord: in Terzen umgeschichtet'],['bauplan terzen klaviatur','Akkord: alles, auch auf der Klaviatur'],['schritte','Tonleiter: Halb- und Ganztonschritte'],['schritte klaviatur','Tonleiter: Schritte, auch auf der Klaviatur'],['merksatz','Tonleiter: Schritte und Merksatz'],['merksatz klaviatur','Tonleiter: Schritte und Merksatz, auch auf der Klaviatur']]]
+    ['hilfestellung','Hilfestellung',[[null,'keine'],['intervalle','Akkord: Halbtonschritte'],['bauplan','Akkord: Halbtonschritte und Bauplan'],['terzen','Akkord: in Terzen umgeschichtet'],['bauplan terzen klaviatur','Akkord: alles, auch auf der Klaviatur'],['schritte','Tonleiter: Halb- und Ganztonschritte'],['schritte klaviatur','Tonleiter: Schritte, auch auf der Klaviatur'],['merksatz','Tonleiter: Schritte und Merksatz'],['merksatz klaviatur','Tonleiter: Schritte und Merksatz, auch auf der Klaviatur']]]
   ]);
 })();
