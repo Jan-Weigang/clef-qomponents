@@ -136,8 +136,7 @@
 
       var t=this.tonartwahl=neu('label',{className:'tonart',hidden:true,textContent:'Tonart'},this.leiste);
       neu('select',{},t).addEventListener('change',e=>{this.schliesse();this.richte(e.target.value);this.schreibe()});
-      this.knopf('Alle Akkorde löschen',()=>{
-        if(!this.akkorde.some(Boolean)||!confirm('Alle Akkorde löschen?'))return;
+      this.zurueckknopf('Alle Akkorde löschen',()=>{
         this.schliesse();this.akkorde.fill(null);this.speichere();this.schreibe()});
 
       // Auswahl unter dem angetippten Takt

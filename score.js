@@ -11,7 +11,7 @@
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--qlef-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
 // Neuer Aufgabentyp: von QLEF.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
-//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), Play-Knöpfe mit this.playknopf(name,tu)
+//   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), Play-Knöpfe mit this.playknopf(name,tu), Zurücksetzen mit this.zurueckknopf(name,tu)
 //   gezeichnet()   nach jedem Zeichnen: this.toene ist neu, Markierungen wieder anbringen
 //   getippt(ton)   ein Notenkopf wurde angetippt
 //   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
@@ -26,13 +26,18 @@
     +'.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}'
     +'.klingt,.klingt path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important}'
     +'.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:12px}.neben{flex:1;min-width:0}'
-    +'.play{flex:none;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.play:hover{background:rgba(127,127,127,.14)}.play svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}.play:not(.an) .halt,.play.an .los{display:none}'
+    +'.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:rgba(127,127,127,.14)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}'
+    +'.zurueck+.play{margin-left:-6px}.zurueck{position:relative;overflow:hidden;width:44px}.zurueck>*{position:relative}.zurueck .uhr{display:none}'
+    +'.zurueck.scharf{--rot:var(--qlef-falsch,#c0261c);gap:1px;border-color:var(--rot);box-shadow:0 0 0 1px var(--rot),0 0 14px 4px color-mix(in srgb,var(--rot) 60%,transparent);background:none;color:var(--qlef-falsch,#c0261c);font-size:20px;line-height:1}.zurueck.scharf svg{fill:currentColor}'
+    +'.zurueck.scharf .uhr{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:color-mix(in srgb,var(--rot) 32%,transparent);stroke-width:32;animation:uhr 2s linear both}@keyframes uhr{from{stroke-dasharray:0 0 100 100}to{stroke-dasharray:0 100 0 100}}'
+    +'.wisch{position:absolute;z-index:4;pointer-events:none}.wisch>:first-child{margin:0!important;width:100%;height:100%;overflow:hidden;background:var(--qlef-papier,#fff)}.wisch>i{position:absolute;top:0;bottom:0;left:100%;width:3px;border-radius:2px;background:#8a8a8a;box-shadow:0 0 14px 4px rgba(138,138,138,.55)}.zurueck span:empty{display:none}'
+    +'.play:not(.an) .halt,.play.an .los{display:none}'
     +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--qlef-klang,var(--qlef-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
     +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
     +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:2px}'
     +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.meldung,.loesung p{margin:8px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
-    +'@media print{.leiste,.play,.zeitstrich{display:none!important}.noten{overflow:visible}}';
+    +'@media print{.leiste,.play,.zurueck,.zeitstrich,.wisch{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst
   function osmd(schrift){return Promise.all([QLEF.skript('lib/opensheetmusicdisplay.min.js'),schrift&&Promise.all(['','bold '].map(function(f){return document.fonts.load(f+'16px '+schrift)})).catch(function(){})])}
 
@@ -291,6 +296,32 @@
       b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="los" d="M7 4.5v15l12.5-7.5z"/><path class="halt" d="M6 6h12v12H6z"/></svg>';
       b.zeige=an=>{b.className=an?'play an':'play';b.title=an?'Stopp':name;b.setAttribute('aria-label',b.title)};b.zeige(false);
       b.addEventListener('click',tu);return (zeile||this.kopf).appendChild(b)}
+    // Zurücksetzen mit Refresh-Symbol, links neben dem Play-Knopf. Der erste Druck zeigt nur ein rotes Fragezeichen, erst der zweite löscht.
+    // Dafür bleiben 2 Sekunden, so lange läuft im Knopf die Uhr leer (Dauer auch im Stil .uhr). Tippen woandershin bricht ab.
+    zurueckknopf(name,tu,zeile){
+      var b=document.createElement('button'),uhr=0;b.type='button';
+      b.innerHTML='<svg class="uhr" viewBox="-22 -20 44 40" aria-hidden="true"><circle r="16" pathLength="100" transform="rotate(-90)"/></svg><svg class="kreis" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg><span></span>';
+      var scharf=an=>{
+        clearTimeout(uhr);document.removeEventListener('pointerdown',daneben,true);b.className=an?'zurueck scharf':'zurueck';
+        b.lastChild.textContent=an?'?':'';b.title=an?'Nochmal drücken: '+name:name;b.setAttribute('aria-label',b.title);
+        if(an){uhr=setTimeout(()=>scharf(),2000);document.addEventListener('pointerdown',daneben,true)}};
+      var daneben=e=>{if(e.composedPath().indexOf(b)<0)scharf()};scharf();
+      b.addEventListener('click',()=>{
+        if(!b.classList.contains('scharf'))return scharf(true);
+        scharf();this.stoppe();this.wische(b,tu)});
+      (zeile||this.kopf).querySelector('.neben').after(b);return b}
+    // Zurücksetzen sichtbar machen: Ein Bild des alten Stands liegt kurz über dem neuen und wird vom Knopf aus weggewischt
+    wische(b,tu){
+      var alt=b.closest('.kopf').nextElementSibling,r=alt.getBoundingClientRect(),w=document.createElement('div'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,
+        zeit={duration:ruhig?250:650,easing:'ease-in-out',fill:'both'};
+      this.shadowRoot.querySelectorAll('.wisch').forEach(x=>x.remove());
+      w.className='wisch';w.setAttribute('aria-hidden','true');w.inert=true;w.append(alt.cloneNode(true),document.createElement('i'));tu();
+      w.style.cssText='left:0;top:0;width:'+r.width+'px;height:'+r.height+'px';this.shadowRoot.append(w);
+      var q=w.getBoundingClientRect(),n=alt.getBoundingClientRect();w.style.left=n.left-q.left+'px';w.style.top=n.top-q.top+'px';
+      if(ruhig){w.lastChild.remove();w.animate([{opacity:1},{opacity:0}],zeit).onfinish=()=>w.remove();return}
+      b.querySelector('.kreis').animate([{transform:'none'},{transform:'rotate(360deg)'}],zeit);
+      w.lastChild.animate([{left:'100%'},{left:'0%'}],zeit);
+      w.firstChild.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 100% 0 0)'}],zeit).onfinish=()=>w.remove()}
     melde(text){this.shadowRoot.querySelector('.meldung').textContent=text}
   };
 
