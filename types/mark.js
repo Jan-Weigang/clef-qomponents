@@ -3,10 +3,10 @@
 //   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
 //                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
 //                                                          Ohne Zahlen auf der Klaviatur zählen dort die Punkte die Töne jeder Stimme durch (1. 2. 3.)
-//                                                          „Checken“ gibt es bei Stimmen nur mit gesucht oder loesung
 //   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 //   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
+// checken: Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: Falsches wird rot, und es steht da, was fehlt.
 // graue-takte="1": Diese Takte sind nur zum Hören da. Mehrere mit Leerzeichen: graue-takte="1 3". Gezählt wird ab 1, ein Auftakt zählt mit.
 //
 // Steht in gesucht ein Intervall, wird das Intervall selbst geprüft, sonst gegen den Text in gesucht, ohne Text gegen den Vorschlag. Verstanden wird:
@@ -74,8 +74,8 @@
     gezeichnet(){
       if(this.osmd!==this.stueck){this.stueck=this.osmd;this.weit=false;this.leere()}
       this.ordne();
-      // Stimmen lassen sich nur checken, wenn die Aufgabe ein Ziel nennt (gesucht oder loesung) und es etwas zu prüfen gibt
-      this.pruefknopf.hidden=!!this.anzahl&&!this.ziel&&(!this.hasAttribute('gesucht')&&!this.hasAttribute('loesung')||!this.gesucht.text);
+      // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen
+      this.pruefknopf.hidden=!this.hasAttribute('checken')||!!this.anzahl&&!this.ziel&&!this.gesucht.text;
       this.toene.forEach((x,i)=>{
         var a=this.einsatz[i];if(a===undefined)return;
         if(this.gesperrt(a)){x.kopf.classList.add('grau');return}
@@ -227,6 +227,7 @@
       if(v.length<2)return this.melde(v.length?'Markiere noch einen zweiten Ton.':'Markiere zwei Töne.');
       var l=this.abstand(v[0],v[1]);
       if(this.trifft(l)){this.male();return this.melde('Richtig, '+(zahl?z.h===1?'das ist ':'das sind ':'das ist '+(z.tritonus?'ein ':'eine '))+z.name+'.')}
+      if(!this.hasAttribute('fehler-markieren')){this.male();return this.melde('Noch nicht richtig.')}
       v.forEach(a=>this.falsch.add(a));this.male();
       this.melde(Math.abs(l.h)>12?'Diese Töne liegen mehr als eine Oktave auseinander.'
         :z.art&&l.st===z.st?'Eine '+QLEF.analyse.STUFEN[z.st]+' ist es, aber '+kein+(LANG[z.art]||z.art)+'.'
@@ -239,7 +240,10 @@
       else{
         z=!this.anzahl?this.checkeLeiter(l):l.art==='lehrkraft'?this.checkeWege(l):this.bass?this.checkeBass():this.checkeKurz();
         if(!z){console.warn('qlef-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in types/mark.js:',l.text);z=['Diese Lösung lässt sich nicht automatisch prüfen.']}
-        else{if(!z.length)z.push('Alles richtig.');if(l.art==='moeglich')z.push('Verglichen mit einer möglichen typischen Lösung, andere Deutungen sind möglich.')}}
+        else{
+          // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel
+          if(z.length&&!this.hasAttribute('fehler-markieren')){this.falsch.clear();z=['Noch nicht richtig.']}
+          if(!z.length)z.push('Alles richtig.');if(l.art==='moeglich')z.push('Verglichen mit einer möglichen typischen Lösung, andere Deutungen sind möglich.')}}
       this.male();this.melde(z.join(' '))}
     // Jede Prüfung füllt this.falsch und gibt Sätze zurück: leer = alles richtig, null = Lösung nicht lesbar
     checkeLeiter(l){
@@ -269,6 +273,8 @@
     unfertig(){return this.wege.map((v,s)=>{var n=this.luecken(s);return n&&this.titel(s)+': '+menge(n,'Ein Ton fehlt','Töne fehlen')+' noch.'}).filter(Boolean)}
     saetze(){return [].filter.call(arguments,Boolean)}
   },[
+    ['checken','Knopf „Checken“, meldet nur richtig oder falsch'],
+    ['fehler-markieren','Checken markiert Fehler rot und sagt, was fehlt'],
     ['stimmen','Was wird markiert?',[[null,'leitereigene Töne'],['1','eine Stimme'],['2','zwei Stimmen'],['3','drei Stimmen'],['4','vier Stimmen'],['bass','Basstöne']]],
     ['abstaende','Halbtonschritte an den Linien',[[null,'nicht zeigen'],['','in den Noten und auf der Klaviatur'],['noten','nur in den Noten'],['klaviatur','nur auf der Klaviatur']]],
     ['intervalle','Knöpfe zum Wiederholen der Tonschritte'],
