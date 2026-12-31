@@ -3,6 +3,7 @@
 //   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
 //                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
 //                                                          Ohne Zahlen auf der Klaviatur zählen dort die Punkte die Töne jeder Stimme durch (1. 2. 3.)
+//                                                          „Checken“ gibt es bei Stimmen nur mit gesucht oder loesung
 //   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 //   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
@@ -73,8 +74,8 @@
     gezeichnet(){
       if(this.osmd!==this.stueck){this.stueck=this.osmd;this.weit=false;this.leere()}
       this.ordne();
-      // Bei Stimmen ohne gesucht gibt es nicht immer einen Vorschlag. Dann hätte „Checken“ nichts zu prüfen.
-      this.pruefknopf.hidden=!!this.anzahl&&!this.ziel&&!this.gesucht.text;
+      // Stimmen lassen sich nur checken, wenn die Aufgabe ein Ziel nennt (gesucht oder loesung) und es etwas zu prüfen gibt
+      this.pruefknopf.hidden=!!this.anzahl&&!this.ziel&&(!this.hasAttribute('gesucht')&&!this.hasAttribute('loesung')||!this.gesucht.text);
       this.toene.forEach((x,i)=>{
         var a=this.einsatz[i];if(a===undefined)return;
         if(this.gesperrt(a)){x.kopf.classList.add('grau');return}

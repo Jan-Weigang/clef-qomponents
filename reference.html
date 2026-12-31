@@ -239,8 +239,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 <article data-option="stimmen" data-stueck="akkorde" data-vor="stimmen">
 <h3><code>stimmen</code></h3>
 <p>Lernende verfolgen einzelne Stimmen durch die Akkorde. Jede Stimme bekommt eine Farbe. Auf der Klaviatur zählen die Punkte ihre Töne durch: 1., 2., 3. Liegen zwei Töne einer Stimme auf derselben Taste zu dicht beieinander, teilen sie sich einen Punkt.</p>
-<p>„Checken“ prüft gegen <code>gesucht</code>. Ohne Angabe prüft es, ob jede Stimme in jedem Akkord einen Ton hat und ob alle Stimmen zusammen den kürzesten Weg gehen, bei <code>stimmen="bass"</code>, ob überall der tiefste Ton markiert ist. Klingen mehr oder weniger Töne, als Stimmen verlangt sind, gibt es ohne <code>gesucht</code> nichts zu prüfen, und der Knopf fehlt.</p>
+<p>Mit <code>gesucht</code> oder <code>loesung</code> kommt der Knopf „Checken“ dazu. Ohne eigenes <code>gesucht</code> prüft er, ob jede Stimme in jedem Akkord einen Ton hat und ob alle zusammen den kürzesten Weg gehen, bei <code>stimmen="bass"</code>, ob überall der tiefste Ton markiert ist. Den kürzesten Weg kennt die Engine nur, wenn immer genau so viele Töne klingen, wie Stimmen verlangt sind. Sonst fehlt der Knopf.</p>
 <script type="text/plain" data-name="drei Stimmen"><qlef-markieren stimmen="3" klaviatur>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="mit Checken"><qlef-markieren stimmen="3" klaviatur loesung>
   [Noten]
 </qlef-markieren></script>
 <script type="text/plain" data-name="eine Stimme"><qlef-markieren stimmen="1" klaviatur>
