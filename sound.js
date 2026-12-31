@@ -1,6 +1,7 @@
 // Klavierklang: einzelne Töne und ganze Folgen im Rhythmus. Es klingt immer nur eine Folge.
 //   NOTEN.klang.ton(60)                      Taste kurz anschlagen, auch als Liste [60,64,67]
-//   NOTEN.klang.folge(toene,{zeig,ende})     toene: {m,t,d} mit Tonhöhe, Einsatz und Dauer in ms, schlag:true = Klopfen
+//   NOTEN.klang.folge(toene,{zeig,ende,lauf})  toene: {m,t,d} mit Tonhöhe, Einsatz und Dauer in ms, schlag:true = Klopfen
+//                                            lauf(ms) kommt vor jedem Bild mit der Zeit seit dem ersten Ton, nach der Uhr des Klangs
 //   NOTEN.klang.stopp()
 NOTEN.klang=(function(){
   var LAUT=.6,NACHKLANG=[.25,.35,.09],ac=null,puffer=null,wartet=null,laeuft=null;
@@ -50,6 +51,7 @@ NOTEN.klang=(function(){
       toene.forEach(function(x){zeiten[Math.round(x.t)]=zeiten[Math.round(x.t+x.d)]=1});
       Object.keys(zeiten).forEach(function(t){t=+t;if(t<schluss-1&&o.zeig)uhren.push(setTimeout(function(){
         o.zeig(toene.filter(function(x){return x.t-1<t&&t<x.t+x.d-1}))},50+t))});
-      uhren.push(setTimeout(halt,50+schluss))},5000);
+      uhren.push(setTimeout(halt,50+schluss));
+      if(o.lauf)(function bild(){if(laeuft!==halt)return;o.lauf(Math.max(0,(ac.currentTime-t0)*1000));requestAnimationFrame(bild)})()},5000);
     return halt}
   return {ton:ton,folge:folge,stopp:stopp}})();

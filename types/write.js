@@ -70,9 +70,12 @@
       this.pruefknopf=this.eigenerKnopf('Checken',()=>this.pruefe());
       var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();this.markiereEingabe()});h.setAttribute('aria-pressed','false');
       if(this.hasAttribute('abspielen')){
-        var k=this.eigenerKnopf('Eingabe abspielen',()=>{
-          var l=this.plaetze.filter(x=>x.ton),aktiv=k.textContent==='Stopp';this.stoppe();if(aktiv||!l.length)return;
-          this.markiereEingabe();this.spiele(l.map((x,i)=>({m:midi(x.ton),t:i/4,d:1/4,system:0,kopf:x.g})),()=>{k.textContent='Eingabe abspielen'});if(this.halt)k.textContent='Stopp'})}
+        // Eigene Zeile, weil über den Noten des Stücks schon ein Play-Knopf steht
+        var z=this.eingabekopf=document.createElement('div');z.className='kopf';z.hidden=true;z.appendChild(document.createElement('div')).className='neben';this.eintrag.before(z);
+        z.style.marginTop=this.eintrag.style.marginTop&&'calc(48px - 5%)';this.eintrag.style.marginTop=''; // Der Knopf steht im Platz für die Vorzeichen
+        var k=this.playknopf('Eingabe abspielen',()=>{
+          var l=this.plaetze.filter(x=>x.ton),aktiv=k.classList.contains('an');this.stoppe();if(aktiv||!l.length)return;
+          this.markiereEingabe();this.spiele(l.map((x,i)=>({m:midi(x.ton),t:i/4,d:1/4,system:0,kopf:x.g})),()=>k.zeige(false),this.eintrag);k.zeige(!!this.halt)},z)}
       this.eigenerKnopf('Letzten Ton löschen',()=>{var x=this.plaetze.filter(x=>x.ton).pop();if(x){x.ton=null;this.geaendert(x)}});
       this.eigenerKnopf('Alles löschen',()=>{this.plaetze.forEach(x=>{x.ton=null;x.falsch=false;this.male(x)});this.melde('');this.zeigeHilfe();this.markiereEingabe()})}
     ordneKlaviaturen(){super.ordneKlaviaturen();if(this.eigeneKlaviatur)this.eintrag.style.marginTop='calc(88px - 5%)'} // Platz für die Vorzeichen über hohen Tönen
@@ -121,7 +124,7 @@
       this.plaetze=Array.from({length:zahl},(_,i)=>{
         var x={i:i,ton:null,falsch:false,mitte:LINKS+this.platz*(i+.5),g:neu('g',{tabindex:0,role:'button'},svg)};
         x.g.addEventListener('keydown',e=>this.taste(e,x));this.male(x);return x});
-      this.zeigeHilfe();this.ziehen(svg);this.knoepfe.hidden=false}
+      this.zeigeHilfe();this.ziehen(svg);this.knoepfe.hidden=false;if(this.eingabekopf)this.eingabekopf.hidden=false}
     linie(x0,x1,s,g){neu('path',{'class':'linie',d:'M'+x0+' '+hoehe(s)+'H'+x1},g)}
     zeichen(n,x,y,g){var q=this.G[n],k=A/this.G.abstand;neu('path',{d:q.d,transform:'translate('+x+' '+y+') scale('+k+') translate('+-q.x+' '+-q.y+')'},g);return q.b*k}
     male(x){

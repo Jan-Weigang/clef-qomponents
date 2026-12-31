@@ -36,7 +36,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | Attribut | Bedeutung |
 |---|---|
 | `src` | Adresse einer MusicXML-Datei (`.musicxml`, `.xml`, `.mxl`), braucht einen Server |
-| `abspielen` | Knopf zum Abspielen |
+| `abspielen` | Play-Knopf rechts über den Noten. Beim Abspielen läuft ein Strich mit, Farbe `--noten-zeiger` (`transparent` blendet ihn aus) |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<noten-klaviatur …></noten-klaviatur>` in der Aufgabe, siehe unten |
@@ -52,7 +52,7 @@ Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `ge
 
 ## Aufgabentyp Anhören: `<noten-anhoeren>`
 
-Spielt die Noten im Rhythmus, die klingenden Töne leuchten mit. Der Knopf ist immer da, `tempo`, `zoom`, `hochladen`, `loesung` und `gesucht` gelten wie oben. Zusätzlich:
+Spielt die Noten im Rhythmus, die klingenden Töne leuchten und ein Strich läuft mit. Der Play-Knopf ist immer da, `tempo`, `zoom`, `hochladen`, `loesung` und `gesucht` gelten wie oben. Zusätzlich:
 
 | Attribut | Bedeutung |
 |---|---|
@@ -207,7 +207,7 @@ Ohne Stück braucht die Zeile eine Lösung, sonst prüft sie nichts. Mit Stück 
 | `plaetze` | Zahl der Plätze, wenn es keine Lösung gibt, sonst 8 |
 | `schritte` | zeigt nach dem Checken Halbton (Winkel), Ganzton (eckige Klammer) und übermäßige Sekunde (Bogen) |
 | `merksatz` | dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
-| `abspielen` | dazu ein Knopf „Eingabe abspielen“ |
+| `abspielen` | Play-Knopf auch über der Eingabe |
 
 Der Knopf „Hilfestellung“ zeigt unter der Zeile Zeichen für die Schritte zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte. Antippen spielt den Schritt und zeigt ihn auf der Klaviatur. Mit Hilfestellung erscheinen `schritte` und `merksatz` erst, wenn alles stimmt.
 
@@ -313,7 +313,7 @@ Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute be
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
-`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.klingt(toene)` und `this.imMoment(t)`.
+`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.klingt(toene)` und `this.imMoment(t)`.
 Ereignisse: `noten-geladen`, `noten-bereit` (neu gezeichnet), `noten-klingt`, `noten-markiert`, `noten-taste`.
 
 ## Grenzen
