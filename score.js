@@ -3,9 +3,9 @@
 //   <noten-blatt><script type="application/xml">…</script></noten-blatt>  läuft auch per Doppelklick
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
 // Attribute: abspielen (Knopf zum Abspielen), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
-//   klaviatur (eigene Klaviatur über der Aufgabe, klaviatur="notenzeile" mit Noten darunter, klaviatur="klavier" mit Violin- und Bassschlüssel; die übrigen Klaviaturen der Seite zeigen diese Aufgabe dann nicht),
-//   gespielt="unten" (eigene Klaviatur: klingende Tasten nur unten markieren), tonnamen (Namen unter den Noten),
+//   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
 //   ohne-tonvorrat (die Klaviatur markiert die Töne des Beispiels nicht, weil sie gesucht sind; klingende leuchten weiter), zeige-loesung (Lösung zum Aufklappen), loesung="…" (ersetzt den Vorschlag, gilt nicht für hochgeladene Stücke).
+// Eigene Klaviatur mit Einstellungen: <noten-klaviatur …></noten-klaviatur> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--noten-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
 //
@@ -22,7 +22,7 @@
 (function(){
   var STIL=':host{display:block;color:var(--noten-tinte,#1b1b1b);background:var(--noten-papier,#fff);font:17px/1.45 var(--noten-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--noten-ecken,8px)}'
     +':host([hidden]),[hidden]{display:none!important}.noten{overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--noten-tinte,#1b1b1b)}'
-    +'.eigene{padding:0;margin-bottom:12px}'
+    +'.eigene,::slotted(noten-klaviatur){padding:0;margin-bottom:12px}'
     +'.klingt,.klingt path{fill:var(--noten-klang,var(--noten-akzent,#0a7d72))!important;stroke:var(--noten-klang,var(--noten-akzent,#0a7d72))!important}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty,.meldung:empty{display:none}'
     +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--noten-akzent,#0a7d72);border-radius:var(--noten-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
@@ -37,22 +37,30 @@
       if(this.shadowRoot)return;
       this.toene=[];this.hochgeladen=false;this.vorzeichen=0;
       var w=this.attachShadow({mode:'open'});
-      w.innerHTML='<style>'+STIL+'</style><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
+      w.innerHTML='<style>'+STIL+'</style><slot name="klaviatur"></slot><div class="noten"></div><div class="leiste"></div><p class="meldung" role="status"></p>'
         +'<details class="loesung" hidden><summary></summary><p></p></details>';
       this.feld=w.querySelector('.noten');this.leiste=w.querySelector('.leiste');
       this.beruehren();
       if(this.hasAttribute('hochladen'))this.dateiknopf();
       if(this.hasAttribute('abspielen'))this.spielknopf();
       this.aufbau();
-      if(this.eigeneKlaviatur&&!w.querySelector('noten-klaviatur')){
-        var k=document.createElement('noten-klaviatur');k.className='eigene';k.beispiel=this;var art=this.getAttribute('klaviatur');if(art)k.setAttribute('notenzeile',art==='klavier'?art:'');w.prepend(k)}
-      var eigene=w.querySelector('noten-klaviatur');if(eigene&&this.hasAttribute('gespielt'))eigene.setAttribute('gespielt',this.getAttribute('gespielt'));
       // Erst zeichnen, wenn Breite da ist, und neu bei geänderter Breite (iPad gedreht, Hilfe aufgeklappt)
       var breit=0;new ResizeObserver(()=>{var b=this.feld.clientWidth;if(b&&Math.abs(b-breit)>1){breit=b;this.zeichne()}}).observe(this.feld);
-      // Das XML im Element ist erst da, wenn die Seite fertig gelesen ist
-      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>this.hole());else this.hole()}
+      // XML und Klaviaturen im Element sind erst da, wenn die Seite fertig gelesen ist
+      var los=()=>{this.ordneKlaviaturen();this.hole()};
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',los);else los()}
     disconnectedCallback(){this.stoppe()}
-    get eigeneKlaviatur(){return this.hasAttribute('klaviatur')}
+    // ---------- Eigene Klaviaturen ----------
+    get geschriebene(){return [].slice.call(this.querySelectorAll(':scope>noten-klaviatur'))}
+    get eigeneKlaviatur(){return this.klaviaturen!==undefined?!!this.klaviaturen:this.hasAttribute('klaviatur')||this.geschriebene.length>0}
+    // this.klaviaturen: alle, die dieses Beispiel zeigen. Jede kennt umgekehrt ihre beispiele, das erste davon zeigt sie am Anfang.
+    ordneKlaviaturen(){
+      var K=this.geschriebene;
+      if(!K.length&&this.hasAttribute('klaviatur')){
+        if(this.getAttribute('klaviatur'))console.warn('klaviatur hat keinen Wert mehr. Einstellungen gehören an ein <noten-klaviatur> in der Aufgabe.');
+        var k=document.createElement('noten-klaviatur');k.className='eigene';this.shadowRoot.querySelector('slot[name=klaviatur]').after(k);K=[k]}
+      if(!K.length){if(!this.klaviaturen)this.klaviaturen=null;return}
+      K.forEach(k=>{k.slot='klaviatur';k.beispiele=[this]});this.klaviaturen=K}
 
     // ---------- zum Überschreiben ----------
     aufbau(){}
@@ -113,7 +121,7 @@
       this.stoppe();this.osmd.zoom=+this.getAttribute('zoom')||1;this.osmd.render();this.lies();
       this.gezeichnet();this.zeigeLoesung();
       // Die Klaviatur zeigt zuerst die Töne des obersten Beispiels, danach die des zuletzt berührten
-      if(this.eigeneKlaviatur)this.markiere();
+      if(this.eigeneKlaviatur){if((this.klaviaturen||[]).some(k=>k.beispiele[0]===this))this.markiere()}
       else if(this.getRootNode()===document&&(!NOTEN.erstes||NOTEN.erstes===this||this.compareDocumentPosition(NOTEN.erstes)&4)){NOTEN.erstes=this;this.markiere()}
       this.dispatchEvent(new CustomEvent('noten-bereit',{bubbles:true,composed:true}))}
     lies(){

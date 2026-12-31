@@ -29,8 +29,10 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--note
 <label>Aufgabentyp <select id="typ"></select></label>
 <div id="felder"></div>
 <label>Viertel pro Minute <input id="tempo" type="number" min="20" max="300"></label>
-<label>Klaviatur <select id="klaviatur"><option value="keine">nur die der Seite</option><option value="">eigene über der Aufgabe</option><option value="notenzeile">eigene mit Noten im Violinschlüssel</option><option value="klavier">eigene mit Klaviernoten (Violin- und Bassschlüssel)</option></select></label>
+<label>Klaviatur <select id="klaviatur"><option value="keine">nur die der Seite</option><option value="">eigene über der Aufgabe</option><option value="violine">eigene mit Noten im Violinschlüssel</option><option value="bass">eigene mit Noten im Bassschlüssel</option><option value="violine bass">eigene mit Violin- und Bassschlüssel</option></select></label>
+<label>Umfang der eigenen Klaviatur, etwa C3 C5 (leer: passt sich an) <input id="umfang" type="text"></label>
 <label class="haken"><input id="unten" type="checkbox"> Eigene Klaviatur: gespielte Tasten nur unten markieren</label>
+<label class="haken"><input id="hilfe" type="checkbox"> Eigene Klaviatur: Halb- und Ganztonschritte beim Eintragen auch auf den Tasten</label>
 <label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
 <h2>Lösung</h2>
 <p>Die Engine macht einen Vorschlag. Der Text lässt sich frei ändern.</p>
@@ -65,10 +67,16 @@ NOTEN.bereit.then(function(){
     var a={abspielen:''};
     $('felder').querySelectorAll('[data-attr]').forEach(function(n){
       var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked?'':null):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
-    if($('klaviatur').value!=='keine'){a.klaviatur=$('klaviatur').value;if($('unten').checked)a.gespielt='unten'}if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a['zeige-loesung']='';if($('tempo').value)a.tempo=$('tempo').value;return a}
+    if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a['zeige-loesung']='';if($('tempo').value)a.tempo=$('tempo').value;return a}
+  // Eigene Klaviatur mit ihren Einstellungen oder null
+  function klaviatur(){
+    if($('klaviatur').value==='keine')return null;
+    var k=document.createElement('noten-klaviatur'),u=$('umfang').value.trim();
+    if(u)k.setAttribute('umfang',u);if($('klaviatur').value)k.setAttribute('notenzeile',$('klaviatur').value);
+    if($('unten').checked)k.setAttribute('gespielt','unten');if($('hilfe').checked)k.setAttribute('hilfestellung','');return k}
   function schnipsel(){
     var t=$('typ').value,a=attribute();if(eigene||$('loesung').value)a.loesung=$('loesung').value;
-    return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='loesung'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n<script type="application/xml">\n'
+    return '<'+t+Object.keys(a).map(function(k){return ' '+k+(a[k]===''&&k!=='loesung'?'':'="'+a[k].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"')}).join('')+'>\n'+(klaviatur()?klaviatur().outerHTML.replace(/=""/g,'')+'\n':'')+'<script type="application/xml">\n'
       +xml.trim().replace(/<\/script/gi,'&lt;/script')+'\n<\/script>\n</'+t+'>'}
   // Vorschau neu aufbauen. Ihr Vorschlag wird zur Lösung, solange niemand sie geändert hat.
   function male(){
@@ -76,7 +84,7 @@ NOTEN.bereit.then(function(){
       if(!xml)return;$('ok').textContent='';
       var n=probe=document.createElement($('typ').value),a=attribute(),s=document.createElement('script');
       for(var k in a)n.setAttribute(k,a[k]);if(eigene)n.setAttribute('loesung',$('loesung').value);
-      s.type='application/xml';s.textContent=xml;n.appendChild(s);
+      s.type='application/xml';s.textContent=xml;if(klaviatur())n.appendChild(klaviatur());n.appendChild(s);
       n.addEventListener('noten-geladen',function(){
         if(n!==probe)return;if(!eigene)$('loesung').value=n.vorschlag();
         var tonart=n.vorschlag===NOTEN.Aufgabe.prototype.vorschlag||/^[A-H][♯♭]?-/.test(n.vorschlag()),d=$('vorschlaege');d.textContent='';

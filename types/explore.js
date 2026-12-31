@@ -97,6 +97,10 @@
       this.k.addEventListener('noten-taste',e=>{if(frei){frei=false;this.waehle(schreibweisen(e.detail.m)[0])}});
       kasten.querySelectorAll('.ton').forEach((f,i)=>f.addEventListener('click',()=>{this.dran=this.T[1]?i:i&&1;this.stoppe();this.male()}));
       kasten.querySelectorAll('.anders').forEach((a,i)=>a.addEventListener('click',()=>{this.T[i]=this.andere(this.T[i]);this.zeig()}))}
+    // Die Klaviatur gehört hier zum Baustein. Eine hineingeschriebene legt nur deren Einstellungen fest.
+    ordneKlaviaturen(){
+      var k=this.geschriebene[0];if(k)[].forEach.call(k.attributes,a=>this.k.setAttribute(a.name,a.value));
+      if(this.eigeneKlaviatur){this.klaviaturen=[this.k];this.k.beispiele=[this]}}
     andere(t){return t&&schreibweisen(t.m).filter(x=>x.n!==t.n)[0]}
     waehle(t){if(this.dran)this.T[1]=t;else this.T=[t,null];this.dran=1-this.dran;this.zeig()}
     get zustand(){return this.T.map(t=>t?t.n+t.s:'').join()}

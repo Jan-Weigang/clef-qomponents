@@ -8,10 +8,9 @@
 //   plaetze   Zahl der Plätze, wenn es keine Lösung gibt (sonst 8)
 //   schritte  zeigt nach dem Checken Zeichen zwischen den Noten: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //   Der Knopf „Hilfestellung“ zeigt dieselben Zeichen schon beim Eintragen, berechnet aus der Eingabe. Antippen zeigt den Schritt auf der Klaviatur.
-//   schritte-klaviatur  zeigt dieselben Zeichen auch auf der Klaviatur, sobald sie unter den Noten stehen (Name vorläufig, siehe AUF_TASTEN)
+//   Auf den Tasten stehen dieselben Zeichen bei <noten-klaviatur hilfestellung>, sobald sie unter den Noten stehen
 //   merksatz  dazu ein Wort pro Schritt; ohne Wert wählt die Engine den passenden Merksatz
 (function(){
-  var AUF_TASTEN='schritte-klaviatur';
   // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
   var NS='http://www.w3.org/2000/svg',H=262,A=22,UNTEN=172,TIEF=26,HOCH=42,LINKS=84,BUCHSTABEN='CDEFGAH',HALB=[0,2,4,5,7,9,11],
     SAETZE=[['Gustav Gans hat ganz goldenes gelocktes Haar',[2,2,1,2,2,2,1]],['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig',[2,1,2,2,1,3,1]]],
@@ -67,16 +66,16 @@
       var w=this.shadowRoot,stil=document.createElement('style');stil.textContent=STIL;w.prepend(stil);
       this.eintrag=document.createElement('div');this.eintrag.className='eintrag';
       this.knoepfe=document.createElement('div');this.knoepfe.className='leiste';this.knoepfe.hidden=true;
-      if(this.eigeneKlaviatur)this.eintrag.style.marginTop='calc(88px - 5%)'; // Platz für die Vorzeichen über hohen Tönen
       this.leiste.after(this.eintrag,this.knoepfe);
       this.pruefknopf=this.eigenerKnopf('Checken',()=>this.pruefe());
-      var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();if(!this.hilfe||this.hasAttribute(AUF_TASTEN))this.markiereEingabe()});h.setAttribute('aria-pressed','false');
+      var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();this.markiereEingabe()});h.setAttribute('aria-pressed','false');
       if(this.hasAttribute('abspielen')){
         var k=this.eigenerKnopf('Eingabe abspielen',()=>{
           var l=this.plaetze.filter(x=>x.ton),aktiv=k.textContent==='Stopp';this.stoppe();if(aktiv||!l.length)return;
           this.markiereEingabe();this.spiele(l.map((x,i)=>({m:midi(x.ton),t:i/4,d:1/4,system:0,kopf:x.g})),()=>{k.textContent='Eingabe abspielen'});if(this.halt)k.textContent='Stopp'})}
       this.eigenerKnopf('Letzten Ton löschen',()=>{var x=this.plaetze.filter(x=>x.ton).pop();if(x){x.ton=null;this.geaendert(x)}});
       this.eigenerKnopf('Alles löschen',()=>{this.plaetze.forEach(x=>{x.ton=null;x.falsch=false;this.male(x)});this.melde('');this.zeigeHilfe();this.markiereEingabe()})}
+    ordneKlaviaturen(){super.ordneKlaviaturen();if(this.eigeneKlaviatur)this.eintrag.style.marginTop='calc(88px - 5%)'} // Platz für die Vorzeichen über hohen Tönen
     eigenerKnopf(text,tu){return this.knoepfe.appendChild(this.knopf(text,tu))}
     // Ohne Stück gibt es nur etwas abzuspielen, wenn eins geöffnet werden kann
     get mitStueck(){return this.hasAttribute('src')||!!this.querySelector('script[type="application/xml"]')}
@@ -192,7 +191,7 @@
       this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:l,schritte:this.tastenSchritte(this.plaetze.map(x=>x.ton))}}))}
     // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
     tastenSchritte(T){
-      if(!this.hasAttribute(AUF_TASTEN)||!this.hilfe&&!this.geloest)return;
+      if(!this.hilfe&&!this.geloest)return;
       return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--noten-akzent,#0a7d72)':'var(--noten-tinte,#1b1b1b)'}))}
     // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
     abstand(a,b){var v=Math.abs(midi(b)-midi(a)),S=v===3&&Math.abs(b.s-a.s)!==1?null:SCHRITT[v];return {von:midi(a),bis:midi(b),v:v,S:S,text:S?S[1]:v+' HTS'}}
@@ -206,7 +205,7 @@
       if(!k.fest&&d>0&&d%7===0&&L[L.length-1].s+d<=HOCH)L=L.map(t=>({s:t.s+d,v:t.v}));
       L.forEach((t,i)=>{var x=this.plaetze[i];x.falsch=!!x.ton&&(x.ton.s!==t.s||x.ton.v!==t.v);if(!x.ton)leer++;else if(x.falsch)f++;this.male(x)});
       // Mit Hilfestellung bleiben die Zeichen der Eingabe stehen, bis alles stimmt. Sonst verriete die Lösung, wo der Fehler sitzt.
-      if((this.hasAttribute('schritte')||this.hasAttribute('merksatz'))&&(!this.hilfe||!f&&!leer)){this.zeigeSchritte(k,L);this.geloest=!f&&!leer;if(this.geloest&&this.hasAttribute(AUF_TASTEN))this.markiereEingabe()}
+      if((this.hasAttribute('schritte')||this.hasAttribute('merksatz'))&&(!this.hilfe||!f&&!leer)){this.zeigeSchritte(k,L);this.geloest=!f&&!leer;if(this.geloest)this.markiereEingabe()}
       var offen=[f?(f===1?'Ein Ton stimmt':f+' Töne stimmen')+(art==='moeglich'?' nicht mit der möglichen typischen Lösung überein':' noch nicht')+', rot markiert.':'',
         leer?(leer===1?'Ein Ton fehlt':leer+' Töne fehlen')+' noch.':''].filter(Boolean).join(' ');
       this.melde(offen||(art==='moeglich'?'Passt zu einer möglichen typischen Lösung: '+k.name+'.':'Alles richtig.')
@@ -237,11 +236,10 @@
     zeigeSchritt(g,a,b,zeichen){
       this.stoppe();this.satz.querySelectorAll('.schritt').forEach(x=>x.setAttribute('aria-pressed',x===g));
       var schritte=this.tastenSchritte([a,b]);
-      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:schritte?null:zeichen,schritte:schritte}}));
+      this.dispatchEvent(new CustomEvent('noten-markiert',{bubbles:true,composed:true,detail:{toene:[a,b].map(x=>({m:midi(x),name:name(x)})),zeichen:zeichen,schritte:schritte}}));
       this.spiele([a,b].map((x,i)=>({m:midi(x),t:i/4,d:1/4,system:0,kopf:document.createElement('i')})))}
   },[
     ['schritte','Halb- und Ganztonschritte nach dem Checken zeigen'],
-    [AUF_TASTEN,'Schritte auch auf der Klaviatur zeigen'],
     ['merksatz','Dazu den passenden Merksatz']
   ]);
 })();

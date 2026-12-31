@@ -1,12 +1,14 @@
 // Klaviatur, leuchtet mit, wenn irgendwo auf der Seite Noten klingen:
 //   <noten-klaviatur></noten-klaviatur>
-// Attribute: von, bis (MIDI-Nummern weißer Tasten, sonst F3 bis C6 und bei Bedarf weiter), notenzeile (Noten unter den Tasten,
-//   notenzeile="klavier" mit Violin- und Bassschlüssel, jederzeit umschaltbar),
+// Außerhalb einer Aufgabe gehört sie zur ganzen Seite, innerhalb nur zu dieser Aufgabe und steht über ihr.
+// Attribute: umfang="C3 C5" (tiefste und höchste Taste, sonst F3 bis C6 und bei Bedarf weiter),
+//   notenzeile="violine", "bass" oder "violine bass" (Noten unter den Tasten in diesen Schlüsseln, ohne Wert violine), beide jederzeit umschaltbar,
+//   hilfestellung (zeigt beim Eintragen Halb- und Ganztonschritte auch auf den Tasten, sobald sie unter den Noten stehen),
 //   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --noten-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
 //   --noten-klaviatur-oben (CSS): Abstand für eine klebende Kopfzeile der Seite. Ihre eigene Höhe meldet eine klebende Klaviatur der Seite als --noten-klaviatur-platz.
 //  
 //   gespielt="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
-// Die Klaviatur in einer Aufgabe (Attribut klaviatur) legt score.js an, beispiel ist dann diese Aufgabe.
+// Eine Klaviatur in einer Aufgabe ordnet score.js zu: beispiele nennt dann die Notenbeispiele, die sie zeigt.
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
 // Jede gespielte Taste meldet das Ereignis noten-taste mit detail.m (MIDI-Nummer).
 (function(){
@@ -55,18 +57,30 @@
 
   customElements.define('noten-klaviatur',class extends HTMLElement{
     connectedCallback(){
-      if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.von=+this.getAttribute('von')||53;this.bis=+this.getAttribute('bis')||84;this.baue();new ResizeObserver(()=>this.linien()).observe(this);
-        new ResizeObserver(()=>{this.male();if(this.hasAttribute('klebt')&&this.isConnected)document.documentElement.style.setProperty('--noten-klaviatur-platz',this.offsetHeight+'px')}).observe(this);this.notenzeile()}
-      var gilt=e=>{var f=this.getAttribute('fuer');return this.beispiel?e.target===this.beispiel:f?e.target.id===f:!e.target.eigeneKlaviatur};
-      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiel||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang,e.detail.schritte)}};
+      if(!this.shadowRoot){this.marken=[];this.spielt=[];this.attachShadow({mode:'open'});this.messe();this.baue();new ResizeObserver(()=>this.linien()).observe(this);
+        new ResizeObserver(()=>{this.male();if(this.hasAttribute('klebt')&&this.isConnected)document.documentElement.style.setProperty('--noten-klaviatur-platz',this.offsetHeight+'px')}).observe(this)}
+      // Woher ein Ereignis kommt, auch aus dem Inneren einer Aufgabe mit mehreren Fassungen
+      var gilt=e=>{var f=this.getAttribute('fuer'),q=e.composedPath()[0];return this.beispiele?this.beispiele.indexOf(q)>=0:f?e.target.id===f:!q.eigeneKlaviatur};
+      this.horch={'noten-klingt':e=>{if(gilt(e))this.zeig(e.detail.toene,e.detail.namen)},'noten-markiert':e=>{if(gilt(e)&&(beruehrt||!NOTEN.erstes||this.beispiele||this.hasAttribute('fuer')||e.target===NOTEN.erstes))this.markiere(e.detail.toene,e.detail.zeichen,e.detail.wege,e.detail.umfang,e.detail.schritte)}};
       for(var n in this.horch)document.addEventListener(n,this.horch[n])}
     disconnectedCallback(){for(var n in this.horch)document.removeEventListener(n,this.horch[n])}
-    static get observedAttributes(){return ['notenzeile']}
-    attributeChangedCallback(){if(this.shadowRoot)this.notenzeile()}
+    static get observedAttributes(){return ['notenzeile','umfang','hilfestellung']}
+    attributeChangedCallback(n){
+      if(!this.shadowRoot)return;if(n==='hilfestellung')return this.linien();
+      var a=this.schluessel;this.notenzeile();if(n==='umfang'||a!==this.schluessel){this.messe();this.baue();this.markiere(this.marken,null,this.wege,null,this.schritte)}}
+    // Tasten am Anfang. fest: umfang ist angegeben, dann wächst die Klaviatur nicht mit dem Stück.
+    messe(){
+      var u=this.getAttribute('umfang'),l=[];(u||'').replace(/([A-H])([♯#♭b]?)(\d)/g,(_,b,v,o)=>{l.push((+o+1)*12+[0,2,4,5,7,9,10,11]['CDEFGABH'.indexOf(b)]+(v?/[♯#]/.test(v)?1:-1:0))});
+      if(b(l[0])&&b(l[1])&&l[1]>l[0]){this.fest=true;this.von=HELL[l[0]%12]?l[0]:l[0]-1;this.bis=HELL[l[1]%12]?l[1]:l[1]+1;return}
+      function b(m){return m>=12&&m<=120}
+      if(u!==null)console.warn('noten-klaviatur: umfang="'+u+'" ist nicht lesbar, erwartet wird etwa umfang="C3 C5".');
+      this.fest=false;var tief=this.getAttribute('notenzeile')==='bass';this.von=tief?36:53;this.bis=tief?64:84}
     // Notenzeile anlegen, umstellen oder wegnehmen
     notenzeile(){
       var w=this.shadowRoot,z=w.querySelector('.zeile');if(z)z.remove();if(!this.hasAttribute('notenzeile'))return;
-      z=w.appendChild(document.createElement('div'));z.className='zeile'+(this.getAttribute('notenzeile')==='klavier'?' klavier':'');z.setAttribute('aria-hidden','true');
+      z=w.appendChild(document.createElement('div'));var l=this.getAttribute('notenzeile').split(/[\s,]+/).filter(Boolean),bass=l.indexOf('bass')>=0;
+      if(l.some(x=>x!=='bass'&&x!=='violine'))console.warn('noten-klaviatur: notenzeile kennt nur violine, bass oder violine bass.');
+      z.className='zeile'+(bass?l.indexOf('violine')>=0?' klavier':' bass':'');z.setAttribute('aria-hidden','true');
       if(this.glyphen)this.male();else holeGlyphen().then(g=>{this.glyphen=g;this.male()},e=>console.error('Notenzeile:',e))}
     baue(){
       var von=this.von,bis=this.bis,wurzel=this.shadowRoot,W=0,w=0,m,letzte=null;
@@ -96,8 +110,9 @@
     // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
     // schritte: Abstände von Taste zu Taste als Linie mit Kürzel, je Schritt {von,bis,text,farbe,sprung}, sprung = gestrichelt
     markiere(l,zeichen,wege,umfang,schritte){
-      var von=this.von,bis=this.bis;
-      l.map(x=>x.m).concat(umfang||[]).forEach(m=>{if(!this.hasAttribute('von'))while(m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;if(!this.hasAttribute('bis'))while(m>bis)bis+=HELL[(bis+1)%12]?1:2});
+      var von=this.von,bis=this.bis,platz=l.map(x=>x.m).concat(umfang||[]);
+      if(!this.fest)platz.forEach(m=>{while(m<von||'CF'.indexOf(HELL[von%12]||'-')<0)von--;while(m>bis)bis+=HELL[(bis+1)%12]?1:2});
+      else if(!this.gewarnt&&platz.some(m=>m<von||m>bis)){this.gewarnt=true;console.warn('noten-klaviatur: umfang="'+this.getAttribute('umfang')+'" ist zu klein, manche Töne des Beispiels fehlen auf den Tasten.')}
       if(von!==this.von||bis!==this.bis){this.von=von;this.bis=bis;this.baue()}
       this.marken=l;
       for(var m in this.tasten){this.tasten[m].classList.remove('mark','erster','benannt');this.tasten[m].textContent=HELL[m%12]}
@@ -106,7 +121,7 @@
         if(!i)t.classList.add('erster')});
       var feld=this.shadowRoot.querySelector('.tasten');feld.querySelectorAll('.zeichen').forEach(x=>x.remove());
       this.wege=wege;this.schritte=schritte;this.linien();
-      if(zeichen&&l[1]&&this.tasten[l[0].m]&&this.tasten[l[1].m]){
+      if(zeichen&&!(schritte&&this.hasAttribute('hilfestellung'))&&l[1]&&this.tasten[l[0].m]&&this.tasten[l[1].m]){
         var mitte=l.slice(0,2).map(x=>{var s=this.tasten[x.m].style;return parseFloat(s.left)+parseFloat(s.width)/2}).sort((a,b)=>a-b),z=document.createElementNS(NS,'svg');
         z.setAttribute('class','zeichen');z.setAttribute('viewBox','0 0 100 20');z.setAttribute('preserveAspectRatio','none');z.style.left=mitte[0]+'%';z.style.width=mitte[1]-mitte[0]+'%';
         var p=z.appendChild(document.createElementNS(NS,'path'));p.setAttribute('d',zeichen);feld.appendChild(z)}
@@ -115,7 +130,7 @@
     linien(){
       var feld=this.shadowRoot.querySelector('.tasten');feld.querySelectorAll('.wege').forEach(x=>x.remove());
       if(!feld.clientWidth)return;
-      if(this.wege)this.maleWege(feld,this.wege);if(this.schritte)this.maleSchritte(feld,this.schritte);if(this.zaehlung)this.maleZaehlung(feld,this.zaehlung)}
+      if(this.wege)this.maleWege(feld,this.wege);if(this.schritte&&this.hasAttribute('hilfestellung'))this.maleSchritte(feld,this.schritte);if(this.zaehlung)this.maleZaehlung(feld,this.zaehlung)}
     flaeche(feld){
       var svg=document.createElementNS(NS,'svg');svg.setAttribute('class','wege');svg.setAttribute('aria-hidden','true');feld.appendChild(svg);
       return (t,o,text)=>{var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);if(text!=null)n.textContent=text;svg.appendChild(n)}}
@@ -173,14 +188,14 @@
     // Notenzeile: jede Note steht unter ihrer Taste. Frei gespielte schwarze Tasten stehen mit ♭.
     male(){
       var feld=this.shadowRoot.querySelector('.zeile'),G=this.glyphen;if(!feld||!G)return;
-      var r=feld.getBoundingClientRect(),B=r.width,H=r.height,klavier=feld.classList.contains('klavier'),A=H/(klavier?18:10.5),k=A/G.abstand,unten=6.9*A;if(!B)return;
+      var r=feld.getBoundingClientRect(),B=r.width,H=r.height,klavier=feld.classList.contains('klavier'),nurBass=feld.classList.contains('bass'),A=H/(klavier?18:10.5),k=A/G.abstand,unten=6.9*A;if(!B)return;
       function neu(t,o,in_){var n=document.createElementNS(NS,t);for(var q in o)n.setAttribute(q,o[q]);return in_.appendChild(n)}
       feld.textContent='';var svg=neu('svg',{viewBox:'0 0 '+B+' '+H},feld);
       // Höhe einer Stufe (E4 = 30). Ab C4 gilt der Violinschlüssel, darunter bei Klaviernoten der Bassschlüssel 4 Abstände tiefer (A3 = 26 ist seine oberste Linie)
-      function hoch(s,bass){return bass?unten+4*A-(s-26)*A/2:unten-(s-30)*A/2}
+      function hoch(s,bass){return nurBass?unten-(s-18)*A/2:bass?unten+4*A-(s-26)*A/2:unten-(s-30)*A/2}
       function linie(x0,x1,s,g,bass){neu('path',{'class':'linie',d:'M'+x0+' '+hoch(s,bass)+'H'+x1},g)}
       function zeichen(n,x,y,g){var q=G[n];neu('path',{d:q.d,transform:'translate('+x+' '+y+') scale('+k+') translate('+-q.x+' '+-q.y+')'},g);return q.b*k}
-      [30,32,34,36,38].forEach(function(s){linie(0,B,s,svg)});zeichen('clef',2,unten,svg);
+      (nurBass?[18,20,22,24,26]:[30,32,34,36,38]).forEach(function(s){linie(0,B,s,svg)});zeichen(nurBass?'bass':'clef',2,unten,svg);
       if(klavier){
         [18,20,22,24,26].forEach(function(s){linie(0,B,s,svg,true)});zeichen('bass',2,hoch(18,true),svg);
         // Gemeinsamer Strich und Akkolade vor beiden Zeilen
@@ -191,9 +206,9 @@
         var t=this.tasten[x.m];if(!t)return;
         var z=x.n.slice(1),v=(z.match(/♯/g)||[]).length-(z.match(/♭/g)||[]).length,s=(Math.floor((x.m-v)/12)-1)*7+'CDEFGAH'.indexOf(x.n[0]==='B'?'H':x.n[0]);
         // Zu tief oder zu hoch für die Notenzeilen: nicht zeichnen, die Taste leuchtet trotzdem
-        if(s<(klavier?13:26)||s>43)return;
-        var q=t.getBoundingClientRect(),mx=q.left+q.width/2-r.left,bass=klavier&&s<28,y=hoch(s,bass),b=G.kopf.b*k,g=neu('g',{'class':this.spielt.indexOf(x.m)>=0?'an':''},svg),i;if(x.farbe)g.style.color=x.farbe;
-        for(i=bass?16:28;i>=s;i-=2)linie(mx-b,mx+b,i,g,bass);for(i=40;i<=s;i+=2)linie(mx-b,mx+b,i,g);
+        if(s<(nurBass?14:klavier?13:26)||s>(nurBass?31:43))return;
+        var q=t.getBoundingClientRect(),mx=q.left+q.width/2-r.left,bass=nurBass||klavier&&s<28,y=hoch(s,bass),b=G.kopf.b*k,g=neu('g',{'class':this.spielt.indexOf(x.m)>=0?'an':''},svg),i;if(x.farbe)g.style.color=x.farbe;
+        for(i=bass?16:28;i>=s;i-=2)linie(mx-b,mx+b,i,g,bass);for(i=nurBass?28:40;i<=s;i+=2)linie(mx-b,mx+b,i,g);
         zeichen('kopf',mx-b/2,y,g);
         // Ton in mehreren Stimmen: Kopf in beiden Farben
         if(x.farben&&x.farben[1]&&this.spielt.indexOf(x.m)<0){
