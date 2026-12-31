@@ -40,7 +40,7 @@
     return f};
   // Reicht bis an den Rand der Aufgabe, deshalb die 12px aus :host
   QLEF.fussleiste.stil='.fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 15%,var(--qlef-papier,#fff));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}'
-    +'.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.hilfen{display:flex;gap:6px}'
+    +'.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.fuss:has(.checken:not([hidden])) .meldung{text-align:right}.hilfen{display:flex;gap:6px}'
     +'.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--qlef-papier,#fff)}'
     +'.fuss svg{flex:none;width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}.fuss .fk:hover{background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 12%,var(--qlef-papier,#fff))}'
     +'.fuss .fk:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 24%,var(--qlef-papier,#fff));border-color:var(--qlef-akzent,#0a7d72);box-shadow:inset 0 0 0 1px var(--qlef-akzent,#0a7d72)}'
