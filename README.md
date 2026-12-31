@@ -43,7 +43,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<qlef-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
-| `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>` |
+| `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>`. Ein Name färbt sich mit seinem Notenkopf |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `loesung` | Lösung zum Aufklappen. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
 | `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Auf der Seite zu sehen ist es nur mit `loesung` |
@@ -58,15 +58,15 @@ Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben g
 
 | Attribut | Bedeutung |
 |---|---|
-| `faerben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu eine Zeile mit den Tonnamen |
-| `faerben="knopf"` | Farben erst nach Tippen auf „Gleiche Töne färben“ |
+| `notenfarben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu eine Zeile mit den Tonnamen. Mit `tonnamen` färben sich auch die Namen unter den Noten |
+| `notenfarben="button"` | Farben erst nach Tippen auf „Gleiche Töne färben“ |
 | `rap` | alles ohne Tonhöhe: Kreuze als Notenköpfe, Klopfen statt Klavier |
 | `rap="1"` | nur Notenzeile 1 von oben, der Rest klingt normal. Mehrere: `rap="1 3"` |
 | `rap="x"` | nur Noten, die in der Datei schon Kreuze haben |
 
 Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Knopf:
 
-    <qlef-notenblatt abspielen tempo="90" faerben="knopf" loesung>
+    <qlef-notenblatt abspielen tempo="90" notenfarben="button" loesung>
       <script type="application/xml" data-name="Version 1"> … MusicXML … </script>
       <script type="application/xml" data-name="Version 2" src="/static/stuecke/version-2.musicxml"></script>
     </qlef-notenblatt>
@@ -182,7 +182,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
 | `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
 | `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit. Ohne Wert wählt die Engine den passenden Satz |
-| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt faerben>` |
+| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt notenfarben>` |
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
