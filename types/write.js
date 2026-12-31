@@ -99,7 +99,7 @@
       this.hilfe=!!this.hilfen.length&&!this.hilft('button');
       if(this.hilft('button')){var h=this.eigenerKnopf('Hilfestellung',()=>{this.hilfe=!this.hilfe;h.setAttribute('aria-pressed',this.hilfe);this.geloest=false;this.zeigeHilfe();this.markiereEingabe()});h.setAttribute('aria-pressed','false')}
       // Eigene Zeile, weil über den Noten des Stücks schon ein Play-Knopf stehen kann
-      var z=this.eingabekopf=document.createElement('div');z.className='kopf';z.hidden=true;z.appendChild(document.createElement('div')).className='neben';this.eintrag.before(z);
+      var z=this.eingabekopf=this.kopfzeile();z.hidden=true;this.eintrag.before(z);
       if(this.hasAttribute('abspielen')){
         var k=this.playknopf('Eingabe abspielen',()=>{
           var l=this.plaetze.filter(x=>x.ton),D=this.aufgabe==='akkord'?1/2:1/4,aktiv=k.classList.contains('an');this.stoppe();if(aktiv||!l.length)return;
@@ -110,6 +110,7 @@
     eigenerKnopf(text,tu){return this.knoepfe.appendChild(this.knopf(text,tu))}
     // Ohne Stück gibt es nur etwas abzuspielen, wenn eins geöffnet werden kann
     get mitStueck(){return this.hasAttribute('src')||!!this.querySelector('script[type="application/xml"]')}
+    get angabenzeile(){return this.mitStueck?this.kopf:this.eingabekopf}
     spielknopf(){
       var da=()=>{super.spielknopf()};
       // Beim Einlesen der Seite ist das XML noch nicht da

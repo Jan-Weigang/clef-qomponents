@@ -28,6 +28,9 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef
 <h2>Aufgabe</h2>
 <label>Aufgabentyp <select id="typ"></select></label>
 <div id="felder"></div>
+<label>Info, links über den Noten <input id="info" type="text"></label>
+<label>Titel, mittig <input id="title" type="text"></label>
+<label>Komponist, rechts <input id="composer" type="text"></label>
 <label>Viertel pro Minute <input id="tempo" type="number" min="20" max="300"></label>
 <label>Klaviatur <select id="klaviatur"><option value="keine">nur die der Seite</option><option value="">eigene über der Aufgabe</option><option value="violine">eigene mit Noten im Violinschlüssel</option><option value="bass">eigene mit Noten im Bassschlüssel</option><option value="violine bass">eigene mit Violin- und Bassschlüssel</option></select></label>
 <label>Umfang der eigenen Klaviatur, etwa C3 C5 (leer: passt sich an) <input id="umfang" type="text"></label>
@@ -67,6 +70,7 @@ QLEF.bereit.then(function(){
     var a={abspielen:''};
     $('felder').querySelectorAll('[data-attr]').forEach(function(n){
       var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked?'':null):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
+    ['info','title','composer'].forEach(function(n){var w=$(n).value.trim();if(w)a[n]=w});
     if($('tonvorrat').checked)a.tonvorrat='';if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a.loesung='';if($('tempo').value)a.tempo=$('tempo').value;return a}
   // Eigene Klaviatur mit ihren Einstellungen oder null
   function klaviatur(){
