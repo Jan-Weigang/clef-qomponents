@@ -3,12 +3,12 @@
 //   <noten-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
 //                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
 //   <noten-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
-// grau: Der erste Akkord ist nur zum Hören da.
+// graue-takte="1": Diese Takte sind nur zum Hören da. Mehrere mit Leerzeichen: graue-takte="1 3". Gezählt wird ab 1, ein Auftakt zählt mit.
 //
-// Geprüft wird gegen den Text der Lösung (Attribut loesung, sonst Vorschlag). Verstanden wird:
-//   Tonleiter  loesung="E-Moll"  oder mit Tönen  loesung="E-Dorisch: E F♯ G A H C♯ D"
-//   Basstöne   loesung="E C F♯ E"
-//   Stimmen    loesung="E D♯ E / G F♯ G / H H H"   Reihenfolge der Stimmen egal; Text vor „:“ und in Klammern ist frei
+// Geprüft wird gegen den Text der Lösung (Attribut gesucht, sonst Vorschlag). Verstanden wird:
+//   Tonleiter  gesucht="E-Moll"  oder mit Tönen  gesucht="E-Dorisch: E F♯ G A H C♯ D"
+//   Basstöne   gesucht="E C F♯ E"
+//   Stimmen    gesucht="E D♯ E / G F♯ G / H H H"   Reihenfolge der Stimmen egal; Text vor „:“ und in Klammern ist frei
 // Verglichen wird der Klang: Cis und Des zählen gleich.
 (function(){
   var NS='http://www.w3.org/2000/svg',FARBEN=['#b8400a','#2f7a0c','#7a2fc4','#0f5e9c'],STRICH=['','6 4','.1 4','10 3 2 3'],
@@ -73,9 +73,10 @@
         if(!da)v=offen[k]=i;
         this.einsatz[i]=v;this.ende[v]=Math.max(this.ende[v]||0,x.t+x.d)});
       this.alle=Object.keys(this.ende).map(Number).sort((a,b)=>a-b);
-      this.anfang=this.alle.length?T[this.alle[0]].t:0;this.frei=this.alle.filter(a=>!this.gesperrt(a));
-      this.momente=this.frei.map(a=>T[a].t).filter((t,i,l)=>!i||t-l[i-1]>1e-6)}
-    gesperrt(a){return this.hasAttribute('grau')&&this.toene[a].t-this.anfang<1e-6}
+      this.frei=this.alle.filter(a=>!this.gesperrt(a));
+      this.momente=this.frei.map(a=>T[a].t).filter((t,i,l)=>!i||t-l[i-1]>1e-6);
+      this.nummern=this.alle.map(a=>T[a].t).filter((t,i,l)=>!i||t-l[i-1]>1e-6)}
+    gesperrt(a){return (this.getAttribute('graue-takte')||'').split(/[\s,]+/).indexOf(String(this.toene[a].takt+1))>=0}
     klingend(l,t){return l.filter(a=>this.toene[a].t<=t+1e-6&&t<this.ende[a]-1e-6)}
 
     // ---------- Antippen ----------
@@ -174,7 +175,7 @@
 
     // ---------- Checken ----------
     checke(){
-      var l=this.loesung,z=[];this.falsch.clear();
+      var l=this.gesucht,z=[];this.falsch.clear();
       if(!l.text)z=['Für dieses Stück gibt es keinen Lösungsvorschlag.'];
       else{
         z=!this.anzahl?this.checkeLeiter(l):l.art==='lehrkraft'?this.checkeWege(l):this.bass?this.checkeBass():this.checkeKurz();
@@ -192,8 +193,8 @@
     checkeKurz(){
       var z=this.unfertig();if(z.length)return z;
       var T=this.toene,K=this.kurzeWege(),summe=(w,i)=>w.reduce((s,v)=>s+Math.abs(T[this.klingend(v,this.momente[i]).pop()].m-T[this.klingend(v,this.momente[i+1]).pop()].m),0);
-      var ab=this.hasAttribute('grau')?2:1; // der graue Akkord zählt mit
-      for(var i=0;i<this.momente.length-1;i++){var du=summe(this.wege,i),k=summe(K,i);if(du>k)z.push('Vom '+(i+ab)+'. zum '+(i+ab+1)+'. Akkord geht es kürzer: zusammen '+k+' statt '+du+' HTS.')}
+      var nr=i=>this.nummern.indexOf(this.momente[i])+1; // graue Akkorde zählen mit
+      for(var i=0;i<this.momente.length-1;i++){var du=summe(this.wege,i),k=summe(K,i);if(du>k)z.push('Vom '+nr(i)+'. zum '+nr(i+1)+'. Akkord geht es kürzer: zusammen '+k+' statt '+du+' HTS.')}
       return z}
     checkeWege(l){
       var W=wege(l.text),z=[];if(!W||W.length!==this.anzahl)return null;
@@ -212,6 +213,6 @@
     ['stimmen','Was wird markiert?',[[null,'leitereigene Töne'],['1','eine Stimme'],['2','zwei Stimmen'],['3','drei Stimmen'],['4','vier Stimmen'],['bass','Basstöne']]],
     ['abstaende','Halbtonschritte an den Linien',[[null,'nicht zeigen'],['','in den Noten und auf der Klaviatur'],['noten','nur in den Noten'],['klaviatur','nur auf der Klaviatur']]],
     ['intervalle','Knöpfe zum Wiederholen der Tonschritte'],
-    ['grau','Erster Akkord nur zum Hören']
+    ['graue-takte','Graue Takte, nur zum Hören (etwa 1 oder 1 3)','text']
   ]);
 })();
