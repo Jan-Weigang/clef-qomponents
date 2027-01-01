@@ -7,7 +7,7 @@
 //   this.melde(text,richtig)        Rückmeldung in der Leiste, mit richtig erscheint das Siegel am Rand
 //   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
 //   this.meldeEingabe()             nach jeder Änderung durch die Person: Ereignis qlef-change mit detail {answer, task}. Nicht beim Laden von Gemerktem
-//   this.fortschritt                {started, solved, alone}, siehe remember.js. undefined bei Bausteinen ohne Eingabe
+//   this.fortschritt                {reset, started, helped, solved}, siehe remember.js. undefined bei Bausteinen ohne Eingabe
 //   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
 (function () {
   // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).

@@ -412,7 +412,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
 | `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
-| `qlef-progress` | am Anfang und wenn die Aufgabe begonnen oder gelöst wurde, siehe [Merken](#merken) | `started`, `solved`, `alone` |
+| `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `reset`, `started`, `helped`, `solved` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
 | `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
@@ -454,10 +454,19 @@ Mit dem Attribut `merken` sind Eingabe und Siegel nach dem Neuladen wieder da: b
 - Einmal gelöst bleibt gelöst, auch wenn danach etwas geändert oder gelöscht wird. Das bessere Siegel zählt.
 - Hilfestellung und Lösung zählen auch nach dem Neuladen als genutzt.
 
-Ein Lernpfad liest den Fortschritt an `element.fortschritt` oder hört auf `qlef-progress`. `started` heißt begonnen, `solved` gelöst, `alone` ohne Hilfestellung gelöst (goldenes Siegel). Das Ereignis kommt auch ohne `merken` und auch für Aufgaben, die gerade nicht zu sehen sind. `<qlef-harmonie>` hat kein „Checken“ und wird deshalb nie `solved`.
+Ein Lernpfad liest den Fortschritt an `element.fortschritt` oder hört auf `qlef-progress`. Beide nennen vier Felder, jedes `true` oder `false`:
+
+| Feld | Bedeutung |
+|---|---|
+| `reset` | die Eingabe wurde wieder gelöscht, gerade steht nichts da |
+| `started` | es ist etwas eingetragen |
+| `helped` | Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war |
+| `solved` | gelöst, auch wenn danach geändert oder gelöscht wurde. Ohne `helped` heißt es: ohne Hilfe gelöst |
+
+Das Ereignis kommt auch ohne `merken` und auch für Aufgaben, die gerade nicht zu sehen sind. `<qlef-harmonie>` hat kein „Checken“ und wird deshalb nie `solved`.
 
     document.addEventListener('qlef-progress', e => {
-      if (e.detail.solved) console.log(e.detail.alone ? 'ohne Hilfe gelöst' : 'gelöst');
+      if (e.detail.solved) console.log(e.detail.helped ? 'mit Hilfe gelöst' : 'ohne Hilfe gelöst');
     });
 
 Grenzen: Der Stand gilt für ein Gerät und einen Browser. Safari löscht ihn, wenn die Seite sieben Tage lang, an denen Safari benutzt wird, nicht bedient wurde. Als App auf dem Home-Bildschirm gilt das nicht. Per Doppelklick geöffnete Seiten (`file://`) haben meist jede ihren eigenen Speicher. Für Noten taugt der Stand nicht, er lässt sich im Browser ändern.
