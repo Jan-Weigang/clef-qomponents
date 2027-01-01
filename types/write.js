@@ -29,18 +29,18 @@
     SAETZE=[['Gustav Gans hat ganz goldenes gelocktes Haar',[2,2,1,2,2,2,1]],['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig',[2,1,2,2,1,3,1]]],
     // Art, Kürzel und Zeichen in einem Feld von 100 mal 20
     SCHRITT={1:['ht','HT','M0 0L50 20L100 0'],2:['gt','GT','M0 0V17H100V0'],3:['ues','ÜS','M0 0C0 26 100 26 100 0']},SPRUNG='M0 10H100',
-    STIL='@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}'
+    STIL='@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--papier);border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}'
       +'.vorzeichen.seitlich{transform:translate(0,-50%)}.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}'
       +'.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}'
       +'.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}'
-      +'.eintrag g:focus-visible .flaeche{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}'
+      +'.eintrag g:focus-visible .flaeche{stroke:var(--akzent);stroke-width:3}'
       +'.eintrag text{text-anchor:middle;font-size:20px;font-weight:700;fill:currentColor}.eintrag .nummer{font-weight:400;font-size:16px;opacity:.7}'
       +'.eintrag .klingt .flaeche,.eintrag .klingt text{stroke:none}'
-      +'.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--qlef-falsch,#c0261c)}'
-      +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--qlef-papier,#fff);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--qlef-akzent,#0a7d72)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}'
-      +'.eintrag .ht path{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}.eintrag .ht text{fill:var(--qlef-akzent,#0a7d72)}'
-      +'.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:rgba(127,127,127,.14)}.eintrag .schritt[aria-pressed=true] .feld{fill:rgba(127,127,127,.2);stroke:var(--qlef-akzent,#0a7d72);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--qlef-akzent,#0a7d72);stroke-width:3}'
-      +'button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
+      +'.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--falsch-2)}'
+      +'.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}'
+      +'.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}'
+      +'.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:rgba(127,127,127,.14)}.eintrag .schritt[aria-pressed=true] .feld{fill:rgba(127,127,127,.2);stroke:var(--akzent);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--akzent);stroke-width:3}'
+      +'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
   function neu(t,o,in_){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);return in_.appendChild(n)}
   function hoehe(s){return UNTEN-(s-30)*A/2}
   function grenze(s){return Math.max(TIEF,Math.min(HOCH,s))}
@@ -251,9 +251,9 @@
     // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
     tastenSchritte(T){
       if(this.aufgabe!=='tonleiter'||!this.hilft('klaviatur')||!this.hilfe&&!this.geloest)return;
-      return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,zeichen:s.S?s.S[2]:SPRUNG,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--qlef-akzent,#0a7d72)':'var(--qlef-tinte,#1b1b1b)'}))}
+      return T.slice(1).map((b,i)=>T[i]&&b&&this.abstand(T[i],b)).filter(s=>s&&(s.S||this.hilfe)).map(s=>({von:s.von,bis:s.bis,text:s.text,zeichen:s.S?s.S[2]:SPRUNG,sprung:!s.S,farbe:s.S===SCHRITT[1]?'var(--akzent)':'var(--tinte)'}))}
     // Akkordtöne als Punkte und Linien wie beim Markieren. Die eckige Klammer steht nur für den Ganzton.
-    tastenWeg(T){return [{farbe:'var(--qlef-stimme-1,#b8400a)',linie:'var(--qlef-tinte,#1b1b1b)',schilder:this.hilft('klaviatur'),punkte:T.map(midi).filter((m,i,l)=>l.indexOf(m)===i).map(m=>({m:m}))}]}
+    tastenWeg(T){return [{farbe:'var(--stimme-1)',linie:'var(--tinte)',schilder:this.hilft('klaviatur'),punkte:T.map(midi).filter((m,i,l)=>l.indexOf(m)===i).map(m=>({m:m}))}]}
     sortiert(x){return x.toene.slice().sort((a,b)=>a.s-b.s||a.v-b.v)}
     // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
     abstand(a,b){var v=Math.abs(midi(b)-midi(a)),S=v===3&&Math.abs(b.s-a.s)!==1?null:SCHRITT[v];return {von:midi(a),bis:midi(b),v:v,S:S,text:S?S[1]:v+' HTS'}}

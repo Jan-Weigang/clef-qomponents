@@ -17,7 +17,7 @@
       weg:function(){
         if(!feld)return;
         feld=null;if(p.matches(':popover-open'))p.hidePopover();document.removeEventListener('scroll',lege,true);removeEventListener('resize',lege)}}};
-  QLEF.auswahl.stil='.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--qlef-tinte,#1b1b1b);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--qlef-papier,#fff);border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
+  QLEF.auswahl.stil='.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
 // Grundklasse aller Notenbeispiele aus MusicXML, <qlef-notenblatt> selbst steht in types/sheet.js: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
 //   <qlef-notenblatt src="stueck.musicxml" tempo="90"></qlef-notenblatt>          braucht einen Server
 //   <qlef-notenblatt><script type="application/xml">…</script></qlef-notenblatt>  läuft auch per Doppelklick
@@ -59,35 +59,35 @@
       if(art==='checken')f.meldung.before(b);else f.firstChild.appendChild(b);return b};
     return f};
   // Reicht bis an den Rand der Aufgabe, deshalb die 12px aus :host
-  QLEF.fussleiste.stil='.fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 15%,var(--qlef-papier,#fff));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}'
+  QLEF.fussleiste.stil='.fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--akzent) 15%,var(--papier));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}'
     +'.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.fuss:has(.checken:not([hidden])) .meldung{text-align:right}.hilfen{display:flex;gap:6px}'
-    +'.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--qlef-papier,#fff)}'
-    +'.fuss svg{flex:none;width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}.fuss .fk:hover{background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 12%,var(--qlef-papier,#fff))}'
-    +'.fuss .fk:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--qlef-akzent,#0a7d72) 24%,var(--qlef-papier,#fff));border-color:var(--qlef-akzent,#0a7d72);box-shadow:inset 0 0 0 1px var(--qlef-akzent,#0a7d72)}'
-    +'.fuss .checken{margin-left:auto;padding-right:18px;font-weight:700;color:var(--qlef-papier,#fff);background:var(--qlef-akzent,#0a7d72);border-color:var(--qlef-akzent,#0a7d72)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--qlef-akzent,#0a7d72);filter:brightness(1.12)}'
-    +'.fuss .fk:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:2px}'
+    +'.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--papier)}'
+    +'.fuss svg{flex:none;width:22px;height:22px;fill:var(--akzent)}.fuss .fk:hover{background:color-mix(in srgb,var(--akzent) 12%,var(--papier))}'
+    +'.fuss .fk:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--akzent) 24%,var(--papier));border-color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}'
+    +'.fuss .checken{margin-left:auto;padding-right:18px;font-weight:700;color:var(--papier);background:var(--akzent);border-color:var(--akzent)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--akzent);filter:brightness(1.12)}'
+    +'.fuss .fk:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}'
     +'@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss .fk,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}'
     +'@media print{.fuss{margin:0;padding:0;background:none}.fuss .fk{display:none}}';
 
-  var STIL=':host{display:block;color:var(--qlef-tinte,#1b1b1b);background:var(--qlef-papier,#fff);font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}'
-    +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--qlef-tinte,#1b1b1b)}'
+  var STIL=QLEF.farben+':host{display:block;color:var(--tinte);background:var(--papier);font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}'
+    +':host([hidden]),[hidden]{display:none!important}.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--tinte)}'
     +'.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}'
-    +'.klingt,.klingt path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important}'
+    +'.klingt,.klingt path{fill:var(--klang)!important;stroke:var(--klang)!important}'
     +'.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:0 12px}.neben{flex:1;min-width:0}.rechts{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;min-width:0;max-width:65%}'
     // Mit title sind linke und rechte Spalte gleich breit, damit er in der Mitte steht. In schmalen Beispielen bekommt er eine eigene Zeile darüber.
     +'.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-info{font-weight:700}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--qlef-titelschrift,inherit)}.q-composer{text-align:right}'
     +'.mittig{flex-wrap:wrap;container-type:inline-size}.mittig>:is(.neben,.rechts){flex:1 1 0;max-width:none}@container (max-width:620px){.mittig>.q-title{order:-1;width:100%;max-width:none;padding:0}.mittig>.rechts{flex-grow:2}}'
-    +'.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:rgba(127,127,127,.14)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}'
+    +'.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:rgba(127,127,127,.14)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--akzent)}'
     +'.zurueck+.play{margin-left:-6px}.zurueck{position:relative;overflow:hidden;width:44px}.zurueck>*{position:relative}.zurueck .uhr{display:none}'
-    +'.zurueck.scharf{--rot:var(--qlef-falsch,#c0261c);gap:1px;border-color:var(--rot);box-shadow:0 0 0 1px var(--rot),0 0 14px 4px color-mix(in srgb,var(--rot) 60%,transparent);background:none;color:var(--qlef-falsch,#c0261c);font-size:20px;line-height:1}.zurueck.scharf svg{fill:currentColor}'
+    +'.zurueck.scharf{--rot:var(--falsch-2);gap:1px;border-color:var(--rot);box-shadow:0 0 0 1px var(--rot),0 0 14px 4px color-mix(in srgb,var(--rot) 60%,transparent);background:none;color:var(--falsch-2);font-size:20px;line-height:1}.zurueck.scharf svg{fill:currentColor}'
     +'.zurueck.scharf .uhr{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:color-mix(in srgb,var(--rot) 32%,transparent);stroke-width:32;animation:uhr 2s linear both}@keyframes uhr{from{stroke-dasharray:0 0 100 100}to{stroke-dasharray:0 100 0 100}}'
-    +'.wisch{position:absolute;z-index:4;pointer-events:none}.wisch>:first-child{margin:0!important;width:100%;height:100%;overflow:hidden;background:var(--qlef-papier,#fff)}.wisch>i{position:absolute;top:0;bottom:0;left:100%;width:3px;border-radius:2px;background:#8a8a8a;box-shadow:0 0 14px 4px rgba(138,138,138,.55)}.zurueck span:empty{display:none}'
+    +'.wisch{position:absolute;z-index:4;pointer-events:none}.wisch>:first-child{margin:0!important;width:100%;height:100%;overflow:hidden;background:var(--papier)}.wisch>i{position:absolute;top:0;bottom:0;left:100%;width:3px;border-radius:2px;background:#8a8a8a;box-shadow:0 0 14px 4px rgba(138,138,138,.55)}.zurueck span:empty{display:none}'
     +'.play:not(.an) .halt,.play.an .los{display:none}'
-    +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--qlef-klang,var(--qlef-akzent,#0a7d72)));opacity:.7;pointer-events:none;z-index:2}'
+    +'.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--klang));opacity:.7;pointer-events:none;z-index:2}'
     +'.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty{display:none}'+QLEF.fussleiste.stil
-    +'.letzter{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.letzter+.zurueck{margin-left:-6px}.letzter:hover{background:rgba(127,127,127,.14)}.letzter svg{width:22px;height:22px;fill:var(--qlef-akzent,#0a7d72)}'
-    +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
-    +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:2px}'
+    +'.letzter{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.letzter+.zurueck{margin-left:-6px}.letzter:hover{background:rgba(127,127,127,.14)}.letzter svg{width:22px;height:22px;fill:var(--akzent)}'
+    +'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}'
+    +'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}'
     +'.datei input{position:absolute;opacity:0;width:1px;height:1px}.fuss>.loesung{flex:1 0 100%;min-width:0}.loesung p{margin:2px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}'
     +'@media print{.leiste,.play,.zurueck,.letzter,.zeitstrich,.wisch{display:none!important}.noten{overflow:visible}}';
   // Eigene Schrift zuerst laden, weil OSMD die Breite der Liedtexte misst

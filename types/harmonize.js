@@ -25,15 +25,15 @@
     ABSTAND=37,HOCH=56, // Abstand des Akkordkastens zur Notenzeile und seine Höhe in px
     STIL=':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}'
       +'.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}'
-      +'.takt:hover{background:rgba(127,127,127,.12)}.takt[aria-expanded=true]{background:rgba(127,127,127,.18);box-shadow:inset 0 0 0 2px var(--qlef-klang,var(--qlef-akzent,#0a7d72))}'
-      +'.k{box-sizing:border-box;display:block;min-width:46px;height:'+HOCH+'px;padding:4px 7px;border:2px solid var(--qlef-eigen,#2b5fa8);border-radius:4px;background:var(--qlef-papier,#fff);color:var(--qlef-tinte,#1b1b1b);font-weight:400;line-height:1.25;text-align:center;white-space:nowrap}'
-      +'.k strong{display:block;font-size:20px}.k span{font-size:15px}.k.fremd{border-color:var(--qlef-fremd,#0a7d72);background:var(--qlef-fremd,#0a7d72);color:var(--qlef-papier,#fff)}'
+      +'.takt:hover{background:rgba(127,127,127,.12)}.takt[aria-expanded=true]{background:rgba(127,127,127,.18);box-shadow:inset 0 0 0 2px var(--klang)}'
+      +'.k{box-sizing:border-box;display:block;min-width:46px;height:'+HOCH+'px;padding:4px 7px;border:2px solid var(--eigen-kasten);border-radius:4px;background:var(--papier);color:var(--tinte);font-weight:400;line-height:1.25;text-align:center;white-space:nowrap}'
+      +'.k strong{display:block;font-size:20px}.k span{font-size:15px}.k.fremd{border-color:var(--fremd);background:var(--fremd);color:var(--papier)}'
       +'.k.leer{border-style:dashed;border-color:currentColor;opacity:.65}.k.leer strong{line-height:42px}'
       +'.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}'
       +QLEF.auswahl.stil
       +'.auswahl p{margin:0 0 10px;font-weight:700}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}'
-      +'.stufen .k[aria-pressed=true]{outline:3px solid var(--qlef-tinte,#1b1b1b);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
-      +'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--qlef-akzent,#0a7d72);border-radius:8px;background:var(--qlef-papier,#fff);color:inherit}'
+      +'.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
+      +'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}'
       +'@media print{.k.leer{visibility:hidden}}';
   QLEF.marken=QLEF.marken||[];
   function neu(t,o,in_){var n=document.createElement(t);for(var k in o)n[k]=o[k];return in_?in_.appendChild(n):n}

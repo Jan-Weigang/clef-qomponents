@@ -22,8 +22,8 @@
 (function(){
   var NS='http://www.w3.org/2000/svg',
     STIL='.noten text{font-family:var(--qlef-schrift,system-ui,sans-serif);text-anchor:middle;font-weight:700;stroke:none}.noten .spalte{color:var(--farbe);fill:var(--farbe)}'
-      +'.kasten{fill:var(--qlef-tafel-kasten,color-mix(in srgb,var(--qlef-fremd,#0a7d72) 14%,var(--qlef-papier,#fff)));stroke:var(--qlef-tafel-rahmen,var(--qlef-fremd,#0a7d72));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--qlef-tafel-punkt,var(--farbe))}'
-      +'.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--qlef-tafel-ht,var(--qlef-akzent,#0a7d72))}.ues{color:var(--qlef-tafel-ues,var(--qlef-hts,#7a3fb5))}',
+      +'.kasten{fill:var(--qlef-tafel-kasten,color-mix(in srgb,var(--fremd) 14%,var(--papier)));stroke:var(--qlef-tafel-rahmen,var(--fremd));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--qlef-tafel-punkt,var(--farbe))}'
+      +'.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--qlef-tafel-ht,var(--akzent))}.ues{color:var(--qlef-tafel-ues,var(--hts-tafel))}',
     // Schritte nach Zahl der Halbtöne: Klasse und Kürzel
     SCHRITT={1:['ht','HT'],2:['gt','GT'],3:['ues','ÜS']};
   function nummern(t){return (t||'').split(/[\s,]+/).filter(Boolean).map(Number)}
@@ -83,7 +83,7 @@
       var X=S.map(s=>{var b=s[0].kopf.getBBox();return b.x+b.width/2});
       S.forEach((s,i)=>{
         var n=i+1,r=rand[reihe[i]],F=fremd.indexOf(n)>=0,M=this.marken.filter(m=>m.n.indexOf(n)>=0),wert=k=>M.reduce((a,m)=>m.t[k]||a,''),y=r.u,feld=[],
-          farbe=wert('farbe')||(farben?'hsl('+(280+132/Math.max(1,groesste(farben))*farben[i])%360+' 85% var(--qlef-tonhell,36%))':this.akkorde?F?'var(--qlef-fremd,#0a7d72)':'var(--qlef-eigen,#2456c9)':'currentColor'),
+          farbe=wert('farbe')||(farben?'hsl('+(280+132/Math.max(1,groesste(farben))*farben[i])%360+' 85% var(--tonhell))':this.akkorde?F?'var(--fremd)':'var(--eigen)':'currentColor'),
           setze=(t,gross,y,c)=>{var e=neu('text',{x:X[i],y:y,'font-size':gross,'class':'spalte'},vorn,t);e.style.setProperty('--farbe',c||farbe);feld.push(e)},
           schreib=(t,gross,h,c)=>{y+=h;if(t)setze(t,gross,y,c)};
         if(farbe!=='currentColor')s.forEach(x=>{x.el.classList.add('spalte');x.el.style.setProperty('--farbe',farbe)});
