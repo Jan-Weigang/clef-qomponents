@@ -21,6 +21,7 @@
 //             terzen     die eingetragenen Töne klein daneben, in Terzen umgeschichtet
 //             klaviatur  der bearbeitete Akkord auf den Tasten als Punkte und Linien mit der Zahl der Halbtonschritte
 //             Mit „button“ erscheint dasselbe auch von selbst, sobald beim Checken alles stimmt. Antippen spielt einen Schritt und zeigt ihn auf der Klaviatur.
+//             Jeder Druck auf den Knopf meldet qlef-help mit detail {open}. Erscheint die Hilfe von selbst, gibt es kein Ereignis.
 //   merksatz  eigene Wörter für hilfestellung="merksatz", sonst wählt die Engine den passenden Satz
 (function () {
   // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
@@ -220,6 +221,7 @@
             this.geloest = false;
             this.zeigeHilfe();
             this.markiereEingabe();
+            QLEF.sende(this, 'qlef-help', { open: this.hilfe });
           }));
           h.setAttribute('aria-pressed', 'false');
           h.hidden = true;

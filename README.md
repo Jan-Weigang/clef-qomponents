@@ -408,6 +408,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 |---|---|---|
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
+| `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
 | `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
@@ -425,6 +426,16 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 
     document.addEventListener('qlef-check', e => {
       if (e.detail.done) console.log(e.target.id + ' ist geschafft');
+    });
+
+`open` ist `true` beim Öffnen und `false` beim Schließen. Ist die Hilfe ohne `button` von Anfang an zu sehen oder erscheint sie nach richtigem Checken von selbst, kommt kein `qlef-help`. Ob sie schon genutzt wurde, merkt sich die Seite:
+
+    const mitHilfe = new Set();
+    document.addEventListener('qlef-help', e => {
+      if (e.detail.open) mitHilfe.add(e.target);
+    });
+    document.addEventListener('qlef-check', e => {
+      if (e.detail.done) console.log(mitHilfe.has(e.target) ? 'mit Hilfe geschafft' : 'ohne Hilfe geschafft');
     });
 
 `qlef-sound` und `qlef-highlight` verbinden Noten und Klaviatur. Sie sind nur intern, ihr Inhalt kann sich ändern.

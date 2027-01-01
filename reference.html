@@ -209,6 +209,17 @@ article{margin-top:44px;scroll-margin-top:16px}
   if (e.detail.done) console.log(e.target.id + ' ist geschafft');
 });</script>
 </article>
+<article data-nur-code>
+<h3>Wurde die Hilfestellung genutzt?</h3>
+<p><code>qlef-help</code> kommt bei jedem Druck auf „Hilfestellung“, <code>open</code> sagt, ob sie auf- oder zugeht. Ist die Hilfe ohne <code>button</code> immer zu sehen oder erscheint sie nach richtigem „Checken“ von selbst, kommt kein Ereignis.</p>
+<script type="text/plain">const mitHilfe = new Set();
+document.addEventListener('qlef-help', e => {
+  if (e.detail.open) mitHilfe.add(e.target);
+});
+document.addEventListener('qlef-check', e => {
+  if (e.detail.done) console.log(mitHilfe.has(e.target) ? 'mit Hilfe geschafft' : 'ohne Hilfe geschafft');
+});</script>
+</article>
 <article data-stueck="lied">
 <h3>Ausprobieren</h3>
 <p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
@@ -219,6 +230,7 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </qlef-bestimmen></script>
 <script type="text/plain" data-name="Eintragen"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Hilfestellung"><qlef-eintragen id="leiter" gesucht="E-Moll" hilfestellung="merksatz button" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Markieren"><qlef-markieren id="toene" gesucht="C-Dur" checken>
   [Noten]
 </qlef-markieren></script>
@@ -1113,7 +1125,7 @@ QLEF.bereit.then(function(){
   document.querySelectorAll('main article').forEach(baue);
 
   // Abschnitt „Ereignisse“: zeigen, was die Aufgabe dort zuletzt gemeldet hat
-  ['qlef-change','qlef-check'].forEach(function(n){document.addEventListener(n,function(e){
+  ['qlef-change','qlef-check','qlef-help'].forEach(function(n){document.addEventListener(n,function(e){
     if(e.target.closest('#ereignisse'))document.getElementById('gemeldet').textContent=n+'  '+JSON.stringify(e.detail)})});
 
   // ---------- Immer nur ein Abschnitt, damit die Seite schnell bleibt ----------
