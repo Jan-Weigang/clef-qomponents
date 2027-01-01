@@ -111,7 +111,8 @@
       }
 
       gezeichnet() {
-        if (this.osmd !== this.stueck) {
+        var neu = this.osmd !== this.stueck;
+        if (neu) {
           this.stueck = this.osmd;
           this.weit = false;
           this.leere();
@@ -144,6 +145,7 @@
           });
         });
         this.male();
+        if (neu) this.merken.stelleHer();
       }
       // Haltebögen und doppelt notierte Einklänge zählen als ein Ton: einsatz[i] ist die Nummer, unter der er geführt wird, ende[i] sein Schluss
       ordne() {
@@ -216,6 +218,14 @@
           namen = l => l.map(a => T[a].name + T[a].oktave);
         if (!this.anzahl) return namen([...this.eigen].sort((a, b) => T[a].t - T[b].t || T[a].m - T[b].m));
         return this.ziel || this.bass ? namen(this.wege[0]) : this.wege.map(namen);
+      }
+      get sicherung() {
+        return this.eigen.size || this.wege.some(v => v.length) ? { eigen: [...this.eigen], wege: this.wege } : null;
+      }
+      stelleHer(s) {
+        this.eigen = new Set(s.eigen);
+        this.wege = this.wege.map((v, i) => s.wege[i]);
+        this.male();
       }
       luecken(s) {
         return this.momente.filter(t => !this.klingend(this.wege[s], t).length).length;

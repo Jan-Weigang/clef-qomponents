@@ -7,6 +7,7 @@
 //   this.melde(text,richtig)        Rückmeldung in der Leiste, mit richtig erscheint das Siegel am Rand
 //   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
 //   this.meldeEingabe()             nach jeder Änderung durch die Person: Ereignis qlef-change mit detail {answer, task}. Nicht beim Laden von Gemerktem
+//   this.fortschritt                {started, helped, solved}, siehe remember.js. undefined bei Bausteinen ohne Eingabe
 //   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
 (function () {
   // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
@@ -83,10 +84,7 @@
       b.className = 'fk ' + art;
       b.innerHTML = zeichen(art) + '<span></span>';
       b.lastChild.textContent = text;
-      b.addEventListener('click', () => {
-        if (art !== 'checken') f.geholfen = true; // auch wer die Lösung ansieht, hatte Hilfe
-        tu();
-      });
+      b.addEventListener('click', tu);
       if (art === 'checken') f.prepend(b);
       else hilfen.appendChild(b);
       return b;
@@ -136,21 +134,32 @@
       else tu();
     }
     legeFuss() {
+      this.merken = new QLEF.Merken(this);
       this.siegel = QLEF.neu('span', { className: 'siegel', hidden: true, role: 'img' }, this.shadowRoot);
       return (this.fuss = this.shadowRoot.appendChild(QLEF.fussleiste()));
     }
     fussknopf(art, text, tu) {
-      return this.fuss.knopf(art, text, tu);
+      return this.fuss.knopf(art, text, () => {
+        if (art !== 'checken') this.merken.mitHilfe(); // auch wer die Lösung ansieht, hatte Hilfe
+        tu();
+      });
     }
     melde(text, richtig) {
       this.fuss.meldung.textContent = text;
       this.fuss.classList.toggle('richtig', !!richtig);
       this.siegel.hidden = !richtig;
       if (!richtig) return;
-      // Das bessere Siegel setzt voraus, dass es überhaupt eine Hilfestellung zum Auslassen gab
-      var allein = !!this.fuss.querySelector('.hilfe') && !this.fuss.geholfen;
+      this.merken.schaffe(!!this.fuss.querySelector('.hilfe'));
+      var allein = this.merken.allein;
       this.siegel.innerHTML = QLEF.siegel(allein);
       this.siegel.title = allein ? 'Ohne Hilfestellung gelöst' : 'Gelöst';
+    }
+    // Steht gerade eine fertige, richtig gecheckte Eingabe da?
+    get fertigGeloest() {
+      return !this.siegel.hidden;
+    }
+    get fortschritt() {
+      return this.merken && this.merken.aktiv ? this.merken.fortschritt : undefined;
     }
     get eingabe() {
       return null;
@@ -160,6 +169,7 @@
     }
     meldeEingabe() {
       QLEF.sende(this, 'qlef-change', this.ereignisdaten);
+      this.merken.halteFest();
     }
     // Inhalt der Ereignisse. task fehlt, wenn es keine Unteraufgaben gibt
     get ereignisdaten() {

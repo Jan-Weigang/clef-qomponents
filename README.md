@@ -35,7 +35,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
 | `core/check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
 | `core/seal.js` | Siegel „alles richtig“ als SVG |
-| `core/remember.js` | Bauteil `QLEF.Merken`: Eingaben auf dem Gerät merken |
+| `core/remember.js` | Bauteil `QLEF.Merken`: Eingabe und Fortschritt, mit `merken` auch nach dem Neuladen |
 | `core/sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
@@ -325,7 +325,7 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 | `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
 | `gesucht` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
 | `lage="weit"` | Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel, mit Umkehrungen |
-| `merken` | das Gerät merkt sich die Akkorde, braucht eine `id` |
+| `merken` | das Gerät merkt sich die Akkorde, siehe [Merken](#merken) |
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
 
@@ -356,7 +356,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
 | `stufen` | nur diese Stufen anbieten, sonst alle üblichen |
 | `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. |
-| `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
+| `merken` | das Gerät merkt sich Eingabe und Siegel, siehe [Merken](#merken) |
 
 Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende unter den Kästen die Farben, ihr Platz ist von Anfang an frei. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
@@ -385,6 +385,8 @@ Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
       aufbau(){(this.pruefung=new QLEF.Pruefung(this,()=>this.regel())).legeKnopf()}   // einmal am Anfang
       get eingabe(){return ['E4',null]}                     // steht als answer in den Ereignissen
+      get sicherung(){return this.eingabe}                  // für merken: was zum Wiederherstellen nötig ist, null heißt leer
+      stelleHer(s){}                                        // trägt es wieder ein, Aufruf mit this.merken.stelleHer() nach dem ersten Zeichnen
       regel(){return {falsch:[],maengel:['Ein Ton fehlt noch.']}}   // was „Checken“ meldet, ohne maengel ist alles richtig
       male(){}                                              // neu anmalen, this.pruefung.falsch wird rot
       gezeichnet(){}                                        // nach jedem Zeichnen: Markierungen neu anbringen
@@ -410,6 +412,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
 | `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
+| `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `started`, `helped`, `solved` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
 | `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
@@ -440,6 +443,32 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
     });
 
 `qlef-sound` und `qlef-highlight` verbinden Noten und Klaviatur. Sie sind nur intern, ihr Inhalt kann sich ändern.
+
+## Merken
+
+Mit dem Attribut `merken` sind Eingabe und Siegel nach dem Neuladen wieder da: bei `<qlef-eintragen>`, `<qlef-markieren>`, `<qlef-bestimmen>`, `<qlef-stufen>` und `<qlef-harmonie>`. Gespeichert wird im `localStorage` des Browsers.
+
+- Den Namen im Speicher berechnet die Aufgabe aus ihrem Tag und einem Hash über ihre Attribute und Noten. Eine `id` ist nicht nötig.
+- Ändert sich die Aufgabe, beginnt sie neu. Attribute, die nur Aussehen oder Abspielen betreffen, zählen nicht mit. Die Liste steht oben in `core/remember.js`.
+- Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.
+- Einmal gelöst bleibt gelöst, auch wenn danach etwas geändert oder gelöscht wird. Das bessere Siegel zählt.
+- Hilfestellung und Lösung zählen auch nach dem Neuladen als genutzt.
+
+Ein Lernpfad liest den Fortschritt an `element.fortschritt` oder hört auf `qlef-progress`. Beide nennen drei Felder, jedes `true` oder `false`:
+
+| Feld | Bedeutung |
+|---|---|
+| `started` | gerade ist etwas eingetragen |
+| `helped` | Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war |
+| `solved` | gelöst, auch wenn danach geändert oder gelöscht wurde. Ohne `helped` heißt es: ohne Hilfe gelöst |
+
+Das Ereignis kommt auch ohne `merken` und auch für Aufgaben, die gerade nicht zu sehen sind. `<qlef-harmonie>` hat kein „Checken“ und wird deshalb nie `solved`.
+
+    document.addEventListener('qlef-progress', e => {
+      if (e.detail.solved) console.log(e.detail.helped ? 'mit Hilfe gelöst' : 'ohne Hilfe gelöst');
+    });
+
+Grenzen: Der Stand gilt für ein Gerät und einen Browser. Safari löscht ihn, wenn die Seite sieben Tage lang, an denen Safari benutzt wird, nicht bedient wurde. Als App auf dem Home-Bildschirm gilt das nicht. Per Doppelklick geöffnete Seiten (`file://`) haben meist jede ihren eigenen Speicher. Für Noten taugt der Stand nicht, er lässt sich im Browser ändern.
 
 ## Grenzen
 

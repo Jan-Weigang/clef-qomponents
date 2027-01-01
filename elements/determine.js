@@ -94,6 +94,7 @@
         this.schliesse();
         this.eingaben = { stufe: [], hts: [], name: [] };
         this.schritt = 0;
+        this.fertig = false;
         this.pruefung.vergiss();
       }
       get jetzt() {
@@ -169,7 +170,8 @@
       }
 
       gezeichnet() {
-        if (this.osmd !== this.stueck) {
+        var neuesStueck = this.osmd !== this.stueck;
+        if (neuesStueck) {
           this.stueck = this.osmd;
           this.leere();
         }
@@ -195,6 +197,7 @@
         if (!this.paare.length) this.melde('Hier gibt es keine Intervalle zum Bestimmen.');
         this.stelleFelder();
         this.male();
+        if (neuesStueck) this.merken.stelleHer();
       }
       stelleFelder() {
         var z = +this.getAttribute('zoom') || 1,
@@ -312,6 +315,18 @@
           if (!this.voll(e, a)) return null;
           return a === 'hts' ? e : a === 'stufe' ? A.STUFEN[e] : (LANG[e.art] || e.art) + ' ' + A.STUFEN[e.st];
         });
+      }
+      get sicherung() {
+        var E = this.eingaben;
+        return this.schritt || this.aufgaben.some(a => E[a].some(e => e !== undefined))
+          ? { schritt: this.schritt, eingaben: E }
+          : null;
+      }
+      // JSON macht aus leeren Feldern null
+      stelleHer(s) {
+        this.schritt = s.schritt;
+        for (var a in this.eingaben) this.eingaben[a] = s.eingaben[a].map(e => (e === null ? undefined : e));
+        this.male();
       }
       get unteraufgabe() {
         return this.jetzt;

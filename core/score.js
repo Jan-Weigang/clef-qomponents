@@ -17,6 +17,7 @@
 //   getippt(ton)   ein Notenkopf wurde angetippt
 //   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
 //   vorschlag()    Lösung aus this.toene als Text
+//   sicherung und stelleHer(s)  Eingabe merken und wiederherstellen, siehe remember.js
 //
 // this.toene: ein Eintrag pro Notenkopf oder Pause, nach Einsatz geordnet:
 //   m Tonhöhe (MIDI, klingend), name (H, B♭), oktave, t Einsatz und d Dauer in ganzen Noten, takt (ab 0), system (Notenzeile im Takt, ab 0),
@@ -91,7 +92,7 @@
       if (this.hasAttribute('abspielen')) this.spielknopf();
       this.aufbau();
       if (this.hasAttribute('loesung')) {
-        this.loesungsknopf = this.fuss.knopf('loesung', 'Lösung', () => this.oeffneLoesung(!this.loesungOffen));
+        this.loesungsknopf = this.fussknopf('loesung', 'Lösung', () => this.oeffneLoesung(!this.loesungOffen));
         this.loesungsknopf.hidden = true;
         this.oeffneLoesung(false);
       }
@@ -281,8 +282,10 @@
             this.feld.replaceChildren(neu);
             this.osmd = o;
             this.hochgeladen = !!hochgeladen;
+            this.quelltext = text; // gehört zum Namen, unter dem sich die Aufgabe etwas merkt
             this.zeigeAngaben();
             this.melde('');
+            this.merken.beginne();
             this.zeichne();
             QLEF.sende(this, 'qlef-load', { xml: text, uploaded: this.hochgeladen });
             return true;

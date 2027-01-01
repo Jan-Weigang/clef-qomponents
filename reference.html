@@ -248,6 +248,38 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 </section>
 
+<section id="merken" data-titel="Merken" data-gruppe="Grundlagen">
+<h1>Merken</h1>
+<p>Mit <code>merken</code> sind Eingabe und Siegel nach dem Neuladen wieder da. Das geht bei allen Aufgaben mit Eingabe und braucht keine <code>id</code>. Ändert sich die Aufgabe, beginnt sie neu. Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.</p>
+<article data-stueck="lied">
+<h3>Ausprobieren</h3>
+<p>Trage etwas ein und lade die Seite neu. Hilfestellung und Lösung zählen auch danach als genutzt.</p>
+<p>Fortschritt dieser Aufgabe:</p>
+<pre id="fortschritt" aria-live="polite">noch nichts</pre>
+<script type="text/plain" data-name="Stufen"><qlef-stufen tonart="E-Moll" akkorde="Em Am H" checken merken></qlef-stufen></script>
+<script type="text/plain" data-name="Eintragen"><qlef-eintragen aufgabe="akkord" gesucht="Em C" hilfestellung="intervalle button" checken merken></qlef-eintragen></script>
+<script type="text/plain" data-name="Markieren"><qlef-markieren gesucht="kleine Terz" checken loesung merken>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="Intervalle"><qlef-bestimmen aufgabe="stufe hts name" checken merken>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="Harmonisieren"><qlef-harmonie tonart="D-Dur" merken>
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-nur-code>
+<h3>Fortschritt im Lernpfad zeigen</h3>
+<p><code>qlef-progress</code> kommt am Anfang und wenn sich etwas ändert, auch für Aufgaben, die gerade nicht zu sehen sind. <code>started</code> heißt: Gerade ist etwas eingetragen. <code>helped</code>: Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war. <code>solved</code>: gelöst. Dasselbe steht jederzeit in <code>element.fortschritt</code>. Einmal gelöst bleibt gelöst. Harmonisieren hat kein „Checken“ und wird deshalb nie <code>solved</code>.</p>
+<script type="text/plain">const stand = new Map();
+document.addEventListener('qlef-progress', e => {
+  stand.set(e.target, e.detail);
+  const geloest = [...stand.values()].filter(s => s.solved).length;
+  document.title = geloest + ' von ' + stand.size + ' gelöst';
+});</script>
+</article>
+</section>
+
 <section id="aussehen" data-titel="Aussehen" data-gruppe="Grundlagen">
 <h1>Aussehen</h1>
 <p>Farben und Schriften bringt die Library mit, du musst nichts einbinden. Ohne weitere Angaben sehen die Components auf jeder Seite so aus wie hier. Was du anders haben möchtest, änderst du mit CSS-Variablen.</p>
@@ -616,8 +648,8 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-option="merken" data-stueck="lied">
 <h3><code>merken</code></h3>
-<p>Das Gerät merkt sich die gewählten Akkorde. Wähle einen, lade die Seite neu, und er ist noch da. Braucht eine <code>id</code>.</p>
-<script type="text/plain"><qlef-harmonie id="mein-lied" merken tonart="D-Dur" abspielen tempo="80">
+<p>Das Gerät merkt sich die gewählten Akkorde. Wähle einen, lade die Seite neu, und er ist noch da. Mehr unter <a href="#merken">Merken</a>.</p>
+<script type="text/plain"><qlef-harmonie merken tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>
@@ -668,8 +700,8 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-option="merken">
 <h3><code>merken</code></h3>
-<p>Das Gerät merkt sich die Eingaben, auch nach dem Neuladen. Braucht eine <code>id</code>. Änderst du die Akkorde, beginnt die Aufgabe neu.</p>
-<script type="text/plain"><qlef-stufen id="refrain" tonart="A-Moll" akkorde="Am F C G" merken></qlef-stufen></script>
+<p>Das Gerät merkt sich Eingabe und Siegel, auch nach dem Neuladen. Änderst du die Akkorde, beginnt die Aufgabe neu. Mehr unter <a href="#merken">Merken</a>.</p>
+<script type="text/plain"><qlef-stufen tonart="A-Moll" akkorde="Am F C G" checken merken></qlef-stufen></script>
 </article>
 </section>
 
@@ -1127,6 +1159,9 @@ QLEF.bereit.then(function(){
   // Abschnitt „Ereignisse“: zeigen, was die Aufgabe dort zuletzt gemeldet hat
   ['qlef-change','qlef-check','qlef-help'].forEach(function(n){document.addEventListener(n,function(e){
     if(e.target.closest('#ereignisse'))document.getElementById('gemeldet').textContent=n+'  '+JSON.stringify(e.detail)})});
+
+  document.addEventListener('qlef-progress',function(e){
+    if(e.target.closest('#merken'))document.getElementById('fortschritt').textContent=JSON.stringify(e.detail)});
 
   // ---------- Immer nur ein Abschnitt, damit die Seite schnell bleibt ----------
   function geh(){
