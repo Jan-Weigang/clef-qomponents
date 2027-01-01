@@ -6,7 +6,7 @@
 <title>Referenz: Components für Musikaufgaben</title>
 <link rel="stylesheet" href="reference.css">
 <!-- Neue Option ergänzen: <article> in den passenden Abschnitt schreiben. Jedes <script type="text/plain"> ist eine Fassung des Beispiels, data-name beschriftet ihren Knopf.
-     [Noten] steht für das MusicXML, data-stueck nennt die Stücke unten auf der Seite der Reihe nach. data-vor trägt vorab etwas ein (siehe VORAB im Skript), data-nur-code zeigt nur den Code. -->
+     [Noten] steht für das MusicXML, data-stueck nennt die Stücke unten auf der Seite der Reihe nach. data-vor trägt vorab etwas ein (siehe VORAB im Skript), nur wenn die Option sonst nicht zu sehen wäre. Lösung und Hilfestellung bleiben beim Öffnen zu: bei hilfestellung steht die Fassung mit button zuerst. data-nur-code zeigt nur den Code. -->
 <style>
 body{--code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .seite{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1240px;margin:0 auto}
@@ -142,7 +142,7 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </qlef-notenblatt></script>
 </article>
-<article data-option="loesung" data-stueck="lied" data-vor="offen">
+<article data-option="loesung" data-stueck="lied">
 <h3><code>loesung</code></h3>
 <p>Fügt in der Leiste unten den Knopf „Lösung“ hinzu, der sie auf- und zuklappt. Ohne eigenen Text steht dort das Gesuchte.</p>
 <script type="text/plain" data-name="ohne Text"><qlef-notenblatt loesung>
@@ -181,16 +181,16 @@ article{margin-top:44px;scroll-margin-top:16px}
 <section id="namen" data-titel="Namen schreiben" data-gruppe="Grundlagen">
 <h1>Töne, Tonleitern und Akkorde schreiben</h1>
 <p>Alle Aufgaben lesen Namen gleich, in jedem Attribut. <code>F♯</code>, <code>F#</code> und <code>Fis</code> bedeuten dasselbe, ebenso <code>E♭</code>, <code>Eb</code> und <code>Es</code>. <code>B</code> ist B♭, der Ton darüber heißt <code>H</code>.</p>
-<article data-option="Tonleitern" data-vor="offen">
+<article data-option="Tonleitern">
 <h3>Tonleitern</h3>
-<p>Grundton und Name, groß oder klein. Es gehen Dur, Moll, harmonisch und melodisch Moll, die Pentatoniken, alle Kirchentonarten und die Modi von harmonisch Moll. Die Lösung zeigt, welche Töne die Engine liest.</p>
+<p>Grundton und Name, groß oder klein. Es gehen Dur, Moll, harmonisch und melodisch Moll, die Pentatoniken, alle Kirchentonarten und die Modi von harmonisch Moll. Welche Töne die Engine liest, steht hinter dem Knopf „Lösung“.</p>
 <script type="text/plain" data-name="fis-moll"><qlef-eintragen gesucht="fis-moll" loesung checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="B-Dur"><qlef-eintragen gesucht="B-Dur" loesung checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="A harmonisch Moll"><qlef-eintragen gesucht="A harmonisch Moll" loesung checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="D-Dorisch"><qlef-eintragen gesucht="D-Dorisch" loesung checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="C-Dur-Pentatonik"><qlef-eintragen gesucht="C-Dur-Pentatonik" loesung checken fehler-markieren></qlef-eintragen></script>
 </article>
-<article data-option="Akkorde" data-vor="offen">
+<article data-option="Akkorde">
 <h3>Akkorde</h3>
 <p>Dur steht ohne Zusatz. Dazu kommen <code>m</code>, <code>°</code>, <code>+</code>, <code>7</code>, <code>maj7</code>, <code>m7</code>, <code>m(maj7)</code>, <code>ø</code>, <code>°7</code>, <code>sus2</code>, <code>sus4</code>, <code>6</code> und <code>m6</code>.</p>
 <script type="text/plain" data-name="Dreiklänge"><qlef-eintragen aufgabe="akkord" gesucht="Fism Es B H°" loesung checken fehler-markieren></qlef-eintragen></script>
@@ -490,7 +490,7 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-markieren></script>
 </article>
-<article data-option="gesuchte Töne" data-stueck="akkorde" data-vor="stimmen">
+<article data-option="gesuchte Töne" data-stueck="akkorde">
 <h3><code>gesucht</code> bei Stimmen und Basstönen</h3>
 <p>Die Töne jeder Stimme der Reihe nach, <code>/</code> trennt die Stimmen. Die Reihenfolge der Stimmen ist egal. So gilt auch ein Weg, den die Engine nicht vorschlagen würde.</p>
 <script type="text/plain" data-name="drei Stimmen"><qlef-markieren stimmen="3" gesucht="E F♯ G / C D♯ E / A H H" loesung checken fehler-markieren>
@@ -570,24 +570,24 @@ document.addEventListener('qlef-progress', e => {
 <article data-option="hilfestellung" data-vor="toene E4 F♯4 G4 A4 H4 C5 D5 E5">
 <h3><code>hilfestellung</code></h3>
 <p>Hilft bei der Tonleiter von Anfang an, auch bei falschen Tönen. Mit dem Zusatz <code>button</code> erscheint die Hilfe erst nach Druck auf „Hilfestellung“ oder wenn beim Checken alles stimmt. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>klaviatur</code> die Zeichen auch auf den Tasten.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur button" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Merksatz und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfestellung="schritte" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur" checken fehler-markieren></qlef-eintragen></script>
-<script type="text/plain" data-name="erst per Button"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur button" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="hilfestellung beim Akkord" data-vor="toene G4+H4+E5 G4+C5+E5 F♯4+H4+D♯5">
 <h3><code>hilfestellung</code> beim Akkord</h3>
 <p>Auch hier sofort zu sehen, mit dem Zusatz <code>button</code> erst per Button. <code>intervalle</code> zeigt neben dem Akkord die Zahl der Halbtonschritte zwischen den eingetragenen Tönen, <code>bauplan</code> dazu den Aufbau des gesuchten Akkords. <code>terzen</code> schichtet die eingetragenen Töne um, dann steht der Grundton unten. <code>klaviatur</code> zeigt den Akkord, den du gerade bearbeitest, mit Punkten, Linien und Halbtonschritten auf den Tasten.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur button" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Halbtonschritte"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="intervalle" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Bauplan und Klaviatur"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan klaviatur" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Terzen"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="terzen" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="alles"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur" checken fehler-markieren></qlef-eintragen></script>
-<script type="text/plain" data-name="erst per Button"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur button" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="merksatz" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
 <h3><code>merksatz</code></h3>
 <p>Eigene Wörter für <code>hilfestellung="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
-<script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz button" merksatz="Ganz gute Hunde graben gern große Höhlen" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
@@ -634,7 +634,7 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-harmonie></script>
 </article>
-<article data-option="gesucht" data-stueck="lied" data-vor="offen">
+<article data-option="gesucht" data-stueck="lied">
 <h3><code>gesucht</code></h3>
 <p>Ein Akkord pro Takt, <code>–</code> für einen leeren Takt, <code>IV/V</code> für zwei Akkorde im Takt. Die Lösung lässt sich auch anhören.</p>
 <script type="text/plain" data-name="ein Akkord pro Takt"><qlef-harmonie tonart="D-Dur" loesung gesucht="I V I I IV V I" tempo="80">
@@ -1131,7 +1131,6 @@ QLEF.bereit.then(function(){
   // ---------- Vorab eintragen, damit eine Option gleich zu sehen ist: data-vor="name angaben" ----------
   // Jede Funktion bekommt das Element und gibt false zurück, solange es noch nicht so weit ist
   var VORAB={
-    offen:function(n){var d=n.shadowRoot.querySelector('div.loesung');if(!d.querySelector('p').textContent)return false;n.oeffneLoesung(true)},
     stimmen:function(n){
       if(!n.momente||!n.momente.length)return false;
       n.wege=n.wege.map(function(w,s){return n.momente.map(function(t){
@@ -1166,7 +1165,7 @@ QLEF.bereit.then(function(){
     else{
       p.setAttribute('aria-hidden','true');t=neu('textarea','',c);t.spellcheck=false;t.rows=1;t.setAttribute('autocapitalize','off');t.setAttribute('aria-label','Code zu '+a.querySelector('h3').textContent);
       feld=neu('div','ergebnis'+(a.hasAttribute('data-rollt')?' rollt':''),k);feld.nummer=0;feld.setAttribute('role','group');feld.setAttribute('aria-label','Ergebnis');
-      if(a.dataset.vor&&a.dataset.vor!=='offen')neu('p','vorab',a,'Damit du die Wirkung siehst, ist hier schon etwas eingetragen.');
+      if(a.dataset.vor)neu('p','vorab',a,'Damit du die Wirkung siehst, ist hier schon etwas eingetragen.');
       t.addEventListener('input',function(){p.innerHTML=bunt(t.value);clearTimeout(uhr);uhr=setTimeout(zeige,500)})}
     kopie.onclick=function(){
       var text=voll(t?t.value:F[0].code,a),fertig=function(ok){kopie.textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(function(){kopie.textContent='Code kopieren'},1500)};
