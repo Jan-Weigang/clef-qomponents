@@ -60,6 +60,17 @@
       .map(Number);
   }
   var neu = QLEF.neuSvg;
+  // Wie QLEF.klang.folge, nur ohne Ton. Lange Stücke laufen schneller, mehr als vier Sekunden wartet niemand
+  function lautlos(F, o) {
+    var schluss = Math.max.apply(
+        null,
+        F.map(x => x.t + x.d),
+      ),
+      f = Math.min(1, 4000 / schluss),
+      uhren = [...new Set(F.map(x => x.t))].map(t => setTimeout(() => o.zeig(F.filter(x => x.t === t)), t * f));
+    uhren.push(setTimeout(o.ende, schluss * f));
+    return () => uhren.forEach(clearTimeout);
+  }
 
   // ---------- Akkorde bestimmen ----------
   // Akkordsymbole aus der Datei, Nummern wie in OSMD (ChordSymbolEnum)
@@ -156,6 +167,10 @@
           this.feld.style.visibility = '';
         }
         if (this.laedt) return;
+        // Ändert sich die Breite, bevor der erste Schritt sich aufgebaut hat, beginnt er danach von vorn
+        var offen = this.auftakt !== 'fertig';
+        this.stoppe();
+        if (offen) this.auftakt = 'offen';
         super.zeichne();
       }
       vorLaden(text, o) {
@@ -252,8 +267,34 @@
       }
       gezeichnet() {
         this.feld.classList.remove('weich');
+        var offen = this.auftakt === 'offen';
         if (this.plan.length) this.ablauf.gehe(this.ablauf.stand);
+        // Beim Drucken hat das Feld eine feste Breite, dann steht alles sofort da
+        if (offen && !this.feld.style.width) this.beginneAuftakt();
         this.werdeWeich();
+      }
+      // Beim Öffnen baut sich der erste Schritt einmal von selbst auf, sobald die Noten zu sehen sind. Ohne Klang, den erlaubt der Browser erst nach einem Klick
+      beginneAuftakt() {
+        var p = this.plan[0];
+        if (!p || this.ablauf.stand || !this.bautAuf(p) || QLEF.ruhig()) return;
+        this.auftakt = 'offen';
+        this.raeumeAb(p);
+        this.male();
+        this.blick = new IntersectionObserver(
+          l => {
+            var e = l[l.length - 1];
+            if (e.intersectionRect.height < Math.min(e.boundingClientRect.height, innerHeight) / 2) return;
+            this.fuehreVor(true, true);
+            this.auftakt = 'laeuft';
+          },
+          { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6] },
+        );
+        this.blick.observe(this.feld);
+      }
+      beendeAuftakt() {
+        if (this.blick) this.blick.disconnect();
+        this.blick = null;
+        this.auftakt = 'fertig';
       }
       // Erst danach weich überblenden, sonst blitzt beim Öffnen kurz alles auf
       werdeWeich() {
@@ -281,6 +322,7 @@
           art = this.hochgeladen ? 'moeglich' : L && L.length ? '' : 'vorschlag',
           roh = art ? this.schrittvorschlag() : [].map.call(L, l => Object.assign({ text: l.innerHTML }, l.dataset));
         this.plan = [];
+        this.auftakt = 'offen';
         roh.forEach(p => this.plan.push(this.pruefe(p, this.plan[this.plan.length - 1])));
         this.fassungen = this.bilder.map((b, i) => (i ? {} : { osmd: this.osmd, blatt: this.feld.firstElementChild }));
         this.ablauf.fuelle(this.plan.map(p => p.text));
@@ -939,6 +981,7 @@
       // ---------- Schritte ----------
       zeigeSchritt(k, richtung) {
         this.stoppe();
+        this.beendeAuftakt();
         this.nochmal.disabled = !this.plan[k].spiel.length;
         if (richtung > 0) return this.fuehreVor();
         var n = this.plan[k + 1];
@@ -961,28 +1004,35 @@
         this.male();
         this.klingt([]);
       }
-      // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
-      fuehreVor(nochmal) {
+      // Erscheint in diesem Schritt eine Spalte nach der anderen?
+      bautAuf(p) {
+        return p.spiel.length > 1 && (p.neu.some(t => !/:/.test(t)) || p.farbe.length > 0);
+      }
+      // Was erst mit seiner Spalte erscheint, ist am Anfang noch nicht da
+      raeumeAb(p) {
+        p.neu.forEach(t => {
+          if (p.spiel.indexOf(p.orte[t]) >= 0) delete this.da[t];
+        });
+        if (p.farbe.length) this.farben = Object.assign({}, p.farbenVorher);
+      }
+      // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt. stumm: dasselbe ohne Klang
+      fuehreVor(nochmal, stumm) {
+        this.beendeAuftakt();
         var k = this.ablauf.stand,
           p = this.plan[k],
           S = p.spiel,
           klang = null,
-          neueToene = p.neu.filter(t => !/:/.test(t)),
-          aufbauen = S.length > 1 && (neueToene.length || p.farbe.length);
+          aufbauen = this.bautAuf(p);
         var halt = this.spieler.beginne(() => {
           if (klang) klang();
           this.zeigeStand(k);
+          this.beendeAuftakt();
         });
         this.klingt([]);
         var spiele = () => {
           if (!S.length) return halt();
           this.setze(k);
-          if (aufbauen) {
-            p.neu.forEach(t => {
-              if (S.indexOf(p.orte[t]) >= 0) delete this.da[t];
-            });
-            if (p.farbe.length) this.farben = Object.assign({}, p.farbenVorher);
-          }
+          if (aufbauen) this.raeumeAb(p);
           this.male();
           var F,
             liste = [].concat
@@ -1008,7 +1058,7 @@
             F = liste.map(x => ({ m: x.m, schlag: x.schlag, t: Z.indexOf(x.t) * D, d: D, noten: [x] }));
           }
           if (!F.length) return halt();
-          var h = QLEF.klang.folge(F, {
+          var h = (stumm ? lautlos : QLEF.klang.folge)(F, {
             ende: halt,
             zeig: l => {
               if (this.spieler.halt !== halt) return;
