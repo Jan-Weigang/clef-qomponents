@@ -38,7 +38,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/remember.js` | Bauteil `QLEF.Merken`: Eingabe und Fortschritt, mit `merken` auch nach dem Neuladen |
 | `core/sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
-| `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, Zurück und Weiter |
+| `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, darunter Pfeile und Punkte wie bei Folien |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
 | `core/numerals.js` | Stufen wie `♭VI` lesen, Farben für leitereigen und leiterfremd |
 | `core/mnemonic.js` | Merksätze zu den Schritten einer Tonleiter |
@@ -205,7 +205,7 @@ Auf Papier bleiben leere Felder zum Ausfüllen stehen.
 
 ## Schrittweise erklären: `<qlef-schritte>`
 
-Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen.
+Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen. Unter dem Text blättern zwei Pfeile, und jeder Punkt dazwischen springt direkt zu seinem Schritt. Vorwärts läuft der Schritt ab, zurück steht er sofort da. Der Lautsprecher spielt ihn noch einmal.
 
     <qlef-schritte tonart="E-Moll">
       <script type="application/xml"> … ein Akkord H E G … </script>
