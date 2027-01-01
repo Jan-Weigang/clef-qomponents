@@ -4,7 +4,9 @@
 //   this.pruefung.checke()          dasselbe ohne Knopf
 //   this.pruefung.falsch            Set mit allem, was gerade rot sein soll. Die Aufgabe fragt es beim Zeichnen ab
 //   this.pruefung.sichtbar          zeigt die Aufgabe gerade, was stimmt?
-//   this.pruefung.vergiss()         nach jeder Änderung der Eingabe: nichts mehr rot, Rückmeldung leer
+//   this.pruefung.geloest           steht gerade eine fertige, richtig gecheckte Eingabe da? Dann sitzt das Siegel aus seal.js am Rand
+//   this.pruefung.vergiss()         nach jeder Änderung der Eingabe: nichts mehr rot, Rückmeldung leer, Siegel weg
+//   this.pruefung.oeffne()          nur Rückmeldung und Siegel weg, was rot ist, bleibt rot
 // Die Regel liest nur die Eingabe und ändert nichts. Sie gibt zurück, was sie braucht:
 //   maengel   Sätze zu allem, was nicht stimmt oder fehlt. Keiner heißt: alles richtig
 //   falsch    was rot wird, in der Form, die die Aufgabe selbst kennt (Nummer, Ton …)
@@ -18,6 +20,11 @@
 // Zum Schluss meldet die Aufgabe qlef-check mit detail {correct, done, answer, task}. Wo der Fehler sitzt, steht dort absichtlich nicht.
 // done: auch keine Unteraufgabe mehr offen. answer und task wie in component.js. Bei hinweis gibt es kein Ereignis, beim Wiederherstellen von Gemerktem auch nicht.
 (function () {
+  // Das Siegel ragt oben rechts über den Rand und reicht nur in den Innenabstand, verdeckt also keine Knöpfe. Den Platz darüber hält der Außenabstand frei.
+  var STIL =
+    ':host{position:relative}:host([checken]){margin-top:60px}.fuss.richtig .meldung{font-weight:700}' +
+    '.siegel{position:absolute;z-index:3;top:-48px;right:10px;width:60px;height:60px}.siegel svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}';
+
   QLEF.Pruefung = class {
     constructor(element, regel, zeichne) {
       this.element = element;
@@ -25,6 +32,9 @@
       this.zeichne = zeichne || (() => element.male());
       this.falsch = new Set();
       this.sichtbar = false;
+      this.geloest = false;
+      QLEF.neu('style', { textContent: STIL }, element.shadowRoot);
+      this.siegel = QLEF.neu('span', { className: 'siegel', hidden: true, role: 'img' }, element.shadowRoot);
     }
     legeKnopf() {
       return this.element.fussknopf('checken', 'Checken', () => this.checke());
@@ -47,16 +57,31 @@
           ]
             .filter(Boolean)
             .join(' '),
-        richtig && !e.weiter, // das Siegel erst, wenn auch keine Unteraufgabe mehr offen ist
       );
+      this.setze(richtig && !e.weiter); // gelöst erst, wenn auch keine Unteraufgabe mehr offen ist
       if (e.hinweis || this.element.merken.holt) return;
-      QLEF.sende(this.element, 'qlef-check', Object.assign({ correct: richtig, done: richtig && !e.weiter }, stand));
+      QLEF.sende(this.element, 'qlef-check', Object.assign({ correct: richtig, done: this.geloest }, stand));
       this.element.merken.halteFest();
     }
     vergiss() {
       this.falsch.clear();
       this.sichtbar = false;
+      this.oeffne();
+    }
+    oeffne() {
       this.element.melde('');
+      this.setze(false);
+    }
+    setze(geloest) {
+      this.geloest = geloest;
+      this.element.fuss.classList.toggle('richtig', geloest);
+      this.siegel.hidden = !geloest;
+      if (!geloest) return;
+      this.element.merken.schaffe();
+      // Gold setzt voraus, dass es überhaupt eine Hilfestellung zum Auslassen gab
+      var gold = this.element.merken.allein && !!this.element.fuss.querySelector('.hilfe');
+      this.siegel.innerHTML = QLEF.siegel(gold);
+      this.siegel.title = gold ? 'Ohne Hilfestellung gelöst' : 'Gelöst';
     }
   };
 })();

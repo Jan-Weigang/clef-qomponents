@@ -22,7 +22,8 @@
       name: { wort: 'Genaues Intervall', frage: 'Welches Intervall genau?', zeilen: 2 },
     },
     STIL =
-      '.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
+      // Checken ist hier auch ohne das Attribut da, sobald es Unteraufgaben gibt. Platz für das Siegel deshalb immer
+      ':host{margin-top:60px}.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
       '.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:1px}' +
       '.feld.falsch{border-color:var(--falsch);border-style:dashed}.feld.falsch .neu{color:var(--falsch)}' +
       '.teile{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;padding:0;list-style:none}.teile li{opacity:.6}.teile [aria-current]{opacity:1;font-weight:700;box-shadow:0 3px var(--akzent)}.teile .fertig{opacity:1}' +
