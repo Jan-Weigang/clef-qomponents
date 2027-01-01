@@ -241,37 +241,11 @@
     lade(xml, hochgeladen) {
       var nr = (this.nr = (this.nr || 0) + 1);
       this.stoppe();
-      var schrift;
       return QLEF.aussehen
-        .then(() => osmd((schrift = getComputedStyle(this).getPropertyValue('--schrift').trim())))
+        .then(() => osmd(getComputedStyle(this).getPropertyValue('--schrift').trim()))
         .then(() => {
           var neu = document.createElement('div'),
-            o = new opensheetmusicdisplay.OpenSheetMusicDisplay(neu, {
-              autoResize: false,
-              backend: 'svg',
-              drawTitle: false,
-              drawSubtitle: false,
-              drawComposer: false,
-              drawLyricist: false,
-              drawCredits: false,
-              drawPartNames: false,
-              drawPartAbbreviations: false,
-              drawMetronomeMarks: false,
-              defaultColorMusic: 'currentColor',
-            });
-          // Ränder wie im Text statt wie auf Papier
-          var R = o.EngravingRules;
-          R.PageTopMargin = R.PageBottomMargin = 1;
-          R.PageLeftMargin = R.PageRightMargin = 0.5;
-          if (schrift) R.DefaultFontFamily = schrift;
-          // OSMD misst Liedtext in normaler Schrift. Die Tonnamen sind fett und brauchen mehr Platz, sonst stoßen Akkorde aneinander.
-          var M = R.TextMeasurer,
-            messen = M.computeTextWidthToHeightRatio;
-          M.computeTextWidthToHeightRatio = function (t) {
-            return o.namen && o.namen.has(t)
-              ? M.computeTextWidthInCssFont(t, 'bold 20px ' + R.DefaultFontFamily) / 20
-              : messen.apply(M, arguments);
-          };
+            o = this.neuesOsmd(neu);
           var text = '';
           o.OnXMLRead = t => {
             text = t;
@@ -296,6 +270,37 @@
           if (nr === this.nr) this.melde('Diese Datei lässt sich nicht als MusicXML lesen.');
           return false;
         });
+    }
+    // Leeres OSMD mit den Einstellungen der Qomponents, zeichnet in das Element feld
+    neuesOsmd(feld) {
+      var schrift = getComputedStyle(this).getPropertyValue('--schrift').trim();
+      var o = new opensheetmusicdisplay.OpenSheetMusicDisplay(feld, {
+        autoResize: false,
+        backend: 'svg',
+        drawTitle: false,
+        drawSubtitle: false,
+        drawComposer: false,
+        drawLyricist: false,
+        drawCredits: false,
+        drawPartNames: false,
+        drawPartAbbreviations: false,
+        drawMetronomeMarks: false,
+        defaultColorMusic: 'currentColor',
+      });
+      // Ränder wie im Text statt wie auf Papier
+      var R = o.EngravingRules;
+      R.PageTopMargin = R.PageBottomMargin = 1;
+      R.PageLeftMargin = R.PageRightMargin = 0.5;
+      if (schrift) R.DefaultFontFamily = schrift;
+      // OSMD misst Liedtext in normaler Schrift. Die Tonnamen sind fett und brauchen mehr Platz, sonst stoßen Akkorde aneinander.
+      var M = R.TextMeasurer,
+        messen = M.computeTextWidthToHeightRatio;
+      M.computeTextWidthToHeightRatio = function (t) {
+        return o.namen && o.namen.has(t)
+          ? M.computeTextWidthInCssFont(t, 'bold 20px ' + R.DefaultFontFamily) / 20
+          : messen.apply(M, arguments);
+      };
+      return o;
     }
     // Zum Überschreiben: MusicXML ändern, bevor OSMD es liest. Was in o.namen steht, misst OSMD als fetten Text
     vorLaden(text, o) {
@@ -380,8 +385,7 @@
       if (!this.osmd || !this.feld.clientWidth) return;
       this.stoppe();
       this.osmd.zoom = +this.getAttribute('zoom') || 1;
-      this.osmd.render();
-      this.lies();
+      this.zeichneNoten();
       this.gezeichnet();
       this.zeigeLoesung();
       // Die Klaviatur zeigt zuerst die Töne des obersten Beispiels, danach die des zuletzt berührten
@@ -395,6 +399,11 @@
         this.markiere();
       }
       QLEF.sende(this, 'qlef-render');
+    }
+    // Zum Überschreiben, wenn es mehr als ein Notenbild gibt
+    zeichneNoten() {
+      this.osmd.render();
+      this.lies();
     }
     lies() {
       var toene = [],
