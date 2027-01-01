@@ -69,17 +69,6 @@
     return 12 * (Math.floor(x.s / 7) + 1) + HALB[x.s % 7] + x.v;
   }
 
-  // Einen Tonnamen lesen: {l,v,o} mit Buchstabe, Vorzeichen und Oktave oder null. Ein B ohne Zeichen ist deutsch gemeint, also B♭.
-  function ton(w) {
-    var t = w.match(/^([A-H])([♯#]{0,2}|[♭b]{0,2})(\d?)$/);
-    if (!t) return null;
-    var b = t[1] === 'B';
-    return {
-      l: BUCHSTABEN.indexOf(b ? 'H' : t[1]),
-      v: /[♯#]/.test(t[2]) ? t[2].length : -t[2].length || (b ? -1 : 0),
-      o: t[3],
-    };
-  }
   // Gesuchtes lesen. Ergebnis {name,fest,toene}, beim Akkord dazu akkorde [{name,toene}], oder {fehler}.
   // Töne gehen als Name („E-Moll“), als Liste („E F♯ G“) oder beides wie aus der Werkstatt („E-Moll: E F♯ G A H C D, gleiche Töne wie G-Dur“).
   function lies(text, aufgabe) {
@@ -102,7 +91,7 @@
           [],
           l.map(function (x) {
             return x.toene.map(function (n) {
-              var t = ton(n);
+              var t = QLEF.analyse.ton(n);
               return { s: t.l, v: t.v };
             });
           }),
@@ -113,59 +102,33 @@
       titel = leiter ? leiter.name : (text.match(/^([^:]*):/) || [])[1] || '',
       fest = false,
       s = TIEF - 1,
-      worte = leiter
-        ? leiter.toene
-        : text
-            .replace(/^[^:]*:/, '')
-            .replace(/,\s*(gleiche|leiterfremd)[^]*$/, '')
-            .split(/[\s,]+/)
-            .filter(Boolean);
-    if (!worte.length) return { fehler: 'Bei gesucht stehen keine Töne.' };
-    // Eine benannte Tonleiter bekommt ihren Grundton oben dazu
-    if (
-      aufgabe === 'tonleiter' &&
-      (leiter ||
-        (titel &&
-          worte.length === 7 &&
-          new Set(
-            worte.map(function (w) {
-              return w[0] === 'B' ? 'H' : w[0];
-            }),
-          ).size === 7))
-    )
-      worte = worte.concat(worte[0]);
-    var falsch = null,
-      da = {},
-      toene = [];
-    worte.forEach(function (w) {
-      var t = ton(w);
-      if (!t) {
-        falsch = falsch || w;
-        return;
-      }
-      if (aufgabe === 'tonvorrat') {
-        var x = { s: t.l, v: t.v };
-        if (!da[name(x)]) {
-          da[name(x)] = 1;
-          toene.push(x);
-        }
-        return;
-      }
-      if (t.o) {
-        fest = true;
-        s = t.o * 7 + t.l;
-      } else
-        do s++;
-        while (s % 7 !== t.l);
-      toene.push({ s: s, v: t.v });
-    });
-    if (falsch)
+      liste = leiter ? leiter.toene.map(QLEF.analyse.ton) : QLEF.analyse.toene(text);
+    if (!liste)
       return {
         fehler:
           '„' +
           text +
           '“ verstehe ich nicht. Gemeint sind Namen wie E-Moll und fis-dorisch oder Töne wie F♯, B♭ und H.',
       };
+    // Eine benannte Tonleiter bekommt ihren Grundton oben dazu
+    if (aufgabe === 'tonleiter' && (leiter || (titel && liste.length === 7 && new Set(liste.map(t => t.l)).size === 7)))
+      liste = liste.concat(liste[0]);
+    var da = {},
+      toene = [];
+    liste.forEach(function (t) {
+      if (aufgabe === 'tonvorrat') {
+        if (!da[t.name]) toene.push({ s: t.l, v: t.v });
+        da[t.name] = 1;
+        return;
+      }
+      if (t.oktave !== null) {
+        fest = true;
+        s = t.oktave * 7 + t.l;
+      } else
+        do s++;
+        while (s % 7 !== t.l);
+      toene.push({ s: s, v: t.v });
+    });
     if (
       aufgabe !== 'tonvorrat' &&
       toene.some(function (x) {
