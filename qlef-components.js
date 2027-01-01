@@ -19,6 +19,7 @@
     'core/targets.js',
     'core/versions.js',
     'core/motion.js',
+    'core/glyphs.js',
     'core/buttons.js',
     'core/notenames.js',
     'core/touch.js',
