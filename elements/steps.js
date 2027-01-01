@@ -984,6 +984,11 @@
         this.male();
         this.klingt([]);
       }
+      // Auch der Play-Knopf über den Noten baut den ersten Schritt auf, wenn er noch aussteht
+      spiele(toene, fertig) {
+        if (this.ausstehend && !toene) return this.fuehreVor(true, fertig);
+        return super.spiele(toene, fertig);
+      }
       // Erscheint in diesem Schritt eine Spalte nach der anderen?
       bautAuf(p) {
         return p.spiel.length > 1 && (p.neu.some(t => !/:/.test(t)) || p.farbe.length > 0);
@@ -996,7 +1001,7 @@
         if (p.farbe.length) this.farben = Object.assign({}, p.farbenVorher);
       }
       // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
-      fuehreVor(nochmal) {
+      fuehreVor(nochmal, fertig) {
         this.ausstehend = false;
         var k = this.ablauf.stand,
           p = this.plan[k],
@@ -1006,6 +1011,7 @@
         var halt = this.spieler.beginne(() => {
           if (klang) klang();
           this.zeigeStand(k);
+          if (fertig) fertig();
         });
         this.klingt([]);
         var spiele = () => {

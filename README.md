@@ -236,7 +236,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `merksatz` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
-Erscheinen im ersten Schritt mehrere Töne nacheinander, sind die Notenlinien beim Öffnen noch leer. Der erste Klick auf „Weiter“ oder „Anhören“ baut ihn mit Klang auf. Mit `data-play=""` steht er sofort da.
+Erscheinen im ersten Schritt mehrere Töne nacheinander, sind die Notenlinien beim Öffnen noch leer. Der erste Klick auf „Weiter“, „Anhören“ oder den Play-Knopf baut ihn mit Klang auf. Mit `data-play=""` steht er sofort da.
 
 Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-step` mit `detail.step` und `detail.total`.
 
