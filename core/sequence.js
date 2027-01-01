@@ -5,12 +5,13 @@
 //   this.ablauf.fuelle(['Text als HTML', …])                  neue Schritte, es geht wieder beim ersten los
 //   this.ablauf.gehe(k, richtung)
 //   this.ablauf.stand                                         aktueller Schritt ab 0
-// Die Leiste: in der Mitte Pfeile und dazwischen ein Punkt pro Schritt, rechts „2 / 5“. Jeder Punkt springt zu seinem Schritt.
+// Die Leiste: in der Mitte Pfeile und dazwischen ein Punkt pro Schritt, rechts „2 / 5“. Jeder Punkt springt zu seinem Schritt, am Ende führt der rechte Pfeil zurück zum Anfang.
 // Bei jedem Schritt meldet das Element qlef-step mit detail {step, total}, gezählt ab 1.
 (function () {
   var ZEICHEN = {
     rueck: 'M15.5 4.5 8 12l7.5 7.5',
     vor: 'M8.5 4.5 16 12l-7.5 7.5',
+    anfang: 'M6 5v14M18 5.5v13L8.5 12z',
     hoeren: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4',
   };
   QLEF.Ablauf = class {
@@ -28,17 +29,29 @@
       this.zaehler = QLEF.neu('div', { className: 'zaehler' }, this.leiste);
       this.zurueck = this.knopf('rueck', 'Zurück', () => this.springe(this.stand - 1), this.mitte);
       this.punkte = QLEF.neu('div', { className: 'punkte' }, this.mitte);
-      this.weiter = this.knopf('vor', 'Weiter', () => this.springe(this.stand + 1), this.mitte);
+      this.weiter = this.knopf(
+        'vor',
+        'Weiter',
+        () => (this.amEnde ? this.gehe(0, 0) : this.springe(this.stand + 1)),
+        this.mitte,
+      );
     }
     get anzahl() {
       return this.texte.children.length;
     }
+    get amEnde() {
+      return this.stand === this.anzahl - 1;
+    }
     knopf(art, name, tu, wohin) {
-      var b = QLEF.neu('button', { type: 'button', className: 'rund ' + art, title: name }, wohin);
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ZEICHEN[art] + '"/></svg>';
-      b.setAttribute('aria-label', name);
+      var b = QLEF.neu('button', { type: 'button', className: 'rund ' + art }, wohin);
+      this.benenne(b, art, name);
       b.addEventListener('click', tu);
       return b;
+    }
+    benenne(b, zeichen, name) {
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ZEICHEN[zeichen] + '"/></svg>';
+      b.title = name;
+      b.setAttribute('aria-label', name);
     }
     hoerknopf(name, tu) {
       return this.knopf('hoeren', name, tu, this.links);
@@ -72,7 +85,10 @@
         else b.removeAttribute('aria-current');
       });
       this.zurueck.disabled = !k;
-      this.weiter.disabled = k === n - 1;
+      // Am Ende führt der rechte Pfeil zurück zum Anfang. Kein Kreispfeil, der steht über den Noten für Löschen
+      this.weiter.classList.toggle('ende', this.amEnde);
+      if (this.amEnde) this.benenne(this.weiter, 'anfang', 'Zurück zum Anfang');
+      else this.benenne(this.weiter, 'vor', 'Weiter');
       this.zaehler.textContent = k + 1 + ' / ' + n;
       this.zeige(k, richtung || 0);
       QLEF.sende(this.element, 'qlef-step', { step: k + 1, total: n });
@@ -84,7 +100,7 @@
     '.gang{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:12px}.gang .mitte{display:flex;align-items:center;gap:6px;min-width:0}.zaehler{text-align:right;white-space:nowrap;font-size:.9em;font-variant-numeric:tabular-nums}' +
     '.gang .rund{flex:none;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%}.rund svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
     '.gang .rund:hover:not(:disabled){background:color-mix(in srgb,var(--akzent) 15%,transparent)}.gang .rund:disabled{opacity:.3;cursor:default}' +
-    '.gang .vor:not(:disabled),.gang .vor:hover:not(:disabled){color:var(--papier);background:var(--akzent)}.gang .hoeren{border-color:transparent;margin-left:-10px}' +
+    '.gang .vor:not(.ende),.gang .vor:not(.ende):hover{color:var(--papier);background:var(--akzent)}.gang .ende path{fill:currentColor}.gang .hoeren{border-color:transparent;margin-left:-10px}' +
     // Der Knopf um jeden Punkt ist größer als der Punkt und immer gleich breit, damit beim Blättern nichts verrutscht
     '.punkte{display:flex;flex-wrap:wrap;justify-content:center}.punkte button{display:grid;place-items:center;width:26px;height:44px;padding:0;border:0}' +
     '.punkte button::before{content:"";box-sizing:border-box;width:11px;height:11px;border:2px solid var(--akzent);border-radius:6px}.punkte .war::before{background:color-mix(in srgb,var(--akzent) 45%,transparent)}' +
