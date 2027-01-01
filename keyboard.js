@@ -13,7 +13,6 @@
 (function () {
   var HELL = ['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'H'],
     FREI = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'H'],
-    NS = 'http://www.w3.org/2000/svg',
     STIL =
       QLEF.farben +
       ':host{display:block;background:var(--papier);color:var(--tinte);font-family:var(--qlef-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}' +
@@ -266,7 +265,7 @@
         var spiel = m => {
           this.zeig([m]);
           QLEF.klang.ton(m);
-          this.dispatchEvent(new CustomEvent('qlef-taste', { bubbles: true, composed: true, detail: { m: m } }));
+          QLEF.sende(this, 'qlef-taste', { m: m });
         };
         // Drücken und mit gehaltener Taste über die Klaviatur wischen
         var druck = e => {
@@ -363,14 +362,10 @@
                 return parseFloat(s.left) + parseFloat(s.width) / 2;
               })
               .sort((a, b) => a - b),
-            z = document.createElementNS(NS, 'svg');
-          z.setAttribute('class', 'zeichen');
-          z.setAttribute('viewBox', '0 0 100 20');
-          z.setAttribute('preserveAspectRatio', 'none');
+            z = QLEF.neuSvg('svg', { 'class': 'zeichen', viewBox: '0 0 100 20', preserveAspectRatio: 'none' });
           z.style.left = mitte[0] + '%';
           z.style.width = mitte[1] - mitte[0] + '%';
-          var p = z.appendChild(document.createElementNS(NS, 'path'));
-          p.setAttribute('d', zeichen);
+          QLEF.neuSvg('path', { d: zeichen }, z);
           feld.appendChild(z);
         }
         this.male();
@@ -385,16 +380,8 @@
         if (this.zaehlung) this.maleZaehlung(feld, this.zaehlung);
       }
       flaeche(feld) {
-        var svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('class', 'wege');
-        svg.setAttribute('aria-hidden', 'true');
-        feld.appendChild(svg);
-        return (t, o, text) => {
-          var n = document.createElementNS(NS, t);
-          for (var k in o) n.setAttribute(k, o[k]);
-          if (text != null) n.textContent = text;
-          svg.appendChild(n);
-        };
+        var svg = QLEF.neuSvg('svg', { 'class': 'wege', 'aria-hidden': 'true' }, feld);
+        return (tag, attribute, text) => QLEF.neuSvg(tag, attribute, svg, text);
       }
       mitte(m, B) {
         var s = this.tasten[m].style;
@@ -751,11 +738,7 @@
           k = A / G.abstand,
           unten = 6.9 * A;
         if (!B) return;
-        function neu(t, o, in_) {
-          var n = document.createElementNS(NS, t);
-          for (var q in o) n.setAttribute(q, o[q]);
-          return in_.appendChild(n);
-        }
+        var neu = QLEF.neuSvg;
         feld.textContent = '';
         var svg = neu('svg', { viewBox: '0 0 ' + B + ' ' + H }, feld);
         // Höhe einer Stufe (E4 = 30). Ab C4 gilt der Violinschlüssel, darunter bei Klaviernoten der Bassschlüssel 4 Abstände tiefer (A3 = 26 ist seine oberste Linie)

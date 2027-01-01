@@ -371,13 +371,7 @@ QLEF.auswahl.stil =
             this.zeigeAngaben();
             this.melde('');
             this.zeichne();
-            this.dispatchEvent(
-              new CustomEvent('qlef-geladen', {
-                bubbles: true,
-                composed: true,
-                detail: { xml: text, hochgeladen: this.hochgeladen },
-              }),
-            );
+            QLEF.sende(this, 'qlef-geladen', { xml: text, hochgeladen: this.hochgeladen });
             return true;
           });
         })
@@ -394,9 +388,9 @@ QLEF.auswahl.stil =
     // Tonnamen als Liedtext in die Datei schreiben, dann schafft OSMD von selbst Platz. Vorhandener Text bleibt darüber stehen.
     // texte sammelt, was unter den Noten steht
     mitNamen(text, texte) {
-      var d = new DOMParser().parseFromString(text.trim(), 'application/xml'),
+      var d = QLEF.liesXml(text),
         erste = 0;
-      if (d.querySelector('parsererror')) return text;
+      if (!d) return text;
       var liste = (e, q) => [].slice.call(e.querySelectorAll(q)),
         wert = (n, q) => (n.querySelector(q) || {}).textContent,
         nr =
@@ -447,7 +441,7 @@ QLEF.auswahl.stil =
         fertig();
         erste += zeilen;
       });
-      return new XMLSerializer().serializeToString(d);
+      return QLEF.schreibXml(d);
     }
     benannt() {
       return true;
@@ -484,7 +478,7 @@ QLEF.auswahl.stil =
         QLEF.erstes = this;
         this.markiere();
       }
-      this.dispatchEvent(new CustomEvent('qlef-bereit', { bubbles: true, composed: true }));
+      QLEF.sende(this, 'qlef-bereit');
     }
     lies() {
       var toene = [],
@@ -876,13 +870,7 @@ QLEF.auswahl.stil =
           l.push({ m: x.m, name: x.name });
         }
       });
-      this.dispatchEvent(
-        new CustomEvent('qlef-markiert', {
-          bubbles: true,
-          composed: true,
-          detail: { toene: this.zeigtTonvorrat ? l : [], umfang: l.map(x => x.m) },
-        }),
-      );
+      QLEF.sende(this, 'qlef-markiert', { toene: this.zeigtTonvorrat ? l : [], umfang: l.map(x => x.m) });
     }
     // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
     klingt(liste) {
@@ -891,16 +879,10 @@ QLEF.auswahl.stil =
         x.kopf.classList.add('klingt');
         if (x.schild) x.schild.classList.add('klingt');
       });
-      this.dispatchEvent(
-        new CustomEvent('qlef-klingt', {
-          bubbles: true,
-          composed: true,
-          detail: {
-            toene: liste.filter(x => x.m !== undefined).map(x => x.m),
-            namen: Object.fromEntries(liste.filter(x => x.name).map(x => [x.m, x.name])),
-          },
-        }),
-      );
+      QLEF.sende(this, 'qlef-klingt', {
+        toene: liste.filter(x => x.m !== undefined).map(x => x.m),
+        namen: Object.fromEntries(liste.filter(x => x.name).map(x => [x.m, x.name])),
+      });
     }
 
     // ---------- Lösung ----------

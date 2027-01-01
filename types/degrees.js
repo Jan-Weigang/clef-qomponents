@@ -43,20 +43,14 @@
       '.leiste{display:flex;flex-wrap:wrap;gap:8px}.leiste button{font-weight:700;padding:8px 14px;border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);background:none}.leiste button:disabled{opacity:.4;cursor:default}' +
       QLEF.fussleiste.stil +
       '@media print{.leiste{display:none!important}.k.leer strong{visibility:hidden}}';
-  function neu(t, o, in_) {
-    var n = document.createElement(t);
-    for (var k in o) n[k] = o[k];
-    return in_ ? in_.appendChild(n) : n;
-  }
+  var neu = QLEF.neu;
   function liste(t) {
     return (t || '')
       .trim()
       .split(/[\s,|]+/)
       .filter(Boolean);
   }
-  function menge(n, einer, viele) {
-    return n === 1 ? einer : n + ' ' + viele;
-  }
+  var menge = QLEF.menge;
   // „G♭maj7“ wird zu {grund,art}, null bei unlesbaren Namen
   function lies(n) {
     var q = /^([A-H])([♯#♭b]?)(.*)$/.exec(n);
@@ -222,9 +216,7 @@
         this.meldung.textContent = '';
         this.speichere();
         this.schliesse(true);
-        this.dispatchEvent(
-          new CustomEvent('qlef-stufen', { bubbles: true, composed: true, detail: { stufen: this.stufen.slice() } }),
-        );
+        QLEF.sende(this, 'qlef-stufen', { stufen: this.stufen.slice() });
       }
 
       // ---------- Auswahl ----------

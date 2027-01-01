@@ -23,7 +23,6 @@
 //   tonart="E-Moll" (Bezug der Stufen), leiter="1-8" (Spalten der Tonleiter), vorlage (zeigt die Schritte als HTML zum Kopieren und Ändern)
 (function () {
   var TOENE = ['ton', 'terz', 'quinte', 'septime'],
-    NS = 'http://www.w3.org/2000/svg',
     WEG = 1100,
     A = QLEF.analyse,
     // Beschriftung unter den Noten von oben nach unten: Höhe der Reihe und Schriftgröße
@@ -56,11 +55,7 @@
       .filter(Boolean)
       .map(Number);
   }
-  function neu(tag, o, wo) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in o) e.setAttribute(k, o[k]);
-    return wo.appendChild(e);
-  }
+  var neu = QLEF.neuSvg;
 
   // ---------- Akkorde bestimmen ----------
   // Halbtöne zwischen den Tönen in Terzen: [Zusatz zum Namen, Bezeichnung]
@@ -901,9 +896,7 @@
           this.setze(k);
           this.male();
         }
-        this.dispatchEvent(
-          new CustomEvent('qlef-schritt', { bubbles: true, composed: true, detail: { schritt: k + 1, von: P.length } }),
-        );
+        QLEF.sende(this, 'qlef-schritt', { schritt: k + 1, von: P.length });
       }
       // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
       fuehreVor(nochmal) {

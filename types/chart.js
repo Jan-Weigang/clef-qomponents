@@ -20,13 +20,10 @@
 //                 {kurz:'ziel',tafel:{farbe:'#8a2be2',kasten:'#f3e8ff',rahmen:'#8a2be2',schein:'rgba(138,43,226,.1)',text:'Ziel',textfarbe:'#8a2be2'}}]
 //   linie = dicker Strich unter dem Akkordnamen, schein = weiches Leuchten um den Kasten, text = Wort unter der Spalte
 (function () {
-  var NS = 'http://www.w3.org/2000/svg',
-    STIL =
-      '.noten text{font-family:var(--qlef-schrift,system-ui,sans-serif);text-anchor:middle;font-weight:700;stroke:none}.noten .spalte{color:var(--farbe);fill:var(--farbe)}' +
-      '.kasten{fill:var(--qlef-tafel-kasten,color-mix(in srgb,var(--fremd) 14%,var(--papier)));stroke:var(--qlef-tafel-rahmen,var(--fremd));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--qlef-tafel-punkt,var(--farbe))}' +
-      '.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--qlef-tafel-ht,var(--akzent))}.ues{color:var(--qlef-tafel-ues,var(--hts))}',
-    // Schritte nach Zahl der Halbtöne: Klasse und Kürzel
-    SCHRITT = { 1: ['ht', 'HT'], 2: ['gt', 'GT'], 3: ['ues', 'ÜS'] };
+  var STIL =
+    '.noten text{font-family:var(--qlef-schrift,system-ui,sans-serif);text-anchor:middle;font-weight:700;stroke:none}.noten .spalte{color:var(--farbe);fill:var(--farbe)}' +
+    '.kasten{fill:var(--qlef-tafel-kasten,color-mix(in srgb,var(--fremd) 14%,var(--papier)));stroke:var(--qlef-tafel-rahmen,var(--fremd));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--qlef-tafel-punkt,var(--farbe))}' +
+    '.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--qlef-tafel-ht,var(--akzent))}.ues{color:var(--qlef-tafel-ues,var(--hts))}';
   function nummern(t) {
     return (t || '')
       .split(/[\s,]+/)
@@ -41,12 +38,7 @@
         return w === '*' ? '' : w.replace(/_/g, ' ');
       });
   }
-  function neu(t, o, wo, text) {
-    var n = document.createElementNS(NS, t);
-    for (var k in o) n.setAttribute(k, o[k]);
-    if (text) n.textContent = text;
-    return wo.appendChild(n);
-  }
+  var neu = QLEF.neuSvg;
   function kleinste(l) {
     return Math.min.apply(null, l);
   }
@@ -316,27 +308,27 @@
             10,
           T = [];
         H.forEach((h, i) => {
-          var q = SCHRITT[Math.abs(h)];
+          var q = QLEF.SCHRITTE[Math.abs(h)];
           if (!q || reihe[i] !== reihe[i + 1]) return;
           var a = X[i] + 5,
             c = X[i + 1] - 5,
             m = (a + c) / 2,
             y = rand[reihe[i]].u + tief,
-            g = neu('g', { 'class': 'schritt ' + q[0] }, vorn);
+            g = neu('g', { 'class': 'schritt ' + q.klasse }, vorn);
           neu(
             'path',
             {
               d:
-                q[0] === 'ht'
+                q.klasse === 'ht'
                   ? 'M' + a + ' ' + y + 'L' + m + ' ' + (y + 15) + 'L' + c + ' ' + y
-                  : q[0] === 'ues'
+                  : q.klasse === 'ues'
                     ? 'M' + a + ' ' + y + 'C' + a + ' ' + (y + 20) + ' ' + c + ' ' + (y + 20) + ' ' + c + ' ' + y
                     : 'M' + a + ' ' + y + 'v13H' + c + 'v-13',
             },
             g,
           );
           if (W[i]) T.push(neu('text', { x: m, y: y + 33, 'font-size': 15 }, g, W[i]));
-          neu('text', { x: m, y: y + (W.length ? 49 : 31), 'class': 'kurz' }, g, q[1]);
+          neu('text', { x: m, y: y + (W.length ? 49 : 31), 'class': 'kurz' }, g, q.kurz);
         });
         // Alle Wörter gleich groß und nur so klein wie nötig
         var klein = 1,

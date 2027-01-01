@@ -4,6 +4,7 @@
 (function () {
   var TEILE = [
     'colors.js',
+    'helpers.js',
     'sound.js',
     'analysis.js',
     'score.js',

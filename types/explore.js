@@ -7,15 +7,9 @@
 // Attribute in der README. Beide stehen nicht in der Werkstatt, weil es kein Stück zum Hinterlegen gibt.
 (function () {
   var FOLGE = 'CDEFGAH',
-    HALB = [0, 2, 4, 5, 7, 9, 11],
-    NS = 'http://www.w3.org/2000/svg';
+    HALB = [0, 2, 4, 5, 7, 9, 11];
   var ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function el(p, t, o, text) {
-    var n = document.createElementNS(NS, t);
-    for (var k in o) n.setAttribute(k, o[k]);
-    if (text != null) n.textContent = text;
-    return p.appendChild(n);
-  }
+  var el = (wo, tag, attribute, text) => QLEF.neuSvg(tag, attribute, wo, text);
 
   // ---------- Töne: {m Tonhöhe, s Stammton durchgezählt (C0 = 0), v Vorzeichen, n Name} ----------
   function ton(s, v) {
@@ -312,9 +306,7 @@
         return this.T.filter(Boolean).map(t => ({ m: t.m, name: t.n }));
       }
       markiere() {
-        this.dispatchEvent(
-          new CustomEvent('qlef-markiert', { bubbles: true, composed: true, detail: { toene: this.marken() } }),
-        );
+        QLEF.sende(this, 'qlef-markiert', { toene: this.marken() });
         this.zahlen();
       }
       // Alles Sichtbare aus dem Stand this.z, damit es auch nach dem Neuzeichnen stimmt
@@ -396,7 +388,7 @@
         });
       }
       tasten(l) {
-        this.dispatchEvent(new CustomEvent('qlef-klingt', { bubbles: true, composed: true, detail: { toene: l } }));
+        QLEF.sende(this, 'qlef-klingt', { toene: l });
       }
       // Ablauf beginnen: stoppe() beendet ihn, ebenso ein anderes Beispiel, das zu spielen anfängt. ende() räumt auf.
       beginne(ende) {
@@ -558,12 +550,8 @@
       ],
     },
   };
-  // Schrittarten nach Zahl der Halbtöne: Klasse, Kürzel, Zeichen im Rad
-  var ART = {
-      1: ['ht', 'HT', 'M-17 -126L0 -106L17 -126'],
-      2: ['gt', 'GT', 'M-17 -124V-108H17V-124'],
-      3: ['ues', 'ÜS', 'M-19 -126C-19 -100 19 -100 19 -126'],
-    },
+  // Zeichen für 1 bis 3 Halbtöne im Rad
+  var FORM = { 1: 'M-17 -126L0 -106L17 -126', 2: 'M-17 -124V-108H17V-124', 3: 'M-19 -126C-19 -100 19 -100 19 -126' },
     WINKEL = 360 / 7;
   var STIL_MODI =
     'p{margin:0}' +
@@ -597,7 +585,7 @@
     return stufen.map((v, i) => {
       var a = xs[i] + 5,
         c = xs[i + 1] - 5,
-        g = el(s, 'g', { 'class': 'schritt ' + ART[v][0] });
+        g = el(s, 'g', { 'class': 'schritt ' + QLEF.SCHRITTE[v].klasse });
       el(g, 'path', {
         d:
           v === 1
@@ -607,7 +595,7 @@
               : 'M' + a + ' ' + y + 'v13H' + c + 'v-13',
       });
       el(g, 'text', { x: (a + c) / 2, y: y + 34, style: 'font-size:' + gross + 'px' }, worte[i]);
-      el(g, 'text', { x: (a + c) / 2, y: y + 51, 'class': 'kurz' }, ART[v][1]);
+      el(g, 'text', { x: (a + c) / 2, y: y + 51, 'class': 'kurz' }, QLEF.SCHRITTE[v].kurz);
       return g;
     });
   }
@@ -637,7 +625,7 @@
               d.querySelectorAll('.vf-stavenote').forEach((n, i) => {
                 var k = n.querySelector('.vf-notehead'),
                   b = k.getBBox(),
-                  g = document.createElementNS(NS, 'g');
+                  g = QLEF.neuSvg('g');
                 g.setAttribute('transform', 'translate(' + -(b.x + b.width / 2) + ' ' + -(b.y + b.height / 2) + ')');
                 var kopf = g.cloneNode();
                 kopf.appendChild(k.cloneNode());
@@ -979,8 +967,12 @@
           return (r * Math.sin(a)).toFixed(2) + ' ' + (-r * Math.cos(a)).toFixed(2);
         }
         this.q.W.forEach((wort, i) => {
-          var art = ART[this.q.S[i]],
-            g = el(d, 'g', { transform: 'rotate(' + i * G + ')', 'class': 'feld ' + art[0], 'data-i': i });
+          var h = this.q.S[i],
+            g = el(d, 'g', {
+              transform: 'rotate(' + i * G + ')',
+              'class': 'feld ' + QLEF.SCHRITTE[h].klasse,
+              'data-i': i,
+            });
           el(g, 'path', {
             'class': 'flaeche',
             d:
@@ -1002,7 +994,7 @@
             d: 'M' + pol(150, -G / 2) + 'A150 150 0 0 1 ' + pol(150, G / 2),
           });
           el(el(g, 'text', {}), 'textPath', { href: '#bogen' + i, startOffset: '50%' }, wort);
-          el(g, 'path', { 'class': 'mark', d: art[2] });
+          el(g, 'path', { 'class': 'mark', d: FORM[h] });
         });
         this.rand = this.q.W.map((x, i) => {
           var g = el(d, 'g', { 'class': 'rand' });
@@ -1076,7 +1068,7 @@
         for (var i = 0; i < 7; i++) {
           var j = (m + i) % 7,
             x = document.createElement('span');
-          x.className = ART[q.S[j]][0];
+          x.className = QLEF.SCHRITTE[q.S[j]].klasse;
           x.textContent = q.W[j];
           o.append(x, ' ');
         }
