@@ -28,8 +28,7 @@
     TOENE = { dur: [0, 4, 7], moll: [0, 3, 7], vermindert: [0, 3, 6], uebermaessig: [0, 4, 8] },
     FREMD = 'nicht leitereigen',
     STIL =
-      QLEF.farben +
-      ':host{display:block;position:relative;color:var(--tinte);background:var(--papier);font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}:host([hidden]),[hidden]{display:none!important}' +
+      ':host{position:relative;font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
       'button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
       '.kaesten{display:flex;flex-wrap:wrap;gap:6px}' +
       '.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}' +
@@ -59,20 +58,18 @@
 
   customElements.define(
     'qlef-stufen',
-    class extends HTMLElement {
+    class extends QLEF.Baustein {
       connectedCallback() {
         if (this.shadowRoot) return;
-        var w = this.attachShadow({ mode: 'open' }),
-          S = QLEF.stufen;
-        w.innerHTML =
-          '<style>' +
-          STIL +
-          '</style><div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group"></div>';
-        var fuss = w.appendChild(QLEF.fussleiste());
+        var S = QLEF.stufen,
+          w = this.legeAn(
+            STIL,
+            '<div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group"></div>',
+          );
+        this.legeFuss();
         this.auswahl = w.querySelector('.auswahl');
         this.box = QLEF.auswahl(this.auswahl);
-        this.meldung = fuss.meldung;
-        this.legende = neu('p', { className: 'legende', hidden: true }, fuss);
+        this.legende = neu('p', { className: 'legende', hidden: true }, this.fuss);
         this.offen = -1;
         this.geprueft = false;
         this.auslassen = this.getAttribute('leiterfremd') === 'auslassen';
@@ -80,14 +77,16 @@
         var b = S.bezug(this.getAttribute('leiter'), this.getAttribute('tonart'));
         this.leiter = b.leiter;
         if (!this.namen.length || !this.leiter) {
-          this.meldung.textContent = this.namen.length
-            ? b.fehler || 'Hier fehlt die Tonart, zum Beispiel tonart="E-Moll".'
-            : 'Hier fehlen die Akkorde.';
+          this.melde(
+            this.namen.length
+              ? b.fehler || 'Hier fehlt die Tonart, zum Beispiel tonart="E-Moll".'
+              : 'Hier fehlen die Akkorde.',
+          );
           return;
         }
         var unklar = this.namen.filter(n => !lies(n));
         if (unklar.length) {
-          this.meldung.textContent = '„' + unklar[0] + '“ ist kein Akkordname.';
+          this.melde('„' + unklar[0] + '“ ist kein Akkordname.');
           return;
         }
         this.stufen = this.gemerkt();
@@ -96,7 +95,7 @@
           b.addEventListener('click', () => (this.offen === i ? this.schliesse() : this.oeffne(i)));
           return b;
         });
-        if (this.hasAttribute('checken')) fuss.knopf('checken', 'Checken', () => this.checke());
+        if (this.hasAttribute('checken')) this.fussknopf('checken', 'Checken', () => this.checke());
         this.baueAuswahl();
         this.male();
         w.addEventListener('keydown', e => {
@@ -142,16 +141,17 @@
         this.geprueft = zeige || (!falsch && !leer);
         this.male();
         if (!this.geprueft) {
-          this.meldung.textContent = 'Noch nicht richtig.';
+          this.melde('Noch nicht richtig.');
           return;
         }
-        this.meldung.textContent =
+        this.melde(
           [
             falsch ? menge(falsch, 'Eine Stufe stimmt', 'Stufen stimmen') + ' noch nicht, rot markiert.' : '',
             leer ? menge(leer, 'Eine Stufe fehlt', 'Stufen fehlen') + ' noch.' : '',
           ]
             .filter(Boolean)
-            .join(' ') || 'Alles richtig.';
+            .join(' ') || 'Alles richtig.',
+        );
       }
 
       // ---------- Kästen ----------
@@ -203,7 +203,7 @@
       setze(i, s) {
         this.stufen[i] = s;
         this.geprueft = false;
-        this.meldung.textContent = '';
+        this.melde('');
         this.speichere();
         this.schliesse(true);
         QLEF.sende(this, 'qlef-stufen', { stufen: this.stufen.slice() });

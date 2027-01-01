@@ -1,0 +1,123 @@
+// Grundklasse aller Bausteine: Shadow DOM mit Farben, Leiste unten, Rückmeldung. Dazu die Auswahlbox.
+// Von ihr erben qlef-klaviatur, qlef-stufen und QLEF.Aufgabe (score.js). Alles mit Noten erbt von QLEF.Aufgabe.
+//   this.legeAn(stil,html)          Shadow DOM mit dem eigenen CSS anlegen oder neu füllen, gibt es zurück
+//   this.wennGelesen(tu)            sobald der Browser die Seite und damit den Inhalt des Elements gelesen hat
+//   this.legeFuss()                 Leiste unten anlegen, danach gehen:
+//   this.fussknopf(art,text,tu)     Knopf darin: art checken (rechts), hilfe oder loesung (links)
+//   this.melde(text)                Rückmeldung darunter
+(function () {
+  // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
+  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
+  QLEF.auswahl = function (p) {
+    var feld = null,
+      D = document.documentElement;
+    p.popover = 'manual';
+    p.classList.add('auswahl');
+    function lege() {
+      if (!feld || !feld.isConnected) return;
+      var f = feld.getBoundingClientRect(),
+        W = D.clientWidth,
+        b = feld.getRootNode().host.offsetWidth;
+      p.classList.toggle('eng', W < 480);
+      p.style.maxWidth = Math.min(W - 16, Math.max(b, 460)) + 'px';
+      p.style.left = p.style.top = '0';
+      var h = p.offsetHeight,
+        oben = f.top + scrollY - h - 6,
+        unten = f.bottom + scrollY + 6;
+      p.style.top = (unten + h > Math.max(D.scrollHeight, D.clientHeight) && oben >= 0 ? oben : unten) + 'px';
+      p.style.left =
+        scrollX + Math.max(8, Math.min(W - p.offsetWidth - 8, f.left + f.width / 2 - p.offsetWidth / 2)) + 'px';
+    }
+    return {
+      lege: lege,
+      zeige: function (f) {
+        if (!feld) {
+          p.showPopover();
+          document.addEventListener('scroll', lege, true);
+          addEventListener('resize', lege);
+        }
+        feld = f;
+        lege();
+        p.scrollIntoView({ block: 'nearest' });
+      },
+      weg: function () {
+        if (!feld) return;
+        feld = null;
+        if (p.matches(':popover-open')) p.hidePopover();
+        document.removeEventListener('scroll', lege, true);
+        removeEventListener('resize', lege);
+      },
+    };
+  };
+  QLEF.auswahl.stil =
+    '.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
+
+  // ---------- Leiste unten in jeder Aufgabe ----------
+  // Links Hilfestellung und Lösung, rechts Checken. Rückmeldung und Lösung stehen darunter, damit sich die Knöpfe nie verschieben. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
+  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung oder checken
+  var ZEICHEN = {
+    hilfe:
+      'M9 21h6v-1.6H9zM12 2.5a7 7 0 0 0-4 12.7v2.4h8v-2.4a7 7 0 0 0-4-12.7zm2.2 11.4-.2.2v1.6h-4v-1.6l-.2-.2a5 5 0 1 1 4.4 0z',
+    loesung:
+      'M12 5C6.800 5 3 9.300 1.800 12 3 14.700 6.800 19 12 19s9-4.300 10.200-7C21 9.300 17.200 5 12 5zm0 12c-3.900 0-6.800-2.900-8-5 1.200-2.100 4.100-5 8-5s6.800 2.900 8 5c-1.200 2.100-4.100 5-8 5zm0-8.200a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z',
+    checken: 'M9.300 18.600 3 12.300l1.900-1.900 4.400 4.400L19.100 5 21 6.900z',
+    letzter: 'M9 4 3.500 9.500 9 15v-3.800h5a3.400 3.400 0 0 1 0 6.800H8v2h6a5.400 5.400 0 0 0 0-10.800H9z',
+  };
+  QLEF.zeichen = zeichen;
+  function zeichen(art) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ZEICHEN[art] + '"/></svg>';
+  }
+  QLEF.fussleiste = function () {
+    var f = document.createElement('div');
+    f.className = 'fuss';
+    f.innerHTML = '<div class="hilfen"></div><p class="meldung" role="status"></p>';
+    f.meldung = f.lastChild;
+    f.knopf = function (art, text, tu) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fk ' + art;
+      b.innerHTML = zeichen(art) + '<span></span>';
+      b.lastChild.textContent = text;
+      b.addEventListener('click', tu);
+      if (art === 'checken') f.meldung.before(b);
+      else f.firstChild.appendChild(b);
+      return b;
+    };
+    return f;
+  };
+  // Reicht bis an den Rand der Aufgabe, deshalb die 12px aus :host
+  QLEF.fussleiste.stil =
+    '.fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--akzent) 15%,var(--papier));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}' +
+    '.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.fuss:has(.checken:not([hidden])) .meldung{text-align:right}.hilfen{display:flex;gap:6px}' +
+    '.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--papier)}' +
+    '.fuss svg{flex:none;width:22px;height:22px;fill:var(--akzent)}.fuss .fk:hover{background:color-mix(in srgb,var(--akzent) 12%,var(--papier))}' +
+    '.fuss .fk:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--akzent) 24%,var(--papier));border-color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}' +
+    '.fuss .checken{margin-left:auto;padding-right:18px;font-weight:700;color:var(--papier);background:var(--akzent);border-color:var(--akzent)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--akzent);filter:brightness(1.12)}' +
+    '.fuss .fk:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
+    '@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss .fk,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}' +
+    '@media print{.fuss{margin:0;padding:0;background:none}.fuss .fk{display:none}}';
+
+  QLEF.Baustein = class extends HTMLElement {
+    legeAn(stil, html) {
+      var w = this.shadowRoot || this.attachShadow({ mode: 'open' });
+      w.innerHTML = '<style>' + GRUNDSTIL + stil + '</style>' + html;
+      return w;
+    }
+    wennGelesen(tu) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tu, { once: true });
+      else tu();
+    }
+    legeFuss() {
+      return (this.fuss = this.shadowRoot.appendChild(QLEF.fussleiste()));
+    }
+    fussknopf(art, text, tu) {
+      return this.fuss.knopf(art, text, tu);
+    }
+    melde(text) {
+      this.fuss.meldung.textContent = text;
+    }
+  };
+  var GRUNDSTIL =
+    QLEF.farben +
+    ':host{display:block;color:var(--tinte);background:var(--papier)}:host([hidden]),[hidden]{display:none!important}';
+})();
