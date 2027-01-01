@@ -7,7 +7,7 @@
 //   stufen="i II iv V"         nur diese Stufen anbieten, Schreibweise siehe akkord()
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
-//   merken                     das Gerät merkt sich die Akkorde, braucht eine id
+//   merken                     das Gerät merkt sich die Akkorde
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
 // Eigene Markierungen legt das Projekt fest, direkt nach qlef-components.js. Die Engine selbst bringt keine mit:
@@ -346,11 +346,9 @@
           this.schreibe();
           this.meldeEingabe(); // Stufen, die es in der neuen Tonart nicht gibt, sind weg
         });
-        this.merken = new QLEF.Merken(this);
         this.zurueckknopf('Alle Akkorde löschen', () => {
           this.schliesse();
           this.akkorde.fill(null);
-          this.speichere();
           this.schreibe();
           this.meldeEingabe();
         });
@@ -508,16 +506,7 @@
           this.richte();
           this.felder = [];
           this.schicht.textContent = '';
-          (this.merken.lies() || []).forEach((s, i) => {
-            if (i < this.takte)
-              (s || '')
-                .split('/')
-                .slice(0, 2)
-                .forEach((t, h) => {
-                  this.akkorde[2 * i + h] = (t && this.finde(t)) || null;
-                });
-          });
-          if (this.akkorde.some(Boolean)) this.schreibe();
+          this.merken.stelleHer();
         }
         this.feld.appendChild(this.schicht);
         var px = 10 * this.osmd.zoom,
@@ -652,7 +641,6 @@
       }
       setze(i, x) {
         this.akkorde[i] = x;
-        this.speichere();
         this.meldeEingabe();
         return this.schreibe();
       }
@@ -668,8 +656,16 @@
           p[1] ? (p[0] ? p[0].stufe : '') + '/' + p[1].stufe : p[0] && p[0].stufe,
         );
       }
-      speichere() {
-        this.merken.schreib(this.eingabe);
+      get sicherung() {
+        return this.akkorde.some(Boolean) ? this.eingabe : null;
+      }
+      stelleHer(l) {
+        l.slice(0, this.takte).forEach((s, i) =>
+          (s || '').split('/').forEach((t, h) => {
+            this.akkorde[2 * i + h] = this.finde(t);
+          }),
+        );
+        this.schreibe();
       }
 
       // ---------- Lösung ----------

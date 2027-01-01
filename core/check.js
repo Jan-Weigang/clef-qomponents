@@ -16,7 +16,7 @@
 // Ohne Rückgabe passiert nichts.
 // Nach dem Prüfen zeichnet element.male() neu, oder statt dessen der dritte Wert: eine Funktion, sie bekommt true bei „alles richtig“.
 // Zum Schluss meldet die Aufgabe qlef-check mit detail {correct, done, answer, task}. Wo der Fehler sitzt, steht dort absichtlich nicht.
-// done: auch keine Unteraufgabe mehr offen. answer und task wie in component.js. Bei hinweis gibt es kein Ereignis.
+// done: auch keine Unteraufgabe mehr offen. answer und task wie in component.js. Bei hinweis gibt es kein Ereignis, beim Wiederherstellen von Gemerktem auch nicht.
 (function () {
   QLEF.Pruefung = class {
     constructor(element, regel, zeichne) {
@@ -49,8 +49,9 @@
             .join(' '),
         richtig && !e.weiter, // das Siegel erst, wenn auch keine Unteraufgabe mehr offen ist
       );
-      if (!e.hinweis)
-        QLEF.sende(this.element, 'qlef-check', Object.assign({ correct: richtig, done: richtig && !e.weiter }, stand));
+      if (e.hinweis || this.element.merken.holt) return;
+      QLEF.sende(this.element, 'qlef-check', Object.assign({ correct: richtig, done: richtig && !e.weiter }, stand));
+      this.element.merken.halteFest();
     }
     vergiss() {
       this.falsch.clear();
