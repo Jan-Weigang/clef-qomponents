@@ -11,6 +11,6 @@ Zusätzlich vergleicht `tonal.test.js` unsere Akkorde und Tonleitern mit der Lib
     cd tests && npm install
 
 - Jede Datei `*.test.js` läuft von selbst mit.
-- Die erwarteten Töne stehen als Text in den Tests und sind nicht aus den Tabellen in `analysis.js` berechnet. Sonst würde ein Fehler dort auch die Prüfung verfälschen.
+- Die erwarteten Töne stehen als Text in den Tests und sind nicht aus den Tabellen in `core/analysis.js` berechnet. Sonst würde ein Fehler dort auch die Prüfung verfälschen.
 - Geprüft wird nur, was eine Funktion zurückgibt, nicht wie sie rechnet.
 - Die Aufgabentypen selbst prüfen Menschen in `reference.html`. Neue Optionen bekommen dort ein Beispiel.

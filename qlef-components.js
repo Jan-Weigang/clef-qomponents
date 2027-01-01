@@ -1,0 +1,46 @@
+// Qomponents einbinden: nur diese eine Datei.   <script src="clef-qomponents/qlef-components.js"></script>
+// Sie lädt alle Teile in dieser Reihenfolge nach. core/: gemeinsame Teile ohne eigenen Tag. elements/: Dateien mit eigenem Tag.
+// Neues Element: Datei in elements/ anlegen und hier eintragen.
+// Klassische Skripte statt Module, damit alles auch per Doppelklick (file://) läuft.
+(function () {
+  var TEILE = [
+    'core/colors.js',
+    'core/helpers.js',
+    'core/component.js',
+    'core/check.js',
+    'core/remember.js',
+    'core/sound.js',
+    'core/player.js',
+    'core/analysis.js',
+    'core/score.js',
+    'elements/keyboard.js',
+    'elements/sheet.js',
+    'elements/mark.js',
+    'elements/determine.js',
+    'elements/write.js',
+    'elements/harmonize.js',
+    'elements/degrees.js',
+    'elements/chart.js',
+    'elements/steps.js',
+    'elements/explore.js',
+  ];
+  var basis = document.currentScript.src.replace(/[^/]*$/, '');
+  window.QLEF = { basis: basis, typen: {} };
+  // Lädt ein Skript höchstens einmal
+  var geladen = {};
+  QLEF.skript = function (pfad) {
+    return (geladen[pfad] =
+      geladen[pfad] ||
+      new Promise(function (ja, nein) {
+        var s = document.createElement('script');
+        s.src = basis + pfad;
+        s.async = false;
+        s.onload = ja;
+        s.onerror = function () {
+          nein(new Error(pfad + ' fehlt'));
+        };
+        document.head.appendChild(s);
+      }));
+  };
+  QLEF.bereit = Promise.all(TEILE.map(QLEF.skript));
+})();

@@ -166,7 +166,7 @@
     });
     return aus;
   }
-  QLEF.merksatz = merksatz; // auch für types/steps.js: Halbtöne pro Schritt, ergibt ein Wort pro Schritt oder []
+  QLEF.merksatz = merksatz; // auch für elements/steps.js: Halbtöne pro Schritt, ergibt ein Wort pro Schritt oder []
 
   QLEF.typ(
     'qlef-eintragen',

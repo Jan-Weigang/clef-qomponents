@@ -575,7 +575,7 @@
               : { maengel: this.laengen() };
         if (!e) {
           console.warn(
-            'qlef-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in types/mark.js:',
+            'qlef-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in elements/mark.js:',
             l.text,
           );
           return { hinweis: 'Diese Lösung lässt sich nicht automatisch prüfen.' };

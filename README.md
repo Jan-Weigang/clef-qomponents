@@ -12,7 +12,7 @@ Der Ordner `tests/` ist nur für die Entwicklung und kann im Projekt fehlen, sie
 
 ## Einbinden
 
-    <script src="clef-qomponents/engine.js"></script>
+    <script src="clef-qomponents/qlef-components.js"></script>
 
     <qlef-klaviatur klebt notenzeile="violine"></qlef-klaviatur>
     <qlef-notenblatt abspielen loesung tempo="80">
@@ -21,24 +21,24 @@ Der Ordner `tests/` ist nur für die Entwicklung und kann im Projekt fehlen, sie
 
 Alle Tags, Ereignisse und Farbvariablen beginnen mit `qlef` (`<qlef-…>`, `qlef-load`, `--qlef-…`), das JavaScript-Objekt heißt `QLEF`.
 
-In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.js` einbinden. Dann geht auch `<qlef-notenblatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
+In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-components.js` einbinden. Dann geht auch `<qlef-notenblatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
 
 ## Aufbau
 
 | Datei | Inhalt |
 |---|---|
-| `engine.js` | einzige Datei zum Einbinden, lädt alle anderen |
-| `colors.js` | alle Farben der Engine, eine Zeile je Rolle |
-| `helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
-| `component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
-| `check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
-| `remember.js` | Bauteil `QLEF.Merken`: Eingaben auf dem Gerät merken |
-| `sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
-| `player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
-| `analysis.js` | Lösungsvorschläge: passende Tonarten |
-| `score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
-| `keyboard.js` | `<qlef-klaviatur>` |
-| `types/` | ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
+| `qlef-components.js` | einzige Datei zum Einbinden, lädt alle anderen |
+| `core/colors.js` | alle Farben der Engine, eine Zeile je Rolle |
+| `core/helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
+| `core/component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
+| `core/check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
+| `core/remember.js` | Bauteil `QLEF.Merken`: Eingaben auf dem Gerät merken |
+| `core/sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
+| `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
+| `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
+| `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
+| `elements/keyboard.js` | `<qlef-klaviatur>` |
+| `elements/` | alles mit eigenem Tag: ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
 | `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert) und Klavieraufnahmen |
 
 ## `<qlef-notenblatt>` und alle Aufgabentypen
@@ -90,7 +90,7 @@ Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Kn
 
 `info` ist zugleich der Name der Fassung, sonst `title`, sonst zählt die Engine durch. Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--qlef-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
 
-## Erkunden (`types/explore.js`)
+## Erkunden (`elements/explore.js`)
 
 Zwei Bausteine ohne MusicXML, auch per Doppelklick:
 
@@ -265,7 +265,7 @@ Beim Akkord:
 | `hilfestellung` | Das ist zu sehen |
 |---|---|
 | `intervalle` | Zahl der Halbtonschritte zwischen den eingetragenen Tönen, etwa (4), auch wenn sie falsch sind |
-| `bauplan` | dazu der Aufbau des gesuchten Akkords unter dem Platz, der Grundton unten. Namen stehen in `AKKORDE` in `analysis.js` |
+| `bauplan` | dazu der Aufbau des gesuchten Akkords unter dem Platz, der Grundton unten. Namen stehen in `AKKORDE` in `core/analysis.js` |
 | `terzen` | die eingetragenen Töne klein daneben, in Terzen umgeschichtet. Der unterste ist der Grundton. Geht das nicht auf, steht dort „keine Terzen“ |
 | `klaviatur` | Punkte und Linien mit der Zahl der Halbtonschritte auf den Tasten, nur vom zuletzt bearbeiteten Akkord |
 
@@ -289,7 +289,7 @@ Alle Aufgabentypen lesen Namen gleich, in jedem Attribut.
 - **Tonleitern:** `E-Moll`, `fis-moll`, `B-Dur`, `E-Mixolydisch`, `A harmonisch Moll`, `C melodisch Moll` (aufwärts), `A-Moll-Pentatonik`. Dazu alle Kirchentonarten und Modi der harmonischen Molltonleiter. Groß und klein ist egal.
 - **Akkorde:** `Em`, `Fism`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Hø`, `H°7`, `Dsus2`, `Dsus4`, `C6`, `Am6`.
 
-Was sich nicht lesen lässt, meldet die Aufgabe unter den Noten. Beim Markieren erscheint die Meldung erst nach „Checken“. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `analysis.js`.
+Was sich nicht lesen lässt, meldet die Aufgabe unter den Noten. Beim Markieren erscheint die Meldung erst nach „Checken“. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `core/analysis.js`.
 
 ## Drucken
 
@@ -331,14 +331,14 @@ Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben
 Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind gefüllt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
 
-Eigene Markierungen legt das Projekt direkt nach `engine.js` fest, die Engine bringt keine mit:
+Eigene Markierungen legt das Projekt direkt nach `qlef-components.js` fest, die Engine bringt keine mit:
 
     <script>QLEF.marken=[
       {name:'Jinx-Akkord',wenn:a=>a.stufe==='II',css:'box-shadow:0 0 10px 2px #d63fb0'},
       {name:'Zaun-Wechsel',wechsel:(a,b)=>a.dur&&b.dur&&[1,11].includes((b.grund-a.grund+12)%12),css:'text-decoration:underline'}
     ]</script>
 
-`wenn` prüft einen Akkord, `wechsel` zwei benachbarte. Bei `wechsel` gelten `cssVon` und `cssNach` nur für den ersten oder zweiten Kasten. Den Namen lesen Bildschirmleser vor. Alle Eigenschaften eines Akkords stehen im Kopf von `types/harmonize.js`.
+`wenn` prüft einen Akkord, `wechsel` zwei benachbarte. Bei `wechsel` gelten `cssVon` und `cssNach` nur für den ersten oder zweiten Kasten. Den Namen lesen Bildschirmleser vor. Alle Eigenschaften eines Akkords stehen im Kopf von `elements/harmonize.js`.
 
 ## `<qlef-stufen>`: Stufen eintragen
 
@@ -375,11 +375,11 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 | `farben` | feste Farbe pro Ton, mit Wert eine eigene Nummer pro Spalte |
 | `marken` | eigene Markierungen, etwa `marken="ziel:2 schluss:1,2"` |
 
-`abspielen`, `tempo`, `klaviatur` und `tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `QLEF.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `types/chart.js`. Farben: `--qlef-eigen`, `--qlef-fremd`, `--qlef-tafel-kasten`, `--qlef-tafel-rahmen`, `--qlef-tafel-ht`, `--qlef-tafel-ues`, `--qlef-tafel-punkt` (`transparent` blendet die Punkte aus). Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
+`abspielen`, `tempo`, `klaviatur` und `tonvorrat` gelten wie überall. Für `marken` braucht ein Eintrag in `QLEF.marken` ein `kurz` und ein `tafel`, die Angaben stehen im Kopf von `elements/chart.js`. Farben: `--qlef-eigen`, `--qlef-fremd`, `--qlef-tafel-kasten`, `--qlef-tafel-rahmen`, `--qlef-tafel-ht`, `--qlef-tafel-ues`, `--qlef-tafel-punkt` (`transparent` blendet die Punkte aus). Jede Zeile nutzt die ganze Breite, kurze Beispiele macht `style="width:40%"` schmaler. In der Werkstatt fehlt das Element, weil es kein Stück braucht.
 
 ## Neuer Aufgabentyp
 
-Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
+Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen:
 
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
       aufbau(){(this.pruefung=new QLEF.Pruefung(this,()=>this.regel())).legeKnopf()}   // einmal am Anfang
@@ -394,11 +394,11 @@ Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
 
 Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `QLEF.typ` stehen, zum Beispiel `[['abstaende','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
 
-Farben im eigenen CSS nur als Rolle aus `colors.js` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
+Farben im eigenen CSS nur als Rolle aus `core/colors.js` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
-`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.fussknopf(art,text,tu)` (Knopf in der Leiste unten, `art` ist `checken` oder `hilfe`), `new QLEF.Pruefung(this,regel)` (Checken, siehe Kopf von `check.js`), `this.klingt(toene)` und `this.imMoment(t)`.
+`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `core/score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.fussknopf(art,text,tu)` (Knopf in der Leiste unten, `art` ist `checken` oder `hilfe`), `new QLEF.Pruefung(this,regel)` (Checken, siehe Kopf von `core/check.js`), `this.klingt(toene)` und `this.imMoment(t)`.
 
 ### Ereignisse
 

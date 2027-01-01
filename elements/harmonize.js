@@ -10,7 +10,7 @@
 //   merken                     das Gerät merkt sich die Akkorde, braucht eine id
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
-// Eigene Markierungen legt das Projekt fest, direkt nach engine.js. Die Engine selbst bringt keine mit:
+// Eigene Markierungen legt das Projekt fest, direkt nach qlef-components.js. Die Engine selbst bringt keine mit:
 //   QLEF.marken=[
 //     {name:'Tonika',wenn:function(a){return a.stufe==='i'},css:'box-shadow:0 0 8px gold'},
 //     {name:'Terzverwandt',wechsel:function(a,b){return a.dur&&b.dur&&(b.grund-a.grund+12)%12===4},css:'text-decoration:underline',cssVon:'…',cssNach:'…'}];
@@ -127,7 +127,7 @@
       return l;
     }, []);
   }
-  QLEF.stufen = { akkord: akkord, leiter: leiterAus, bezug: bezug, marken: markenFuer }; // auch für types/degrees.js
+  QLEF.stufen = { akkord: akkord, leiter: leiterAus, bezug: bezug, marken: markenFuer }; // auch für elements/degrees.js
   function geschlecht(leiter) {
     var pc = leiter.map(QLEF.analyse.hoehe);
     return pc.indexOf(mod(pc[0] + 3)) < 0 && pc.indexOf(mod(pc[0] + 4)) >= 0 ? 'dur' : 'moll';

@@ -1,5 +1,5 @@
 /* Aussehen der Engine: Himmelblau, Marineblau und Messing, dazu eine dunkle Fassung.
-     <link rel="stylesheet" href="engine/fonts.css"><link rel="stylesheet" href="engine/styles.css">
+     <link rel="stylesheet" href="clef-qomponents/fonts.css"><link rel="stylesheet" href="clef-qomponents/styles.css">
      <html data-stil="hell">  oder  <html data-stil="dunkel">, jederzeit umschaltbar
    Ohne data-stil bleibt alles neutral. */
 [data-stil]{
