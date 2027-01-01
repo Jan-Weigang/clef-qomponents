@@ -270,7 +270,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-nur-code>
 <h3>Fortschritt im Lernpfad zeigen</h3>
-<p><code>qlef-progress</code> kommt am Anfang und wenn sich etwas ändert, auch für Aufgaben, die gerade nicht zu sehen sind. <code>started</code> heißt: Es ist etwas eingetragen. <code>reset</code>: Die Eingabe wurde wieder gelöscht. <code>helped</code>: Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war. <code>solved</code>: gelöst. Dasselbe steht jederzeit in <code>element.fortschritt</code>. Einmal gelöst bleibt gelöst. Harmonisieren hat kein „Checken“ und wird deshalb nie <code>solved</code>.</p>
+<p><code>qlef-progress</code> kommt am Anfang und wenn sich etwas ändert, auch für Aufgaben, die gerade nicht zu sehen sind. <code>started</code> heißt: Gerade ist etwas eingetragen. <code>helped</code>: Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war. <code>solved</code>: gelöst. Dasselbe steht jederzeit in <code>element.fortschritt</code>. Einmal gelöst bleibt gelöst. Harmonisieren hat kein „Checken“ und wird deshalb nie <code>solved</code>.</p>
 <script type="text/plain">const stand = new Map();
 document.addEventListener('qlef-progress', e => {
   stand.set(e.target, e.detail);

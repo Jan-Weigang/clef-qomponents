@@ -47,19 +47,19 @@ describe('Fortschritt', () => {
     const f = task(A);
     assert.deepEqual(f.restored, [1]);
     assert.equal(f.merken.richtig, true);
-    assert.deepEqual(progress(f), { reset: false, started: true, helped: false, solved: true });
+    assert.deepEqual(progress(f), { started: true, helped: false, solved: true });
   });
   test('genutzte Hilfe zählt auch nach dem Neuladen', () => {
     task(A).merken.mitHilfe();
     const e = task(A); e.enter([1]); e.solve(true);
-    assert.deepEqual(progress(e), { reset: false, started: true, helped: true, solved: true });
+    assert.deepEqual(progress(e), { started: true, helped: true, solved: true });
   });
   test('einmal gelöst bleibt gelöst, das bessere Siegel zählt', () => {
     const e = task(A); e.enter([1]); e.solve(true); e.merken.mitHilfe(); e.enter(null);
     const f = task(A);
     assert.equal(f.restored, null);
     assert.equal(f.merken.richtig, false);
-    assert.deepEqual(progress(f), { reset: true, started: false, helped: false, solved: true });
+    assert.deepEqual(progress(f), { started: false, helped: false, solved: true });
   });
   test('dieselbe Aufgabe zweimal offen: gelöst geht nicht verloren', () => {
     const e = task(A), f = task(A); e.enter([1]); e.solve(true); f.enter([2]);
@@ -68,12 +68,13 @@ describe('Fortschritt', () => {
   test('ohne merken wird nichts gespeichert, der Fortschritt aber gemeldet', () => {
     const e = task({ gesucht: 'E' }); e.enter([1]); e.enter([2]); e.solve(false);
     assert.equal(store.size, 0);
-    assert.deepEqual(sent.map(s => s[1]), [{ reset: false, started: false, helped: false, solved: false }, { reset: false, started: true, helped: false, solved: false }, { reset: false, started: true, helped: false, solved: true }]);
+    assert.deepEqual(sent.map(s => s[1]), [{ started: false, helped: false, solved: false }, { started: true, helped: false, solved: false }, { started: true, helped: false, solved: true }]);
   });
   test('gelöscht und neu begonnen', () => {
     const e = task(A); e.enter([1]); e.enter(null);
-    assert.deepEqual(progress(task(A)), { reset: true, started: false, helped: false, solved: false });
+    assert.deepEqual(progress(task(A)), { started: false, helped: false, solved: false });
+    assert.equal(store.size, 0);
     e.enter([2]);
-    assert.deepEqual(progress(task(A)), { reset: false, started: true, helped: false, solved: false });
+    assert.deepEqual(progress(task(A)), { started: true, helped: false, solved: false });
   });
 });

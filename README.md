@@ -412,7 +412,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
 | `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
-| `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `reset`, `started`, `helped`, `solved` |
+| `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `started`, `helped`, `solved` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
 | `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
@@ -454,12 +454,11 @@ Mit dem Attribut `merken` sind Eingabe und Siegel nach dem Neuladen wieder da: b
 - Einmal gelöst bleibt gelöst, auch wenn danach etwas geändert oder gelöscht wird. Das bessere Siegel zählt.
 - Hilfestellung und Lösung zählen auch nach dem Neuladen als genutzt.
 
-Ein Lernpfad liest den Fortschritt an `element.fortschritt` oder hört auf `qlef-progress`. Beide nennen vier Felder, jedes `true` oder `false`:
+Ein Lernpfad liest den Fortschritt an `element.fortschritt` oder hört auf `qlef-progress`. Beide nennen drei Felder, jedes `true` oder `false`:
 
 | Feld | Bedeutung |
 |---|---|
-| `reset` | die Eingabe wurde wieder gelöscht, gerade steht nichts da |
-| `started` | es ist etwas eingetragen |
+| `started` | gerade ist etwas eingetragen |
 | `helped` | Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war |
 | `solved` | gelöst, auch wenn danach geändert oder gelöscht wurde. Ohne `helped` heißt es: ohne Hilfe gelöst |
 

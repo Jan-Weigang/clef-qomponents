@@ -7,9 +7,8 @@
 //   this.merken.beginne()           sobald Attribute und Noten feststehen (bei Noten macht das score.js). Liest das Gemerkte, zeichnet aber nichts
 //   this.merken.stelleHer()         sobald die Aufgabe gezeichnet ist
 // Gespeichert wird von selbst: nach meldeEingabe(), nach dem Checken und wenn Hilfestellung oder Lösung geöffnet werden.
-// Jede Änderung meldet qlef-progress mit detail {reset, started, helped, solved}, dasselbe steht in element.fortschritt:
-//   reset     die Eingabe wurde wieder gelöscht, es steht gerade nichts da
-//   started   es steht etwas da
+// Jede Änderung meldet qlef-progress mit detail {started, helped, solved}, dasselbe steht in element.fortschritt:
+//   started   es steht gerade etwas da
 //   helped    Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war
 //   solved    gelöst. Ohne helped ist es ohne Hilfe gelöst
 // Einmal gelöst bleibt gelöst. Hochgeladene Stücke merkt es sich nicht. Ist der Speicher des Browsers gesperrt, geht nur das Merken nicht.
@@ -44,7 +43,6 @@
     leere() {
       this.name = ''; // leer: nichts speichern
       this.eingabe = null;
-      this.geloescht = false; // es stand schon einmal etwas da, jetzt nicht mehr
       this.hilfe = false; // Hilfestellung oder Lösung war schon einmal offen
       this.geloest = false;
       this.allein = false; // ohne Hilfestellung gelöst, das goldene Siegel
@@ -71,7 +69,7 @@
       var g = this.lies();
       if (g) {
         this.eingabe = g.eingabe === undefined ? null : g.eingabe;
-        ['geloescht', 'hilfe', 'geloest', 'allein', 'richtig'].forEach(k => (this[k] = !!g[k]));
+        ['hilfe', 'geloest', 'allein', 'richtig'].forEach(k => (this[k] = !!g[k]));
       }
       this.melde();
     }
@@ -99,9 +97,7 @@
     }
     halteFest() {
       if (!this.aktiv || this.holt) return;
-      var vorher = this.eingabe;
       this.eingabe = this.element.sicherung;
-      this.geloescht = this.eingabe === null && (vorher !== null || this.geloescht);
       this.richtig = this.element.fertigGeloest;
       // Dieselbe Aufgabe kann noch einmal offen sein. Was dort schon gelöst ist, geht hier nicht verloren
       var g = this.lies() || {};
@@ -111,7 +107,6 @@
     }
     get fortschritt() {
       return {
-        reset: this.geloescht,
         started: this.eingabe !== null,
         helped: this.hilfe && !this.allein, // wer zuerst ohne Hilfe gelöst hat, darf danach nachsehen
         solved: this.geloest,
@@ -136,7 +131,7 @@
     schreib() {
       if (!this.name) return;
       var g = {};
-      ['eingabe', 'geloescht', 'hilfe', 'geloest', 'allein', 'richtig'].forEach(k => {
+      ['eingabe', 'hilfe', 'geloest', 'allein', 'richtig'].forEach(k => {
         if (this[k] !== null && this[k] !== false) g[k] = this[k];
       });
       try {
