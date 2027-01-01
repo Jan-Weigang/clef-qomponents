@@ -34,6 +34,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
 | `core/component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
 | `core/check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
+| `core/seal.js` | Siegel „alles richtig“ als SVG |
 | `core/remember.js` | Bauteil `QLEF.Merken`: Eingaben auf dem Gerät merken |
 | `core/sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
@@ -69,7 +70,7 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Beim Markieren, Eintragen und Harmonisieren setzt der Knopf mit dem Refresh-Symbol rechts über den Noten alles zurück. Er löscht erst beim zweiten Druck.
 
-Unten schließt eine farbige Leiste jede Aufgabe ab: links „Hilfestellung“ und „Lösung“, rechts „Checken“. Rückmeldung und Lösung stehen darunter, damit sich die Knöpfe nicht verschieben. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
+Unten schließt eine farbige Leiste jede Aufgabe ab: links „Checken“, direkt daneben die Rückmeldung, rechts „Hilfestellung“ und „Lösung“. Ist die Leiste zu schmal, steht die Rückmeldung unter den Knöpfen. Die aufgeklappte Lösung steht immer darunter. Die Knöpfe verschieben sich dabei nicht. Stimmt beim Checken alles und ist keine Unteraufgabe mehr offen, sitzt oben rechts auf dem Rand der Aufgabe ein Siegel, bis sich die Eingabe ändert: silbern für „Gelöst“, golden für „Ohne Hilfestellung gelöst“. Gold gibt es nur mit dem Knopf „Hilfestellung“ (`hilfestellung="… button"`) und nur, wenn seit dem Laden der Seite weder Hilfe noch Lösung geöffnet wurde. Dafür hält jede Aufgabe mit `checken` oben 60px Abstand. Wer `margin` selbst setzt, sollte diesen Platz lassen. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
@@ -155,7 +156,7 @@ Lernende tippen Töne an und prüfen mit `checken` ihr Ergebnis. Noch einmal ant
 | ohne `stimmen` | alle leitereigenen Töne antippen |
 | `stimmen="3"` | 1 bis 4 Stimmen durch die Akkorde verfolgen |
 | `stimmen="bass"` | nur die Basstöne verfolgen |
-| `abstaende` | Halbtonschritte als Zahl an jeder Linie, in den Noten und auf der Klaviatur |
+| `abstaende` | Halbtonschritte an jeder Linie, in den Noten als Zahl („2“), auf der Klaviatur als Schild („2 HTS“) |
 | `abstaende="klaviatur"` | nur auf der Klaviatur, mit `abstaende="noten"` nur in den Noten |
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
 | `gesucht="Tritonus"` | zwei Töne antippen, die dieses Intervall ergeben, nacheinander oder im selben Akkord. Auch `kleine Terz`, `Terz` (jede Größe) oder `5` (Halbtonschritte). `stimmen` gilt dann nicht |
@@ -341,7 +342,7 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
 
-Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind gefüllt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
+Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind leicht eingefärbt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
 
 Eigene Markierungen legt das Projekt direkt nach `qlef-components.js` fest, die Engine bringt keine mit:
@@ -370,7 +371,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. |
 | `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
 
-Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende die Farben. In der Werkstatt fehlt es, weil es kein Stück braucht.
+Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende unter den Kästen die Farben, ihr Platz ist von Anfang an frei. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
 ## `<qlef-tafel>`: Tonleitern und Akkorde mit Beschriftung
 
@@ -421,6 +422,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 |---|---|---|
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
+| `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
 | `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
@@ -438,6 +440,16 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 
     document.addEventListener('qlef-check', e => {
       if (e.detail.done) console.log(e.target.id + ' ist geschafft');
+    });
+
+`open` ist `true` beim Öffnen und `false` beim Schließen. Ist die Hilfe ohne `button` von Anfang an zu sehen oder erscheint sie nach richtigem Checken von selbst, kommt kein `qlef-help`. Ob sie schon genutzt wurde, merkt sich die Seite:
+
+    const mitHilfe = new Set();
+    document.addEventListener('qlef-help', e => {
+      if (e.detail.open) mitHilfe.add(e.target);
+    });
+    document.addEventListener('qlef-check', e => {
+      if (e.detail.done) console.log(mitHilfe.has(e.target) ? 'mit Hilfe geschafft' : 'ohne Hilfe geschafft');
     });
 
 `qlef-sound` und `qlef-highlight` verbinden Noten und Klaviatur. Sie sind nur intern, ihr Inhalt kann sich ändern.

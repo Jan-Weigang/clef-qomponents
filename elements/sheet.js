@@ -12,7 +12,7 @@
 (function () {
   var STIL =
     'qlef-notenblatt{padding:0;margin-top:18px}' +
-    '.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
+    '.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.ton{--tonfarbe:var(--farbe)}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
     'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
   QLEF.typ(
@@ -264,8 +264,8 @@
             pc.push(x.m % 12);
           }
         });
-        var schritt = pc.length > 7 ? 22 : 132 / Math.max(1, pc.length - 1),
-          farbe = p => 'hsl(' + (Math.round(280 + schritt * pc.indexOf(p)) % 360) + ' 85% var(--tonhell))';
+        var schritt = pc.length > 7 ? 15 : 100 / Math.max(1, pc.length - 1),
+          farbe = p => 'hsl(' + QLEF.farbton(schritt * pc.indexOf(p)) + ' 85% var(--tonhell))';
         alle.forEach(x => {
           if (this.farbig && x.m !== undefined)
             [x.kopf, x.schild].forEach(e => {

@@ -32,6 +32,9 @@
     TIEF_WEIT = 38, // weite Lage: tiefster Grundton (D2), so bleiben alle Akkorde nah an der Notenzeile im Bassschlüssel
     ABSTAND = 37,
     HOCH = 56, // Abstand des Akkordkastens zur Notenzeile und seine Höhe in px
+    // Kasten eines leitereigenen und eines leiterfremden Akkords, auch für elements/degrees.js
+    FARBEN =
+      '.k.eigen{border-color:var(--eigen)}.k.fremd{border-color:color-mix(in srgb,var(--fremd) 60%,var(--papier));background:color-mix(in srgb,var(--fremd) 14%,var(--papier))}',
     STIL =
       ':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}' +
       '.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}' +
@@ -39,7 +42,8 @@
       '.k{box-sizing:border-box;display:block;min-width:46px;height:' +
       HOCH +
       'px;padding:4px 7px;border:2px solid var(--eigen);border-radius:4px;background:var(--papier);color:var(--tinte);font-weight:400;line-height:1.25;text-align:center;white-space:nowrap}' +
-      '.k strong{display:block;font-size:20px}.k span{font-size:15px}.k.fremd{border-color:var(--fremd);background:var(--fremd);color:var(--papier)}' +
+      '.k strong{display:block;font-size:20px}.k span{font-size:15px}' +
+      FARBEN +
       '.k.leer{border-style:dashed;border-color:currentColor;opacity:.65}.k.leer strong{line-height:42px}' +
       '.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}' +
       QLEF.auswahl.stil +
@@ -127,7 +131,7 @@
       return l;
     }, []);
   }
-  QLEF.stufen = { akkord: akkord, leiter: leiterAus, bezug: bezug, marken: markenFuer }; // auch für elements/degrees.js
+  QLEF.stufen = { akkord: akkord, leiter: leiterAus, bezug: bezug, marken: markenFuer, stil: FARBEN }; // auch für elements/degrees.js
   function geschlecht(leiter) {
     var pc = leiter.map(QLEF.analyse.hoehe);
     return pc.indexOf(mod(pc[0] + 3)) < 0 && pc.indexOf(mod(pc[0] + 4)) >= 0 ? 'dur' : 'moll';
@@ -621,7 +625,7 @@
         this.felder[i].setAttribute('aria-expanded', 'true');
         this.kopfzeile.textContent = 'Akkord für ' + (this.auftakt(i >> 1) ? 'den Auftakt' : this.platzname(i));
         this.auswahl.setAttribute('aria-label', this.kopfzeile.textContent);
-        if (this.angebot.some(x => !x.eigen)) neu('small', { textContent: 'gefüllt = leiterfremd' }, this.kopfzeile);
+        if (this.angebot.some(x => !x.eigen)) neu('small', { textContent: 'eingefärbt = leiterfremd' }, this.kopfzeile);
         this.weiter.disabled = i >> 1 === this.takte - 1;
         this.lege();
         this.box.zeige(this.felder[i]);

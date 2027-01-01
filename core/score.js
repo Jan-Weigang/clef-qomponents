@@ -26,7 +26,8 @@
     ':host{font:17px/1.45 var(--schrift);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
     '.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--tinte)}' +
     '.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}' +
-    '.klingt,.klingt path{fill:var(--klang)!important;stroke:var(--klang)!important}' +
+    // Was klingt, wird orange und leuchtet leicht. Hat jeder Ton seine eigene Farbe (--tonfarbe), behält er sie, denn ein F ist dann schon fast orange
+    '.klingt,.klingt path{fill:var(--tonfarbe,var(--klang))!important;stroke:var(--tonfarbe,var(--klang))!important}.klingt:not(text,tspan){filter:drop-shadow(0 0 3px var(--aktiv))}' +
     '.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:0 12px}.neben{flex:1;min-width:0}.rechts{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;min-width:0;max-width:65%}' +
     // Mit title sind linke und rechte Spalte gleich breit, damit er in der Mitte steht. In schmalen Beispielen bekommt er eine eigene Zeile darüber.
     '.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-info{font-weight:700}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--titelschrift)}.q-composer{text-align:right}' +

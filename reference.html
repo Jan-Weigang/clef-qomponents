@@ -164,7 +164,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="checken" data-vor="toene E4 F4 G4 A4 H4 C5 D5 E5">
 <h3><code>checken</code> und <code>fehler-markieren</code></h3>
-<p><code>checken</code> bringt den Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Mit <code>fehler-markieren</code> werden Fehler außerdem rot, und es steht da, wie viel noch fehlt. Ohne <code>checken</code> gibt es keinen Knopf, auch wenn etwas gesucht ist. Hier ist ein Fehler eingetragen.</p>
+<p><code>checken</code> bringt den Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Stimmt alles, sitzt oben rechts auf dem Rand ein Siegel, bis sich die Eingabe ändert: silbern für „Gelöst“, golden mit Stern, wenn es einen Knopf „Hilfestellung“ gibt und weder Hilfe noch Lösung geöffnet wurde. Dafür lässt die Aufgabe über sich 60px frei. Mit <code>fehler-markieren</code> werden Fehler außerdem rot, und es steht da, wie viel noch fehlt. Ohne <code>checken</code> gibt es keinen Knopf, auch wenn etwas gesucht ist. Hier ist ein Fehler eingetragen.</p>
 <script type="text/plain" data-name="nur richtig oder falsch"><qlef-eintragen gesucht="E-Moll" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Fehler markieren"><qlef-eintragen gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="ohne Checken"><qlef-eintragen gesucht="E-Moll"></qlef-eintragen></script>
@@ -209,6 +209,17 @@ article{margin-top:44px;scroll-margin-top:16px}
   if (e.detail.done) console.log(e.target.id + ' ist geschafft');
 });</script>
 </article>
+<article data-nur-code>
+<h3>Wurde die Hilfestellung genutzt?</h3>
+<p><code>qlef-help</code> kommt bei jedem Druck auf „Hilfestellung“, <code>open</code> sagt, ob sie auf- oder zugeht. Ist die Hilfe ohne <code>button</code> immer zu sehen oder erscheint sie nach richtigem „Checken“ von selbst, kommt kein Ereignis.</p>
+<script type="text/plain">const mitHilfe = new Set();
+document.addEventListener('qlef-help', e => {
+  if (e.detail.open) mitHilfe.add(e.target);
+});
+document.addEventListener('qlef-check', e => {
+  if (e.detail.done) console.log(mitHilfe.has(e.target) ? 'mit Hilfe geschafft' : 'ohne Hilfe geschafft');
+});</script>
+</article>
 <article data-stueck="lied">
 <h3>Ausprobieren</h3>
 <p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
@@ -219,6 +230,7 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </qlef-bestimmen></script>
 <script type="text/plain" data-name="Eintragen"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Hilfestellung"><qlef-eintragen id="leiter" gesucht="E-Moll" hilfestellung="merksatz button" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Markieren"><qlef-markieren id="toene" gesucht="C-Dur" checken>
   [Noten]
 </qlef-markieren></script>
@@ -272,7 +284,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 <tr><td><i style="background:var(--qlef-papier)"></i></td><td><code>--qlef-papier</code></td><td>Hintergrund der Component</td></tr>
 <tr><td><i style="background:var(--qlef-tinte)"></i></td><td><code>--qlef-tinte</code></td><td>Noten und Text</td></tr>
 <tr><td><i style="background:var(--qlef-akzent)"></i></td><td><code>--qlef-akzent</code></td><td>Rahmen der Knöpfe, Auswahl</td></tr>
-<tr><td><i style="background:var(--qlef-klang)"></i></td><td><code>--qlef-klang</code></td><td>Noten, die gerade klingen</td></tr>
+<tr><td><i style="background:var(--qlef-klang)"></i></td><td><code>--qlef-klang</code></td><td>Noten, die gerade klingen. Dazu leuchten sie in <code>--qlef-aktiv</code>. Mit <code>notenfarben</code> behalten sie ihre eigene Farbe.</td></tr>
 <tr><td><i style="background:var(--qlef-aktiv)"></i><i style="background:var(--qlef-aktiv-schrift)"></i></td><td><code>--qlef-aktiv</code> <code>--qlef-aktiv-schrift</code></td><td>klingende Tasten und eingeschaltete Knöpfe: Fläche und Schrift</td></tr>
 <tr><td><i style="background:var(--qlef-eigen)"></i><i style="background:var(--qlef-fremd)"></i></td><td><code>--qlef-eigen</code> <code>--qlef-fremd</code></td><td>leitereigen und leiterfremd</td></tr>
 <tr><td><i style="background:var(--qlef-falsch)"></i></td><td><code>--qlef-falsch</code></td><td>Fehler nach „Checken“</td></tr>
@@ -411,7 +423,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-option="abstaende" data-stueck="akkorde" data-vor="stimmen">
 <h3><code>abstaende</code></h3>
-<p>Schreibt an jede Linie, wie viele Halbtonschritte es sind. Stehen diese Zahlen auf der Klaviatur, bleiben die Punkte dort ohne Nummern.</p>
+<p>Schreibt an jede Linie, wie viele Halbtonschritte es sind, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“. Stehen die Schilder auf der Klaviatur, bleiben die Punkte dort ohne Nummern.</p>
 <script type="text/plain" data-name="überall"><qlef-markieren stimmen="3" abstaende klaviatur>
   [Noten]
 </qlef-markieren></script>
@@ -564,7 +576,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-option="stufen" data-stueck="lied">
 <h3><code>stufen</code></h3>
-<p>Bietet nur diese Stufen an. Großbuchstaben sind Dur, kleine Moll. Leiterfremde Stufen wie <code>II</code> sind erlaubt und erscheinen gefüllt.</p>
+<p>Bietet nur diese Stufen an. Großbuchstaben sind Dur, kleine Moll. Leiterfremde Stufen wie <code>II</code> sind erlaubt und erscheinen leicht eingefärbt.</p>
 <script type="text/plain" data-name="drei Hauptstufen"><qlef-harmonie tonart="D-Dur" stufen="I IV V" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
@@ -1020,8 +1032,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 <script type="application/xml" id="stueck-intervalle">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
 <measure number="2"><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
-<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
-<measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
+<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
 </part></score-partwise>
 </script>
 <script type="application/xml" id="stueck-zweizeilig">
@@ -1135,7 +1146,7 @@ QLEF.bereit.then(function(){
   document.querySelectorAll('main article').forEach(baue);
 
   // Abschnitt „Ereignisse“: zeigen, was die Aufgabe dort zuletzt gemeldet hat
-  ['qlef-change','qlef-check'].forEach(function(n){document.addEventListener(n,function(e){
+  ['qlef-change','qlef-check','qlef-help'].forEach(function(n){document.addEventListener(n,function(e){
     if(e.target.closest('#ereignisse'))document.getElementById('gemeldet').textContent=n+'  '+JSON.stringify(e.detail)})});
 
   // ---------- Immer nur ein Abschnitt, damit die Seite schnell bleibt ----------

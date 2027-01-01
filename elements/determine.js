@@ -22,7 +22,6 @@
       name: { wort: 'Genaues Intervall', frage: 'Welches Intervall genau?', zeilen: 2 },
     },
     STIL =
-      '.strecke{stroke:var(--stimme-1);stroke-width:2;stroke-linecap:round;opacity:.75}.strecke.offen{stroke-width:4;opacity:1}' +
       '.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
       '.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:1px}' +
       '.feld.falsch{border-color:var(--falsch);border-style:dashed}.feld.falsch .neu{color:var(--falsch)}' +
@@ -198,8 +197,7 @@
         this.male();
       }
       stelleFelder() {
-        var svg = this.feld.querySelector('svg'),
-          z = +this.getAttribute('zoom') || 1,
+        var z = +this.getAttribute('zoom') || 1,
           oben = this.plaetze(),
           r = this.feld.getBoundingClientRect(),
           dx = this.feld.scrollLeft - r.left,
@@ -211,23 +209,11 @@
             return k.left + k.width / 2;
           };
         this.felder.forEach(f => f.remove());
-        svg.querySelectorAll('.strecke').forEach(e => e.remove());
-        this.strecken = [];
-        var linie = (a, b, c, d, in_) => {
-          in_.push(QLEF.neuSvg('line', { x1: a, y1: b, x2: c, y2: d, 'class': 'strecke' }, svg));
-        };
         var ende = {}; // rechter Rand des vorigen Felds je Druckzeile, damit sich keine berühren
         this.felder = this.paare.map((p, i) => {
+          // Bei einem Zeilenumbruch steht das Feld in der nächsten Zeile vor dem zweiten Ton
           var um = this.zeile(p.x) !== this.zeile(p.y),
-            x = um ? mitte(p.y) - breit / 2 - 2 : (mitte(p.x) + mitte(p.y)) / 2,
-            a = this.kopfort(svg, p.x),
-            b = this.kopfort(svg, p.y),
-            S = (this.strecken[i] = []);
-          // Bei einem Zeilenumbruch kurz ansetzen und in der nächsten Zeile weiterführen, dort steht auch das Feld
-          if (um) {
-            linie(a.x + a.b * 0.8, a.y, a.x + a.b * 2, a.y, S);
-            linie(b.x - b.b * 2, b.y, b.x - b.b * 0.8, b.y, S);
-          } else linie(a.x + a.b * 0.8, a.y + (b.y - a.y) * 0.12, b.x - b.b * 0.8, b.y - (b.y - a.y) * 0.12, S);
+            x = um ? mitte(p.y) - breit / 2 - 2 : (mitte(p.x) + mitte(p.y)) / 2;
           var id = this.zeile(p.y),
             links = Math.max(0, x - breit / 2 + dx, (ende[id] === undefined ? -9 : ende[id]) + 6);
           ende[id] = links + breit;
@@ -304,7 +290,6 @@
             'aria-label',
             ['Intervall ' + (i + 1)].concat(sagt, leer ? 'noch offen' : [], rot ? 'stimmt noch nicht' : []).join(', '),
           );
-          (this.strecken[i] || []).forEach(l => l.classList.toggle('offen', this.offen === i));
         });
         if (this.teile) {
           this.teile.textContent = '';
@@ -425,7 +410,7 @@
             {
               color: farbe,
               dash: '',
-              counts: false,
+              labels: false,
               numbers: false,
               points: T.map((x, i) => ({ midi: x.m, position: i })),
             },

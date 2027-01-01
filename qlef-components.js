@@ -6,6 +6,7 @@
   var TEILE = [
     'core/helpers.js',
     'core/component.js',
+    'core/seal.js',
     'core/check.js',
     'core/remember.js',
     'core/sound.js',

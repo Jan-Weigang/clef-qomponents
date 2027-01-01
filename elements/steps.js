@@ -34,9 +34,9 @@
     STIL =
       QLEF.Ablauf.stil +
       '.herkunft{margin:10px 0 0;font-size:.85em}' +
-      '.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--neu)}.noten .farbig{fill:hsl(var(--farbton) 80% var(--tonhell))}' +
+      '.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--neu)}.noten .farbig{--tonfarbe:hsl(var(--farbton) 80% var(--tonhell));fill:var(--tonfarbe)}' +
       '.noten .schild{fill:currentColor;stroke:none;text-anchor:middle;font-family:var(--schrift)}.noten .schild.neu{fill:var(--neu)}' +
-      '.noten .schild.farbig{fill:hsl(var(--farbton) 80% var(--tonhell))}' +
+      '.noten .schild.farbig{fill:var(--tonfarbe)}' +
       '.noten .linie{stroke:currentColor;fill:none}.noten .linie.neu{stroke:var(--neu);fill:none}' +
       'textarea{display:block;box-sizing:border-box;width:100%;height:220px;margin-top:8px;font:14px/1.4 ui-monospace,monospace}' +
       '@media(prefers-reduced-motion:no-preference){.weich :is(.teil,.osmd-staffline){transition:opacity .35s}}' +
@@ -568,6 +568,10 @@
       }
       // Farbton je Tonhöhe: eigene Nummern wie bei <qlef-notenblatt notenfarben>, sonst möglichst verschiedene Farben
       farbton(p) {
+        var weitere = () => {
+          var h = (200 + this.farbtoene.anzahl++ * 137.5) % 360;
+          return h > 10 && h < 50 ? h + 40 : h; // kein Orange, so leuchtet das Abspielen
+        };
         if (!this.farbtoene || this.farbtoene.von !== this.bilder[0]) {
           var E = this.hochgeladen ? [] : zahlen(this.getAttribute('farben')),
             gross = Math.max.apply(null, E.concat(1)),
@@ -576,13 +580,13 @@
             s.forEach(x => {
               if (!x.n) return;
               var k = klasse(x);
-              if (T[k] === undefined) T[k] = (200 + T.anzahl++ * 137.5) % 360;
-              if (E[i] >= 0) T[k] = (280 + (132 / gross) * E[i]) % 360;
+              if (T[k] === undefined) T[k] = weitere();
+              if (E[i] >= 0) T[k] = QLEF.farbton((100 / gross) * E[i]);
             }),
           );
         }
         var F = this.farbtoene;
-        if (F[p] === undefined) F[p] = (200 + F.anzahl++ * 137.5) % 360;
+        if (F[p] === undefined) F[p] = weitere();
         return F[p];
       }
       faerbeGleiche(farben, x, bild) {

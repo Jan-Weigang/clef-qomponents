@@ -31,6 +31,12 @@
     element.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail: detail }));
   };
 
+  // Farbreihe für einzelne Töne: von Violett bis Pink, dann gleich weiter von Gelb bis Grün. Rot sähe wie ein Fehler aus, Orange wie das Abspielen.
+  // weg = Schritt auf der Reihe in Grad, 0 ist der erste Ton, 100 der letzte von bis zu sieben Tönen. Bei mehr Tönen geht es weiter (165)
+  QLEF.farbton = function (weg) {
+    return Math.round(weg <= 55 ? 280 + weg : weg - 5);
+  };
+
   // „Eine Stufe fehlt“, „3 Stufen fehlen“
   QLEF.menge = function (n, einer, viele) {
     return n === 1 ? einer : n + ' ' + viele;
