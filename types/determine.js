@@ -320,6 +320,18 @@
           });
         }
       }
+      // Als Text wie in den Feldern, Halbtonschritte als Zahl
+      get eingabe() {
+        var a = this.jetzt;
+        return this.paare.map((p, i) => {
+          var e = this.eingaben[a][i];
+          if (!this.voll(e, a)) return null;
+          return a === 'hts' ? e : a === 'stufe' ? A.STUFEN[e] : (LANG[e.art] || e.art) + ' ' + A.STUFEN[e.st];
+        });
+      }
+      get unteraufgabe() {
+        return this.jetzt;
+      }
       get geschafft() {
         return !!this.fertig;
       }
@@ -457,6 +469,7 @@
               menge(falsch.length, 'Ein Intervall stimmt', 'Intervalle stimmen') + ' noch nicht, rot markiert.',
             leer && menge(leer, 'Ein Feld fehlt', 'Felder fehlen') + ' noch.',
           ],
+          weiter: !!weiter,
           gut: weiter && 'Alles richtig. Weiter mit: ' + AUFGABEN[weiter].wort + '.',
         };
       }

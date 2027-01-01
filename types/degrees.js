@@ -140,6 +140,9 @@
         if (s === '?') return !!l && this.istFremd(l);
         return !!a && !!l && a.grund === l.grund && a.art === l.art;
       }
+      get eingabe() {
+        return this.stufen.map(s => s || null);
+      }
       regel() {
         var leer = this.stufen.filter(s => !s).length,
           falsch = [...this.stufen.keys()].filter(i => this.stufen[i] && !this.stimmt(i));

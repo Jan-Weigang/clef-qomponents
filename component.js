@@ -5,6 +5,8 @@
 //   this.legeFuss()                 Leiste unten anlegen, danach gehen:
 //   this.fussknopf(art,text,tu)     Knopf darin: art checken (rechts), hilfe oder loesung (links)
 //   this.melde(text)                Rückmeldung darunter
+//   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
+//   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
 (function () {
   // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
   // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
@@ -115,6 +117,19 @@
     }
     melde(text) {
       this.fuss.meldung.textContent = text;
+    }
+    get eingabe() {
+      return null;
+    }
+    get unteraufgabe() {
+      return undefined;
+    }
+    // Inhalt der Ereignisse. task fehlt, wenn es keine Unteraufgaben gibt
+    get ereignisdaten() {
+      var t = this.unteraufgabe,
+        s = { answer: this.eingabe };
+      if (t) s.task = t;
+      return s;
     }
   };
   var GRUNDSTIL =

@@ -504,6 +504,13 @@
           q.textContent = (i ? '\u00a0' : '') + name(t);
         });
       }
+      // Ein Ton pro Platz, beim Akkord eine Liste von unten nach oben
+      get eingabe() {
+        var voll = t => name(t) + Math.floor(t.s / 7);
+        return this.plaetze.map(x =>
+          !x.toene.length ? null : this.aufgabe === 'akkord' ? this.sortiert(x).map(voll) : voll(x.toene[0]),
+        );
+      }
       // Wer einen Ton ändert, löscht damit dessen rote Farbe
       geaendert(x) {
         this.jetzt = x;
