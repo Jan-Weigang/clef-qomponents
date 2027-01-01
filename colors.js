@@ -2,8 +2,8 @@
 // Bausteine schreiben in ihrem CSS nur die Rolle, etwa color:var(--falsch), nie eine Farbe und nie var(--qlef-falsch,…).
 // Neue Farbe: hier eine Zeile ergänzen. Nur wer QLEF.Aufgabe nicht erbt, stellt QLEF.farben seinem eigenen Stil voran.
 // Die Namen --qlef-… sind nach außen zugesagt und bleiben gleich.
-(function(){
-  QLEF.farben=`:host{
+(function () {
+  QLEF.farben = `:host{
     --papier:var(--qlef-papier,#fff);
     --tinte:var(--qlef-tinte,#1b1b1b);
     --akzent:var(--qlef-akzent,#0a7d72);
