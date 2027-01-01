@@ -25,7 +25,7 @@
       +'.kaesten{display:flex;flex-wrap:wrap;gap:6px}'
       +'.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}'
       +'.k strong{display:block;font-size:22px}.k span{font-size:16px}.k.leer strong{opacity:.5}.k[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:2px}'
-      +'.k.eigen{border-color:var(--eigen-kasten)}.k.fremd{border-color:color-mix(in srgb,var(--fremd) 60%,var(--papier));background:color-mix(in srgb,var(--fremd) 14%,var(--papier))}'
+      +'.k.eigen{border-color:var(--eigen)}.k.fremd{border-color:color-mix(in srgb,var(--fremd) 60%,var(--papier));background:color-mix(in srgb,var(--fremd) 14%,var(--papier))}'
       +'.legende{display:flex;flex-wrap:wrap;gap:4px 18px;flex:1 0 100%;margin:0;font-size:16px}.legende span{display:flex;align-items:center;gap:7px}.legende .k{min-width:0;width:26px;height:20px;padding:0}'
       +'.k.falsch{border-color:var(--falsch);border-style:dashed}.k.falsch strong{color:var(--falsch)}'
       +QLEF.auswahl.stil
