@@ -10,7 +10,7 @@
   var A = QLEF.analyse,
     HALB = [0, 2, 4, 5, 7, 9, 11];
   function platz(x) {
-    return 'CDEFGAH'.indexOf(x.n[0] === 'B' ? 'H' : x.n[0]);
+    return A.platz(x.n);
   }
   function versetzt(x) {
     return (x.n.match(/♯/g) || []).length - (x.n.match(/♭/g) || []).length;

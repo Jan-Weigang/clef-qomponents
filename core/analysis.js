@@ -10,6 +10,7 @@
 //   QLEF.analyse.dreiklang('Fism7/E')        {grund:'F♯',art:'moll',bass:'E'}, auch zu Zeichen, die akkord() nicht kennt. art: dur, moll, vermindert, uebermaessig
 //   QLEF.analyse.intervall('kleine Terz')    {name,h:3,st:2,art:'kleine'} (h Halbtonschritte, st Stufe ab 0). Was offen ist, fehlt: 'Terz' ohne h, '3' ohne st
 //   QLEF.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0), nur für Namen in der Schreibweise mit ♯ und ♭
+//   QLEF.analyse.platz('B♭')                 6 (Platz in CDEFGAH), ebenfalls nur für diese Schreibweise
 //   QLEF.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
 // Es sind Vorschläge nach Regeln, kein Gehör: Blue Notes, Modi und mehrdeutige Stellen muss die Lehrkraft prüfen.
 QLEF.analyse = (function () {
@@ -24,13 +25,15 @@ QLEF.analyse = (function () {
   function name(l, v) {
     return (l === 'H' && v < 0 ? 'B' : l) + (v < 0 ? '♭' : '♯').repeat(Math.abs(v));
   }
+  function platz(n) {
+    return L.indexOf(n[0] === 'B' ? 'H' : n[0]);
+  }
   function hoehe(n) {
-    var z = n.slice(1).replace(/b/g, '♭').replace(/#/g, '♯'),
-      l = n[0] === 'B' ? 'H' : n[0];
-    return (H[L.indexOf(l)] + (z.match(/♯/g) || []).length - (z.match(/♭/g) || []).length + 12) % 12;
+    var z = n.slice(1).replace(/b/g, '♭').replace(/#/g, '♯');
+    return (H[platz(n)] + (z.match(/♯/g) || []).length - (z.match(/♭/g) || []).length + 12) % 12;
   }
   function skala(grund, art) {
-    var i = L.indexOf(grund[0] === 'B' ? 'H' : grund[0]),
+    var i = platz(grund),
       g = hoehe(grund);
     return ARTEN[art][1].map(function (s, k) {
       var l = L[(i + k) % 7],
@@ -155,7 +158,7 @@ QLEF.analyse = (function () {
     return x && x.name;
   }
   function baue(g, halb, stufen) {
-    var i = L.indexOf(g[0] === 'B' ? 'H' : g[0]),
+    var i = platz(g),
       p = hoehe(g);
     return halb.map(function (s, k) {
       var l = L[(i + (stufen ? stufen[k] : k)) % 7];
@@ -348,7 +351,7 @@ QLEF.analyse = (function () {
   function abstand(x, y) {
     var s = [x, y]
         .map(function (x) {
-          return { m: x.m, s: 7 * x.oktave + 'CDEFGAH'.indexOf(x.name[0] === 'B' ? 'H' : x.name[0]) };
+          return { m: x.m, s: 7 * x.oktave + platz(x.name) };
         })
         .sort(function (p, q) {
           return p.s - q.s || p.m - q.m;
@@ -399,6 +402,7 @@ QLEF.analyse = (function () {
     FAMILIEN: FAMILIEN,
     AKKORDE: AKKORDE,
     hoehe: hoehe,
+    platz: platz,
     name: name,
     groesse: groesse,
     abstand: abstand,
