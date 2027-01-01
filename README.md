@@ -28,7 +28,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | Datei | Inhalt |
 |---|---|
 | `qlef-components.js` | einzige Datei zum Einbinden, lädt alle anderen |
-| `core/colors.js` | alle Farben der Engine, eine Zeile je Rolle |
+| `core/colors.css` | alle Farben der Engine, eine Zeile je Rolle |
 | `core/helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
 | `core/component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
 | `core/check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
@@ -379,7 +379,7 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 
 ## Neuer Aufgabentyp
 
-Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen:
+Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen, den Tag außerdem oben in `core/colors.css`, sonst fehlen die Farben:
 
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
       aufbau(){(this.pruefung=new QLEF.Pruefung(this,()=>this.regel())).legeKnopf()}   // einmal am Anfang
@@ -394,7 +394,7 @@ Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen
 
 Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `QLEF.typ` stehen, zum Beispiel `[['abstaende','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
 
-Farben im eigenen CSS nur als Rolle aus `core/colors.js` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
+Farben im eigenen CSS nur als Rolle aus `core/colors.css` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 

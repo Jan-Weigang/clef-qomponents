@@ -1,10 +1,9 @@
 // Qomponents einbinden: nur diese eine Datei.   <script src="clef-qomponents/qlef-components.js"></script>
 // Sie lädt alle Teile in dieser Reihenfolge nach. core/: gemeinsame Teile ohne eigenen Tag. elements/: Dateien mit eigenem Tag.
-// Neues Element: Datei in elements/ anlegen und hier eintragen.
+// Neues Element: Datei in elements/ anlegen, hier eintragen und den Tag oben in core/colors.css ergänzen.
 // Klassische Skripte statt Module, damit alles auch per Doppelklick (file://) läuft.
 (function () {
   var TEILE = [
-    'core/colors.js',
     'core/helpers.js',
     'core/component.js',
     'core/check.js',
@@ -42,5 +41,16 @@
         document.head.appendChild(s);
       }));
   };
-  QLEF.bereit = Promise.all(TEILE.map(QLEF.skript));
+  // Die Farben sind echtes CSS und gelten für die ganze Seite. Das übrige CSS der Bausteine steht in ihren Skripten
+  var farben = new Promise(function (ja, nein) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = basis + 'core/colors.css';
+    l.onload = ja;
+    l.onerror = function () {
+      nein(new Error('core/colors.css fehlt'));
+    };
+    document.head.appendChild(l);
+  });
+  QLEF.bereit = Promise.all([farben].concat(TEILE.map(QLEF.skript)));
 })();
