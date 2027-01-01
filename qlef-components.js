@@ -14,6 +14,8 @@
     'core/player.js',
     'core/sequence.js',
     'core/analysis.js',
+    'core/numerals.js',
+    'core/mnemonic.js',
     'core/targets.js',
     'core/versions.js',
     'core/motion.js',
