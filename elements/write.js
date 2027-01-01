@@ -264,7 +264,7 @@
               this.male(x);
             });
             this.geloest = false;
-            this.melde('');
+            this.pruefung.vergiss();
             this.zeigeHilfe();
             this.markiereEingabe();
             this.meldeEingabe();
@@ -376,6 +376,7 @@
         this.jetzt = null;
         this.zug = null;
         this.geloest = false;
+        this.pruefung.vergiss();
         this.pruefknopf.hidden = !this.hasAttribute('checken') || !this.erlaubt.length;
         if (fehler) this.melde(fehler);
         // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
@@ -534,7 +535,7 @@
         if (x.ton) this.pruefung.falsch.delete(x.ton);
         else this.schliesse();
         this.geloest = false;
-        this.melde('');
+        this.pruefung.oeffne();
         this.male(x);
         this.zeigeHilfe();
         this.markiereEingabe();
