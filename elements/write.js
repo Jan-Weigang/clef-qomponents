@@ -311,6 +311,7 @@
         if (this.mitStueck) return super.hole();
         // Nur zum Hochladen gedacht: Die Zeile kommt mit dem Stück
         if (this.hasAttribute('hochladen') && !this.hasAttribute('gesucht')) return;
+        this.merken.beginne();
         this.bereite();
         this.zeigeLoesung();
       }
@@ -439,6 +440,7 @@
         this.ziehen(svg);
         this.eingabekopf.hidden = false;
         if (this.hilfeknopf) this.hilfeknopf.hidden = false;
+        this.merken.stelleHer();
       }
       linie(x0, x1, s, g) {
         neu('path', { 'class': 'linie', d: 'M' + x0 + ' ' + hoehe(s) + 'H' + x1 }, g);
@@ -513,6 +515,18 @@
         return this.plaetze.map(x =>
           !x.toene.length ? null : this.aufgabe === 'akkord' ? this.sortiert(x).map(voll) : voll(x.toene[0]),
         );
+      }
+      // Je Platz eine Liste der Töne als [Stufe, Vorzeichen]
+      get sicherung() {
+        return this.plaetze.some(x => x.ton) ? this.plaetze.map(x => x.toene.map(t => [t.s, t.v])) : null;
+      }
+      stelleHer(l) {
+        this.plaetze.forEach((x, i) => {
+          x.toene = l[i].map(t => ({ s: t[0], v: t[1] }));
+          this.male(x);
+        });
+        this.zeigeHilfe();
+        if (this.eigeneKlaviatur) this.markiereEingabe();
       }
       // Wer einen Ton ändert, löscht damit dessen rote Farbe
       geaendert(x) {
@@ -783,7 +797,8 @@
         // Die Zeichen zeigen immer die Eingabe. Die der Lösung verrieten, wo der Fehler sitzt.
         this.geloest = !!this.hilfen.length && richtig;
         this.zeigeHilfe();
-        this.markiereEingabe();
+        // Beim Wiederherstellen bleibt die Klaviatur der Seite, wie sie ist
+        if (!this.merken.holt || this.eigeneKlaviatur) this.markiereEingabe();
       }
       // Welche der erlaubten Tonleitern gemeint ist, zeigt der erste Ton
       gemeint() {

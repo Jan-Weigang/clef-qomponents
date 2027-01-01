@@ -10,7 +10,7 @@
 //   stufen="i ii° II iv V"     nur diese Stufen anbieten, sonst alle üblichen
 //   leiterfremd="auslassen"    in der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei jedem leiterfremden Akkord als richtig, die genaue Stufe auch.
 //                              Voreingestellt ist "bestimmen": Auch leiterfremde Akkorde brauchen ihre genaue Stufe. In gesucht verlangt ein ? genau das Fragezeichen
-//   merken                     das Gerät merkt sich die Eingaben, braucht eine id
+//   merken                     das Gerät merkt sich Eingabe und Siegel
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
 // Verglichen wird der Klang: H in B♭-Moll gilt als ♭II, auch wenn die Stufe streng genommen C♭ heißt.
 // In den Ereignissen qlef-change und qlef-check steht „?“ für nicht leitereigen.
@@ -96,8 +96,7 @@
           this.melde('„' + unklar[0] + '“ ist kein Akkordname.');
           return;
         }
-        this.merken = new QLEF.Merken(this);
-        this.stufen = this.gemerkt();
+        this.stufen = this.namen.map(() => null);
         this.felder = this.namen.map((n, i) => {
           var b = neu('button', { type: 'button' }, w.querySelector('.kaesten'));
           b.addEventListener('click', () => (this.offen === i ? this.schliesse() : this.oeffne(i)));
@@ -106,6 +105,8 @@
         if (this.hasAttribute('checken')) this.pruefung.legeKnopf();
         this.baueAuswahl();
         this.male();
+        this.merken.beginne();
+        this.merken.stelleHer();
         w.addEventListener('keydown', e => {
           if (e.key === 'Escape' && this.offen >= 0) {
             e.preventDefault();
@@ -203,7 +204,6 @@
       setze(i, s) {
         this.stufen[i] = s;
         this.pruefung.vergiss();
-        this.speichere();
         this.schliesse(true);
         this.meldeEingabe();
       }
@@ -274,19 +274,12 @@
       }
 
       // ---------- Merken ----------
-      // Zu jeder Eingabe gehört die Akkordfolge: Ändert die Lehrkraft sie, beginnt die Aufgabe neu
-      gemerkt() {
-        var g = this.merken.lies();
-        return this.namen.map((n, i) =>
-          g &&
-          g.akkorde === this.namen.join(' ') &&
-          (this.akkord(g.stufen[i]) || (this.auslassen && g.stufen[i] === '?'))
-            ? g.stufen[i]
-            : null,
-        );
+      get sicherung() {
+        return this.stufen.some(Boolean) ? this.stufen : null;
       }
-      speichere() {
-        this.merken.schreib({ akkorde: this.namen.join(' '), stufen: this.stufen });
+      stelleHer(s) {
+        this.stufen = this.namen.map((n, i) => s[i] || null);
+        this.male();
       }
     },
   );
