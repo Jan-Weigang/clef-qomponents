@@ -175,12 +175,14 @@
         // OSMD misst Liedtext in normaler Schrift. Die Tonnamen sind fett und brauchen mehr Platz, sonst stoßen Akkorde aneinander.
         var M=R.TextMeasurer,messen=M.computeTextWidthToHeightRatio;
         M.computeTextWidthToHeightRatio=function(t){return o.namen&&o.namen.has(t)?M.computeTextWidthInCssFont(t,'bold 20px '+R.DefaultFontFamily)/20:messen.apply(M,arguments)};
-        var text='';o.OnXMLRead=t=>{text=t;return this.hasAttribute('tonnamen')?this.mitNamen(t,o.namen=new Set()):t}; // auch bei .mxl der entpackte Text
+        var text='';o.OnXMLRead=t=>{text=t;return this.vorLaden(t,o)}; // auch bei .mxl der entpackte Text
         return o.load(xml).then(()=>{
           if(nr!==this.nr)return false; // inzwischen wurde ein anderes Stück geladen
           this.feld.replaceChildren(neu);this.osmd=o;this.hochgeladen=!!hochgeladen;this.zeigeAngaben();this.melde('');this.zeichne();
           this.dispatchEvent(new CustomEvent('qlef-geladen',{bubbles:true,composed:true,detail:{xml:text,hochgeladen:this.hochgeladen}}));return true})
       }).catch(e=>{console.error('Noten:',e);if(nr===this.nr)this.melde('Diese Datei lässt sich nicht als MusicXML lesen.');return false})}
+    // Zum Überschreiben: MusicXML ändern, bevor OSMD es liest. Was in o.namen steht, misst OSMD als fetten Text
+    vorLaden(text,o){return this.hasAttribute('tonnamen')?this.mitNamen(text,o.namen=new Set()):text}
     // Tonnamen als Liedtext in die Datei schreiben, dann schafft OSMD von selbst Platz. Vorhandener Text bleibt darüber stehen.
     // texte sammelt, was unter den Noten steht
     mitNamen(text,texte){
@@ -260,6 +262,11 @@
       return t===null&&!kopf?null:{kopf:kopf,t:t}}
     // Nummer der Druckzeile, in der eine Note steht
     zeile(n){return this.osmd.GraphicSheet.MeasureList[n.takt][n.system].ParentMusicSystem.Id}
+    // Mitte, Breite und Höhe eines Notenkopfs in den Koordinaten der Noten
+    kopfort(svg,x){
+      // getBBox statt getBoundingClientRect: Firefox rechnet dort die Randlinie klingender Noten mit
+      var k=x.kopf,r=k.getBBox(),m=svg.getScreenCTM().inverse().multiply(k.getScreenCTM()),p=new DOMPoint(r.x+r.width/2,r.y+r.height/2).matrixTransform(m);
+      return {x:p.x,y:p.y,b:r.width*m.a,h:r.height*m.d}}
     // Linkes und rechtes Ende einer Druckzeile auf dem Bildschirm
     zeilenrand(z){
       var svg=this.feld.querySelector('svg'),r=svg.getBoundingClientRect(),f=10*r.width/(svg.viewBox.baseVal.width||r.width),l=1e9,e=-1e9;
