@@ -561,7 +561,7 @@
           Math.abs(l.h) > 12
             ? 'Diese Töne liegen mehr als eine Oktave auseinander.'
             : z.art && l.st === z.st
-              ? 'Eine ' + QLEF.analyse.STUFEN[z.st] + ' ist es, aber ' + kein + (LANG[z.art] || z.art) + '.'
+              ? 'Eine ' + QLEF.analyse.STUFEN[z.st] + ' ist es, aber ' + kein + z.name.split(' ')[0] + '.'
               : z.art && l.h === z.h
                 ? 'Der Abstand klingt richtig, aber so geschrieben ist es ' + kein + QLEF.analyse.STUFEN[z.st] + '.'
                 : (zahl ? (z.h === 1 ? 'Das ist ' : 'Das sind ') : 'Das ist ') + kein + z.name + '.',
