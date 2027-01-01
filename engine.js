@@ -6,6 +6,7 @@
     'colors.js',
     'helpers.js',
     'component.js',
+    'check.js',
     'sound.js',
     'analysis.js',
     'score.js',

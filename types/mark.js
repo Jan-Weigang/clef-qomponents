@@ -87,7 +87,8 @@
               this.markiere();
             });
           }
-        this.pruefknopf = this.fussknopf('checken', 'Checken', () => this.checke());
+        this.pruefung = new QLEF.Pruefung(this, () => (this.ziel ? this.regelZiel() : this.regel()));
+        this.pruefknopf = this.pruefung.legeKnopf();
         this.pruefknopf.hidden = true;
         this.zurueckknopf('Markierungen löschen', () => {
           this.leere();
@@ -102,11 +103,10 @@
       // Gemerkt werden Nummern aus this.toene, sie bleiben beim Neuzeichnen gleich. wege[Stimme] ist nach Einsatz geordnet.
       leere() {
         this.eigen = new Set();
-        this.falsch = new Set();
         this.wege = [];
         for (var s = 0; s < this.anzahl; s++) this.wege.push([]);
         this.aktiv = 0;
-        this.melde('');
+        this.pruefung.vergiss();
       }
 
       gezeichnet() {
@@ -178,8 +178,7 @@
         super.getippt(x);
         var a = this.einsatz[this.toene.indexOf(x)];
         if (a === undefined || this.gesperrt(a)) return;
-        this.falsch.clear();
-        this.melde('');
+        this.pruefung.vergiss();
         if (this.ziel) {
           this.paar(a);
           this.male();
@@ -268,7 +267,7 @@
           var a = this.einsatz[i];
           if (a === undefined) return;
           var s = this.wege.findIndex(v => v.indexOf(a) >= 0),
-            f = this.falsch.has(a),
+            f = this.pruefung.falsch.has(a),
             k = x.kopf.classList;
           k.remove('eigen', 'falsch', 's1', 's2', 's3', 's4');
           if (f) k.add('falsch');
@@ -534,111 +533,95 @@
       }
 
       // ---------- Checken ----------
-      checkeZiel() {
+      regelZiel() {
         var z = this.ziel,
           v = this.wege[0],
           zahl = z.st === undefined && !z.tritonus,
           kein = z.tritonus ? 'kein ' : zahl ? 'nicht ' : 'keine ';
-        if (!this.treffer().length) return this.melde('Gesucht: ' + z.name + '. Das kommt in diesem Stück nicht vor.');
-        if (v.length < 2) return this.melde(v.length ? 'Markiere noch einen zweiten Ton.' : 'Markiere zwei Töne.');
+        if (!this.treffer().length) return { hinweis: 'Gesucht: ' + z.name + '. Das kommt in diesem Stück nicht vor.' };
+        if (v.length < 2) return { hinweis: v.length ? 'Markiere noch einen zweiten Ton.' : 'Markiere zwei Töne.' };
         var l = this.abstand(v[0], v[1]);
-        if (this.trifft(l)) {
-          this.male();
-          return this.melde(
-            'Richtig, ' +
+        if (this.trifft(l))
+          return {
+            gut:
+              'Richtig, ' +
               (zahl ? (z.h === 1 ? 'das ist ' : 'das sind ') : 'das ist ' + (z.tritonus ? 'ein ' : 'eine ')) +
               z.name +
               '.',
+          };
+        return {
+          falsch: v,
+          maengel: [
+            Math.abs(l.h) > 12
+              ? 'Diese Töne liegen mehr als eine Oktave auseinander.'
+              : z.art && l.st === z.st
+                ? 'Eine ' + QLEF.analyse.STUFEN[z.st] + ' ist es, aber ' + kein + z.name.split(' ')[0] + '.'
+                : z.art && l.h === z.h
+                  ? 'Der Abstand klingt richtig, aber so geschrieben ist es ' + kein + QLEF.analyse.STUFEN[z.st] + '.'
+                  : (zahl ? (z.h === 1 ? 'Das ist ' : 'Das sind ') : 'Das ist ') + kein + z.name + '.',
+          ],
+        };
+      }
+      regel() {
+        var l = this.gesucht;
+        if (!l.text) return { hinweis: 'Für dieses Stück gibt es keinen Lösungsvorschlag.' };
+        var e = !this.anzahl
+          ? this.regelLeiter(l)
+          : l.art === 'lehrkraft'
+            ? this.regelWege(l)
+            : this.bass
+              ? this.regelBass()
+              : { maengel: this.laengen() };
+        if (!e) {
+          console.warn(
+            'qlef-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in types/mark.js:',
+            l.text,
           );
+          return { hinweis: 'Diese Lösung lässt sich nicht automatisch prüfen.' };
         }
-        if (!this.hasAttribute('fehler-markieren')) {
-          this.male();
-          return this.melde('Noch nicht richtig.');
-        }
-        v.forEach(a => this.falsch.add(a));
-        this.male();
-        this.melde(
-          Math.abs(l.h) > 12
-            ? 'Diese Töne liegen mehr als eine Oktave auseinander.'
-            : z.art && l.st === z.st
-              ? 'Eine ' + QLEF.analyse.STUFEN[z.st] + ' ist es, aber ' + kein + z.name.split(' ')[0] + '.'
-              : z.art && l.h === z.h
-                ? 'Der Abstand klingt richtig, aber so geschrieben ist es ' + kein + QLEF.analyse.STUFEN[z.st] + '.'
-                : (zahl ? (z.h === 1 ? 'Das ist ' : 'Das sind ') : 'Das ist ') + kein + z.name + '.',
-        );
+        if (l.art === 'moeglich')
+          e.zusatz = 'Verglichen mit einer möglichen typischen Lösung, andere Deutungen sind möglich.';
+        return e;
       }
-      checke() {
-        if (this.ziel) {
-          this.falsch.clear();
-          return this.checkeZiel();
-        }
-        var l = this.gesucht,
-          z = [];
-        this.falsch.clear();
-        if (!l.text) z = ['Für dieses Stück gibt es keinen Lösungsvorschlag.'];
-        else {
-          z = !this.anzahl
-            ? this.checkeLeiter(l)
-            : l.art === 'lehrkraft'
-              ? this.checkeWege(l)
-              : this.bass
-                ? this.checkeBass()
-                : this.checkeKurz();
-          if (!z) {
-            console.warn(
-              'qlef-markieren: Diese Lösung lässt sich nicht prüfen, erlaubte Formen stehen in types/mark.js:',
-              l.text,
-            );
-            z = ['Diese Lösung lässt sich nicht automatisch prüfen.'];
-          } else {
-            // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel
-            if (z.length && !this.hasAttribute('fehler-markieren')) {
-              this.falsch.clear();
-              z = ['Noch nicht richtig.'];
-            }
-            if (!z.length) z.push('Alles richtig.');
-            if (l.art === 'moeglich')
-              z.push('Verglichen mit einer möglichen typischen Lösung, andere Deutungen sind möglich.');
-          }
-        }
-        this.male();
-        this.melde(z.join(' '));
-      }
-      // Jede Prüfung füllt this.falsch und gibt Sätze zurück: leer = alles richtig, null = Lösung nicht lesbar
-      checkeLeiter(l) {
+      // Ohne Rückgabe ist die Lösung nicht lesbar
+      regelLeiter(l) {
         var L = QLEF.analyse.findeLeiter(l.text);
-        if (!L) return null;
+        if (!L) return;
         var fehlt = 0,
-          f = this.falsch;
+          f = [];
         this.frei.forEach(a => {
           var drin = L.toene.some(n => gleich(n, this.toene[a].name)),
             an = this.eigen.has(a);
-          if (an && !drin) f.add(a);
+          if (an && !drin) f.push(a);
           if (!an && drin) fehlt++;
         });
-        return this.saetze(
-          f.size &&
-            menge(f.size, 'Ein markierter Ton gehört', 'markierte Töne gehören') +
-              ' nicht zur Tonleiter, rot markiert.',
-          fehlt && menge(fehlt, 'Ein leitereigener Ton fehlt', 'leitereigene Töne fehlen') + ' noch.',
-        );
+        return {
+          falsch: f,
+          maengel: [
+            f.length &&
+              menge(f.length, 'Ein markierter Ton gehört', 'markierte Töne gehören') +
+                ' nicht zur Tonleiter, rot markiert.',
+            fehlt && menge(fehlt, 'Ein leitereigener Ton fehlt', 'leitereigene Töne fehlen') + ' noch.',
+          ],
+        };
       }
-      checkeBass() {
+      regelBass() {
         var B = this.basstoene(),
           v = this.wege[0],
-          f = this.falsch,
+          f = v.filter(a => B.indexOf(a) < 0),
           fehlt = B.filter(a => v.indexOf(a) < 0).length;
-        v.forEach(a => {
-          if (B.indexOf(a) < 0) f.add(a);
-        });
-        return this.saetze(
-          f.size &&
-            menge(f.size, 'Ein markierter Ton ist kein Basston', 'markierte Töne sind keine Basstöne') +
-              ', rot markiert.',
-          fehlt && menge(fehlt, 'Ein Basston fehlt', 'Basstöne fehlen') + ' noch.',
-        );
+        return {
+          falsch: f,
+          maengel: [
+            f.length &&
+              menge(f.length, 'Ein markierter Ton ist kein Basston', 'markierte Töne sind keine Basstöne') +
+                ', rot markiert.',
+            fehlt && menge(fehlt, 'Ein Basston fehlt', 'Basstöne fehlen') + ' noch.',
+          ],
+        };
       }
-      checkeKurz() {
+      // Sätze zu jedem Akkordwechsel, der kürzer ginge
+      laengen() {
         var z = this.unfertig();
         if (z.length) return z;
         var T = this.toene,
@@ -671,11 +654,12 @@
         }
         return z;
       }
-      checkeWege(l) {
+      regelWege(l) {
         // Ein / trennt die Stimmen
         var W = l.text.split('/').map(QLEF.analyse.toene),
-          z = [];
-        if (!W.every(Boolean) || W.length !== this.anzahl) return null;
+          z = [],
+          f = [];
+        if (!W.every(Boolean) || W.length !== this.anzahl) return;
         W = W.map(w => w.map(t => t.name));
         // Zuerst die Stimmen zuordnen, die genau passen
         var offen = this.wege
@@ -695,12 +679,12 @@
           else if (n < 0) z.push(menge(-n, 'Ein Ton ist', 'Töne sind') + ' zu viel markiert.');
           else {
             v.forEach((a, j) => {
-              if (!gleich(W[0][j], this.toene[a].name)) this.falsch.add(a);
+              if (!gleich(W[0][j], this.toene[a].name)) f.push(a);
             });
-            z.push(menge(this.falsch.size, 'Ein Ton stimmt', 'Töne stimmen') + ' nicht, rot markiert.');
+            z.push(menge(f.length, 'Ein Ton stimmt', 'Töne stimmen') + ' nicht, rot markiert.');
           }
         });
-        return z;
+        return { falsch: f, maengel: z };
       }
       unfertig() {
         return this.wege
@@ -709,9 +693,6 @@
             return n && this.titel(s) + ': ' + menge(n, 'Ein Ton fehlt', 'Töne fehlen') + ' noch.';
           })
           .filter(Boolean);
-      }
-      saetze() {
-        return [].filter.call(arguments, Boolean);
       }
     },
     [

@@ -31,6 +31,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `colors.js` | alle Farben der Engine, eine Zeile je Rolle |
 | `helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
 | `component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
+| `check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
 | `sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `analysis.js` | Lösungsvorschläge: passende Tonarten |
 | `score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
@@ -379,7 +380,9 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
 
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
-      aufbau(){this.fussknopf('checken','Checken',()=>this.melde('…'))}   // einmal am Anfang
+      aufbau(){(this.pruefung=new QLEF.Pruefung(this,()=>this.regel())).legeKnopf()}   // einmal am Anfang
+      regel(){return {falsch:[],maengel:['Ein Ton fehlt noch.']}}   // was „Checken“ meldet, ohne maengel ist alles richtig
+      male(){}                                              // neu anmalen, this.pruefung.falsch wird rot
       gezeichnet(){}                                        // nach jedem Zeichnen: Markierungen neu anbringen
       getippt(ton){super.getippt(ton)}                      // ein Notenkopf wurde angetippt
       moment(toene){super.moment(toene)}                    // daneben getippt
@@ -392,7 +395,7 @@ Farben im eigenen CSS nur als Rolle aus `colors.js` nennen, etwa `var(--akzent)`
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
-`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.fussknopf(art,text,tu)` (Knopf in der Leiste unten, `art` ist `checken` oder `hilfe`), `this.klingt(toene)` und `this.imMoment(t)`.
+`this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.fussknopf(art,text,tu)` (Knopf in der Leiste unten, `art` ist `checken` oder `hilfe`), `new QLEF.Pruefung(this,regel)` (Checken, siehe Kopf von `check.js`), `this.klingt(toene)` und `this.imMoment(t)`.
 Ereignisse: `qlef-geladen`, `qlef-bereit` (neu gezeichnet), `qlef-klingt`, `qlef-markiert`, `qlef-taste`.
 
 ## Grenzen
