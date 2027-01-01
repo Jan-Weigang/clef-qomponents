@@ -151,7 +151,7 @@ Lernende tippen Töne an und prüfen mit `checken` ihr Ergebnis. Noch einmal ant
 | ohne `stimmen` | alle leitereigenen Töne antippen |
 | `stimmen="3"` | 1 bis 4 Stimmen durch die Akkorde verfolgen |
 | `stimmen="bass"` | nur die Basstöne verfolgen |
-| `abstaende` | Halbtonschritte als Zahl an jeder Linie, in den Noten und auf der Klaviatur |
+| `abstaende` | Halbtonschritte an jeder Linie, in den Noten als Zahl („2“), auf der Klaviatur als Schild („2 HTS“) |
 | `abstaende="klaviatur"` | nur auf der Klaviatur, mit `abstaende="noten"` nur in den Noten |
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
 | `gesucht="Tritonus"` | zwei Töne antippen, die dieses Intervall ergeben, nacheinander oder im selben Akkord. Auch `kleine Terz`, `Terz` (jede Größe) oder `5` (Halbtonschritte). `stimmen` gilt dann nicht |

@@ -410,7 +410,7 @@
             {
               color: farbe,
               dash: '',
-              counts: false,
+              labels: false,
               numbers: false,
               points: T.map((x, i) => ({ midi: x.m, position: i })),
             },
