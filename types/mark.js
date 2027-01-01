@@ -15,8 +15,7 @@
 //   Stimmen    gesucht="E D♯ E / G F♯ G / H H H"   Reihenfolge der Stimmen egal; Text vor „:“ und in Klammern ist frei
 // Verglichen wird der Klang: Cis und Des zählen gleich.
 (function () {
-  var NS = 'http://www.w3.org/2000/svg',
-    STRICH = ['', '6 4', '.1 4', '10 3 2 3'],
+  var STRICH = ['', '6 4', '.1 4', '10 3 2 3'],
     NOTE = '[A-H][♯♭#b]*',
     TRENNER = '[\\s,;–-]+',
     STIL =
@@ -120,9 +119,7 @@
   function gleich(a, b) {
     return QLEF.analyse.hoehe(a) === QLEF.analyse.hoehe(b);
   }
-  function menge(n, einer, viele) {
-    return n === 1 ? einer : n + ' ' + viele;
-  }
+  var menge = QLEF.menge;
 
   QLEF.typ(
     'qlef-markieren',
@@ -325,9 +322,7 @@
                 })),
               }))
             : null;
-        this.dispatchEvent(
-          new CustomEvent('qlef-markiert', { bubbles: true, composed: true, detail: { toene: l, wege: wege } }),
-        );
+        QLEF.sende(this, 'qlef-markiert', { toene: l, wege: wege });
       }
 
       // ---------- Zeichnen ----------
@@ -428,10 +423,7 @@
           });
       }
       svg(in_, t, o, kl) {
-        var n = document.createElementNS(NS, t);
-        for (var k in o) n.setAttribute(k, o[k]);
-        n.setAttribute('class', 'marke ' + (kl || ''));
-        return in_.appendChild(n);
+        return QLEF.neuSvg(t, Object.assign({}, o, { 'class': 'marke ' + (kl || '') }), in_);
       }
       ort(svg, i) {
         return this.kopfort(svg, this.toene[i]);

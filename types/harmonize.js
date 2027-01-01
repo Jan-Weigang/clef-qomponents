@@ -48,11 +48,7 @@
       'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
       '@media print{.k.leer{visibility:hidden}}';
   QLEF.marken = QLEF.marken || [];
-  function neu(t, o, in_) {
-    var n = document.createElement(t);
-    for (var k in o) n[k] = o[k];
-    return in_ ? in_.appendChild(n) : n;
-  }
+  var neu = QLEF.neu;
   function mod(x) {
     return ((x % 12) + 12) % 12;
   }
@@ -152,8 +148,9 @@
   // akkorde: pro Takt zwei Plätze, Akkord oder null. Ohne zweiten Akkord gilt der erste für den ganzen Takt.
   // teilung wird gefüllt: Einsatz des zweiten Akkords als {ab: Anteil einer ganzen Note, schlag: Zählzeit}, null bei unteilbaren Takten
   function erweitere(xml, akkorde, teilung, weit) {
-    var d = new DOMParser().parseFromString(xml, 'application/xml'),
-      w = d.documentElement,
+    var d = QLEF.liesXml(xml);
+    if (!d) return null;
+    var w = d.documentElement,
       teil = kinder(w, 'part')[0],
       teile = kinder(w, 'part-list')[0];
     if (w.nodeName !== 'score-partwise' || !teil || !teile) return null;
@@ -291,7 +288,7 @@
         }
       });
     });
-    return new XMLSerializer().serializeToString(d);
+    return QLEF.schreibXml(d);
   }
 
   QLEF.typ(

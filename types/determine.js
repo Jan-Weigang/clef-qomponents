@@ -32,14 +32,8 @@
       '.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,1fr));gap:6px;margin-bottom:12px}.wahl button{min-width:44px;height:44px;padding:0 8px;border:1px solid currentColor;background:none}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{min-width:0;padding:0 3px;font-size:15px}' +
       '.wahl button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}.auswahl .weg:disabled{opacity:.4;cursor:default}' +
       '@media print{.feld .plus{visibility:hidden}.teile{display:none}}';
-  function neu(t, o, in_) {
-    var n = document.createElement(t);
-    for (var k in o) n[k] = o[k];
-    return in_ ? in_.appendChild(n) : n;
-  }
-  function menge(n, einer, viele) {
-    return n === 1 ? einer : n + ' ' + viele;
-  }
+  var neu = QLEF.neu;
+  var menge = QLEF.menge;
   function hts(h, lang) {
     return h + (lang ? (h === 1 ? ' Halbtonschritt' : ' Halbtonschritte') : ' HTS');
   }
@@ -119,8 +113,8 @@
       // Unsichtbarer Liedtext unter jeder Note: OSMD rückt die Noten dann weit genug auseinander und lässt darunter Platz, auch bei Zeilenumbruch
       vorLaden(text, o) {
         text = super.vorLaden(text, o);
-        var d = new DOMParser().parseFromString(text.trim(), 'application/xml');
-        if (d.querySelector('parsererror')) return text;
+        var d = QLEF.liesXml(text);
+        if (!d) return text;
         var wort = this.aufgaben.join() === 'hts' ? '12 HTS' : 'Sekunde',
           nr =
             Math.max.apply(
@@ -146,7 +140,7 @@
             l.appendChild(d.createElementNS(ns, 'text')).textContent = wort;
           }
         });
-        return new XMLSerializer().serializeToString(d);
+        return QLEF.schreibXml(d);
       }
       // Oberkante des freien Platzes je Druckzeile, in Bildschirmkoordinaten. Der Liedtext selbst verschwindet.
       plaetze() {
@@ -217,14 +211,7 @@
         svg.querySelectorAll('.strecke').forEach(e => e.remove());
         this.strecken = [];
         var linie = (a, b, c, d, in_) => {
-          var l = document.createElementNS(svg.namespaceURI, 'line');
-          l.setAttribute('x1', a);
-          l.setAttribute('y1', b);
-          l.setAttribute('x2', c);
-          l.setAttribute('y2', d);
-          l.setAttribute('class', 'strecke');
-          svg.appendChild(l);
-          in_.push(l);
+          in_.push(QLEF.neuSvg('line', { x1: a, y1: b, x2: c, y2: d, 'class': 'strecke' }, svg));
         };
         var ende = {}; // rechter Rand des vorigen Felds je Druckzeile, damit sich keine berühren
         this.felder = this.paare.map((p, i) => {
@@ -333,19 +320,13 @@
         return !!this.fertig;
       }
       melde_() {
-        this.dispatchEvent(
-          new CustomEvent('qlef-bestimmt', {
-            bubbles: true,
-            composed: true,
-            detail: {
-              aufgabe: this.jetzt,
-              eingaben: this.paare.map((p, i) => {
-                var e = this.eingaben[this.jetzt][i];
-                return e === undefined ? null : this.jetzt === 'name' ? Object.assign({}, e) : e;
-              }),
-            },
+        QLEF.sende(this, 'qlef-bestimmt', {
+          aufgabe: this.jetzt,
+          eingaben: this.paare.map((p, i) => {
+            var e = this.eingaben[this.jetzt][i];
+            return e === undefined ? null : this.jetzt === 'name' ? Object.assign({}, e) : e;
           }),
-        );
+        });
       }
       // Wer etwas ändert, sieht erst nach dem nächsten Checken wieder, was stimmt
       setze(i, e) {
@@ -432,25 +413,19 @@
         if (!p) return super.markiere();
         var farbe = 'var(--stimme-1)',
           T = [p.x, p.y];
-        this.dispatchEvent(
-          new CustomEvent('qlef-markiert', {
-            bubbles: true,
-            composed: true,
-            detail: {
-              umfang: this.toene.filter(x => x.m !== undefined).map(x => x.m),
-              toene: T.filter((x, i) => !i || x.m !== T[0].m).map(x => ({ m: x.m, name: x.name, farben: [farbe] })),
-              wege: [
-                {
-                  farbe: farbe,
-                  strich: '',
-                  zahlen: false,
-                  nummern: false,
-                  punkte: T.map((x, i) => ({ m: x.m, ort: i })),
-                },
-              ],
+        QLEF.sende(this, 'qlef-markiert', {
+          umfang: this.toene.filter(x => x.m !== undefined).map(x => x.m),
+          toene: T.filter((x, i) => !i || x.m !== T[0].m).map(x => ({ m: x.m, name: x.name, farben: [farbe] })),
+          wege: [
+            {
+              farbe: farbe,
+              strich: '',
+              zahlen: false,
+              nummern: false,
+              punkte: T.map((x, i) => ({ m: x.m, ort: i })),
             },
-          }),
-        );
+          ],
+        });
       }
 
       // ---------- Checken und Lösung ----------

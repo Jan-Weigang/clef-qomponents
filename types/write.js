@@ -24,8 +24,7 @@
 //   merksatz  eigene Wörter für hilfestellung="merksatz", sonst wählt die Engine den passenden Satz
 (function () {
   // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
-  var NS = 'http://www.w3.org/2000/svg',
-    H = 262,
+  var H = 262,
     A = 22,
     UNTEN = 172,
     TIEF = 26,
@@ -39,12 +38,8 @@
       ['Gustav Gans hat ganz goldenes gelocktes Haar', [2, 2, 1, 2, 2, 2, 1]],
       ['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig', [2, 1, 2, 2, 1, 3, 1]],
     ],
-    // Art, Kürzel und Zeichen in einem Feld von 100 mal 20
-    SCHRITT = {
-      1: ['ht', 'HT', 'M0 0L50 20L100 0'],
-      2: ['gt', 'GT', 'M0 0V17H100V0'],
-      3: ['ues', 'ÜS', 'M0 0C0 26 100 26 100 0'],
-    },
+    // Zeichen für 1 bis 3 Halbtöne in einem Feld von 100 mal 20
+    FORM = { 1: 'M0 0L50 20L100 0', 2: 'M0 0V17H100V0', 3: 'M0 0C0 26 100 26 100 0' },
     SPRUNG = 'M0 10H100',
     STIL =
       '@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--papier);border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}' +
@@ -59,11 +54,7 @@
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
       '.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:var(--grau-leicht)}.eintrag .schritt[aria-pressed=true] .feld{fill:var(--grau-aktiv);stroke:var(--akzent);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--akzent);stroke-width:3}' +
       'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
-  function neu(t, o, in_) {
-    var n = document.createElementNS(NS, t);
-    for (var k in o) n.setAttribute(k, o[k]);
-    return in_.appendChild(n);
-  }
+  var neu = QLEF.neuSvg;
   function hoehe(s) {
     return UNTEN - ((s - 30) * A) / 2;
   }
@@ -746,17 +737,11 @@
             }
           }),
         );
-        this.dispatchEvent(
-          new CustomEvent('qlef-markiert', {
-            bubbles: true,
-            composed: true,
-            detail: {
-              toene: l,
-              wege: allein ? this.tastenWeg(this.sortiert(allein)) : null,
-              schritte: this.tastenSchritte(this.plaetze.map(x => x.ton)),
-            },
-          }),
-        );
+        QLEF.sende(this, 'qlef-markiert', {
+          toene: l,
+          wege: allein ? this.tastenWeg(this.sortiert(allein)) : null,
+          schritte: this.tastenSchritte(this.plaetze.map(x => x.ton)),
+        });
       }
       // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
       tastenSchritte(T) {
@@ -768,9 +753,9 @@
             von: s.von,
             bis: s.bis,
             text: s.text,
-            zeichen: s.S ? s.S[2] : SPRUNG,
+            zeichen: s.S ? FORM[s.v] : SPRUNG,
             sprung: !s.S,
-            farbe: s.S === SCHRITT[1] ? 'var(--akzent)' : 'var(--tinte)',
+            farbe: s.v === 1 ? 'var(--akzent)' : 'var(--tinte)',
           }));
       }
       // Akkordtöne als Punkte und Linien wie beim Markieren. Die eckige Klammer steht nur für den Ganzton.
@@ -792,8 +777,8 @@
       // Schritt von a nach b, ohne S ein Sprung. Eine kleine Terz ist keine übermäßige Sekunde.
       abstand(a, b) {
         var v = Math.abs(midi(b) - midi(a)),
-          S = v === 3 && Math.abs(b.s - a.s) !== 1 ? null : SCHRITT[v];
-        return { von: midi(a), bis: midi(b), v: v, S: S, text: S ? S[1] : v + ' HTS' };
+          S = v === 3 && Math.abs(b.s - a.s) !== 1 ? null : QLEF.SCHRITTE[v];
+        return { von: midi(a), bis: midi(b), v: v, S: S, text: S ? S.kurz : v + ' HTS' };
       }
 
       // ---------- Prüfen ----------
@@ -1102,7 +1087,7 @@
             g = neu(
               'g',
               {
-                'class': 'schritt ' + (S ? S[0] : 'sprung'),
+                'class': 'schritt ' + (S ? S.klasse : 'sprung'),
                 role: 'button',
                 tabindex: 0,
                 'aria-pressed': 'false',
@@ -1111,7 +1096,7 @@
                   ' – ' +
                   name(b) +
                   ': ' +
-                  (S ? { ht: 'Halbton', gt: 'Ganzton', ues: 'übermäßige Sekunde' }[S[0]] : v + ' Halbtonschritte') +
+                  (S ? { ht: 'Halbton', gt: 'Ganzton', ues: 'übermäßige Sekunde' }[S.klasse] : v + ' Halbtonschritte') +
                   ', auf der Klaviatur zeigen',
               },
               this.satz,
@@ -1119,12 +1104,15 @@
           neu('rect', { 'class': 'feld', x: x0 - 3, y: H - 3, width: x1 - x0 + 6, height: 61 }, g);
           neu(
             'path',
-            { d: S ? S[2] : SPRUNG, transform: 'translate(' + x0 + ' ' + y + ') scale(' + (x1 - x0) / 100 + ' .75)' },
+            {
+              d: S ? FORM[v] : SPRUNG,
+              transform: 'translate(' + x0 + ' ' + y + ') scale(' + (x1 - x0) / 100 + ' .75)',
+            },
             g,
           );
           if (worte[i]) neu('text', { x: m, y: y + 32 }, g).textContent = worte[i];
           neu('text', { x: m, y: y + (worte[i] ? 51 : 35), 'class': 'kurz' }, g).textContent = text;
-          var zeig = () => this.zeigeSchritt(g, a, b, S ? S[2] : SPRUNG);
+          var zeig = () => this.zeigeSchritt(g, a, b, S ? FORM[v] : SPRUNG);
           g.addEventListener('click', zeig);
           g.addEventListener('keydown', e => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -1139,18 +1127,12 @@
         this.stoppe();
         this.satz.querySelectorAll('.schritt').forEach(x => x.setAttribute('aria-pressed', x === g));
         var akkord = this.aufgabe === 'akkord';
-        this.dispatchEvent(
-          new CustomEvent('qlef-markiert', {
-            bubbles: true,
-            composed: true,
-            detail: {
-              toene: [a, b].map(x => ({ m: midi(x), name: name(x) })),
-              zeichen: zeichen,
-              wege: akkord ? this.tastenWeg([a, b]) : null,
-              schritte: akkord ? null : this.tastenSchritte([a, b]),
-            },
-          }),
-        );
+        QLEF.sende(this, 'qlef-markiert', {
+          toene: [a, b].map(x => ({ m: midi(x), name: name(x) })),
+          zeichen: zeichen,
+          wege: akkord ? this.tastenWeg([a, b]) : null,
+          schritte: akkord ? null : this.tastenSchritte([a, b]),
+        });
         this.spiele(
           [a, b].map((x, i) => ({ m: midi(x), t: i / 4, d: 1 / 4, system: 0, kopf: x.g })),
           null,
