@@ -112,6 +112,8 @@
           });
       }));
   }
+  // Beschriftung eines Abstands, überall auf den Tasten gleich
+  var hts = n => n + ' HTS';
   QLEF.glyphen = holeGlyphen; // auch für Aufgabentypen: Promise auf {clef,bass,kopf,♭,♮,♯,abstand}
 
   // Bis zur ersten Berührung zeigt die Klaviatur das oberste Beispiel, auch wenn andere später fertig werden
@@ -306,7 +308,7 @@
       }
       // Töne des Beispiels: Liste {midi,name,colors}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
       // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
-      // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {color,dash,line,counts,labels,numbers,points:[{midi,position}]}, position 0 = Anfang, 1 = Ende des Stücks, ohne position sitzt der Punkt dort, wo man die Taste anschlägt, line = eigene Farbe der Linien, counts = HTS an den Linien, labels = HTS als ovales Schild „3 HTS“, numbers = Punkte zählen die Töne durch (1. 2. 3.)
+      // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {color,dash,line,labels,numbers,points:[{midi,position}]}, position 0 = Anfang, 1 = Ende des Stücks, ohne position sitzt der Punkt dort, wo man die Taste anschlägt, line = eigene Farbe der Linien, labels = HTS als ovales Schild „3 HTS“ an den Linien, numbers = Punkte zählen die Töne durch (1. 2. 3.)
       // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
       // schritte: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {from,to,text,color,sign,leap}, sign = Pfad 100 breit und 20 hoch, leap = gestrichelt
       markiere(l, zeichen, wege, umfang, schritte) {
@@ -458,50 +460,40 @@
               ),
             );
           });
-        wege.forEach((w, s) => {
-          if (w.labels) this.beschildere(neu, orte[s], w.line || w.color, B, H, R);
-        });
-        // Zahl der Halbtonschritte auf der Linie. Ist dort kein Platz, rückt sie daneben: nicht auf Punkte, andere Zahlen oder Namen schwarzer Tasten.
-        var r = B < 600 ? 6.5 : 8,
-          voll = [].concat.apply([], orte).map(p => ({ x: p.x, y: p.y, r: R + 1 }));
-        this.marken.forEach(x => {
-          if (this.tasten[x.midi] && !HELL[x.midi % 12]) voll.push({ x: this.mitte(x.midi, B), y: H * 0.6 - 13, r: 8 });
-        });
-        wege.forEach((w, s) => {
-          if (w.counts)
-            orte[s].slice(1).forEach((p, i) => {
-              var q = orte[s][i],
-                dx = p.x - q.x,
-                dy = p.y - q.y,
-                l = Math.hypot(dx, dy) || 1,
-                gut = null;
-              [0, 1, -1, 1.5, -1.5, 2.1, -2.1].forEach(a =>
-                [0.5, 0.38, 0.62, 0.25, 0.75].forEach(t => {
-                  var x = q.x + dx * t - (dy / l) * a * (r + 3),
-                    y = q.y + dy * t + (dx / l) * a * (r + 3),
-                    k =
-                      Math.abs(a) * 1.5 + Math.abs(t - 0.5) * 2 + Math.max(0, r + 1 - y, x - B + r + 1, r + 1 - x) * 9;
-                  voll.forEach(v => {
-                    k += Math.max(0, v.r + r + 0.5 - Math.hypot(v.x - x, v.y - y)) * 3;
-                  });
-                  if (!gut || k < gut.k) gut = { x: x, y: y, k: k };
-                }),
-              );
-              voll.push({ x: gut.x, y: gut.y, r: r });
-              neu('circle', { 'class': 'zahl', cx: gut.x, cy: gut.y, r: r, style: 'stroke:' + w.color });
-              neu(
-                'text',
-                { x: gut.x, y: gut.y, dy: '.35em', style: 'font-size:' + r * 1.45 + 'px' },
-                Math.abs(p.m - q.m),
-              );
-            });
-        });
+        this.beschildere(
+          neu,
+          wege.map((w, s) => ({ punkte: orte[s], farbe: w.line || w.color, an: w.labels })),
+          B,
+          H,
+          R,
+        );
       }
-      // „3 HTS“ als ovales Schild auf der Linie. Ist es dort zu eng, rückt es darüber oder darunter: nicht auf Punkte, andere Schilder oder Tonnamen.
-      beschildere(neu, o, farbe, B, H, R) {
+      // Ovales Schild mit Text, für alle Beschriftungen auf den Tasten. gefuellt = helle Schrift auf der Farbe, sonst Rand und Schrift in der Farbe
+      schild(neu, x, y, b, h, text, schrift, farbe, rand, gefuellt) {
+        neu('rect', {
+          x: x - b / 2,
+          y: y - h / 2,
+          width: b,
+          height: h,
+          rx: h / 2,
+          style: gefuellt ? 'fill:' + farbe : 'fill:var(--papier);stroke-width:' + rand + ';stroke:' + farbe,
+        });
+        neu(
+          'text',
+          Object.assign(
+            { x: x, y: y, dy: '.35em', style: (gefuellt ? '' : 'fill:' + farbe + ';') + 'font-size:' + schrift + 'px' },
+            gefuellt ? { 'class': 'hell' } : {},
+          ),
+          text,
+        );
+      }
+      // „3 HTS“ als Schild auf jeder Linie. Ist es dort zu eng, rückt es darüber, darunter oder daneben: nicht auf Punkte, andere Schilder oder Tonnamen.
+      // stimmen: je Stimme {punkte,farbe,an}, auch ohne eigene Schilder (an) bleiben ihre Punkte frei
+      beschildere(neu, stimmen, B, H, R) {
+        if (!stimmen.some(s => s.an)) return;
         var f = B < 600 ? 7.5 : 10.5,
           h = f * 1.45,
-          voll = o.map(p => ({ x: p.x, y: p.y, b: 2 * R + 3, h: 2 * R + 3 }));
+          voll = [].concat(...stimmen.map(s => s.punkte)).map(p => ({ x: p.x, y: p.y, b: 2 * R + 3, h: 2 * R + 3 }));
         this.marken.forEach(x => {
           if (this.tasten[x.midi])
             voll.push({
@@ -511,34 +503,37 @@
               h: B < 600 ? 9 : 12,
             });
         });
-        o.slice(1).forEach((p, i) => {
-          var q = o[i],
-            text = Math.abs(p.m - q.m) + ' HTS',
-            b = text.length * f * 0.62 + f * 0.8,
-            gut = null;
-          [0, 0.5, -0.5, 1, -1, 1.4, -1.4, 1.8, -1.8, 2.3, -2.3, 2.8].forEach(a =>
-            [0.5, 0.4, 0.6, 0.3, 0.7].forEach(t => {
-              var x = Math.max(b / 2 + 1, Math.min(B - b / 2 - 1, q.x + (p.x - q.x) * t)),
-                y = q.y + (p.y - q.y) * t - a * h,
-                k = Math.abs(a) * 2 + Math.abs(t - 0.5) * 4 + Math.max(0, h / 2 + 1 - y, y + h / 2 - H) * 9;
-              voll.forEach(v => {
-                k +=
-                  Math.max(0, Math.min((v.b + b) / 2 + 1 - Math.abs(v.x - x), (v.h + h) / 2 + 1 - Math.abs(v.y - y))) *
-                  3;
-              });
-              if (!gut || k < gut.k) gut = { x: x, y: y, k: k };
-            }),
-          );
-          voll.push({ x: gut.x, y: gut.y, b: b, h: h });
-          neu('rect', {
-            x: gut.x - b / 2,
-            y: gut.y - h / 2,
-            width: b,
-            height: h,
-            rx: h / 2,
-            style: 'fill:var(--papier);stroke-width:1.2;stroke:' + farbe,
+        stimmen.forEach(s => {
+          if (!s.an) return;
+          s.punkte.slice(1).forEach((p, i) => {
+            var q = s.punkte[i],
+              text = hts(Math.abs(p.m - q.m)),
+              b = text.length * f * 0.62 + f * 0.8,
+              gut = null;
+            [0, 0.5, -0.5, 1, -1, 1.4, -1.4, 1.8, -1.8, 2.3, -2.3, 2.8].forEach(a =>
+              [0, 0.6, -0.6, 0.8, -0.8].forEach(c =>
+                [0.5, 0.4, 0.6, 0.3, 0.7].forEach(t => {
+                  var x = Math.max(b / 2 + 1, Math.min(B - b / 2 - 1, q.x + (p.x - q.x) * t + c * b)),
+                    y = q.y + (p.y - q.y) * t - a * h,
+                    k =
+                      Math.abs(a) * 2 +
+                      Math.abs(c) * 4 +
+                      Math.abs(t - 0.5) * 4 +
+                      Math.max(0, h / 2 + 1 - y, y + h / 2 - H) * 9;
+                  voll.forEach(v => {
+                    k +=
+                      Math.max(
+                        0,
+                        Math.min((v.b + b) / 2 + 1 - Math.abs(v.x - x), (v.h + h) / 2 + 1 - Math.abs(v.y - y)),
+                      ) * 3;
+                  });
+                  if (!gut || k < gut.k) gut = { x: x, y: y, k: k };
+                }),
+              ),
+            );
+            voll.push({ x: gut.x, y: gut.y, b: b, h: h });
+            this.schild(neu, gut.x, gut.y, b, h, text, f, s.farbe, 1.2);
           });
-          neu('text', { x: gut.x, y: gut.y, dy: '.35em', style: 'fill:' + farbe + ';font-size:' + f + 'px' }, text);
         });
       }
       // Nummern in den Punkten einer Stimme. Kommt sie auf dieselbe Taste zurück und ist darunter kein Platz, teilen sich die Töne einen Punkt: „2. 3.“, ab drei Nummern in mehreren Reihen.
@@ -659,15 +654,7 @@
             rechts = x + b / 2;
             if (oben) y = Math.max(h / 2 + 1, y - h - 1);
           }
-          neu('rect', {
-            x: x - b / 2,
-            y: y - h1 / 2,
-            width: b,
-            height: h1,
-            rx: h1 / 2,
-            style: 'fill:var(--papier);stroke-width:1.5;stroke:' + s.color,
-          });
-          neu('text', { x: x, y: y, dy: '.35em', style: 'fill:' + s.color + ';font-size:' + h * 0.74 + 'px' }, s.text);
+          this.schild(neu, x, y, b, h1, s.text, h * 0.74, s.color, 1.5);
         });
       }
       // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen je eine 1. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.
@@ -690,11 +677,7 @@
           strich = (a, b, y) =>
             ['rand', ''].forEach(k =>
               neu('line', { 'class': k, x1: a, y1: y, x2: b, y2: y, style: k ? '' : 'stroke:' + farbe }),
-            ),
-          schild = (x, y, b, h, text) => {
-            neu('rect', { x: x - b / 2, y: y - h / 2, width: b, height: h, rx: h / 2, style: 'fill:' + farbe });
-            neu('text', { x: x, y: y, dy: '.35em', 'class': 'hell', style: 'font-size:' + h * 0.72 + 'px' }, text);
-          };
+            );
         strich(o[0], ende, y);
         o.forEach(x => neu('circle', { cx: x, cy: y, r: schmal ? 3 : 4.5, style: 'fill:' + farbe }));
         // Auf schmalen Klaviaturen abwechselnd über und unter der Linie, sonst stoßen die Zahlen zusammen
@@ -709,7 +692,8 @@
           y = H * (schmal ? 0.67 : 0.7);
           strich(o[0], ende, y);
           [o[0], ende].forEach(x => neu('circle', { cx: x, cy: y, r: schmal ? 3 : 4.5, style: 'fill:' + farbe }));
-          schild((o[0] + ende) / 2, y, schmal ? 38 : 52, schmal ? 13 : 17, z.zahl + ' HTS');
+          var h = schmal ? 13 : 17;
+          this.schild(neu, (o[0] + ende) / 2, y, schmal ? 38 : 52, h, hts(z.zahl), h * 0.72, farbe, 0, true);
         }
       }
       // namen[m]: Schreibweise der klingenden Töne, falls sie nicht markiert sind

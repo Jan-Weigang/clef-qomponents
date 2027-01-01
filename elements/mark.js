@@ -1,6 +1,6 @@
 // Markieren: leitereigene Töne antippen oder Stimmen durch die Akkorde verfolgen, dann „Checken“.
 //   <qlef-markieren>…</qlef-markieren>                   jeden leitereigenen Ton antippen
-//   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Zahlen an den Linien = Halbtonschritte (HTS),
+//   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Halbtonschritte an den Linien, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“,
 //                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
 //                                                          Ohne Zahlen auf der Klaviatur zählen dort die Punkte die Töne jeder Stimme durch (1. 2. 3.)
 //   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
@@ -248,7 +248,7 @@
             ? this.wege.map((v, s) => ({
                 color: farbe(s),
                 dash: STRICH[s],
-                counts: this.zahlenIn('klaviatur'),
+                labels: this.zahlenIn('klaviatur'),
                 numbers: !this.ziel && !this.zahlenIn('klaviatur'),
                 points: v.map(a => ({
                   midi: T[a].m,
