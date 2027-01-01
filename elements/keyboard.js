@@ -14,9 +14,9 @@
   var HELL = ['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'H'],
     FREI = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'H'],
     STIL =
-      ':host{font-family:var(--qlef-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}' +
+      ':host{font:17px/1.45 var(--schrift);padding:8px 12px;user-select:none;-webkit-user-select:none}' +
       ':host([klebt]){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}' +
-      // Die Klaviatur ist über Variablen gestaltbar, Beispiele in styles.css
+      // Die Klaviatur ist über Variablen gestaltbar, Werte in css/styles.css
       '.tasten{position:relative;height:var(--qlef-klaviatur-hoehe,98px);touch-action:none;background:var(--qlef-klaviatur-grund,none);border:var(--qlef-klaviatur-rahmen,0 solid);border-top:var(--qlef-klaviatur-leiste,var(--qlef-klaviatur-rahmen,0 solid));border-radius:var(--qlef-klaviatur-ecken,0)}' +
       'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--qlef-tasten-rand,1px solid #333);border-radius:var(--qlef-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--qlef-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}' +
       '.w{height:100%;background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--weiss);color:var(--qlef-weiss-schrift,#666);--schatten:var(--qlef-weiss-schatten,0 0 transparent)}.s{height:var(--qlef-schwarz-hoehe,60%);background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--schwarz);color:#fff;border:var(--qlef-schwarz-rand,var(--qlef-tasten-rand,1px solid #333));border-radius:var(--qlef-schwarz-ecken,var(--qlef-tasten-ecken,0 0 5px 5px));--schatten:var(--qlef-schwarz-schatten,0 0 transparent);z-index:1}' +

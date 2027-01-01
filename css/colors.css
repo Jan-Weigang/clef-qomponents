@@ -1,0 +1,64 @@
+/* Die Rollen der Components: links der Name, den ihr CSS benutzt, rechts der Name, den eine Seite ändern darf (--qlef-…).
+   Die Werte dazu stehen in styles.css. qlef-components.js bindet beide Dateien selbst ein.
+   Components schreiben in ihrem CSS nur die Rolle, etwa color:var(--falsch), nie eine Farbe und nie var(--qlef-falsch).
+   Neue Farbe: hier eine Zeile ergänzen und in styles.css je einen Wert für hell und dunkel. Neue Component: ihren Tag in die Liste eintragen, sonst hat sie keine Farben.
+   Eine Klaviatur innerhalb einer Component erbt deren Rollen. Wer sie dort umfärbt, setzt deshalb die Rolle, nicht den Namen --qlef-….
+   Die Namen --qlef-… sind nach außen zugesagt und bleiben gleich. */
+:where(
+  qlef-klaviatur,
+  qlef-notenblatt,
+  qlef-markieren,
+  qlef-bestimmen,
+  qlef-eintragen,
+  qlef-harmonie,
+  qlef-stufen,
+  qlef-tafel,
+  qlef-schritte,
+  qlef-intervall,
+  qlef-modi
+) {
+  color-scheme:var(--qlef-farbschema);
+
+  /* Schriften. „Notenzeichen“ enthält nur ♭ ♮ ♯ ● ⁶ und steht vorn, damit sie mit jeder Schrift gleich aussehen */
+  --schrift:"Notenzeichen",var(--qlef-schrift);
+  --titelschrift:"Notenzeichen",var(--qlef-titelschrift);
+
+  --papier:var(--qlef-papier);
+  --tinte:var(--qlef-tinte);
+  --akzent:var(--qlef-akzent);
+
+  /* Was klingt oder eingeschaltet ist */
+  --klang:var(--qlef-klang);
+  --aktiv:var(--qlef-aktiv);
+  --aktiv-schrift:var(--qlef-aktiv-schrift);
+
+  /* Leitereigen, leiterfremd, falsch, neuer Ton */
+  --eigen:var(--qlef-eigen);
+  --fremd:var(--qlef-fremd);
+  --falsch:var(--qlef-falsch);
+  --neu:var(--qlef-neu);
+
+  /* Stimmen 1 bis 4 */
+  --stimme-1:var(--qlef-stimme-1);
+  --stimme-2:var(--qlef-stimme-2);
+  --stimme-3:var(--qlef-stimme-3);
+  --stimme-4:var(--qlef-stimme-4);
+
+  /* Intervalle und Modi: Stammtöne, Halbtonschritte */
+  --stufe:var(--qlef-stufe);
+  --hts:var(--qlef-hts);
+
+  /* Klaviatur: Tasten und markierte Tasten */
+  --weiss:var(--qlef-weiss);
+  --schwarz:var(--qlef-schwarz);
+  --marke:var(--qlef-marke);
+  --marke-dunkel:var(--qlef-marke-dunkel);
+
+  /* Helligkeit der Tonfarben (jeder Ton eine Farbe) */
+  --tonhell:var(--qlef-tonhell);
+
+  /* Grau: Fläche beim Darüberfahren, eingeschaltete Fläche, Linien */
+  --grau-leicht:rgba(128,128,128,.14);
+  --grau-aktiv:rgba(128,128,128,.2);
+  --grau-linie:rgba(128,128,128,.35);
+}

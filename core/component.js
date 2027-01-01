@@ -137,5 +137,6 @@
     }
   };
   var GRUNDSTIL =
-    ':host{display:block;color:var(--tinte);background:var(--papier)}:host([hidden]),[hidden]{display:none!important}';
+    // Textangaben der Seite gelten hier nicht, damit jede Component überall gleich aussieht
+    ':host{display:block;color:var(--tinte);background:var(--papier);text-align:start;text-indent:0;text-transform:none;letter-spacing:normal;word-spacing:normal;white-space:normal}:host([hidden]),[hidden]{display:none!important}';
 })();

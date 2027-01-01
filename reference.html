@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Referenz: Components für Musikaufgaben</title>
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="reference.css">
 <!-- Neue Option ergänzen: <article> in den passenden Abschnitt schreiben. Jedes <script type="text/plain"> ist eine Fassung des Beispiels, data-name beschriftet ihren Knopf.
      [Noten] steht für das MusicXML, data-stueck nennt die Stücke unten auf der Seite der Reihe nach. data-vor trägt vorab etwas ein (siehe VORAB im Skript), data-nur-code zeigt nur den Code. -->
 <style>
-body{margin:0;font-size:18px;line-height:1.5;--code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{--code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .seite{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1240px;margin:0 auto}
 aside{position:sticky;top:0;align-self:start;box-sizing:border-box;height:100vh;overflow-y:auto;padding:22px 16px 30px;border-right:2px solid var(--linie)}
 aside .kopf{font:700 21px/1.2 var(--qlef-titelschrift);color:var(--titelfarbe);margin:0 0 12px}
@@ -33,6 +32,8 @@ article{margin-top:44px;scroll-margin-top:16px}
 .code textarea{background:none;color:transparent;caret-color:var(--qlef-tinte);resize:none;overflow:hidden}.code textarea:focus-visible{outline:3px solid var(--qlef-akzent);outline-offset:-3px}
 .code .t{color:var(--titelfarbe);font-weight:700}.code .a{color:var(--qlef-stufe)}.code .w{color:var(--qlef-akzent)}.code .m{opacity:.62}
 .ergebnis{border-top:1px solid var(--linie);background:var(--qlef-papier)}.ergebnis.rollt{height:330px;overflow-y:auto}.ergebnis>*+*{border-top:1px solid var(--linie)}
+.werte{border-collapse:collapse;margin:12px 0;font-size:16px}.werte td{padding:5px 14px 5px 0;vertical-align:middle;border-bottom:1px solid color-mix(in srgb,var(--linie) 35%,transparent)}.werte td:not(:last-child) code{display:block;white-space:nowrap}.werte i{display:inline-block;width:22px;height:22px;margin-right:3px;border:1px solid var(--linie);border-radius:3px;vertical-align:middle}.werte td:has(i){white-space:nowrap}
+@media(max-width:600px){.werte{font-size:15px}.werte td{padding-right:8px}.werte td:has(i){white-space:normal;width:26px}}
 .vorab{font-size:16px;margin:8px 0 0}
 @media(max-width:860px){.seite{display:block}aside{position:static;height:auto;border-right:0;border-bottom:2px solid var(--linie);padding:16px}aside nav{display:flex;flex-wrap:wrap;gap:2px}aside h2{width:100%;margin-top:10px}main{padding:18px 16px 70px}main h1{font-size:28px}}
 </style>
@@ -51,11 +52,8 @@ article{margin-top:44px;scroll-margin-top:16px}
 <p>Jede Component ist ein eigenes HTML-Element. Links wählst du eine aus, hier erscheinen ihre Beispiele. Der Code lässt sich ändern, das Ergebnis darunter folgt sofort.</p>
 <article data-nur-code>
 <h3>Skript in die Seite setzen</h3>
-<p>Der Ordner <code>clef-qomponents</code> liegt neben deiner Seite. Diese Zeilen genügen, die beiden CSS-Dateien sind für das Aussehen zuständig und dürfen fehlen.</p>
-<script type="text/plain"><html lang="de" data-stil="hell">
-<link rel="stylesheet" href="clef-qomponents/fonts.css">
-<link rel="stylesheet" href="clef-qomponents/styles.css">
-[Skript src="clef-qomponents/qlef-components.js"]</script>
+<p>Der Ordner <code>clef-qomponents</code> liegt neben deiner Seite. Diese eine Zeile genügt, Farben und Schriften sind dabei. Wie du sie änderst, steht unter <a href="#aussehen">Aussehen</a>.</p>
+<script type="text/plain">[Skript src="clef-qomponents/qlef-components.js"]</script>
 </article>
 <article data-stueck="lied">
 <h3>Das erste Beispiel</h3>
@@ -240,17 +238,86 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 
 <section id="aussehen" data-titel="Aussehen" data-gruppe="Grundlagen">
 <h1>Aussehen</h1>
-<p>Hell und dunkel stellst du mit <code>data-stil</code> am <code>&lt;html&gt;</code> ein, probiere es mit den Knöpfen in der Liste. Einzelne Farben änderst du mit CSS-Variablen.</p>
-<article data-stueck="lied">
-<h3>Farben ändern</h3>
-<p>Die Variablen gelten für ein Element oder in <code>:root</code> für die ganze Seite. <code>--qlef-klang</code> ist die Farbe klingender Noten, tippe eine an.</p>
+<p>Farben und Schriften bringt die Library mit, du musst nichts einbinden. Ohne weitere Angaben sehen die Components auf jeder Seite so aus wie hier. Was du anders haben möchtest, änderst du mit CSS-Variablen.</p>
+<article data-option="Hell und Dunkel" data-stueck="lied">
+<h3>Hell und Dunkel</h3>
+<p>Hell gilt von selbst. Dunkel schaltest du mit <code>data-stil="dunkel"</code> ein, für die ganze Seite am <code>&lt;html&gt;</code> oder wie hier an einer einzelnen Component. Umschalten geht jederzeit, auch per JavaScript: <code>document.documentElement.dataset.stil = 'dunkel'</code>.</p>
+<p>Den Hintergrund deiner Seite ändert das nicht, den bestimmst du selbst.</p>
+<script type="text/plain" data-name="Dunkel"><qlef-notenblatt klaviatur abspielen data-stil="dunkel">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="Hell"><qlef-notenblatt klaviatur abspielen data-stil="hell">
+  [Noten]
+</qlef-notenblatt></script>
+</article>
+<article data-option="Eigenes Theme" data-nur-code>
+<h3>Eigenes Theme für die ganze Seite</h3>
+<p>Schreibe nur die Variablen, die du ändern willst, in das CSS deiner Seite. Alles andere bleibt, wie es ist. Was unter <code>:root</code> steht, gilt für Hell und Dunkel. Eigene Werte für Dunkel kommen darunter.</p>
+<script type="text/plain"><style>
+  /* ganze Seite */
+  :root{--qlef-akzent:#0a7d72; --qlef-schrift:Georgia,serif}
+  /* nur bei Dunkel */
+  [data-stil=dunkel]{--qlef-akzent:#2fd6c4}
+  /* nur Klaviaturen außerhalb einer Aufgabe */
+  qlef-klaviatur{--qlef-marke:#b7e3b0}
+  /* nur die Component mit id="refrain" */
+  #refrain{--qlef-papier:#fff6dc}
+</style></script>
+<p>Deine Angaben gewinnen immer, egal was zuerst lädt. Das Aussehen der Library steht nämlich in einer eigenen CSS-Ebene, <code>@layer qlef</code>, und CSS ohne Ebene hat Vorrang. Schreibst du dein CSS selbst in Ebenen, lege ganz am Anfang die Reihenfolge fest: <code>@layer qlef, meine-seite;</code></p>
+</article>
+<article data-option="Farben" data-stueck="lied">
+<h3>Farben</h3>
+<p>Die Felder zeigen die Farbe, die gerade gilt, auch nach dem Umschalten auf Dunkel. Im Beispiel darunter kannst du sie ausprobieren. Tippe eine Note an, um <code>--qlef-klang</code> zu sehen.</p>
+<table class="werte">
+<tr><td><i style="background:var(--qlef-papier)"></i></td><td><code>--qlef-papier</code></td><td>Hintergrund der Component</td></tr>
+<tr><td><i style="background:var(--qlef-tinte)"></i></td><td><code>--qlef-tinte</code></td><td>Noten und Text</td></tr>
+<tr><td><i style="background:var(--qlef-akzent)"></i></td><td><code>--qlef-akzent</code></td><td>Rahmen der Knöpfe, Auswahl</td></tr>
+<tr><td><i style="background:var(--qlef-klang)"></i></td><td><code>--qlef-klang</code></td><td>Noten, die gerade klingen</td></tr>
+<tr><td><i style="background:var(--qlef-aktiv)"></i><i style="background:var(--qlef-aktiv-schrift)"></i></td><td><code>--qlef-aktiv</code> <code>--qlef-aktiv-schrift</code></td><td>klingende Tasten und eingeschaltete Knöpfe: Fläche und Schrift</td></tr>
+<tr><td><i style="background:var(--qlef-eigen)"></i><i style="background:var(--qlef-fremd)"></i></td><td><code>--qlef-eigen</code> <code>--qlef-fremd</code></td><td>leitereigen und leiterfremd</td></tr>
+<tr><td><i style="background:var(--qlef-falsch)"></i></td><td><code>--qlef-falsch</code></td><td>Fehler nach „Checken“</td></tr>
+<tr><td><i style="background:var(--qlef-neu)"></i></td><td><code>--qlef-neu</code></td><td>neu hinzugekommener Ton beim schrittweisen Erklären</td></tr>
+<tr><td><i style="background:var(--qlef-stimme-1)"></i><i style="background:var(--qlef-stimme-2)"></i><i style="background:var(--qlef-stimme-3)"></i><i style="background:var(--qlef-stimme-4)"></i></td><td><code>--qlef-stimme-1</code> <code>--qlef-stimme-2</code> <code>--qlef-stimme-3</code> <code>--qlef-stimme-4</code></td><td>Stimmen beim Markieren</td></tr>
+<tr><td><i style="background:var(--qlef-stufe)"></i><i style="background:var(--qlef-hts)"></i></td><td><code>--qlef-stufe</code> <code>--qlef-hts</code></td><td>Stammtöne und Halbtonschritte beim Erkunden</td></tr>
+<tr><td><i style="background:var(--qlef-stufe-flaeche)"></i><i style="background:var(--qlef-stufe-schrift)"></i></td><td><code>--qlef-stufe-flaeche</code> <code>--qlef-stufe-schrift</code></td><td>Spaltenkopf beim Intervall, Halbtonfelder im Modi-Rad</td></tr>
+</table>
+<p>Färbt ein Beispiel jeden Ton anders, stehen die Farbtöne fest. <code>--qlef-tonhell</code> ändert ihre Helligkeit, in Hell sind es <code>36%</code>.</p>
 <script type="text/plain" data-name="Papier"><qlef-notenblatt abspielen style="--qlef-papier:#fff6dc; --qlef-tinte:#3b2a14">
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="Klang und Knöpfe"><qlef-notenblatt abspielen style="--qlef-klang:#c2187a; --qlef-akzent:#c2187a">
+<script type="text/plain" data-name="Klang und Knöpfe"><qlef-notenblatt abspielen style="--qlef-klang:#c2187a; --qlef-akzent:#c2187a; --qlef-aktiv:#f3a6cf">
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="Klaviatur"><qlef-notenblatt klaviatur tonvorrat abspielen style="--qlef-marke:#b7e3b0; --qlef-marke-dunkel:#2f7a3d; --qlef-klaviatur-hoehe:130px">
+</article>
+<article data-option="Schrift" data-stueck="lied">
+<h3>Schrift und Ecken</h3>
+<p><code>--qlef-schrift</code> gilt für Text, Knöpfe und die Schrift in den Noten, <code>--qlef-titelschrift</code> für den Titel. Es gehen alle Schriften, die auf dem Gerät sind oder die deine Seite mit <code>@font-face</code> lädt. Die Zeichen ♭, ♮ und ♯ sehen dabei immer gleich aus. <code>--qlef-ecken</code> rundet die Component ab, <code>--qlef-knopf-ecken</code> die Knöpfe.</p>
+<script type="text/plain" data-name="Schrift"><qlef-notenblatt abspielen tonnamen title="Joy to the World" style="--qlef-schrift:Georgia,serif; --qlef-titelschrift:Georgia,serif">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="Ecken"><qlef-notenblatt abspielen loesung="Runde Ecken" style="--qlef-ecken:24px; --qlef-knopf-ecken:22px">
+  [Noten]
+</qlef-notenblatt></script>
+</article>
+<article data-option="Klaviatur" data-stueck="lied">
+<h3>Klaviatur</h3>
+<table class="werte">
+<tr><td><i style="background:var(--qlef-weiss)"></i><i style="background:var(--qlef-schwarz)"></i></td><td><code>--qlef-weiss</code> <code>--qlef-schwarz</code></td><td>weiße und schwarze Tasten</td></tr>
+<tr><td><i style="background:var(--qlef-weiss-schrift)"></i></td><td><code>--qlef-weiss-schrift</code></td><td>Tonnamen auf weißen Tasten</td></tr>
+<tr><td><i style="background:var(--qlef-marke)"></i><i style="background:var(--qlef-marke-dunkel)"></i></td><td><code>--qlef-marke</code> <code>--qlef-marke-dunkel</code></td><td>markierte weiße und schwarze Tasten</td></tr>
+</table>
+<table class="werte">
+<tr><td><code>--qlef-klaviatur-hoehe</code></td><td>Höhe der Tasten, etwa <code>130px</code></td></tr>
+<tr><td><code>--qlef-klaviatur-leiste</code></td><td>Filz über den Tasten, etwa <code>4px solid green</code></td></tr>
+<tr><td><code>--qlef-tasten-rand</code> <code>--qlef-schwarz-rand</code></td><td>Rand der Tasten, etwa <code>1px solid black</code></td></tr>
+<tr><td><code>--qlef-tasten-ecken</code></td><td>Rundung der Tasten, etwa <code>0 0 9px 9px</code></td></tr>
+<tr><td><code>--qlef-schwarz-hoehe</code></td><td>Länge der schwarzen Tasten, etwa <code>62%</code></td></tr>
+<tr><td><code>--qlef-weiss-glanz</code> <code>--qlef-schwarz-glanz</code></td><td>Schattierung über den Tasten, <code>none</code> schaltet sie aus</td></tr>
+</table>
+<script type="text/plain" data-name="Farben"><qlef-notenblatt klaviatur tonvorrat abspielen style="--qlef-marke:#b7e3b0; --qlef-marke-dunkel:#2f7a3d; --qlef-klaviatur-leiste:3.5px solid #2f7a3d">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="Form"><qlef-notenblatt klaviatur tonvorrat abspielen style="--qlef-klaviatur-hoehe:130px; --qlef-tasten-ecken:0 0 9px 9px; --qlef-weiss-glanz:none; --qlef-schwarz-glanz:none">
   [Noten]
 </qlef-notenblatt></script>
 </article>
