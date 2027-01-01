@@ -40,6 +40,8 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
 | `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, Zurück und Weiter |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
+| `core/numerals.js` | Stufen wie `♭VI` lesen, Farben für leitereigen und leiterfremd |
+| `core/mnemonic.js` | Merksätze zu den Schritten einer Tonleiter |
 | `core/targets.js` | Ziele wie `1:Em` lesen: Welcher Ton wandert wohin? |
 | `core/versions.js` | dasselbe Stück mit anderen Tönen auf einem gemeinsamen Raster zeichnen |
 | `core/motion.js` | Uhr für Bewegungen in den Noten |
@@ -494,4 +496,14 @@ Grenzen: Der Stand gilt für ein Gerät und einen Browser. Safari löscht ihn, w
 
 ## Lizenzen
 
-OpenSheetMusicDisplay: BSD-3-Clause, enthält VexFlow (MIT) und JSZip (MIT), Texte in `lib/`. Klavieraufnahmen: „Acoustic Grand Piano“ aus Musyng Kite, CC BY-SA 3.0, bearbeitet. Schriften in `css/fonts.css`: Atkinson Hyperlegible und Space Grotesk (SIL Open Font License 1.1), Notenzeichen aus DejaVu Sans. Wer die Engine veröffentlicht, muss alle nennen.
+Die Qomponents stehen unter der [GNU AGPL 3.0](LICENSE), Copyright © 2026–2027 Jan Weigang.
+
+- **Bildung:** kostenlos und ohne Nachfrage nutzbar. Eigene Aufgaben, Texte und Noten musst du nicht veröffentlichen.
+- **Apps:** Wer eine App mit den Qomponents anbietet, muss ihren Quelltext unter AGPL-Bedingungen offenlegen. Bildungsapps sollen immer auch eine kostenlose Fassung oder eine Möglichkeit zum Selbsthosten haben.
+- **Nennung:** „Qomponents von Jan Weigang“ gehört in die rechtlichen Hinweise der App oder Seite.
+
+Genaueres steht in [additional-terms.md](additional-terms.md).
+
+**Beiträge:** Wer Code beiträgt, stellt ihn unter die AGPL und erlaubt Jan Weigang, ihn auch unter anderen Lizenzen zu verwenden, etwa in einer Bezahl-App.
+
+**Fremde Teile behalten ihre eigenen Lizenzen.** OpenSheetMusicDisplay: BSD-3-Clause, enthält VexFlow (MIT) und JSZip (MIT), Texte in `lib/`. Klavieraufnahmen: „Acoustic Grand Piano“ aus Musyng Kite, CC BY-SA 3.0, bearbeitet. Schriften in `css/fonts.css`: Atkinson Hyperlegible und Space Grotesk (SIL Open Font License 1.1), Notenzeichen aus DejaVu Sans. Wer die Engine weitergibt, muss alle nennen.

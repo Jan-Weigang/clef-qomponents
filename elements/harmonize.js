@@ -4,7 +4,7 @@
 // Zusätzliche Attribute:
 //   tonart="E-Moll"            auch „fis-moll“, „E-Dorisch“ oder „A-harmonisch Moll“. Ohne Angabe bestimmt die Engine die Tonart aus der Melodie
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
-//   stufen="i II iv V"         nur diese Stufen anbieten, Schreibweise siehe akkord()
+//   stufen="i II iv V"         nur diese Stufen anbieten, Schreibweise siehe core/numerals.js
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   merken                     das Gerät merkt sich die Akkorde
@@ -17,24 +17,13 @@
 // wenn prüft einen Akkord, wechsel zwei benachbarte. css gilt für jeden beteiligten Kasten, cssVon nur für den ersten, cssNach nur für den zweiten.
 // Akkord a: stufe („♭VI“), name („C“), grund (0 bis 11, C = 0), art (dur, moll, vermindert, uebermaessig), dur (ja/nein), eigen (leitereigen), toene ([{name,p,m}]).
 (function () {
-  var STAMM = 'CDEFGAH',
+  var S = QLEF.stufen, // core/numerals.js
+    STAMM = 'CDEFGAH',
     HALB = [0, 2, 4, 5, 7, 9, 11],
-    ZAHL = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
     NAME = 'Akkorde',
     ANGEBOT = { dur: 'I ii iii IV V vi vii°', moll: 'i ii° ♭III iv v V ♭VI ♭VII' },
-    ARTEN = {
-      dur: [[0, 4, 7], ''],
-      moll: [[0, 3, 7], 'm'],
-      vermindert: [[0, 3, 6], '°'],
-      uebermaessig: [[0, 4, 8], '+'],
-    },
-    TIEF = 55, // tiefster Akkordton (G3): Alle Akkorde liegen in derselben Oktave, so entstehen Umkehrungen mit kurzen Wegen
-    TIEF_WEIT = 38, // weite Lage: tiefster Grundton (D2), so bleiben alle Akkorde nah an der Notenzeile im Bassschlüssel
     ABSTAND = 37,
     HOCH = 56, // Abstand des Akkordkastens zur Notenzeile und seine Höhe in px
-    // Kasten eines leitereigenen und eines leiterfremden Akkords, auch für elements/degrees.js
-    FARBEN =
-      '.k.eigen{border-color:var(--eigen)}.k.fremd{border-color:color-mix(in srgb,var(--fremd) 60%,var(--papier));background:color-mix(in srgb,var(--fremd) 14%,var(--papier))}',
     STIL =
       ':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}' +
       '.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}' +
@@ -43,7 +32,7 @@
       HOCH +
       'px;padding:4px 7px;border:2px solid var(--eigen);border-radius:4px;background:var(--papier);color:var(--tinte);font-weight:400;line-height:1.25;text-align:center;white-space:nowrap}' +
       '.k strong{display:block;font-size:20px}.k span{font-size:15px}' +
-      FARBEN +
+      S.stil +
       '.k.leer{border-style:dashed;border-color:currentColor;opacity:.65}.k.leer strong{line-height:42px}' +
       '.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}' +
       QLEF.auswahl.stil +
@@ -51,50 +40,11 @@
       '.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
       'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
       '@media print{.k.leer{visibility:hidden}}';
-  QLEF.marken = QLEF.marken || [];
   var neu = QLEF.neu;
   function mod(x) {
     return ((x % 12) + 12) % 12;
   }
 
-  // Stufe: Zahl wie über einer Dur-Tonleiter (♭III = kleine Terz), groß = Dur, klein = Moll, ° vermindert, + übermäßig
-  function akkord(text, leiter, weit) {
-    var q = /^([♭♯b#]*)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)([°o+]?)$/.exec(text);
-    if (!q) return null;
-    var gross = q[2] === q[2].toUpperCase();
-    if (q[3] && gross !== (q[3] === '+')) return null;
-    var A = QLEF.analyse,
-      n = ZAHL.indexOf(q[2].toUpperCase()),
-      vor = q[1].replace(/b/g, '♭').replace(/#/g, '♯'),
-      art = q[3] ? (q[3] === '+' ? 'uebermaessig' : 'vermindert') : gross ? 'dur' : 'moll',
-      grund = mod(
-        A.hoehe(leiter[0]) +
-          HALB[n] +
-          vor.split('').reduce(function (s, z) {
-            return s + (z === '♯' ? 1 : -1);
-          }, 0),
-      ),
-      l0 = STAMM.indexOf(leiter[0][0] === 'B' ? 'H' : leiter[0][0]) + n,
-      pc = leiter.map(A.hoehe),
-      toene = ARTEN[art][0].map(function (h, i) {
-        var l = (l0 + 2 * i) % 7,
-          p = mod(grund + h),
-          v = mod(p - HALB[l] + 6) - 6,
-          m = weit ? TIEF_WEIT + mod(grund - TIEF_WEIT) + h + (i === 1 ? 12 : 0) : TIEF + mod(p - TIEF);
-        return { name: A.name(STAMM[l], v), p: p, m: m, l: l, v: v };
-      });
-    return {
-      stufe: vor + q[2] + q[3].replace('o', '°'),
-      name: toene[0].name + ARTEN[art][1],
-      grund: grund,
-      art: art,
-      dur: art === 'dur',
-      toene: toene,
-      eigen: toene.every(function (t) {
-        return pc.indexOf(t.p) >= 0;
-      }),
-    };
-  }
   function liste(text) {
     return text
       .trim()
@@ -102,36 +52,6 @@
       .filter(Boolean);
   }
 
-  // „E-Moll“ wird zur Leiter. Ohne Treffer null
-  function leiterAus(text) {
-    var l = QLEF.analyse.leiter(text);
-    return l && l.toene;
-  }
-  // Attribute leiter und tonart lesen: {leiter} oder, wenn etwas dasteht und nicht lesbar ist, {fehler}
-  function bezug(leiter, tonart) {
-    var l = leiter ? QLEF.analyse.toene(leiter) : leiterAus(tonart);
-    if (l) return { leiter: leiter ? l.map(t => t.name) : l };
-    if (leiter)
-      return {
-        fehler: 'In der Leiter „' + leiter + '“ stehen nicht nur Töne. Möglich ist zum Beispiel „E F♯ G A H C D“.',
-      };
-    return tonart
-      ? { fehler: 'Die Tonart „' + tonart + '“ ist unbekannt. Möglich sind zum Beispiel „E-Moll“ und „D-Dorisch“.' }
-      : {};
-  }
-  // Eigene Markierungen des Projekts, die auf Akkord x zutreffen: [Markierung, CSS]
-  function markenFuer(x, vor, nach) {
-    return QLEF.marken.reduce(function (l, m) {
-      if (m.wenn && m.wenn(x)) l.push([m, m.css]);
-      if (m.wechsel) {
-        var her = vor && m.wechsel(vor, x),
-          hin = nach && m.wechsel(x, nach);
-        if (her || hin) l.push([m, [m.css, hin && m.cssVon, her && m.cssNach].filter(Boolean).join(';')]);
-      }
-      return l;
-    }, []);
-  }
-  QLEF.stufen = { akkord: akkord, leiter: leiterAus, bezug: bezug, marken: markenFuer, stil: FARBEN }; // auch für elements/degrees.js
   function geschlecht(leiter) {
     var pc = leiter.map(QLEF.analyse.hoehe);
     return pc.indexOf(mod(pc[0] + 3)) < 0 && pc.indexOf(mod(pc[0] + 4)) >= 0 ? 'dur' : 'moll';
@@ -449,7 +369,7 @@
         var eigene = !this.hochgeladen,
           a = n => (eigene && this.getAttribute(n)) || '',
           K = [];
-        var b = tonart ? { leiter: leiterAus(tonart) } : bezug(a('leiter'), a('tonart'));
+        var b = tonart ? { leiter: S.leiter(tonart) } : S.bezug(a('leiter'), a('tonart'));
         this.leiter = b.leiter;
         if (!this.leiter) {
           if (b.fehler) this.melde(b.fehler);
@@ -465,7 +385,7 @@
           falsch = [];
         this.angebot = [];
         liste(a('stufen') || ANGEBOT[art]).forEach(s => {
-          var x = akkord(s, this.leiter, this.weit);
+          var x = S.akkord(s, this.leiter, this.weit);
           if (x) this.angebot.push(x);
           else falsch.push(s);
         });
@@ -578,7 +498,7 @@
         return this.taktname(j >> 1) + (j & 1 ? ', ab Zählzeit ' + this.teilung[j >> 1].schlag : '');
       }
       marken(x, vor, nach) {
-        return markenFuer(x, vor, nach);
+        return S.marken(x, vor, nach);
       }
       kasten(k, x, vor, nach) {
         k.className = 'k ' + (x.eigen ? 'eigen' : 'fremd');
@@ -758,7 +678,7 @@
         var t = this.getAttribute('gesucht');
         if (t === null || this.hochgeladen || !this.leiter) return null;
         var l = liste(t).map(s =>
-          s.split('/').map(s => (/^[–-]$/.test(s) ? null : akkord(s, this.leiter, this.weit) || false)),
+          s.split('/').map(s => (/^[–-]$/.test(s) ? null : S.akkord(s, this.leiter, this.weit) || false)),
         );
         if (
           !l.length ||

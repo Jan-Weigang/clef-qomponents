@@ -185,12 +185,9 @@
       // Tasten am Anfang. fest: umfang ist angegeben, dann wächst die Klaviatur nicht mit dem Stück.
       messe() {
         var u = this.getAttribute('umfang'),
-          l = [];
-        (u || '').replace(/([A-H])([♯#♭b]?)(\d)/g, (_, b, v, o) => {
-          l.push(
-            (+o + 1) * 12 + [0, 2, 4, 5, 7, 9, 10, 11]['CDEFGABH'.indexOf(b)] + (v ? (/[♯#]/.test(v) ? 1 : -1) : 0),
+          l = (QLEF.analyse.toene(u) || []).map(
+            t => t.oktave !== null && 12 * (t.oktave + 1) + [0, 2, 4, 5, 7, 9, 11][t.l] + t.v,
           );
-        });
         if (b(l[0]) && b(l[1]) && l[1] > l[0]) {
           this.fest = true;
           this.von = HELL[l[0] % 12] ? l[0] : l[0] - 1;
@@ -809,7 +806,7 @@
           if (!t) return;
           var z = x.n.slice(1),
             v = (z.match(/♯/g) || []).length - (z.match(/♭/g) || []).length,
-            s = (Math.floor((x.m - v) / 12) - 1) * 7 + 'CDEFGAH'.indexOf(x.n[0] === 'B' ? 'H' : x.n[0]);
+            s = (Math.floor((x.m - v) / 12) - 1) * 7 + QLEF.analyse.platz(x.n);
           // Zu tief oder zu hoch für die Notenzeilen: nicht zeichnen, die Taste leuchtet trotzdem
           if (s < (nurBass ? 14 : klavier ? 13 : 26) || s > (nurBass ? 31 : 43)) return;
           var q = t.getBoundingClientRect(),

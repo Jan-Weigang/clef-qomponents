@@ -1,3 +1,4 @@
+// Qomponents, Copyright (C) 2026–2027 Jan Weigang. SPDX-License-Identifier: AGPL-3.0-only. Siehe LICENSE und additional-terms.md
 // Qomponents einbinden: nur diese eine Datei.   <script src="clef-qomponents/qlef-components.js"></script>
 // Sie lädt alle Teile in dieser Reihenfolge nach. core/: gemeinsame Teile ohne eigenen Tag. elements/: Dateien mit eigenem Tag.
 // Neues Element: Datei in elements/ anlegen, hier eintragen und den Tag oben in css/colors.css ergänzen.
@@ -13,6 +14,8 @@
     'core/player.js',
     'core/sequence.js',
     'core/analysis.js',
+    'core/numerals.js',
+    'core/mnemonic.js',
     'core/targets.js',
     'core/versions.js',
     'core/motion.js',

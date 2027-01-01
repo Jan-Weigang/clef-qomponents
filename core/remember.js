@@ -45,7 +45,7 @@
       this.eingabe = null;
       this.hilfe = false; // Hilfestellung oder Lösung war schon einmal offen
       this.geloest = false;
-      this.allein = false; // ohne Hilfestellung gelöst, das goldene Siegel
+      this.allein = false; // gelöst, ohne dass vorher Hilfestellung oder Lösung offen war
       this.richtig = false; // auch die Eingabe, die gerade dasteht, ist fertig und richtig
       this.gemeldet = '';
     }
@@ -78,7 +78,7 @@
       this.holt = true;
       try {
         this.element.stelleHer(this.eingabe);
-        if (this.richtig && this.element.pruefung) this.element.pruefung.checke();
+        if (this.richtig) this.element.pruefung.checke();
       } catch (e) {
         console.warn(this.element.localName + ': Das Gemerkte ließ sich nicht wiederherstellen', e);
       }
@@ -90,15 +90,14 @@
       this.hilfe = true;
       this.halteFest();
     }
-    // Das goldene Siegel setzt voraus, dass es überhaupt eine Hilfestellung zum Auslassen gab
-    schaffe(gibtHilfe) {
+    schaffe() {
       this.geloest = true;
-      if (gibtHilfe && !this.hilfe) this.allein = true;
+      if (!this.hilfe) this.allein = true;
     }
     halteFest() {
       if (!this.aktiv || this.holt) return;
       this.eingabe = this.element.sicherung;
-      this.richtig = this.element.fertigGeloest;
+      this.richtig = !!this.element.pruefung && this.element.pruefung.geloest; // Harmonisieren hat kein Checken
       // Dieselbe Aufgabe kann noch einmal offen sein. Was dort schon gelöst ist, geht hier nicht verloren
       var g = this.lies() || {};
       ['hilfe', 'geloest', 'allein'].forEach(k => (this[k] = this[k] || !!g[k]));

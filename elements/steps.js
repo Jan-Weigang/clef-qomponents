@@ -96,9 +96,6 @@
   function klasse(x) {
     return ((QLEF.ziele.hoehe(x) % 12) + 12) % 12;
   }
-  function buchstabe(n) {
-    return 'CDEFGAH'.indexOf(n[0] === 'B' ? 'H' : n[0]);
-  }
   // Lassen sich die Töne in Terzen schichten? Sonst null
   function akkord(namen) {
     var N = namen.filter(function (n, i) {
@@ -108,13 +105,13 @@
     N.forEach(function (g) {
       var S = N.slice().sort(function (a, b) {
         function f(n) {
-          return (buchstabe(n) - buchstabe(g) + 7) % 7;
+          return (QLEF.analyse.platz(n) - QLEF.analyse.platz(g) + 7) % 7;
         }
         return f(a) - f(b);
       });
       if (
         !S.every(function (n, i) {
-          return (buchstabe(n) - buchstabe(g) + 7) % 7 === 2 * i;
+          return (QLEF.analyse.platz(n) - QLEF.analyse.platz(g) + 7) % 7 === 2 * i;
         })
       )
         return;
@@ -128,7 +125,7 @@
   }
   // Stufe bezogen auf die Durtonleiter über demselben Grundton: In Moll heißt es also i, ♭III, ♭VI
   function stufe(a, grundton) {
-    var i = (buchstabe(a.grund) - buchstabe(grundton) + 7) % 7,
+    var i = (QLEF.analyse.platz(a.grund) - QLEF.analyse.platz(grundton) + 7) % 7,
       v = ((((A.hoehe(a.grund) - A.hoehe(grundton) - [0, 2, 4, 5, 7, 9, 11][i]) % 12) + 18) % 12) - 6,
       z = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][i],
       klein = /^(m(?!aj)|°)/.test(a.zusatz);
