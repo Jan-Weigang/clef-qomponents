@@ -763,33 +763,33 @@ document.addEventListener('qlef-progress', e => {
 <section id="qlef-schritte" data-titel="Schrittweise erklären" data-gruppe="Aufgaben">
 <h1>Schrittweise erklären <code>&lt;qlef-schritte&gt;</code></h1>
 <p>Ein Beispiel baut sich mit „Weiter“ Schritt für Schritt auf. Jedes <code>&lt;li&gt;</code> ist ein Schritt mit seinem Text.</p>
-<article data-option="data-dazu" data-stueck="akkord">
-<h3><code>data-dazu</code> und <code>data-weg</code></h3>
-<p><code>data-dazu</code> lässt Töne, Namen oder Stufen erscheinen. Die Zahl nach dem Doppelpunkt nennt die Spalte. <code>data-weg</code> blendet etwas wieder aus. Mit „Zurück“ geht es jeweils rückwärts.</p>
+<article data-option="data-add" data-stueck="viertelakkord">
+<h3><code>data-add</code> und <code>data-remove</code></h3>
+<p><code>data-add</code> lässt Töne, Namen oder Stufen erscheinen. Die Zahl nach dem Doppelpunkt nennt die Spalte. <code>data-remove</code> blendet etwas wieder aus. Mit „Zurück“ geht es jeweils rückwärts.</p>
 <script type="text/plain"><qlef-schritte tonart="E-Moll">
   [Noten]
   <ol>
-    <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
-    <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
-    <li data-dazu="name:1 stufe:1" data-weg="tonname" data-spiel="1">Das ist Em mit H im Bass, in E-Moll die Stufe i.</li>
+    <li data-add="alle:1">Wie heißt dieser Akkord?</li>
+    <li data-add="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
+    <li data-add="name:1 stufe:1" data-remove="tonname" data-spiel="1">Das ist Em mit H im Bass, in E-Moll die Stufe i.</li>
   </ol>
 </qlef-schritte></script>
 </article>
-<article data-option="data-update" data-stueck="akkord">
+<article data-option="data-update" data-stueck="viertelakkord">
 <h3><code>data-update</code> bei Akkorden</h3>
 <p>Nennt, was in der Spalte stehen soll. Jeder Ton wandert von selbst zu seinem neuen Platz. <code>1:Em</code> steht in Grundstellung, <code>1:Em/H</code> mit H im Bass, <code>1:E4+H4+G5</code> nennt jeden Ton einzeln. Mehrere Ziele trennt ein Leerzeichen.</p>
 <script type="text/plain" data-name="Umkehrung ordnen"><qlef-schritte tonart="E-Moll">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname">Welcher Akkord ist das?</li>
+    <li data-add="alle tonname">Welcher Akkord ist das?</li>
     <li data-update="1:Em">Das H wandert nach oben. Jetzt liegt alles in Terzen.</li>
-    <li data-dazu="name stufe">Das ist Em.</li>
+    <li data-add="name stufe">Das ist Em.</li>
   </ol>
 </qlef-schritte></script>
 <script type="text/plain" data-name="Moll wird Dur"><qlef-schritte tonart="E-Moll">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname name" data-update="1:Em">Das ist Em.</li>
+    <li data-add="alle tonname name" data-update="1:Em">Das ist Em.</li>
     <li data-update="1:E">Aus G wird G♯. Mehr braucht es nicht für E-Dur.</li>
     <li data-update="1:Em">Und zurück.</li>
   </ol>
@@ -797,44 +797,44 @@ document.addEventListener('qlef-progress', e => {
 <script type="text/plain" data-name="nächster Akkord"><qlef-schritte tonart="E-Moll">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname name" data-update="1:Em">Das ist Em.</li>
+    <li data-add="alle tonname name" data-update="1:Em">Das ist Em.</li>
     <li data-update="1:C/E">Nur das H bewegt sich, einen Halbton nach oben. Das ist C mit E im Bass.</li>
     <li data-update="1:E4+H4+G5">Em in weiter Lage.</li>
   </ol>
 </qlef-schritte></script>
 </article>
-<article data-option="data-update Tonleiter" data-stueck="leiter">
+<article data-option="data-update Tonleiter" data-stueck="viertelleiter">
 <h3><code>data-update</code> bei Tonleitern</h3>
 <p>Der Bereich reicht vom Grundton bis zur Oktave. Gehört der neue Grundton schon zur Tonleiter, wandern die Töne nacheinander.</p>
 <script type="text/plain" data-name="Paralleltonart"><qlef-schritte>
   [Noten]
   <ol>
-    <li data-dazu="alle tonname schritt zahl">Das ist D-Moll.</li>
+    <li data-add="alle tonname schritt zahl">Das ist D-Moll.</li>
     <li data-update="1-8:F-Dur">D und E wandern nach oben. Daraus wird F-Dur.</li>
   </ol>
 </qlef-schritte></script>
 <script type="text/plain" data-name="Modus"><qlef-schritte>
   [Noten]
   <ol>
-    <li data-dazu="alle tonname schritt zahl">Das ist D-Moll.</li>
+    <li data-add="alle tonname schritt zahl">Das ist D-Moll.</li>
     <li data-update="1-8:D-Dorisch">Aus B♭ wird H. Das ist D-Dorisch.</li>
   </ol>
 </qlef-schritte></script>
 </article>
-<article data-option="merksatz" data-stueck="leiter">
+<article data-option="merksatz" data-stueck="viertelleiter">
 <h3><code>merksatz</code> und <code>farben</code></h3>
 <p>Ein Wort unter jedem Schrittzeichen und eine feste Farbe pro Ton. Beides wandert bei <code>data-update</code> mit, so lässt sich jeder Ton verfolgen. Ohne Wert wählt <code>merksatz</code> den passenden Satz. <code>farben</code> gibt jeder Spalte eine Nummer für <code>data-farbe</code>, gleiche Töne bekommen dieselbe.</p>
 <script type="text/plain" data-name="mit eigenen Farben"><qlef-schritte merksatz farben="0 1 2 3 4 5 6 0">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname schritt" data-farbe="1-8">Das ist D-Moll.</li>
+    <li data-add="alle tonname schritt" data-farbe="1-8">Das ist D-Moll.</li>
     <li data-update="1-8:F-Dur">D und E wandern nach oben. Daraus wird F-Dur.</li>
   </ol>
 </qlef-schritte></script>
 <script type="text/plain" data-name="eigener Satz"><qlef-schritte merksatz="eins zwei drei vier fünf sechs sieben">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname schritt">Das ist D-Moll.</li>
+    <li data-add="alle tonname schritt">Das ist D-Moll.</li>
     <li data-update="1-8:F-Dur">D und E wandern nach oben. Daraus wird F-Dur.</li>
   </ol>
 </qlef-schritte></script>
@@ -845,8 +845,8 @@ document.addEventListener('qlef-progress', e => {
 <script type="text/plain"><qlef-schritte>
   [Noten]
   <ol>
-    <li data-dazu="alle" data-tempo="80">Hör dir die Melodie an.</li>
-    <li data-farbe="1-3" data-dazu="tonname:1-3">Die ersten drei Töne sind D, C♯ und H.</li>
+    <li data-add="alle" data-tempo="80">Hör dir die Melodie an.</li>
+    <li data-farbe="1-3" data-add="tonname:1-3">Die ersten drei Töne sind D, C♯ und H.</li>
     <li data-spiel="1-8" data-tempo="80">So klingt der Anfang im Rhythmus.</li>
   </ol>
 </qlef-schritte></script>
@@ -858,12 +858,12 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-schritte></script>
 </article>
-<article data-option="namen" data-stueck="akkord">
+<article data-option="namen" data-stueck="viertelakkord">
 <h3><code>namen</code> und <code>stufen</code></h3>
 <p>Ersetzen die automatischen Akkordnamen und Stufen, ein Eintrag pro Spalte. <code>*</code> lässt eine Spalte leer.</p>
 <script type="text/plain"><qlef-schritte namen="Em/H" stufen="i">
   [Noten]
-  <ol><li data-dazu="alle name stufe">Der Name steht jetzt mit Basston da.</li></ol>
+  <ol><li data-add="alle name stufe">Der Name steht jetzt mit Basston da.</li></ol>
 </qlef-schritte></script>
 </article>
 </section>
@@ -1083,6 +1083,17 @@ document.addEventListener('qlef-progress', e => {
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
 <measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+</part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-viertelakkord">
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>1</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure>
+</part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-viertelleiter">
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure>
 </part></score-partwise>
 </script>
 <script type="application/xml" id="stueck-leiter">
