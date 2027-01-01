@@ -71,7 +71,14 @@
         this.box = QLEF.auswahl(this.auswahl);
         this.legende = neu('p', { className: 'legende', hidden: true }, this.fuss);
         this.offen = -1;
-        this.geprueft = false;
+        this.pruefung = new QLEF.Pruefung(
+          this,
+          () => this.regel(),
+          () => {
+            this.schliesse();
+            this.male();
+          },
+        );
         this.auslassen = this.getAttribute('leiterfremd') === 'auslassen';
         this.namen = liste(this.getAttribute('akkorde'));
         var b = S.bezug(this.getAttribute('leiter'), this.getAttribute('tonart'));
@@ -95,7 +102,7 @@
           b.addEventListener('click', () => (this.offen === i ? this.schliesse() : this.oeffne(i)));
           return b;
         });
-        if (this.hasAttribute('checken')) this.fussknopf('checken', 'Checken', () => this.checke());
+        if (this.hasAttribute('checken')) this.pruefung.legeKnopf();
         this.baueAuswahl();
         this.male();
         w.addEventListener('keydown', e => {
@@ -132,38 +139,28 @@
         if (s === '?') return !!l && this.istFremd(l);
         return !!a && !!l && a.grund === l.grund && a.art === l.art;
       }
-      checke() {
-        this.schliesse();
+      regel() {
         var leer = this.stufen.filter(s => !s).length,
-          falsch = this.stufen.filter((s, i) => s && !this.stimmt(i)).length,
-          zeige = this.hasAttribute('fehler-markieren');
-        // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel
-        this.geprueft = zeige || (!falsch && !leer);
-        this.male();
-        if (!this.geprueft) {
-          this.melde('Noch nicht richtig.');
-          return;
-        }
-        this.melde(
-          [
-            falsch ? menge(falsch, 'Eine Stufe stimmt', 'Stufen stimmen') + ' noch nicht, rot markiert.' : '',
-            leer ? menge(leer, 'Eine Stufe fehlt', 'Stufen fehlen') + ' noch.' : '',
-          ]
-            .filter(Boolean)
-            .join(' ') || 'Alles richtig.',
-        );
+          falsch = [...this.stufen.keys()].filter(i => this.stufen[i] && !this.stimmt(i));
+        return {
+          falsch: falsch,
+          maengel: [
+            falsch.length && menge(falsch.length, 'Eine Stufe stimmt', 'Stufen stimmen') + ' noch nicht, rot markiert.',
+            leer && menge(leer, 'Eine Stufe fehlt', 'Stufen fehlen') + ' noch.',
+          ],
+        };
       }
 
       // ---------- Kästen ----------
       // Farben und Markierungen erst nach dem Checken und nur an richtigen Stufen. Ein Wechsel braucht zwei richtige Nachbarn.
       male() {
-        var ok = this.namen.map((n, i) => this.geprueft && this.stimmt(i)),
+        var ok = this.namen.map((n, i) => this.pruefung.sichtbar && this.stimmt(i)),
           gut = ok.map((o, i) => (o ? this.akkord(this.stufen[i]) : null)),
           art = ok.map((o, i) => (o ? (gut[i] && gut[i].eigen ? 'eigen' : 'fremd') : ''));
         this.felder.forEach((b, i) => {
           var s = this.stufen[i],
             x = gut[i],
-            falsch = this.geprueft && s && !ok[i],
+            falsch = this.pruefung.falsch.has(i),
             M = x ? QLEF.stufen.marken(x, gut[i - 1], gut[i + 1]) : [];
           b.className = 'k' + (s ? '' : ' leer') + (art[i] ? ' ' + art[i] : '') + (falsch ? ' falsch' : '');
           b.style.cssText = M.map(m => m[1] || '').join(';');
@@ -202,8 +199,7 @@
       // Wer etwas ändert, sieht erst nach dem nächsten Checken wieder, was stimmt
       setze(i, s) {
         this.stufen[i] = s;
-        this.geprueft = false;
-        this.melde('');
+        this.pruefung.vergiss();
         this.speichere();
         this.schliesse(true);
         QLEF.sende(this, 'qlef-stufen', { stufen: this.stufen.slice() });

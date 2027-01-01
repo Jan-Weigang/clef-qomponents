@@ -869,7 +869,7 @@ QLEF.bereit.then(function(){
       if(!n.plaetze||!n.plaetze.length)return false;
       l.forEach(function(w,i){var x=n.plaetze[i];if(!x)return;w.split('+').forEach(function(t,j){x.aktiv=j;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0}});n.male(x)});
       // Mit Hilfestellung nicht checken, sonst erschiene sie auch ohne Druck auf den Button und verschwände bei der ersten Änderung
-      if(n.hilfen.length)n.zeigeHilfe();n.markiereEingabe();if(n.hasAttribute('checken')&&n.erlaubt.length&&!n.hilfen.length)n.pruefe()},
+      if(n.hilfen.length)n.zeigeHilfe();n.markiereEingabe();if(n.hasAttribute('checken')&&n.erlaubt.length&&!n.hilfen.length)n.pruefung.checke()},
     akkorde:function(n,l){
       if(!n.leiter||n.osmd!==n.zweizeilig)return false;
       l.forEach(function(s,i){n.akkorde[2*i]=n.finde(s)});n.schreibe()}};

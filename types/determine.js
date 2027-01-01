@@ -61,7 +61,12 @@
         this.auswahl = neu('div', { className: 'auswahl' }, w);
         this.auswahl.setAttribute('role', 'group');
         this.box = QLEF.auswahl(this.auswahl);
-        if (this.hasAttribute('checken') || this.teile) this.fussknopf('checken', 'Checken', () => this.checke());
+        this.pruefung = new QLEF.Pruefung(
+          this,
+          () => this.regel(),
+          richtig => this.gecheckt(richtig),
+        );
+        if (this.hasAttribute('checken') || this.teile) this.pruefung.legeKnopf();
         this.zurueckknopf('Eingaben löschen', () => {
           this.leere();
           this.male();
@@ -91,8 +96,7 @@
         this.schliesse();
         this.eingaben = { stufe: [], hts: [], name: [] };
         this.schritt = 0;
-        this.falsch = new Set();
-        this.melde('');
+        this.pruefung.vergiss();
       }
       get jetzt() {
         return this.aufgaben[this.schritt];
@@ -259,7 +263,7 @@
       male() {
         this.felder.forEach((f, i) => {
           var e = this.eingaben[this.jetzt][i],
-            rot = this.falsch.has(i),
+            rot = this.pruefung.falsch.has(i),
             sagt = [],
             zeile = (t, k) => neu('span', { textContent: t, className: k }, f),
             name = this.jetzt === 'name';
@@ -331,9 +335,8 @@
       // Wer etwas ändert, sieht erst nach dem nächsten Checken wieder, was stimmt
       setze(i, e) {
         this.eingaben[this.jetzt][i] = e;
-        this.falsch.clear();
+        this.pruefung.vergiss();
         this.fertig = false;
-        this.melde('');
         this.male();
         this.melde_();
       }
@@ -438,44 +441,33 @@
             ? e === p.st
             : e.art === p.art && e.st === p.st;
       }
-      checke() {
+      regel() {
         if (!this.paare.length) return;
-        this.schliesse();
-        this.falsch.clear();
         var leer = 0,
-          falsch = [];
+          falsch = [],
+          weiter = this.aufgaben[this.schritt + 1];
         this.paare.forEach((p, i) => {
           if (!this.voll(this.eingaben[this.jetzt][i], this.jetzt)) leer++;
           else if (!this.stimmt(i)) falsch.push(i);
         });
-        if (leer || falsch.length) {
-          // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel
-          if (!this.hasAttribute('fehler-markieren')) {
-            this.male();
-            return this.melde('Noch nicht richtig.');
-          }
-          falsch.forEach(i => this.falsch.add(i));
-          this.male();
-          return this.melde(
-            [
-              falsch.length
-                ? menge(falsch.length, 'Ein Intervall stimmt', 'Intervalle stimmen') + ' noch nicht, rot markiert.'
-                : '',
-              leer ? menge(leer, 'Ein Feld fehlt', 'Felder fehlen') + ' noch.' : '',
-            ]
-              .filter(Boolean)
-              .join(' '),
-          );
-        }
-        if (this.schritt < this.aufgaben.length - 1) {
-          this.schritt++;
-          this.male();
-          this.melde('Alles richtig. Weiter mit: ' + AUFGABEN[this.jetzt].wort + '.');
-          return this.melde_();
-        }
-        this.fertig = true;
+        return {
+          falsch: falsch,
+          maengel: [
+            falsch.length &&
+              menge(falsch.length, 'Ein Intervall stimmt', 'Intervalle stimmen') + ' noch nicht, rot markiert.',
+            leer && menge(leer, 'Ein Feld fehlt', 'Felder fehlen') + ' noch.',
+          ],
+          gut: weiter && 'Alles richtig. Weiter mit: ' + AUFGABEN[weiter].wort + '.',
+        };
+      }
+      // Ist alles richtig, kommt die nächste Unteraufgabe
+      gecheckt(richtig) {
+        this.schliesse();
+        var weiter = richtig && this.schritt < this.aufgaben.length - 1;
+        if (weiter) this.schritt++;
+        else if (richtig) this.fertig = true;
         this.male();
-        this.melde('Alles richtig.');
+        if (weiter) this.melde_();
       }
       // Die Lösung nennt nur, was gefragt ist
       vorschlag() {

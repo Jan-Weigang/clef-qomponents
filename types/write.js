@@ -54,7 +54,8 @@
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
       '.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:var(--grau-leicht)}.eintrag .schritt[aria-pressed=true] .feld{fill:var(--grau-aktiv);stroke:var(--akzent);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--akzent);stroke-width:3}' +
       'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
-  var neu = QLEF.neuSvg;
+  var neu = QLEF.neuSvg,
+    menge = QLEF.menge;
   function hoehe(s) {
     return UNTEN - ((s - 30) * A) / 2;
   }
@@ -62,6 +63,9 @@
     return Math.max(TIEF, Math.min(HOCH, s));
   }
   // Ein Ton ist {s,v}: Stufe (C0 = 0) und Vorzeichen
+  function fehlen(n) {
+    return n && menge(n, 'Ein Ton fehlt', 'Töne fehlen') + ' noch.';
+  }
   function name(x) {
     return QLEF.analyse.name(BUCHSTABEN[x.s % 7], x.v);
   }
@@ -201,7 +205,12 @@
         this.eintrag = document.createElement('div');
         this.eintrag.className = 'eintrag';
         this.leiste.after(this.eintrag);
-        this.pruefknopf = this.fussknopf('checken', 'Checken', () => this.pruefe());
+        this.pruefung = new QLEF.Pruefung(
+          this,
+          () => this.regel(),
+          richtig => this.gecheckt(richtig),
+        );
+        this.pruefknopf = this.pruefung.legeKnopf();
         this.pruefknopf.hidden = true;
         this.hilfe = !!this.hilfen.length && !this.hilft('button');
         if (this.hilft('button')) {
@@ -448,7 +457,8 @@
           b = this.G.kopf.b * k,
           s,
           spalten = [],
-          rot = T.some(t => t.falsch);
+          falsch = this.pruefung.falsch,
+          rot = T.some(t => falsch.has(t));
         g.textContent = '';
         neu(
           'rect',
@@ -467,7 +477,7 @@
           // Köpfe im Sekundabstand stehen nebeneinander
           t.neben = i && t.s - T[i - 1].s < 2 && !T[i - 1].neben;
           var m = x.mitte + (t.neben ? b * 0.95 : 0),
-            h = neu('g', { 'class': t.falsch ? 'falsch' : '' }, g);
+            h = neu('g', { 'class': falsch.has(t) ? 'falsch' : '' }, g);
           for (s = 28; s >= t.s; s -= 2) this.linie(m - b, m + b, s, h);
           for (s = 40; s <= t.s; s += 2) this.linie(m - b, m + b, s, h);
           this.zeichen('kopf', m - b / 2, hoehe(t.s), h);
@@ -490,14 +500,14 @@
         var n = neu('text', { x: x.mitte, y: H - 8, 'class': T.length ? 'name' : 'nummer' }, g);
         if (!T.length) n.textContent = x.i + 1;
         T.forEach((t, i) => {
-          var q = neu('tspan', { 'class': t.falsch ? 'falsch' : '' }, n);
+          var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : '' }, n);
           q.textContent = (i ? '\u00a0' : '') + name(t);
         });
       }
       // Wer einen Ton ändert, löscht damit dessen rote Farbe
       geaendert(x) {
         this.jetzt = x;
-        if (x.ton) x.ton.falsch = false;
+        if (x.ton) this.pruefung.falsch.delete(x.ton);
         else this.schliesse();
         this.geloest = false;
         this.melde('');
@@ -745,141 +755,119 @@
       }
 
       // ---------- Prüfen ----------
-      pruefe() {
-        if (this.aufgabe === 'tonvorrat') this.pruefeVorrat();
-        else if (this.aufgabe === 'akkord') this.pruefeAkkorde();
-        else this.pruefeLeiter();
+      regel() {
+        return this.aufgabe === 'tonvorrat'
+          ? this.regelVorrat()
+          : this.aufgabe === 'akkord'
+            ? this.regelAkkorde()
+            : this.regelLeiter();
+      }
+      gecheckt(richtig) {
+        this.plaetze.forEach(x => this.male(x));
+        if (this.aufgabe === 'tonvorrat') return;
+        // Die Zeichen zeigen immer die Eingabe. Die der Lösung verrieten, wo der Fehler sitzt.
+        this.geloest = !!this.hilfen.length && richtig;
+        this.zeigeHilfe();
+        this.markiereEingabe();
       }
       // Welche der erlaubten Tonleitern gemeint ist, zeigt der erste Ton
       gemeint() {
         var e = this.plaetze[0].ton;
         return (e && this.erlaubt.filter(x => name(x.toene[0]) === name(e))[0]) || this.erlaubt[0];
       }
-      pruefeLeiter() {
+      regelLeiter() {
         var erster = this.plaetze[0].ton,
           k = this.gemeint(),
           L = k.toene,
-          f = 0,
+          f = [],
           leer = 0;
         // Wer eine Oktave höher begonnen hat, darf dort bleiben
         var d = erster ? erster.s - L[0].s : 0;
         if (!k.fest && d > 0 && d % 7 === 0 && L[L.length - 1].s + d <= HOCH) L = L.map(t => ({ s: t.s + d, v: t.v }));
         L.forEach((t, i) => {
-          var x = this.plaetze[i],
-            y = x.ton;
+          var y = this.plaetze[i].ton;
           if (!y) leer++;
-          else if ((y.falsch = y.s !== t.s || y.v !== t.v)) f++;
-          this.male(x);
+          else if (y.s !== t.s || y.v !== t.v) f.push(y);
         });
-        // Die Zeichen zeigen immer die Eingabe. Die der Lösung verrieten, wo der Fehler sitzt.
-        this.geloest = !!this.hilfen.length && !f && !leer;
-        this.zeigeHilfe();
-        this.markiereEingabe();
-        this.ergebnis(
+        return this.ergebnis(
           f,
-          leer,
+          [fehlen(leer)],
           k,
-          this.erlaubt.length > 1
-            ? ' Dieselben Töne hat ' +
-                this.erlaubt
-                  .filter(x => x !== k)
-                  .map(x => x.name)
-                  .join(' und ') +
-                '.'
-            : '',
+          this.erlaubt.length > 1 &&
+            'Dieselben Töne hat ' +
+              this.erlaubt
+                .filter(x => x !== k)
+                .map(x => x.name)
+                .join(' und ') +
+              '.',
         );
       }
       // Reihenfolge und Oktave sind egal, jeder Ton gilt einmal
-      pruefeVorrat() {
+      regelVorrat() {
         var k = this.erlaubt[0],
           soll = k.toene.map(name),
-          da = {},
-          f = 0,
-          doppelt = 0;
+          da = new Set(),
+          f = [],
+          doppelt = [];
         this.plaetze.forEach(x => {
           var t = x.ton,
             n = t && name(t);
-          if (t) {
-            t.falsch = false;
-            if (soll.indexOf(n) < 0) {
-              t.falsch = true;
-              f++;
-            } else if (da[n]) {
-              t.falsch = true;
-              doppelt++;
-            } else da[n] = 1;
-          }
-          this.male(x);
+          if (!t) return;
+          if (soll.indexOf(n) < 0) f.push(t);
+          else if (da.has(n)) doppelt.push(t);
+          else da.add(n);
         });
-        this.ergebnis(
+        var e = this.ergebnis(
           f,
-          soll.length - Object.keys(da).length,
+          [
+            doppelt.length && menge(doppelt.length, 'Ein Ton ist', 'Töne sind') + ' doppelt, rot markiert.',
+            fehlen(soll.length - da.size),
+          ],
           k,
-          '',
-          doppelt ? (doppelt === 1 ? 'Ein Ton ist' : doppelt + ' Töne sind') + ' doppelt, rot markiert.' : '',
         );
+        e.falsch = f.concat(doppelt);
+        return e;
       }
       // Lage und Verdopplungen sind frei, es zählen die Tonnamen
-      pruefeAkkorde() {
+      regelAkkorde() {
         var k = this.erlaubt[0],
-          f = 0,
+          f = [],
           offen = [];
         k.akkorde.forEach((a, i) => {
-          var x = this.plaetze[i],
-            N = x.toene.map(name);
-          x.toene.forEach((t, j) => {
-            t.falsch = a.toene.indexOf(N[j]) < 0;
-            if (t.falsch) f++;
-          });
+          var T = this.plaetze[i].toene,
+            N = T.map(name);
+          f.push(...T.filter((t, j) => a.toene.indexOf(N[j]) < 0));
           if (a.toene.some(n => N.indexOf(n) < 0)) offen.push(i + 1);
-          this.male(x);
         });
-        this.geloest = !!this.hilfen.length && !f && !offen.length;
-        this.zeigeHilfe();
-        this.markiereEingabe();
-        this.ergebnis(
+        return this.ergebnis(
           f,
-          0,
-          k,
-          '',
-          offen.length
-            ? 'Es fehlt noch etwas in Akkord ' +
+          [
+            offen.length &&
+              'Es fehlt noch etwas in Akkord ' +
                 (offen.length > 1 ? offen.slice(0, -1).join(', ') + ' und ' : '') +
                 offen[offen.length - 1] +
-                '.'
-            : '',
+                '.',
+          ],
+          k,
         );
       }
-      // f falsche und leer fehlende Töne, dazu ein Satz bei Erfolg oder ein weiterer Mangel
-      ergebnis(f, leer, k, dazu, mangel) {
-        var moeglich = this.gesucht.art === 'moeglich',
-          offen = [
-            f
-              ? (f === 1 ? 'Ein Ton stimmt' : f + ' Töne stimmen') +
+      // f falsche Töne, maengel Sätze zu allem anderen, k die Lösung, dazu ein Satz bei Erfolg
+      ergebnis(f, maengel, k, dazu) {
+        var moeglich = this.gesucht.art === 'moeglich';
+        return {
+          falsch: f,
+          maengel: [
+            f.length &&
+              menge(f.length, 'Ein Ton stimmt', 'Töne stimmen') +
                 (moeglich ? ' nicht mit der möglichen typischen Lösung überein' : ' noch nicht') +
-                ', rot markiert.'
-              : '',
-            mangel,
-            leer ? (leer === 1 ? 'Ein Ton fehlt' : leer + ' Töne fehlen') + ' noch.' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
-        // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel
-        if (offen && !this.hasAttribute('fehler-markieren')) {
-          this.plaetze.forEach(x => {
-            x.toene.forEach(t => {
-              t.falsch = false;
-            });
-            this.male(x);
-          });
-          offen = moeglich ? 'Passt noch nicht zur möglichen typischen Lösung.' : 'Noch nicht richtig.';
-        }
-        this.melde(
-          offen ||
+                ', rot markiert.',
+          ].concat(maengel),
+          gut:
             (moeglich
               ? 'Passt zu einer möglichen typischen Lösung' + (k.name ? ': ' + k.name : '') + '.'
-              : 'Alles richtig.') + dazu,
-        );
+              : 'Alles richtig.') + (dazu ? ' ' + dazu : ''),
+          offen: moeglich && 'Passt noch nicht zur möglichen typischen Lösung.',
+        };
       }
       // Hilfestellung: Zeichen zwischen benachbarten Tönen der Eingabe, ob richtig oder falsch, dazu die Wörter der gesuchten Tonleiter
       zeigeHilfe() {
