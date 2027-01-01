@@ -497,11 +497,14 @@
         var E = this.hochgeladen ? [] : zahlen(this.getAttribute('farben')),
           gross = Math.max.apply(null, E.concat(1)),
           T = (this.farbton = {});
-        for (var p in F) T[p] = (200 + F[p] * 137.5) % 360;
+        for (var p in F) {
+          T[p] = (200 + F[p] * 137.5) % 360;
+          if (T[p] > 10 && T[p] < 50) T[p] += 40; // kein Orange, so leuchtet das Abspielen
+        }
         this.spalten.forEach((s, i) => {
           if (E[i] >= 0)
             s.forEach(x => {
-              if (x.m) T[x.m % 12] = (280 + (132 / gross) * E[i]) % 360;
+              if (x.m) T[x.m % 12] = QLEF.farbton((100 / gross) * E[i]);
             });
         });
         // Druckzeilen, damit eine Zeile ohne sichtbare Töne auch ohne Linien bleibt. Klammern vor mehreren Notenzeilen gehören zur Zeile auf ihrer Höhe.
