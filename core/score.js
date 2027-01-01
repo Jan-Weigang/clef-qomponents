@@ -805,7 +805,7 @@
       var alt = b.closest('.kopf').nextElementSibling,
         r = alt.getBoundingClientRect(),
         w = document.createElement('div'),
-        ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches,
+        ruhig = QLEF.ruhig(),
         zeit = { duration: ruhig ? 250 : 650, easing: 'ease-in-out', fill: 'both' };
       this.shadowRoot.querySelectorAll('.wisch').forEach(x => x.remove());
       w.className = 'wisch';

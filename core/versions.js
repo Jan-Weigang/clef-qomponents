@@ -125,6 +125,8 @@
   };
 
   // ---------- Gemeinsames Raster ----------
+  // Hängt sich in Inneres von OpenSheetMusicDisplay 3.0.0 ein: calculateMeasureWidthFromStaffEntries, formatMeasures, vfVoices.
+  // Vor einem Wechsel der Fassung in lib/ hier zuerst prüfen: Schrittweise erklären mit data-update, ob beim Wechsel etwas springt.
   // Jede Fassung bekommt dieselben Taktbreiten, dieselben Plätze für die Noten und dieselben Höhen für die Notenzeilen.
   // Vor jeder Note bleibt so viel Platz, wie die breiteste Fassung dort braucht. Dann verrutscht nichts, wenn ein Vorzeichen dazukommt.
   // Notenschritte und Abstände sind ganze Bildpunkte, sonst sähen Köpfe und Hälse je nach Platz verschieden scharf aus.

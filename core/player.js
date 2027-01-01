@@ -91,7 +91,7 @@
         masse = new Set(),
         koepfe = [],
         P = [],
-        ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches,
+        ruhig = QLEF.ruhig(),
         strich = null;
       // Höhe und rechtes Ende jeder Druckzeile. Aus getBBox, weil getBoundingClientRect in Firefox den Strich großzügig mitrechnet
       var linien = (z, l) => {
