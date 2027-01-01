@@ -13,3 +13,4 @@ Zusätzlich vergleicht `tonal.test.js` unsere Akkorde und Tonleitern mit der Lib
 - Jede Datei `*.test.js` läuft von selbst mit.
 - Die erwarteten Töne stehen als Text in den Tests und sind nicht aus den Tabellen in `analysis.js` berechnet. Sonst würde ein Fehler dort auch die Prüfung verfälschen.
 - Geprüft wird nur, was eine Funktion zurückgibt, nicht wie sie rechnet.
+- Die Aufgabentypen selbst prüfen Menschen in `reference.html`. Jede Option hat dort ein Beispiel, neue Optionen bekommen auch eines.
