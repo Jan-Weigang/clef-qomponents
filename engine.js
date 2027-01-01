@@ -3,7 +3,6 @@
 // Klassische Skripte statt Module, damit alles auch per Doppelklick (file://) läuft.
 (function () {
   var TEILE = [
-    'colors.js',
     'helpers.js',
     'component.js',
     'check.js',
@@ -41,5 +40,16 @@
         document.head.appendChild(s);
       }));
   };
-  QLEF.bereit = Promise.all(TEILE.map(QLEF.skript));
+  // Die Farben sind echtes CSS und gelten für die ganze Seite. Das übrige CSS der Bausteine steht in ihren Skripten
+  var farben = new Promise(function (ja, nein) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = basis + 'colors.css';
+    l.onload = ja;
+    l.onerror = function () {
+      nein(new Error('colors.css fehlt'));
+    };
+    document.head.appendChild(l);
+  });
+  QLEF.bereit = Promise.all([farben].concat(TEILE.map(QLEF.skript)));
 })();

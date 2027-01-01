@@ -137,6 +137,5 @@
     }
   };
   var GRUNDSTIL =
-    QLEF.farben +
     ':host{display:block;color:var(--tinte);background:var(--papier)}:host([hidden]),[hidden]{display:none!important}';
 })();
