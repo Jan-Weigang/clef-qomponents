@@ -341,6 +341,7 @@
           this.richte(e.target.value);
           this.schreibe();
         });
+        this.merken = new QLEF.Merken(this);
         this.zurueckknopf('Alle Akkorde löschen', () => {
           this.schliesse();
           this.akkorde.fill(null);
@@ -501,7 +502,7 @@
           this.richte();
           this.felder = [];
           this.schicht.textContent = '';
-          this.gemerkt().forEach((s, i) => {
+          (this.merken.lies() || []).forEach((s, i) => {
             if (i < this.takte)
               (s || '')
                 .split('/')
@@ -654,30 +655,10 @@
       }
 
       // ---------- Merken ----------
-      get merkname() {
-        return this.id && this.hasAttribute('merken') && !this.hochgeladen
-          ? 'qlef-harmonie:' + location.pathname + '#' + this.id
-          : '';
-      }
-      gemerkt() {
-        try {
-          return (this.merkname && JSON.parse(localStorage.getItem(this.merkname))) || [];
-        } catch (e) {
-          return [];
-        }
-      }
       speichere() {
-        if (this.merkname)
-          try {
-            localStorage.setItem(
-              this.merkname,
-              JSON.stringify(
-                this.jeTakt(this.akkorde).map(p =>
-                  p[1] ? (p[0] ? p[0].stufe : '') + '/' + p[1].stufe : p[0] && p[0].stufe,
-                ),
-              ),
-            );
-          } catch (e) {}
+        this.merken.schreib(
+          this.jeTakt(this.akkorde).map(p => (p[1] ? (p[0] ? p[0].stufe : '') + '/' + p[1].stufe : p[0] && p[0].stufe)),
+        );
       }
 
       // ---------- Lösung ----------
