@@ -28,7 +28,7 @@
     TOENE = { dur: [0, 4, 7], moll: [0, 3, 7], vermindert: [0, 3, 6], uebermaessig: [0, 4, 8] },
     FREMD = 'nicht leitereigen',
     STIL =
-      ':host{position:relative;font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
+      ':host{position:relative;font:17px/1.45 var(--schrift);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
       'button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
       '.kaesten{display:flex;flex-wrap:wrap;gap:6px}' +
       '.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}' +

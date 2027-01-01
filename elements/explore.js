@@ -571,8 +571,8 @@
     '.rad text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:21px}.flaeche{fill:currentColor;fill-opacity:.07;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}.ht .flaeche{fill:var(--qlef-stufe-flaeche,var(--marke));fill-opacity:.45}.ues .flaeche{fill:var(--hts);fill-opacity:.25}' +
     '.vorn .flaeche{stroke:var(--klang);stroke-width:5;stroke-opacity:1}.mark{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}' +
     '.rad circle{fill:var(--papier);stroke:currentColor;stroke-width:2}.rad .rand text{font-size:16px}.rand.start circle{fill:var(--aktiv);stroke:none}.rand.start text{fill:var(--aktiv-schrift)}' +
-    '.zeiger{fill:var(--klang)}.rad .n1{font-family:var(--qlef-titelschrift,inherit);font-size:42px;font-weight:800}.rad .n2{font-size:22px}' +
-    '.titel{font-family:var(--qlef-titelschrift,inherit);font-size:32px;font-weight:800;line-height:1.2}.satz{font-size:19px;font-weight:700;margin:4px 0}.satz .ht{color:var(--stufe)}.satz .ues{color:var(--hts)}' +
+    '.zeiger{fill:var(--klang)}.rad .n1{font-family:var(--titelschrift);font-size:42px;font-weight:800}.rad .n2{font-size:22px}' +
+    '.titel{font-family:var(--titelschrift);font-size:32px;font-weight:800;line-height:1.2}.satz{font-size:19px;font-weight:700;margin:4px 0}.satz .ht{color:var(--stufe)}.satz .ues{color:var(--hts)}' +
     'fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-weight:700}label{display:flex;gap:9px;align-items:center;padding:4px 0;cursor:pointer}input{accent-color:var(--klang);width:18px;height:18px;margin:0}' +
     '.unter{display:block}.unter text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:15px}.unter .kurz{font-size:13px;font-weight:400}.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}' +
     '.unter .ht text{fill:var(--stufe)}.unter .ht path{stroke:var(--stufe);stroke-width:3}.unter .ues text{fill:var(--hts)}.unter .ues path{stroke:var(--hts);stroke-width:3}.unter .an text{fill:var(--akzent)}.unter .an path{stroke:var(--akzent);stroke-width:4}' +

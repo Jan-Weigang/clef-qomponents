@@ -1,0 +1,7 @@
+/* Nur für die Seiten reference.html und workshop.html, gehört nicht zur Library.
+   Hier steht allein, wie die Seite um die Components herum aussieht. Regeln für qlef-… haben hier nichts verloren. */
+:root{color-scheme:light;--seite:#d6e3ef;--titelfarbe:#17335e;--linie:#8a6420;background:var(--seite);scrollbar-color:var(--linie) var(--seite)}
+[data-stil=dunkel]{color-scheme:dark;--seite:#1f1e1c;--titelfarbe:#a6c8ea;--linie:#a37b38}
+body{margin:0;font:18px/1.5 var(--qlef-schrift);color:var(--qlef-tinte)}
+h1,h2,h3{font-family:var(--qlef-titelschrift);color:var(--titelfarbe);line-height:1.15;text-wrap:balance}
+a{color:var(--titelfarbe)}

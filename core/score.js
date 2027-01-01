@@ -23,13 +23,13 @@
 //   stimme, kopf (SVG des Notenkopfs), schild (mit tonnamen: SVG des Namens darunter), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
 (function () {
   var STIL =
-    ':host{font:17px/1.45 var(--qlef-schrift,system-ui,sans-serif);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
+    ':host{font:17px/1.45 var(--schrift);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
     '.noten{position:relative;overflow-x:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.noten svg{display:block}.vf-beam{fill:var(--tinte)}' +
     '.eigene,::slotted(qlef-klaviatur){padding:0;margin-bottom:12px}' +
     '.klingt,.klingt path{fill:var(--klang)!important;stroke:var(--klang)!important}' +
     '.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:0 12px}.neben{flex:1;min-width:0}.rechts{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;min-width:0;max-width:65%}' +
     // Mit title sind linke und rechte Spalte gleich breit, damit er in der Mitte steht. In schmalen Beispielen bekommt er eine eigene Zeile darüber.
-    '.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-info{font-weight:700}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--qlef-titelschrift,inherit)}.q-composer{text-align:right}' +
+    '.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-info{font-weight:700}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--titelschrift)}.q-composer{text-align:right}' +
     '.mittig{flex-wrap:wrap;container-type:inline-size}.mittig>:is(.neben,.rechts){flex:1 1 0;max-width:none}@container (max-width:620px){.mittig>.q-title{order:-1;width:100%;max-width:none;padding:0}.mittig>.rechts{flex-grow:2}}' +
     '.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:var(--grau-leicht)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--akzent)}' +
     '.zurueck+.play{margin-left:-6px}.zurueck{position:relative;overflow:hidden;width:44px}.zurueck>*{position:relative}.zurueck .uhr{display:none}' +
@@ -239,8 +239,9 @@
     lade(xml, hochgeladen) {
       var nr = (this.nr = (this.nr || 0) + 1);
       this.stoppe();
-      var schrift = getComputedStyle(this).getPropertyValue('--qlef-schrift').trim();
-      return osmd(schrift)
+      var schrift;
+      return QLEF.aussehen
+        .then(() => osmd((schrift = getComputedStyle(this).getPropertyValue('--schrift').trim())))
         .then(() => {
           var neu = document.createElement('div'),
             o = new opensheetmusicdisplay.OpenSheetMusicDisplay(neu, {

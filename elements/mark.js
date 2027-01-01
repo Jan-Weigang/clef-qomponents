@@ -44,7 +44,7 @@
           '}'
         );
       }).join('') +
-      '.marke.zahl{fill:var(--papier);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--tinte);stroke:none;font-weight:700;font-family:var(--qlef-schrift,system-ui,sans-serif)}' +
+      '.marke.zahl{fill:var(--papier);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--tinte);stroke:none;font-weight:700;font-family:var(--schrift)}' +
       '@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}' +
       '.wahl button[aria-pressed=true]{border-color:var(--klang);box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--aktiv);color:var(--aktiv-schrift)}';
 

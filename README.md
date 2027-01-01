@@ -27,7 +27,10 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | Datei | Inhalt |
 |---|---|
 | `qlef-components.js` | einzige Datei zum Einbinden, lädt alle anderen |
-| `core/colors.css` | alle Farben der Engine, eine Zeile je Rolle |
+| `css/styles.css` | Aussehen in hell und dunkel, alle Werte der Variablen `--qlef-…` |
+| `css/colors.css` | welche Rolle welche Variable benutzt |
+| `css/fonts.css` | die Schriften, eingebettet |
+| `reference.css` | nur für die Seiten `reference.html` und `workshop.html` |
 | `core/helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
 | `core/component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
 | `core/check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
@@ -300,13 +303,11 @@ Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu, dan
 
 ## Aussehen
 
-Das Innere der Bausteine ist vom Stil der Seite getrennt. Farben und Schrift kommen über CSS-Variablen:
+Farben und Schriften lädt `qlef-components.js` mit. Hell gilt von selbst, Dunkel mit `data-stil="dunkel"` am `<html>` oder an einer einzelnen Component. Ändern lässt sich alles mit CSS-Variablen, und Angaben der Seite gewinnen immer:
 
-    :root{--qlef-tinte:#f3e9dc;--qlef-papier:#241a2e;--qlef-akzent:#2fd6c4;--qlef-schrift:Arial}
+    :root{--qlef-akzent:#2fd6c4;--qlef-schrift:Arial}
 
-Dazu `--qlef-klang` (klingende Noten), `--qlef-aktiv` und `--qlef-aktiv-schrift` (klingende Tasten, eingeschaltete Knöpfe), sonst gilt überall der Akzent. Außerdem `--qlef-stufe-flaeche` und `--qlef-stufe-schrift` (Spaltenkopf beim Intervall, Halbtonfelder im Modi-Rad), `--qlef-stufe` und `--qlef-hts` (Farben für Stammtöne und Halbtonschritte beim Erkunden), `--qlef-marke`, `--qlef-marke-dunkel` (markierte weiße und schwarze Tasten) und `--qlef-klaviatur-hoehe`.
-
-Fertiges Aussehen, hell und dunkel: `fonts.css` und `styles.css` einbinden und am `<html>` `data-stil="hell"` oder `data-stil="dunkel"` setzen, jederzeit umschaltbar. Ohne das Attribut bleibt alles neutral. Welche Variablen es gibt, auch für die Klaviatur, steht in `styles.css`.
+Alle Variablen mit Beispielen stehen in `reference.html` unter „Aussehen“, die Werte in `css/styles.css`.
 
 ## `<qlef-harmonie>`: Harmonisieren
 
@@ -378,7 +379,7 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 
 ## Neuer Aufgabentyp
 
-Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen, den Tag außerdem oben in `core/colors.css`, sonst fehlen die Farben:
+Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen, den Tag außerdem oben in `css/colors.css`, sonst fehlen die Farben:
 
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
       aufbau(){(this.pruefung=new QLEF.Pruefung(this,()=>this.regel())).legeKnopf()}   // einmal am Anfang
@@ -393,7 +394,7 @@ Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen
 
 Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `QLEF.typ` stehen, zum Beispiel `[['abstaende','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
 
-Farben im eigenen CSS nur als Rolle aus `core/colors.css` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
+Farben im eigenen CSS nur als Rolle aus `css/colors.css` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
@@ -436,4 +437,4 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 
 ## Lizenzen
 
-OpenSheetMusicDisplay: BSD-3-Clause, enthält VexFlow (MIT) und JSZip (MIT), Texte in `lib/`. Klavieraufnahmen: „Acoustic Grand Piano“ aus Musyng Kite, CC BY-SA 3.0, bearbeitet. Schriften in `fonts.css`: Atkinson Hyperlegible und Space Grotesk (SIL Open Font License 1.1), Notenzeichen aus DejaVu Sans. Wer die Engine veröffentlicht, muss alle nennen.
+OpenSheetMusicDisplay: BSD-3-Clause, enthält VexFlow (MIT) und JSZip (MIT), Texte in `lib/`. Klavieraufnahmen: „Acoustic Grand Piano“ aus Musyng Kite, CC BY-SA 3.0, bearbeitet. Schriften in `css/fonts.css`: Atkinson Hyperlegible und Space Grotesk (SIL Open Font License 1.1), Notenzeichen aus DejaVu Sans. Wer die Engine veröffentlicht, muss alle nennen.
