@@ -204,10 +204,10 @@ Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mi
     <qlef-schritte tonart="E-Moll">
       <script type="application/xml"> … ein Akkord H E G … </script>
       <ol>
-        <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
-        <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
+        <li data-add="alle:1">Wie heißt dieser Akkord?</li>
+        <li data-add="tonname:1" data-play="1">Bestimme die Töne: H, E und G.</li>
         <li data-update="1:Em">Das H wandert eine Oktave nach oben. Jetzt liegt alles in Terzen.</li>
-        <li data-dazu="name:1 stufe:1" data-spiel="1">Der Akkord heißt <b>Em</b>.</li>
+        <li data-add="name:1 stufe:1" data-play="1">Der Akkord heißt <b>Em</b>.</li>
       </ol>
     </qlef-schritte>
 
@@ -215,10 +215,10 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 
 | Am `<li>` | Bedeutung |
 |---|---|
-| `data-dazu`, `data-weg` | Teile erscheinen oder verschwinden: `ton`, `terz`, `quinte`, `septime` (von unten gezählt), `alle`, `tonname`, `stufe`, `name` (Akkord), `zahl`, `schritt` (Halb- oder Ganzton zur vorigen Spalte) |
+| `data-add`, `data-remove` | Teile erscheinen oder verschwinden: `ton`, `terz`, `quinte`, `septime` (von unten gezählt), `alle`, `tonname`, `stufe`, `name` (Akkord), `zahl`, `schritt` (Halb- oder Ganzton zur vorigen Spalte) |
 | `data-update="1:Em"` | das Ziel: Was soll in der Spalte stehen? Jeder Ton wandert von selbst dorthin, siehe unten |
-| `data-farbe="1-3"` | diese Töne und alle gleichen im Beispiel bekommen Farben |
-| `data-spiel="1-7"` | diese Spalten klingen, sonst die neuen. Leer: nichts klingt |
+| `data-color="1-3"` | diese Töne und alle gleichen im Beispiel bekommen Farben |
+| `data-play="1-7"` | diese Spalten klingen, sonst die neuen. Leer: nichts klingt |
 | `data-tempo="80"` | im notierten Rhythmus. Leer: Tempo des Stücks |
 
 | Am Element | Bedeutung |
@@ -226,7 +226,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
 | `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
 | `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter. Eigene Wörter wandern mit ihrem Ton. Ohne Wert wählt die Engine den passenden Satz |
-| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt notenfarben>` |
+| `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-color`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt notenfarben>` |
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `merksatz` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
@@ -240,7 +240,7 @@ Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor:
 | `1:E4+H4+G5` | genau diese Töne |
 | `1-8:F-Dur`, `1-8:D-Dorisch` | die Tonleiter vom Grundton bis zur Oktave. Gehört der neue Grundton schon zur alten, wandern die Töne nacheinander |
 
-Gleiche Töne bleiben dieselben, die übrigen gehen zum nächsten freien Platz. Akkordname, Stufe und Schrittzeichen passen sich an. Erst kommt die Bewegung, danach erscheint oder verschwindet, was im selben Schritt in `data-dazu` und `data-weg` steht. Bei Akkorden über zwei Notenzeilen am besten jeden Ton nennen. Balken erscheinen erst wieder, wenn alle Töne angekommen sind.
+Gleiche Töne bleiben dieselben, die übrigen gehen zum nächsten freien Platz. Akkordname, Stufe und Schrittzeichen passen sich an. Erst kommt die Bewegung, danach erscheint oder verschwindet, was im selben Schritt in `data-add` und `data-remove` steht. Bei Akkorden über zwei Notenzeilen am besten jeden Ton nennen. Balken erscheinen erst wieder, wenn alle Töne angekommen sind.
 
 Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf dunklem Papier etwa 70%).
 

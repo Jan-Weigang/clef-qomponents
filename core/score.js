@@ -683,13 +683,17 @@
       });
       QLEF.sende(this, 'qlef-highlight', { notes: this.zeigtTonvorrat ? l : [], range: l.map(x => x.midi) });
     }
-    // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
-    klingt(liste) {
+    // Zum Überschreiben: Wie zeigen die Noten, was klingt?
+    leuchte(liste) {
       this.feld.querySelectorAll('.klingt').forEach(k => k.classList.remove('klingt'));
       liste.forEach(x => {
         x.kopf.classList.add('klingt');
         if (x.schild) x.schild.classList.add('klingt');
       });
+    }
+    // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
+    klingt(liste) {
+      this.leuchte(liste);
       QLEF.sende(this, 'qlef-sound', {
         notes: liste.filter(x => x.m !== undefined).map(x => x.m),
         names: Object.fromEntries(liste.filter(x => x.name).map(x => [x.m, x.name])),
