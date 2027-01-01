@@ -1,0 +1,11 @@
+{
+  "name": "clef-qomponents-tests",
+  "private": true,
+  "description": "Nur für die Tests, die Library selbst braucht kein npm",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "tonal": "^6.20.2"
+  }
+}
