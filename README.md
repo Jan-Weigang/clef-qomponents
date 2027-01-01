@@ -65,7 +65,7 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Beim Markieren, Eintragen und Harmonisieren setzt der Knopf mit dem Refresh-Symbol rechts über den Noten alles zurück. Er löscht erst beim zweiten Druck.
 
-Unten schließt eine farbige Leiste jede Aufgabe ab: links „Hilfestellung“ und „Lösung“, rechts „Checken“. Rückmeldung und Lösung stehen darunter, damit sich die Knöpfe nicht verschieben. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
+Unten schließt eine farbige Leiste jede Aufgabe ab: links „Checken“, direkt daneben die Rückmeldung, rechts „Hilfestellung“ und „Lösung“. Ist die Leiste zu schmal, steht die Rückmeldung unter den Knöpfen. Die aufgeklappte Lösung steht immer darunter. Die Knöpfe verschieben sich dabei nicht. Stimmt beim Checken alles und ist keine Unteraufgabe mehr offen, sitzt oben rechts auf dem Rand der Aufgabe ein Siegel mit Haken, bis sich die Eingabe ändert. Dafür hält jede Aufgabe mit `checken` oben 44px Abstand. Wer `margin` selbst setzt, sollte diesen Platz lassen. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
@@ -357,7 +357,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. |
 | `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
 
-Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende die Farben. In der Werkstatt fehlt es, weil es kein Stück braucht.
+Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende unter den Kästen die Farben, ihr Platz ist von Anfang an frei. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
 ## `<qlef-tafel>`: Tonleitern und Akkorde mit Beschriftung
 

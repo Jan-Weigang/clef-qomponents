@@ -3,8 +3,8 @@
 //   this.legeAn(stil,html)          Shadow DOM mit dem eigenen CSS anlegen oder neu füllen, gibt es zurück
 //   this.wennGelesen(tu)            sobald der Browser die Seite und damit den Inhalt des Elements gelesen hat
 //   this.legeFuss()                 Leiste unten anlegen, danach gehen:
-//   this.fussknopf(art,text,tu)     Knopf darin: art checken (rechts), hilfe oder loesung (links)
-//   this.melde(text)                Rückmeldung darunter
+//   this.fussknopf(art,text,tu)     Knopf darin: art checken (links), hilfe oder loesung (rechts)
+//   this.melde(text,richtig)        Rückmeldung in der Leiste, mit richtig erscheint das Siegel am Rand
 //   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
 //   this.meldeEingabe()             nach jeder Änderung durch die Person: Ereignis qlef-change mit detail {answer, task}. Nicht beim Laden von Gemerktem
 //   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
@@ -56,7 +56,8 @@
     '.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
 
   // ---------- Leiste unten in jeder Aufgabe ----------
-  // Links Hilfestellung und Lösung, rechts Checken. Rückmeldung und Lösung stehen darunter, damit sich die Knöpfe nie verschieben. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
+  // Links Checken, direkt daneben die Rückmeldung, rechts Hilfestellung und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
+  // Die Knöpfe bleiben dabei, wo sie sind. Ohne Checken stehen die anderen Knöpfe links. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
   // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung oder checken
   var ZEICHEN = {
     hilfe:
@@ -74,6 +75,7 @@
     var f = document.createElement('div');
     f.className = 'fuss';
     f.innerHTML = '<div class="hilfen"></div><p class="meldung" role="status"></p>';
+    var hilfen = f.firstChild;
     f.meldung = f.lastChild;
     f.knopf = function (art, text, tu) {
       var b = document.createElement('button');
@@ -82,21 +84,41 @@
       b.innerHTML = zeichen(art) + '<span></span>';
       b.lastChild.textContent = text;
       b.addEventListener('click', tu);
-      if (art === 'checken') f.meldung.before(b);
-      else f.firstChild.appendChild(b);
+      if (art === 'checken') f.prepend(b);
+      else hilfen.appendChild(b);
       return b;
     };
     return f;
   };
   // Reicht bis an den Rand der Aufgabe, deshalb die 12px aus :host
+  function neben(f) {
+    return (
+      f +
+      ' .checken{order:-2}' +
+      f +
+      ' .meldung{order:-1;flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;padding-left:6px}' +
+      f +
+      ' .meldung:empty{display:none}'
+    );
+  }
   QLEF.fussleiste.stil =
-    '.fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--akzent) 15%,var(--papier));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}' +
-    '.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.fuss:has(.checken:not([hidden])) .meldung{text-align:right}.hilfen{display:flex;gap:6px}' +
+    '.fuss{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--akzent) 15%,var(--papier));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}' +
+    '.fuss.richtig .meldung{font-weight:700}' +
+    // Siegel „alles richtig“: ragt oben rechts über den Rand und reicht nur in den Innenabstand, verdeckt also keine Knöpfe. Den Platz darüber hält der Außenabstand frei
+    ':host{position:relative}:host([checken]),:host(qlef-bestimmen){margin-top:44px}' +
+    '.siegel{position:absolute;z-index:3;top:-30px;right:14px;box-sizing:border-box;width:38px;height:38px;padding:7px;border-radius:50%;color:var(--aktiv-schrift);background:var(--aktiv);box-shadow:0 0 0 4px var(--papier),0 2px 7px rgba(0,0,0,.4);pointer-events:none}.siegel svg{display:block;width:24px;height:24px;fill:currentColor}' +
+    '.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.hilfen{display:flex;gap:6px}.fuss:has(.checken) .hilfen{margin-left:auto}' +
     '.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--papier)}' +
     '.fuss svg{flex:none;width:22px;height:22px;fill:var(--akzent)}.fuss .fk:hover{background:color-mix(in srgb,var(--akzent) 12%,var(--papier))}' +
     '.fuss .fk:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--akzent) 24%,var(--papier));border-color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}' +
-    '.fuss .checken{margin-left:auto;padding-right:18px;font-weight:700;color:var(--papier);background:var(--akzent);border-color:var(--akzent)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--akzent);filter:brightness(1.12)}' +
+    '.fuss .checken{padding-right:18px;font-weight:700;color:var(--papier);background:var(--akzent);border-color:var(--akzent)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--akzent);filter:brightness(1.12)}' +
     '.fuss .fk:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
+    // Rückmeldung neben Checken, sobald genug Platz ist. Mit Hilfestellung stehen drei Knöpfe da, dann braucht es mehr
+    '@container(min-width:560px){' +
+    neben('.fuss:has(.checken:not([hidden])):not(:has(.hilfe))') +
+    '}@container(min-width:720px){' +
+    neben('.fuss:has(.checken:not([hidden])):has(.hilfe)') +
+    '}' +
     '@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss .fk,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}' +
     '@media print{.fuss{margin:0;padding:0;background:none}.fuss .fk{display:none}}';
 
@@ -111,13 +133,20 @@
       else tu();
     }
     legeFuss() {
+      this.siegel = QLEF.neu(
+        'span',
+        { className: 'siegel', hidden: true, innerHTML: zeichen('checken') },
+        this.shadowRoot,
+      );
       return (this.fuss = this.shadowRoot.appendChild(QLEF.fussleiste()));
     }
     fussknopf(art, text, tu) {
       return this.fuss.knopf(art, text, tu);
     }
-    melde(text) {
+    melde(text, richtig) {
       this.fuss.meldung.textContent = text;
+      this.fuss.classList.toggle('richtig', !!richtig);
+      this.siegel.hidden = !richtig;
     }
     get eingabe() {
       return null;
