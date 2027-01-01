@@ -26,7 +26,6 @@
     // Zeilen der Auswahl: nach Art, Stufen mit Vorzeichen jeweils darunter. Die Spalten sind die sieben Stufenzahlen
     ZEILE = { dur: 0, moll: 2, vermindert: 4, uebermaessig: 6 },
     SPALTE = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
-    TOENE = { dur: [0, 4, 7], moll: [0, 3, 7], vermindert: [0, 3, 6], uebermaessig: [0, 4, 8] },
     FREMD = 'nicht leitereigen',
     STIL =
       ':host{position:relative;font:17px/1.45 var(--schrift);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
@@ -128,10 +127,8 @@
       akkord(s) {
         return s ? QLEF.stufen.akkord(s, this.leiter) : null;
       }
-      // Liegt ein Ton des Akkords außerhalb der Leiter?
       istFremd(a) {
-        var pc = this.leiter.map(QLEF.analyse.hoehe);
-        return TOENE[a.art].some(h => pc.indexOf((a.grund + h) % 12) < 0);
+        return !QLEF.stufen.eigene(this.leiter).some(e => e.grund === a.grund && e.art === a.art);
       }
       stimmt(i) {
         var s = this.stufen[i],
@@ -210,15 +207,16 @@
       }
 
       // ---------- Auswahl ----------
-      // Was ohne das Attribut stufen zur Wahl steht. Beim Auslassen nur Leitereigenes und was gesucht ausdrücklich verlangt
+      // Was ohne das Attribut stufen zur Wahl steht: alles Leitereigene und dazu die üblichen Stufen, beim Auslassen nur die, die gesucht ausdrücklich verlangt
       ueblich() {
-        var alle = liste(ALLE.join(' ') + (this.namen.some(n => lies(n).art === 'uebermaessig') ? ' ' + UEBER : ''));
-        if (!this.auslassen) return alle;
-        var verlangt = liste(this.getAttribute('gesucht'))
-          .map(s => this.akkord(s))
-          .filter(Boolean)
-          .map(a => a.stufe);
-        return [...new Set(alle.filter(s => this.akkord(s).eigen).concat(verlangt))];
+        var eigene = QLEF.stufen.eigene(this.leiter).map(a => a.stufe),
+          dazu = this.auslassen
+            ? liste(this.getAttribute('gesucht'))
+                .map(s => this.akkord(s))
+                .filter(Boolean)
+                .map(a => a.stufe)
+            : liste(ALLE.join(' ') + (this.namen.some(n => lies(n).art === 'uebermaessig') ? ' ' + UEBER : ''));
+        return [...new Set(eigene.concat(dazu))];
       }
       // Lauter gleich große Felder. Kommt jede Stufenzahl nur einmal vor, genügt eine Reihe, sonst eine Tabelle mit einer Spalte je Stufenzahl.
       // Beim Auslassen sind es so wenige, dass jede Spalte oben beginnt, sonst bliebe die Tabelle fast leer
