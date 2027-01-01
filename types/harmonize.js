@@ -324,7 +324,7 @@
           if (!this.spieler.laeuft) this.klingt([]);
         });
         this.addEventListener(
-          'qlef-geladen',
+          'qlef-load',
           e => {
             if (e.target === this) this.xml = e.detail.xml;
           },

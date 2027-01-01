@@ -900,7 +900,7 @@
           this.setze(k);
           this.male();
         }
-        QLEF.sende(this, 'qlef-schritt', { schritt: k + 1, von: P.length });
+        QLEF.sende(this, 'qlef-step', { step: k + 1, total: P.length });
       }
       // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
       fuehreVor(nochmal) {

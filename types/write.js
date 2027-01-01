@@ -706,14 +706,14 @@
             var m = midi(t);
             if (!da[m]) {
               da[m] = 1;
-              l.push({ m: m, name: name(t) });
+              l.push({ midi: m, name: name(t) });
             }
           }),
         );
-        QLEF.sende(this, 'qlef-markiert', {
-          toene: l,
-          wege: allein ? this.tastenWeg(this.sortiert(allein)) : null,
-          schritte: this.tastenSchritte(this.plaetze.map(x => x.ton)),
+        QLEF.sende(this, 'qlef-highlight', {
+          notes: l,
+          paths: allein ? this.tastenWeg(this.sortiert(allein)) : null,
+          steps: this.tastenSchritte(this.plaetze.map(x => x.ton)),
         });
       }
       // Abstände für die Klaviatur, immer aus der Eingabe: Die der Lösung verrieten vor dem richtigen Ergebnis die Tasten
@@ -723,24 +723,24 @@
           .map((b, i) => T[i] && b && this.abstand(T[i], b))
           .filter(s => s && (s.S || this.hilfe))
           .map(s => ({
-            von: s.von,
-            bis: s.bis,
+            from: s.von,
+            to: s.bis,
             text: s.text,
-            zeichen: s.S ? FORM[s.v] : SPRUNG,
-            sprung: !s.S,
-            farbe: s.v === 1 ? 'var(--akzent)' : 'var(--tinte)',
+            sign: s.S ? FORM[s.v] : SPRUNG,
+            leap: !s.S,
+            color: s.v === 1 ? 'var(--akzent)' : 'var(--tinte)',
           }));
       }
       // Akkordtöne als Punkte und Linien wie beim Markieren. Die eckige Klammer steht nur für den Ganzton.
       tastenWeg(T) {
         return [
           {
-            farbe: 'var(--stimme-1)',
-            linie: 'var(--tinte)',
-            schilder: this.hilft('klaviatur'),
-            punkte: T.map(midi)
+            color: 'var(--stimme-1)',
+            line: 'var(--tinte)',
+            labels: this.hilft('klaviatur'),
+            points: T.map(midi)
               .filter((m, i, l) => l.indexOf(m) === i)
-              .map(m => ({ m: m })),
+              .map(m => ({ midi: m })),
           },
         ];
       }
@@ -1078,11 +1078,11 @@
         this.stoppe();
         this.satz.querySelectorAll('.schritt').forEach(x => x.setAttribute('aria-pressed', x === g));
         var akkord = this.aufgabe === 'akkord';
-        QLEF.sende(this, 'qlef-markiert', {
-          toene: [a, b].map(x => ({ m: midi(x), name: name(x) })),
-          zeichen: zeichen,
-          wege: akkord ? this.tastenWeg([a, b]) : null,
-          schritte: akkord ? null : this.tastenSchritte([a, b]),
+        QLEF.sende(this, 'qlef-highlight', {
+          notes: [a, b].map(x => ({ midi: midi(x), name: name(x) })),
+          sign: zeichen,
+          paths: akkord ? this.tastenWeg([a, b]) : null,
+          steps: akkord ? null : this.tastenSchritte([a, b]),
         });
         this.spiele(
           [a, b].map((x, i) => ({ m: midi(x), t: i / 4, d: 1 / 4, system: 0, kopf: x.g })),

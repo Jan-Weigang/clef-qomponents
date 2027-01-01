@@ -19,7 +19,7 @@ Der Ordner `tests/` ist nur für die Entwicklung und kann im Projekt fehlen, sie
       <script type="application/xml"> … MusicXML … </script>
     </qlef-notenblatt>
 
-Alle Tags, Ereignisse und Farbvariablen beginnen mit `qlef` (`<qlef-…>`, `qlef-geladen`, `--qlef-…`), das JavaScript-Objekt heißt `QLEF`.
+Alle Tags, Ereignisse und Farbvariablen beginnen mit `qlef` (`<qlef-…>`, `qlef-load`, `--qlef-…`), das JavaScript-Objekt heißt `QLEF`.
 
 In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.js` einbinden. Dann geht auch `<qlef-notenblatt src="/static/stuecke/enemy.musicxml">`. Über `file://` lädt der Browser keine zweite Datei, dort muss das MusicXML in der Seite stehen.
 
@@ -224,7 +224,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
-Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-schritt` mit `detail.schritt` und `detail.von`.
+Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-step` mit `detail.step` und `detail.total`.
 
 Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf dunklem Papier etwa 70%).
 
@@ -398,7 +398,19 @@ Farben im eigenen CSS nur als Rolle aus `colors.js` nennen, etwa `var(--akzent)`
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
 `this.toene` enthält pro Notenkopf Tonhöhe, Name, Einsatz, Dauer, Takt und SVG, siehe Kopf von `score.js`. Weiter gibt es `this.gesucht` (dagegen wird gecheckt), `this.loesung` (steht zum Aufklappen da), `this.spiele(toene,fertig)`, `this.stoppe()`, `this.playknopf(name,tu)` (Play-Symbol rechts über den Noten, `knopf.zeige(true)` macht daraus Stopp), `this.zurueckknopf(name,tu)` (Refresh-Symbol links daneben, löscht erst beim zweiten Druck), `this.fussknopf(art,text,tu)` (Knopf in der Leiste unten, `art` ist `checken` oder `hilfe`), `new QLEF.Pruefung(this,regel)` (Checken, siehe Kopf von `check.js`), `this.klingt(toene)` und `this.imMoment(t)`.
-Ereignisse: `qlef-geladen`, `qlef-bereit` (neu gezeichnet), `qlef-klingt`, `qlef-markiert`, `qlef-taste`.
+
+### Ereignisse
+
+Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `event.target` ist die Aufgabe.
+
+| Ereignis | wann | `detail` |
+|---|---|---|
+| `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
+| `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
+| `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
+| `qlef-key` | eine Taste der Klaviatur wurde gespielt | `midi` |
+
+`qlef-sound` und `qlef-highlight` verbinden Noten und Klaviatur. Sie sind nur intern, ihr Inhalt kann sich ändern.
 
 ## Grenzen
 

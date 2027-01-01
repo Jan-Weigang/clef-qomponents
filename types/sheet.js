@@ -97,8 +97,8 @@
             b.setAttribute('role', 'group');
             b.setAttribute('aria-label', this.namen[i + 1]);
             // Nach außen meldet nur das ganze Beispiel, dass es fertig ist
-            b.addEventListener('qlef-geladen', e => e.stopPropagation());
-            b.addEventListener('qlef-bereit', e => {
+            b.addEventListener('qlef-load', e => e.stopPropagation());
+            b.addEventListener('qlef-render', e => {
               e.stopPropagation();
               this.faerbe();
               this.zeigeLoesung();

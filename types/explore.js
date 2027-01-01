@@ -223,10 +223,10 @@
             true,
           ),
         );
-        this.k.addEventListener('qlef-taste', e => {
+        this.k.addEventListener('qlef-key', e => {
           if (frei) {
             frei = false;
-            this.waehle(schreibweisen(e.detail.m)[0]);
+            this.waehle(schreibweisen(e.detail.midi)[0]);
           }
         });
         kasten.querySelectorAll('.ton').forEach((f, i) =>
@@ -316,10 +316,10 @@
         this.male();
       }
       marken() {
-        return this.T.filter(Boolean).map(t => ({ m: t.m, name: t.n }));
+        return this.T.filter(Boolean).map(t => ({ midi: t.m, name: t.n }));
       }
       markiere() {
-        QLEF.sende(this, 'qlef-markiert', { toene: this.marken() });
+        QLEF.sende(this, 'qlef-highlight', { notes: this.marken() });
         this.zahlen();
       }
       // Alles Sichtbare aus dem Stand this.z, damit es auch nach dem Neuzeichnen stimmt
@@ -401,19 +401,19 @@
         });
       }
       tasten(l) {
-        QLEF.sende(this, 'qlef-klingt', { toene: l });
+        QLEF.sende(this, 'qlef-sound', { notes: l });
       }
       // Ablauf beginnen: stoppe() beendet ihn, ebenso ein anderes Beispiel, das zu spielen anfängt. ende() räumt auf.
       beginne(ende) {
         QLEF.klang.stopp();
         this.stoppe();
         var andere = e => {
-          if (e.target !== this && e.target.spieler && e.target.spieler.laeuft && e.detail.toene.length) this.stoppe();
+          if (e.target !== this && e.target.spieler && e.target.spieler.laeuft && e.detail.notes.length) this.stoppe();
         };
-        document.addEventListener('qlef-klingt', andere);
+        document.addEventListener('qlef-sound', andere);
         this.spieler.beginne(() => {
           clearTimeout(this.wecker);
-          document.removeEventListener('qlef-klingt', andere);
+          document.removeEventListener('qlef-sound', andere);
           this.shadowRoot.querySelectorAll('.flug').forEach(f => f.remove());
           this.tasten([]);
           if (ende) ende();
