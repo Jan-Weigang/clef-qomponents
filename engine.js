@@ -5,6 +5,7 @@
   var TEILE = [
     'colors.js',
     'helpers.js',
+    'component.js',
     'sound.js',
     'analysis.js',
     'score.js',

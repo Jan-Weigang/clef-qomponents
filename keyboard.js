@@ -14,9 +14,8 @@
   var HELL = ['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'H'],
     FREI = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'H'],
     STIL =
-      QLEF.farben +
-      ':host{display:block;background:var(--papier);color:var(--tinte);font-family:var(--qlef-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}' +
-      ':host([hidden]){display:none}:host([klebt]){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}' +
+      ':host{font-family:var(--qlef-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}' +
+      ':host([klebt]){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}' +
       // Die Klaviatur ist über Variablen gestaltbar, Beispiele in styles.css
       '.tasten{position:relative;height:var(--qlef-klaviatur-hoehe,98px);touch-action:none;background:var(--qlef-klaviatur-grund,none);border:var(--qlef-klaviatur-rahmen,0 solid);border-top:var(--qlef-klaviatur-leiste,var(--qlef-klaviatur-rahmen,0 solid));border-radius:var(--qlef-klaviatur-ecken,0)}' +
       'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--qlef-tasten-rand,1px solid #333);border-radius:var(--qlef-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--qlef-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}' +
@@ -129,12 +128,11 @@
 
   customElements.define(
     'qlef-klaviatur',
-    class extends HTMLElement {
+    class extends QLEF.Baustein {
       connectedCallback() {
         if (!this.shadowRoot) {
           this.marken = [];
           this.spielt = [];
-          this.attachShadow({ mode: 'open' });
           this.messe();
           this.baue();
           new ResizeObserver(() => this.linien()).observe(this);
@@ -145,9 +143,7 @@
           }).observe(this);
         }
         // Erst wenn die Seite fertig gelesen ist, vorher steckt der Browser noch Neues hinein
-        if (document.readyState === 'loading')
-          document.addEventListener('DOMContentLoaded', () => QLEF.auspacken(this), { once: true });
-        else QLEF.auspacken(this);
+        this.wennGelesen(() => QLEF.auspacken(this));
         // Woher ein Ereignis kommt, auch aus dem Inneren einer Aufgabe mit mehreren Fassungen
         var gilt = e => {
           var f = this.getAttribute('fuer'),
@@ -237,12 +233,11 @@
       baue() {
         var von = this.von,
           bis = this.bis,
-          wurzel = this.shadowRoot,
+          wurzel = this.legeAn(STIL, '<div class="tasten" role="group" aria-label="Klaviatur"></div>'),
           W = 0,
           w = 0,
           m,
           letzte = null;
-        wurzel.innerHTML = '<style>' + STIL + '</style><div class="tasten" role="group" aria-label="Klaviatur"></div>';
         var feld = wurzel.querySelector('.tasten'),
           tasten = (this.tasten = {});
         for (m = von; m <= bis; m++) if (HELL[m % 12]) W++;

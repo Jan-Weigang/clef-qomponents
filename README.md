@@ -30,6 +30,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `engine.js` | einzige Datei zum Einbinden, lädt alle anderen |
 | `colors.js` | alle Farben der Engine, eine Zeile je Rolle |
 | `helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
+| `component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
 | `sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `analysis.js` | Lösungsvorschläge: passende Tonarten |
 | `score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
