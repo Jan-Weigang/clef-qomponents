@@ -214,6 +214,13 @@
           v.sort((p, q) => T[p].t - T[q].t || T[p].m - T[q].m);
         }
       }
+      // Töne nach Einsatz, bei stimmen eine Liste je Stimme
+      get eingabe() {
+        var T = this.toene,
+          namen = l => l.map(a => T[a].name + T[a].oktave);
+        if (!this.anzahl) return namen([...this.eigen].sort((a, b) => T[a].t - T[b].t || T[a].m - T[b].m));
+        return this.ziel || this.bass ? namen(this.wege[0]) : this.wege.map(namen);
+      }
       luecken(s) {
         return this.momente.filter(t => !this.klingend(this.wege[s], t).length).length;
       }

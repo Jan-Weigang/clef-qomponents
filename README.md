@@ -383,6 +383,7 @@ Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
 
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
       aufbau(){(this.pruefung=new QLEF.Pruefung(this,()=>this.regel())).legeKnopf()}   // einmal am Anfang
+      get eingabe(){return ['E4',null]}                     // steht als answer in den Ereignissen
       regel(){return {falsch:[],maengel:['Ein Ton fehlt noch.']}}   // was „Checken“ meldet, ohne maengel ist alles richtig
       male(){}                                              // neu anmalen, this.pruefung.falsch wird rot
       gezeichnet(){}                                        // nach jedem Zeichnen: Markierungen neu anbringen
@@ -405,10 +406,24 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 
 | Ereignis | wann | `detail` |
 |---|---|---|
+| `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
 | `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
 | `qlef-key` | eine Taste der Klaviatur wurde gespielt | `midi` |
+
+`correct` ist `true` oder `false`, ohne zu verraten, wo der Fehler sitzt. `done` ist erst `true`, wenn auch keine Unteraufgabe mehr offen ist. `task` nennt die Unteraufgabe und steht nur bei `<qlef-bestimmen>`. `answer` ist die Eingabe, `null` heißt leer oder unvollständig:
+
+| Aufgabe | `answer` |
+|---|---|
+| `<qlef-stufen>` | `["i", "iv", null]` |
+| `<qlef-bestimmen>` | `["kleine Terz", null]`, bei Halbtonschritten `[3, null]` |
+| `<qlef-eintragen>` | `["E4", "F♯4", null]`, bei Akkorden `[["E4", "G4", "H4"], null]` |
+| `<qlef-markieren>` | `["E4", "G4"]`, mit `stimmen="3"` eine Liste je Stimme |
+
+    document.addEventListener('qlef-check', e => {
+      if (e.detail.done) console.log(e.target.id + ' ist geschafft');
+    });
 
 `qlef-sound` und `qlef-highlight` verbinden Noten und Klaviatur. Sie sind nur intern, ihr Inhalt kann sich ändern.
 

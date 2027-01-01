@@ -12,8 +12,11 @@
 //   offen     statt „Noch nicht richtig.“
 //   zusatz    Satz, der immer dahinter steht
 //   hinweis   nur dieser Satz: Die Eingabe lässt sich nicht prüfen
+//   weiter    true, wenn nach „alles richtig“ noch eine Unteraufgabe kommt
 // Ohne Rückgabe passiert nichts.
 // Nach dem Prüfen zeichnet element.male() neu, oder statt dessen der dritte Wert: eine Funktion, sie bekommt true bei „alles richtig“.
+// Zum Schluss meldet die Aufgabe qlef-check mit detail {correct, done, answer, task}. Wo der Fehler sitzt, steht dort absichtlich nicht.
+// done: auch keine Unteraufgabe mehr offen. answer und task wie in component.js. Bei hinweis gibt es kein Ereignis.
 (function () {
   QLEF.Pruefung = class {
     constructor(element, regel, zeichne) {
@@ -30,7 +33,8 @@
       var e = this.regel();
       if (!e) return;
       var maengel = (e.maengel || []).filter(Boolean),
-        richtig = !e.hinweis && !maengel.length;
+        richtig = !e.hinweis && !maengel.length,
+        stand = this.element.ereignisdaten; // vor dem Zeichnen, danach ist vielleicht schon die nächste Unteraufgabe dran
       // Ohne fehler-markieren verrät Checken weder, wo etwas falsch ist, noch wie viel. Das steht nur hier.
       this.sichtbar = richtig || (!e.hinweis && this.element.hasAttribute('fehler-markieren'));
       this.falsch = new Set(this.sichtbar ? e.falsch : []);
@@ -44,6 +48,8 @@
             .filter(Boolean)
             .join(' '),
       );
+      if (!e.hinweis)
+        QLEF.sende(this.element, 'qlef-check', Object.assign({ correct: richtig, done: richtig && !e.weiter }, stand));
     }
     vergiss() {
       this.falsch.clear();
