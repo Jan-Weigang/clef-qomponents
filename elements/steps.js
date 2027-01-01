@@ -28,15 +28,15 @@
     // Beschriftung unter den Noten von oben nach unten: Höhe der Reihe und Schriftgröße
     REIHEN = { schritt: [24, 13], tonname: [22, 16], stufe: [31, 25], name: [21, 16] },
     STIL =
-      '.schritte{display:grid;list-style:none;margin:10px 0 0;padding:0;font-size:1.12em}.schritte li{grid-area:1/1;max-width:62ch;visibility:hidden}.schritte li.jetzt{visibility:visible}' +
-      '.gang{align-items:center}.gang button{min-height:44px;min-width:6.2em}.gang button:disabled{opacity:.4;cursor:default}.herkunft{margin:10px 0 0;font-size:.85em}' +
+      QLEF.Ablauf.stil +
+      '.herkunft{margin:10px 0 0;font-size:.85em}' +
       '.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--neu)}.noten .farbig{fill:hsl(var(--farbton) 80% var(--tonhell))}' +
       '.noten .schild{fill:currentColor;stroke:none;text-anchor:middle;font-family:var(--schrift)}.noten .schild.neu{fill:var(--neu)}' +
       '.noten .schild.farbig{fill:hsl(var(--farbton) 80% var(--tonhell))}' +
       '.noten .linie{stroke:currentColor;fill:none}.noten .linie.neu{stroke:var(--neu);fill:none}' +
       'textarea{display:block;box-sizing:border-box;width:100%;height:220px;margin-top:8px;font:14px/1.4 ui-monospace,monospace}' +
       '@media(prefers-reduced-motion:no-preference){.weich :is(.teil,.osmd-staffline){transition:opacity .35s,transform 1.1s ease-in-out,translate 1.1s cubic-bezier(.2,.8,.4,1)}.weich .danach{animation:da .3s .9s backwards}@keyframes da{from{opacity:0}}}' +
-      '@media print{.schritte{display:block;list-style:decimal;padding-left:28px}.schritte li{visibility:visible}.gang{display:none}.noten .verdeckt:not(.ersetzt){opacity:1}}';
+      '@media print{.noten .verdeckt:not(.ersetzt){opacity:1}}';
 
   function spalten(t) {
     var l = [];
@@ -136,28 +136,16 @@
     'Schrittweise erklären',
     class extends QLEF.Aufgabe {
       aufbau() {
-        var w = this.shadowRoot,
-          k = (t, f) => this.gang.appendChild(this.knopf(t, f));
+        var w = this.shadowRoot;
         w.appendChild(document.createElement('style')).textContent = STIL;
-        this.gang = document.createElement('div');
-        this.gang.className = 'leiste gang';
-        this.gang.hidden = true;
-        this.zurueck = k('Zurück', () => this.gehe(this.stand - 1));
-        this.weiter = k('Weiter', () => {
-          if (this.stand === this.plan.length - 1) this.gehe(0);
-          else this.gehe(this.stand + 1, true);
-        });
-        this.nochmal = k('Noch einmal anhören', () => {
+        this.ablauf = new QLEF.Ablauf(this, (k, richtung) => this.zeigeSchritt(k, richtung));
+        this.nochmal = this.ablauf.knopf('Noch einmal anhören', () => {
           this.stoppe();
           this.fuehreVor(true);
         });
-        this.zaehler = this.gang.appendChild(document.createElement('span'));
-        this.texte = document.createElement('ol');
-        this.texte.className = 'schritte';
-        this.texte.setAttribute('aria-live', 'polite');
         this.herkunft = document.createElement('p');
         this.herkunft.className = 'herkunft';
-        this.feld.after(this.gang, this.texte, this.herkunft);
+        this.feld.after(this.ablauf.leiste, this.ablauf.texte, this.herkunft);
         if (this.hasAttribute('vorlage')) {
           this.html = document.createElement('details');
           this.html.hidden = true;
@@ -175,7 +163,7 @@
           this.plane();
         }
         this.zerlege();
-        if (this.plan.length) this.gehe(this.stand);
+        if (this.plan.length) this.ablauf.gehe(this.ablauf.stand);
         // Erst danach weich überblenden, sonst blitzt beim Öffnen kurz alles auf
         this.feld.getBoundingClientRect();
         requestAnimationFrame(() => this.feld.classList.add('weich'));
@@ -192,12 +180,7 @@
         this.plan = (
           art ? this.schrittvorschlag() : [].map.call(L, l => Object.assign({ text: l.innerHTML }, l.dataset))
         ).map(p => this.pruefe(p));
-        this.stand = 0;
-        this.texte.textContent = '';
-        this.plan.forEach(p => {
-          this.texte.appendChild(document.createElement('li')).innerHTML = p.text;
-        });
-        this.gang.hidden = !this.plan.length;
+        this.ablauf.fuelle(this.plan.map(p => p.text));
         this.herkunft.textContent =
           art === 'moeglich'
             ? 'Mögliche typische Lösung, automatisch bestimmt. Andere Wege und Deutungen sind möglich.'
@@ -884,27 +867,16 @@
       }
 
       // ---------- Schritte ----------
-      gehe(k, vor) {
+      zeigeSchritt(k, richtung) {
         this.stoppe();
-        this.stand = k;
-        var P = this.plan,
-          p = P[k];
-        [].forEach.call(this.texte.children, (l, i) => l.classList.toggle('jetzt', i === k));
-        this.zurueck.disabled = !k;
-        this.weiter.textContent = k && k === P.length - 1 ? 'Von vorn' : 'Weiter';
-        this.weiter.disabled = P.length < 2;
-        this.nochmal.disabled = !p.spiel.length;
-        this.zaehler.textContent = 'Schritt ' + (k + 1) + ' von ' + P.length;
-        if (vor) this.fuehreVor();
-        else {
-          this.setze(k);
-          this.male();
-        }
-        QLEF.sende(this, 'qlef-step', { step: k + 1, total: P.length });
+        this.nochmal.disabled = !this.plan[k].spiel.length;
+        if (richtung > 0) return this.fuehreVor();
+        this.setze(k);
+        this.male();
       }
       // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
       fuehreVor(nochmal) {
-        var k = this.stand,
+        var k = this.ablauf.stand,
           p = this.plan[k],
           S = p.spiel,
           klang = null,

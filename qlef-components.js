@@ -10,6 +10,7 @@
     'core/remember.js',
     'core/sound.js',
     'core/player.js',
+    'core/sequence.js',
     'core/analysis.js',
     'core/score.js',
     'elements/keyboard.js',
