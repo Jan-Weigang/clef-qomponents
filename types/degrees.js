@@ -13,7 +13,7 @@
 //   merken                     das Gerät merkt sich die Eingaben, braucht eine id
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
 // Verglichen wird der Klang: H in B♭-Moll gilt als ♭II, auch wenn die Stufe streng genommen C♭ heißt.
-// Meldet qlef-stufen mit detail.stufen bei jeder Änderung, „?“ steht dort für nicht leitereigen.
+// In den Ereignissen qlef-change und qlef-check steht „?“ für nicht leitereigen.
 (function () {
   // Alle zur Wahl, damit die Auswahl nichts über die Lösung sagt
   var ALLE = [
@@ -206,7 +206,7 @@
         this.pruefung.vergiss();
         this.speichere();
         this.schliesse(true);
-        QLEF.sende(this, 'qlef-stufen', { stufen: this.stufen.slice() });
+        this.meldeEingabe();
       }
 
       // ---------- Auswahl ----------

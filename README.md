@@ -188,7 +188,7 @@ Unter je zwei aufeinanderfolgenden Tönen einer Melodie steht ein Feld mit „+�
 
 Gelesen wird die oberste Notenzeile, bei mehreren Tönen zugleich der höchste. Haltebögen zählen als ein Ton, Pausen trennen nicht. Intervalle über eine Oktave hinaus bekommen kein Feld, die Konsole meldet das. Bei `hts` zählt der Klang, bei `stufe` und `name` die Schreibweise. Mit eigener Klaviatur zeigt sie die beiden Töne des offenen Felds.
 
-Bei jeder Änderung meldet das Element `qlef-bestimmt` mit `detail.aufgabe` und `detail.eingaben`. Auf Papier bleiben leere Felder zum Ausfüllen stehen.
+Auf Papier bleiben leere Felder zum Ausfüllen stehen.
 
 ## Schrittweise erklären: `<qlef-schritte>`
 
@@ -357,7 +357,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. |
 | `merken` | das Gerät merkt sich die Eingaben, braucht eine `id` |
 
-Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Bei jeder Änderung meldet das Element `qlef-stufen` mit `detail.stufen`, `?` heißt dort nicht leitereigen. Nach dem Checken erklärt eine Legende die Farben. In der Werkstatt fehlt es, weil es kein Stück braucht.
+Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende die Farben. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
 ## `<qlef-tafel>`: Tonleitern und Akkorde mit Beschriftung
 
@@ -406,6 +406,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 
 | Ereignis | wann | `detail` |
 |---|---|---|
+| `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
@@ -420,6 +421,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 | `<qlef-bestimmen>` | `["kleine Terz", null]`, bei Halbtonschritten `[3, null]` |
 | `<qlef-eintragen>` | `["E4", "F♯4", null]`, bei Akkorden `[["E4", "G4", "H4"], null]` |
 | `<qlef-markieren>` | `["E4", "G4"]`, mit `stimmen="3"` eine Liste je Stimme |
+| `<qlef-harmonie>` | `["i", "iv/V", null]`, ein Eintrag pro Takt, kein `qlef-check` |
 
     document.addEventListener('qlef-check', e => {
       if (e.detail.done) console.log(e.target.id + ' ist geschafft');

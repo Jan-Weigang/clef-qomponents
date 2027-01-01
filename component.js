@@ -6,6 +6,7 @@
 //   this.fussknopf(art,text,tu)     Knopf darin: art checken (rechts), hilfe oder loesung (links)
 //   this.melde(text)                Rückmeldung darunter
 //   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
+//   this.meldeEingabe()             nach jeder Änderung durch die Person: Ereignis qlef-change mit detail {answer, task}. Nicht beim Laden von Gemerktem
 //   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
 (function () {
   // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
@@ -123,6 +124,9 @@
     }
     get unteraufgabe() {
       return undefined;
+    }
+    meldeEingabe() {
+      QLEF.sende(this, 'qlef-change', this.ereignisdaten);
     }
     // Inhalt der Ereignisse. task fehlt, wenn es keine Unteraufgaben gibt
     get ereignisdaten() {

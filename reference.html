@@ -201,6 +201,43 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 </section>
 
+<section id="ereignisse" data-titel="Ereignisse" data-gruppe="Grundlagen">
+<h1>Ereignisse</h1>
+<p>Damit kann eine Seite auf die Aufgaben reagieren, etwa zur nächsten weiterblättern. Die Namen und die Felder in <code>event.detail</code> sind englisch. <code>event.target</code> ist die Aufgabe, <code>document</code> hört alle.</p>
+<article data-nur-code>
+<h3>Auf „Checken“ hören</h3>
+<p><code>qlef-check</code> kommt nach jedem „Checken“. <code>correct</code> sagt, ob alles stimmt, <code>done</code>, ob auch keine Unteraufgabe mehr offen ist. Wo der Fehler sitzt, steht absichtlich nicht dabei. Lässt sich die Eingabe nicht prüfen, kommt kein Ereignis.</p>
+<script type="text/plain">document.addEventListener('qlef-check', e => {
+  if (e.detail.done) console.log(e.target.id + ' ist geschafft');
+});</script>
+</article>
+<article data-stueck="lied">
+<h3>Ausprobieren</h3>
+<p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
+<p>Zuletzt gemeldet:</p>
+<pre id="gemeldet" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;height:6em;overflow:auto">noch nichts</pre>
+<script type="text/plain" data-name="Stufen"><qlef-stufen id="stufen" tonart="E-Moll" akkorde="Em Am H" checken></qlef-stufen></script>
+<script type="text/plain" data-name="Intervalle"><qlef-bestimmen id="intervalle" aufgabe="stufe hts name" checken>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="Eintragen"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Markieren"><qlef-markieren id="toene" gesucht="C-Dur" checken>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="Harmonisieren"><qlef-harmonie id="harmonie">
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-nur-code>
+<h3>Weitere Ereignisse</h3>
+<p>Hinter dem Namen stehen die Felder in <code>event.detail</code>.</p>
+<script type="text/plain">qlef-load     xml, uploaded   ein Stück ist geladen
+qlef-render   –               die Noten sind neu gezeichnet, auch beim Drehen des iPads
+qlef-step     step, total     anderer Schritt in qlef-schritte
+qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
+</article>
+</section>
+
 <section id="aussehen" data-titel="Aussehen" data-gruppe="Grundlagen">
 <h1>Aussehen</h1>
 <p>Hell und dunkel stellst du mit <code>data-stil</code> am <code>&lt;html&gt;</code> ein, probiere es mit den Knöpfen in der Liste. Einzelne Farben änderst du mit CSS-Variablen.</p>
@@ -1008,6 +1045,10 @@ QLEF.bereit.then(function(){
       if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('qlef-render',function(){b.markiere()},{once:true})});
     K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[B[0]||k]})}
   document.querySelectorAll('main article').forEach(baue);
+
+  // Abschnitt „Ereignisse“: zeigen, was die Aufgabe dort zuletzt gemeldet hat
+  ['qlef-change','qlef-check'].forEach(function(n){document.addEventListener(n,function(e){
+    if(e.target.closest('#ereignisse'))document.getElementById('gemeldet').textContent=n+'  '+JSON.stringify(e.detail)})});
 
   // ---------- Immer nur ein Abschnitt, damit die Seite schnell bleibt ----------
   function geh(){

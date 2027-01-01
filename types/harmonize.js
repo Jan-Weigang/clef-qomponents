@@ -340,6 +340,7 @@
           this.schliesse();
           this.richte(e.target.value);
           this.schreibe();
+          this.meldeEingabe(); // Stufen, die es in der neuen Tonart nicht gibt, sind weg
         });
         this.merken = new QLEF.Merken(this);
         this.zurueckknopf('Alle Akkorde löschen', () => {
@@ -347,6 +348,7 @@
           this.akkorde.fill(null);
           this.speichere();
           this.schreibe();
+          this.meldeEingabe();
         });
 
         // Auswahl unter dem angetippten Takt
@@ -647,6 +649,7 @@
       setze(i, x) {
         this.akkorde[i] = x;
         this.speichere();
+        this.meldeEingabe();
         return this.schreibe();
       }
       hoerTakt(j) {
@@ -655,10 +658,14 @@
       }
 
       // ---------- Merken ----------
-      speichere() {
-        this.merken.schreib(
-          this.jeTakt(this.akkorde).map(p => (p[1] ? (p[0] ? p[0].stufe : '') + '/' + p[1].stufe : p[0] && p[0].stufe)),
+      // Stufen je Takt, bei zweien „i/iv“
+      get eingabe() {
+        return this.jeTakt(this.akkorde).map(p =>
+          p[1] ? (p[0] ? p[0].stufe : '') + '/' + p[1].stufe : p[0] && p[0].stufe,
         );
+      }
+      speichere() {
+        this.merken.schreib(this.eingabe);
       }
 
       // ---------- Lösung ----------
