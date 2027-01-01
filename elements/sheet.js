@@ -264,8 +264,8 @@
             pc.push(x.m % 12);
           }
         });
-        var schritt = pc.length > 7 ? 22 : 132 / Math.max(1, pc.length - 1),
-          farbe = p => 'hsl(' + (Math.round(280 + schritt * pc.indexOf(p)) % 360) + ' 85% var(--tonhell))';
+        var schritt = pc.length > 7 ? 15 : 100 / Math.max(1, pc.length - 1),
+          farbe = p => 'hsl(' + QLEF.farbton(schritt * pc.indexOf(p)) + ' 85% var(--tonhell))';
         alle.forEach(x => {
           if (this.farbig && x.m !== undefined)
             [x.kopf, x.schild].forEach(e => {

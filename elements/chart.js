@@ -224,7 +224,7 @@
             farbe =
               wert('farbe') ||
               (farben
-                ? 'hsl(' + ((280 + (132 / Math.max(1, groesste(farben))) * farben[i]) % 360) + ' 85% var(--tonhell))'
+                ? 'hsl(' + QLEF.farbton((100 / Math.max(1, groesste(farben))) * farben[i]) + ' 85% var(--tonhell))'
                 : this.akkorde
                   ? F
                     ? 'var(--fremd)'
