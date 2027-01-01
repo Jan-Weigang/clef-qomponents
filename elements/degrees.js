@@ -6,10 +6,10 @@
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   checken                    Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen die Farben und QLEF.marken wie beim Harmonisieren
 //   fehler-markieren           beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben auch dann, wenn noch nicht alles stimmt
-//   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete
+//   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete. Alles daraus steht immer zur Wahl, auch das ?
 //   stufen="i ii° II iv V"     nur diese Stufen anbieten, sonst alle üblichen
-//   leiterfremd="auslassen"    die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei jedem leiterfremden Akkord als richtig gilt.
-//                              Leiterfremde Stufen stehen nur dann zur Wahl, wenn sie in gesucht oder stufen vorkommen, und gelten dort auch als richtig.
+//   leiterfremd="auslassen"    die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei jedem leiterfremden Akkord als richtig gilt,
+//                              außer gesucht nennt dort eine Stufe. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in gesucht oder stufen vorkommen.
 //                              Voreingestellt ist "bestimmen": Auch leiterfremde Akkorde brauchen ihre genaue Stufe. In gesucht verlangt ein ? genau das Fragezeichen
 //   merken                     das Gerät merkt sich Eingabe und Siegel
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
@@ -81,6 +81,7 @@
         );
         this.auslassen = this.getAttribute('leiterfremd') === 'auslassen';
         this.namen = liste(this.getAttribute('akkorde'));
+        this.gesucht = liste(this.getAttribute('gesucht'));
         var b = S.bezug(this.getAttribute('leiter'), this.getAttribute('tonart'));
         this.leiter = b.leiter;
         if (!this.namen.length || !this.leiter) {
@@ -133,8 +134,8 @@
       stimmt(i) {
         var s = this.stufen[i],
           a = this.akkord(s),
-          fest = liste(this.getAttribute('gesucht'))[i];
-        if (fest === '?') return s === '?';
+          fest = this.gesucht[i];
+        if (fest && (s === '?' || fest === '?')) return s === fest;
         var l = fest ? this.akkord(fest) : lies(this.namen[i]);
         if (s === '?') return !!l && this.istFremd(l);
         return !!a && !!l && a.grund === l.grund && a.art === l.art;
@@ -207,24 +208,25 @@
       }
 
       // ---------- Auswahl ----------
-      // Was ohne das Attribut stufen zur Wahl steht: alles Leitereigene und dazu die üblichen Stufen, beim Auslassen nur die, die gesucht ausdrücklich verlangt
-      ueblich() {
-        var eigene = QLEF.stufen.eigene(this.leiter).map(a => a.stufe),
-          dazu = this.auslassen
-            ? liste(this.getAttribute('gesucht'))
-                .map(s => this.akkord(s))
-                .filter(Boolean)
-                .map(a => a.stufe)
-            : liste(ALLE.join(' ') + (this.namen.some(n => lies(n).art === 'uebermaessig') ? ' ' + UEBER : ''));
-        return [...new Set(eigene.concat(dazu))];
+      // Was zur Wahl steht: die Stufen aus dem Attribut stufen, sonst alles Leitereigene und, außer beim Auslassen, die üblichen.
+      // Was gesucht verlangt, ist immer dabei, sonst wäre die Aufgabe nicht lösbar
+      angebot() {
+        var eigene = liste(this.getAttribute('stufen')),
+          uebermaessig = this.namen.some(n => lies(n).art === 'uebermaessig');
+        if (!eigene.length)
+          eigene = QLEF.stufen
+            .eigene(this.leiter)
+            .map(a => a.stufe)
+            .concat(this.auslassen ? [] : liste(ALLE.join(' ') + (uebermaessig ? ' ' + UEBER : '')));
+        return eigene.concat(this.gesucht.filter(s => s !== '?'));
       }
       // Lauter gleich große Felder. Kommt jede Stufenzahl nur einmal vor, genügt eine Reihe, sonst eine Tabelle mit einer Spalte je Stufenzahl.
       // Beim Auslassen sind es so wenige, dass jede Spalte oben beginnt, sonst bliebe die Tabelle fast leer
       baueAuswahl() {
-        var eigene = liste(this.getAttribute('stufen')),
-          L = [];
-        (eigene.length ? eigene : this.ueblich()).forEach(s => {
+        var L = [];
+        this.angebot().forEach(s => {
           var a = this.akkord(s);
+          if (a && L.some(x => x.s === a.stufe)) return;
           if (a)
             L.push({
               s: a.stufe,
@@ -256,7 +258,7 @@
         L.sort((a, b) => a.zeile - b.zeile || a.n - b.n).forEach(x => {
           dazu(x.s, x.s).style.gridArea = x.zeile + 1 + '/' + (spalten.indexOf(x.n) + 1);
         });
-        if (this.auslassen) dazu('?', '? ' + FREMD).className = 'fremd';
+        if (this.auslassen || this.gesucht.indexOf('?') >= 0) dazu('?', '? ' + FREMD).className = 'fremd';
         this.weg = neu(
           'button',
           { type: 'button', textContent: 'Stufe löschen' },
