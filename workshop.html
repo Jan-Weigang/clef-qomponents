@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engine: Werkstatt</title>
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="reference.css">
 <style>
-body{margin:0;font-size:18px;line-height:1.5}
 main{max-width:940px;margin:0 auto;padding:24px 20px 80px}
 h1{margin:0 0 6px}h2{margin:30px 0 8px;font-size:22px}
 qlef-klaviatur{border-bottom:2px solid var(--linie)}
@@ -22,7 +20,7 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef
 <qlef-klaviatur klebt></qlef-klaviatur>
 <main>
 <h1>Werkstatt</h1>
-<p>MusicXML öffnen, Lösung prüfen, fertigen Schnipsel kopieren. <a href="index.html">Zur Übersicht</a></p>
+<p>MusicXML öffnen, Lösung prüfen, fertigen Schnipsel kopieren. <a href="reference.html">Zur Referenz</a></p>
 <qlef-notenblatt id="stueck" tonvorrat hochladen abspielen></qlef-notenblatt>
 <form id="form" hidden>
 <h2>Aufgabe</h2>
@@ -49,12 +47,12 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef
 <button type="button" id="kopie">Kopieren</button> <span id="ok" role="status"></span>
 </form>
 </main>
-<script src="engine.js"></script>
+<script src="qlef-components.js"></script>
 <script>
 QLEF.bereit.then(function(){
   var $=function(i){return document.getElementById(i)},blatt=$('stueck'),xml='',eigene=false,probe=null,uhr=0; // eigene: Lösung von Hand geändert
   Object.keys(QLEF.typen).forEach(function(t){$('typ').add(new Option(QLEF.typen[t].titel,t))});
-  blatt.addEventListener('qlef-geladen',function(e){xml=e.detail.xml;$('form').hidden=false;$('tempo').value=Math.round(blatt.tempo);eigene=false;male()});
+  blatt.addEventListener('qlef-load',function(e){xml=e.detail.xml;$('form').hidden=false;$('tempo').value=Math.round(blatt.tempo);eigene=false;male()});
 
   function element(){return $('felder').appendChild(document.createElement('label'))}
   function felder(){
@@ -89,7 +87,7 @@ QLEF.bereit.then(function(){
       var n=probe=document.createElement($('typ').value),a=attribute(),s=document.createElement('script');
       for(var k in a)n.setAttribute(k,a[k]);if(eigene)n.setAttribute('gesucht',$('gesucht').value);
       s.type='application/xml';s.textContent=xml;if(klaviatur())n.appendChild(klaviatur());n.appendChild(s);
-      n.addEventListener('qlef-geladen',function(){
+      n.addEventListener('qlef-load',function(){
         if(n!==probe)return;if(!eigene)$('gesucht').value=n.vorschlag();
         var tonart=n.vorschlag===QLEF.Aufgabe.prototype.vorschlag||/^[A-H][♯♭]?-/.test(n.vorschlag()),d=$('vorschlaege');d.textContent='';
         if(tonart)QLEF.analyse.tonarten(n.toene,n.vorzeichen).slice(0,4).forEach(function(k){

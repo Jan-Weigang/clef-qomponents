@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Referenz: Components für Musikaufgaben</title>
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="reference.css">
 <!-- Neue Option ergänzen: <article> in den passenden Abschnitt schreiben. Jedes <script type="text/plain"> ist eine Fassung des Beispiels, data-name beschriftet ihren Knopf.
      [Noten] steht für das MusicXML, data-stueck nennt die Stücke unten auf der Seite der Reihe nach. data-vor trägt vorab etwas ein (siehe VORAB im Skript), data-nur-code zeigt nur den Code. -->
 <style>
-body{margin:0;font-size:18px;line-height:1.5;--code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{--code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .seite{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1240px;margin:0 auto}
 aside{position:sticky;top:0;align-self:start;box-sizing:border-box;height:100vh;overflow-y:auto;padding:22px 16px 30px;border-right:2px solid var(--linie)}
 aside .kopf{font:700 21px/1.2 var(--qlef-titelschrift);color:var(--titelfarbe);margin:0 0 12px}
@@ -33,6 +32,8 @@ article{margin-top:44px;scroll-margin-top:16px}
 .code textarea{background:none;color:transparent;caret-color:var(--qlef-tinte);resize:none;overflow:hidden}.code textarea:focus-visible{outline:3px solid var(--qlef-akzent);outline-offset:-3px}
 .code .t{color:var(--titelfarbe);font-weight:700}.code .a{color:var(--qlef-stufe)}.code .w{color:var(--qlef-akzent)}.code .m{opacity:.62}
 .ergebnis{border-top:1px solid var(--linie);background:var(--qlef-papier)}.ergebnis.rollt{height:330px;overflow-y:auto}.ergebnis>*+*{border-top:1px solid var(--linie)}
+.werte{border-collapse:collapse;margin:12px 0;font-size:16px}.werte td{padding:5px 14px 5px 0;vertical-align:middle;border-bottom:1px solid color-mix(in srgb,var(--linie) 35%,transparent)}.werte td:not(:last-child) code{display:block;white-space:nowrap}.werte i{display:inline-block;width:22px;height:22px;margin-right:3px;border:1px solid var(--linie);border-radius:3px;vertical-align:middle}.werte td:has(i){white-space:nowrap}
+@media(max-width:600px){.werte{font-size:15px}.werte td{padding-right:8px}.werte td:has(i){white-space:normal;width:26px}}
 .vorab{font-size:16px;margin:8px 0 0}
 @media(max-width:860px){.seite{display:block}aside{position:static;height:auto;border-right:0;border-bottom:2px solid var(--linie);padding:16px}aside nav{display:flex;flex-wrap:wrap;gap:2px}aside h2{width:100%;margin-top:10px}main{padding:18px 16px 70px}main h1{font-size:28px}}
 </style>
@@ -43,7 +44,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 <p class="kopf">Referenz</p>
 <div class="wahl" id="stil" role="group" aria-label="Aussehen"></div>
 <nav aria-label="Components"></nav>
-<p style="padding:0 10px;font-size:16px;margin-top:22px"><a href="index.html">Alles auf einer Seite</a><br><a href="workshop.html">Werkstatt</a></p>
+<p style="padding:0 10px;font-size:16px;margin-top:22px"><a href="workshop.html">Werkstatt</a></p>
 </aside>
 <main>
 <section id="start" data-titel="Einbinden" data-gruppe="Grundlagen">
@@ -51,11 +52,8 @@ article{margin-top:44px;scroll-margin-top:16px}
 <p>Jede Component ist ein eigenes HTML-Element. Links wählst du eine aus, hier erscheinen ihre Beispiele. Der Code lässt sich ändern, das Ergebnis darunter folgt sofort.</p>
 <article data-nur-code>
 <h3>Skript in die Seite setzen</h3>
-<p>Der Ordner <code>clef-qomponents</code> liegt neben deiner Seite. Diese Zeilen genügen, die beiden CSS-Dateien sind für das Aussehen zuständig und dürfen fehlen.</p>
-<script type="text/plain"><html lang="de" data-stil="hell">
-<link rel="stylesheet" href="clef-qomponents/fonts.css">
-<link rel="stylesheet" href="clef-qomponents/styles.css">
-[Skript src="clef-qomponents/engine.js"]</script>
+<p>Der Ordner <code>clef-qomponents</code> liegt neben deiner Seite. Diese eine Zeile genügt, Farben und Schriften sind dabei. Wie du sie änderst, steht unter <a href="#aussehen">Aussehen</a>.</p>
+<script type="text/plain">[Skript src="clef-qomponents/qlef-components.js"]</script>
 </article>
 <article data-stueck="lied">
 <h3>Das erste Beispiel</h3>
@@ -166,7 +164,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="checken" data-vor="toene E4 F4 G4 A4 H4 C5 D5 E5">
 <h3><code>checken</code> und <code>fehler-markieren</code></h3>
-<p><code>checken</code> bringt den Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Mit <code>fehler-markieren</code> werden Fehler außerdem rot, und es steht da, wie viel noch fehlt. Ohne <code>checken</code> gibt es keinen Knopf, auch wenn etwas gesucht ist. Hier ist ein Fehler eingetragen.</p>
+<p><code>checken</code> bringt den Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Stimmt alles, sitzt oben rechts auf dem Rand ein Siegel, bis sich die Eingabe ändert: silbern für „Gelöst“, golden mit Stern, wenn es einen Knopf „Hilfestellung“ gibt und weder Hilfe noch Lösung geöffnet wurde. Dafür lässt die Aufgabe über sich 60px frei. Mit <code>fehler-markieren</code> werden Fehler außerdem rot, und es steht da, wie viel noch fehlt. Ohne <code>checken</code> gibt es keinen Knopf, auch wenn etwas gesucht ist. Hier ist ein Fehler eingetragen.</p>
 <script type="text/plain" data-name="nur richtig oder falsch"><qlef-eintragen gesucht="E-Moll" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Fehler markieren"><qlef-eintragen gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="ohne Checken"><qlef-eintragen gesucht="E-Moll"></qlef-eintragen></script>
@@ -180,19 +178,191 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 </section>
 
+<section id="namen" data-titel="Namen schreiben" data-gruppe="Grundlagen">
+<h1>Töne, Tonleitern und Akkorde schreiben</h1>
+<p>Alle Aufgaben lesen Namen gleich, in jedem Attribut. <code>F♯</code>, <code>F#</code> und <code>Fis</code> bedeuten dasselbe, ebenso <code>E♭</code>, <code>Eb</code> und <code>Es</code>. <code>B</code> ist B♭, der Ton darüber heißt <code>H</code>.</p>
+<article data-option="Tonleitern" data-vor="offen">
+<h3>Tonleitern</h3>
+<p>Grundton und Name, groß oder klein. Es gehen Dur, Moll, harmonisch und melodisch Moll, die Pentatoniken, alle Kirchentonarten und die Modi von harmonisch Moll. Die Lösung zeigt, welche Töne die Engine liest.</p>
+<script type="text/plain" data-name="fis-moll"><qlef-eintragen gesucht="fis-moll" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="B-Dur"><qlef-eintragen gesucht="B-Dur" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="A harmonisch Moll"><qlef-eintragen gesucht="A harmonisch Moll" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="D-Dorisch"><qlef-eintragen gesucht="D-Dorisch" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="C-Dur-Pentatonik"><qlef-eintragen gesucht="C-Dur-Pentatonik" loesung checken fehler-markieren></qlef-eintragen></script>
+</article>
+<article data-option="Akkorde" data-vor="offen">
+<h3>Akkorde</h3>
+<p>Dur steht ohne Zusatz. Dazu kommen <code>m</code>, <code>°</code>, <code>+</code>, <code>7</code>, <code>maj7</code>, <code>m7</code>, <code>m(maj7)</code>, <code>ø</code>, <code>°7</code>, <code>sus2</code>, <code>sus4</code>, <code>6</code> und <code>m6</code>.</p>
+<script type="text/plain" data-name="Dreiklänge"><qlef-eintragen aufgabe="akkord" gesucht="Fism Es B H°" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="mit Zusatz"><qlef-eintragen aufgabe="akkord" gesucht="D7 Cmaj7 Esus4 Am6" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="in Stufen"><qlef-stufen tonart="D-Dur" akkorde="D Fism Bb A" checken fehler-markieren></qlef-stufen></script>
+</article>
+</section>
+
+<section id="ereignisse" data-titel="Ereignisse" data-gruppe="Grundlagen">
+<h1>Ereignisse</h1>
+<p>Damit kann eine Seite auf die Aufgaben reagieren, etwa zur nächsten weiterblättern. Die Namen und die Felder in <code>event.detail</code> sind englisch. <code>event.target</code> ist die Aufgabe, <code>document</code> hört alle.</p>
+<article data-nur-code>
+<h3>Auf „Checken“ hören</h3>
+<p><code>qlef-check</code> kommt nach jedem „Checken“. <code>correct</code> sagt, ob alles stimmt, <code>done</code>, ob auch keine Unteraufgabe mehr offen ist. Wo der Fehler sitzt, steht absichtlich nicht dabei. Lässt sich die Eingabe nicht prüfen, kommt kein Ereignis.</p>
+<script type="text/plain">document.addEventListener('qlef-check', e => {
+  if (e.detail.done) console.log(e.target.id + ' ist geschafft');
+});</script>
+</article>
+<article data-nur-code>
+<h3>Wurde die Hilfestellung genutzt?</h3>
+<p><code>qlef-help</code> kommt bei jedem Druck auf „Hilfestellung“, <code>open</code> sagt, ob sie auf- oder zugeht. Ist die Hilfe ohne <code>button</code> immer zu sehen oder erscheint sie nach richtigem „Checken“ von selbst, kommt kein Ereignis.</p>
+<script type="text/plain">const mitHilfe = new Set();
+document.addEventListener('qlef-help', e => {
+  if (e.detail.open) mitHilfe.add(e.target);
+});
+document.addEventListener('qlef-check', e => {
+  if (e.detail.done) console.log(mitHilfe.has(e.target) ? 'mit Hilfe geschafft' : 'ohne Hilfe geschafft');
+});</script>
+</article>
+<article data-stueck="lied">
+<h3>Ausprobieren</h3>
+<p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
+<p>Zuletzt gemeldet:</p>
+<pre id="gemeldet" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;height:6em;overflow:auto">noch nichts</pre>
+<script type="text/plain" data-name="Stufen"><qlef-stufen id="stufen" tonart="E-Moll" akkorde="Em Am H" checken></qlef-stufen></script>
+<script type="text/plain" data-name="Intervalle"><qlef-bestimmen id="intervalle" aufgabe="stufe hts name" checken>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="Eintragen"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Hilfestellung"><qlef-eintragen id="leiter" gesucht="E-Moll" hilfestellung="merksatz button" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Markieren"><qlef-markieren id="toene" gesucht="C-Dur" checken>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="Harmonisieren"><qlef-harmonie id="harmonie">
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-nur-code>
+<h3>Weitere Ereignisse</h3>
+<p>Hinter dem Namen stehen die Felder in <code>event.detail</code>.</p>
+<script type="text/plain">qlef-load     xml, uploaded   ein Stück ist geladen
+qlef-render   –               die Noten sind neu gezeichnet, auch beim Drehen des iPads
+qlef-step     step, total     anderer Schritt in qlef-schritte
+qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
+</article>
+</section>
+
+<section id="merken" data-titel="Merken" data-gruppe="Grundlagen">
+<h1>Merken</h1>
+<p>Mit <code>merken</code> sind Eingabe und Siegel nach dem Neuladen wieder da. Das geht bei allen Aufgaben mit Eingabe und braucht keine <code>id</code>. Ändert sich die Aufgabe, beginnt sie neu. Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.</p>
+<article data-stueck="lied">
+<h3>Ausprobieren</h3>
+<p>Trage etwas ein und lade die Seite neu. Hilfestellung und Lösung zählen auch danach als genutzt.</p>
+<p>Fortschritt dieser Aufgabe:</p>
+<pre id="fortschritt" aria-live="polite">noch nichts</pre>
+<script type="text/plain" data-name="Stufen"><qlef-stufen tonart="E-Moll" akkorde="Em Am H" checken merken></qlef-stufen></script>
+<script type="text/plain" data-name="Eintragen"><qlef-eintragen aufgabe="akkord" gesucht="Em C" hilfestellung="intervalle button" checken merken></qlef-eintragen></script>
+<script type="text/plain" data-name="Markieren"><qlef-markieren gesucht="kleine Terz" checken loesung merken>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="Intervalle"><qlef-bestimmen aufgabe="stufe hts name" checken merken>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="Harmonisieren"><qlef-harmonie tonart="D-Dur" merken>
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-nur-code>
+<h3>Fortschritt im Lernpfad zeigen</h3>
+<p><code>qlef-progress</code> kommt am Anfang und wenn sich etwas ändert, auch für Aufgaben, die gerade nicht zu sehen sind. <code>started</code> heißt: Gerade ist etwas eingetragen. <code>helped</code>: Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war. <code>solved</code>: gelöst. Dasselbe steht jederzeit in <code>element.fortschritt</code>. Einmal gelöst bleibt gelöst. Harmonisieren hat kein „Checken“ und wird deshalb nie <code>solved</code>.</p>
+<script type="text/plain">const stand = new Map();
+document.addEventListener('qlef-progress', e => {
+  stand.set(e.target, e.detail);
+  const geloest = [...stand.values()].filter(s => s.solved).length;
+  document.title = geloest + ' von ' + stand.size + ' gelöst';
+});</script>
+</article>
+</section>
+
 <section id="aussehen" data-titel="Aussehen" data-gruppe="Grundlagen">
 <h1>Aussehen</h1>
-<p>Hell und dunkel stellst du mit <code>data-stil</code> am <code>&lt;html&gt;</code> ein, probiere es mit den Knöpfen in der Liste. Einzelne Farben änderst du mit CSS-Variablen.</p>
-<article data-stueck="lied">
-<h3>Farben ändern</h3>
-<p>Die Variablen gelten für ein Element oder in <code>:root</code> für die ganze Seite. <code>--qlef-klang</code> ist die Farbe klingender Noten, tippe eine an.</p>
+<p>Farben und Schriften bringt die Library mit, du musst nichts einbinden. Ohne weitere Angaben sehen die Components auf jeder Seite so aus wie hier. Was du anders haben möchtest, änderst du mit CSS-Variablen.</p>
+<article data-option="Hell und Dunkel" data-stueck="lied">
+<h3>Hell und Dunkel</h3>
+<p>Hell gilt von selbst. Dunkel schaltest du mit <code>data-stil="dunkel"</code> ein, für die ganze Seite am <code>&lt;html&gt;</code> oder wie hier an einer einzelnen Component. Umschalten geht jederzeit, auch per JavaScript: <code>document.documentElement.dataset.stil = 'dunkel'</code>.</p>
+<p>Den Hintergrund deiner Seite ändert das nicht, den bestimmst du selbst.</p>
+<script type="text/plain" data-name="Dunkel"><qlef-notenblatt klaviatur abspielen data-stil="dunkel">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="Hell"><qlef-notenblatt klaviatur abspielen data-stil="hell">
+  [Noten]
+</qlef-notenblatt></script>
+</article>
+<article data-option="Eigenes Theme" data-nur-code>
+<h3>Eigenes Theme für die ganze Seite</h3>
+<p>Schreibe nur die Variablen, die du ändern willst, in das CSS deiner Seite. Alles andere bleibt, wie es ist. Was unter <code>:root</code> steht, gilt für Hell und Dunkel. Eigene Werte für Dunkel kommen darunter.</p>
+<script type="text/plain"><style>
+  /* ganze Seite */
+  :root{--qlef-akzent:#0a7d72; --qlef-schrift:Georgia,serif}
+  /* nur bei Dunkel */
+  [data-stil=dunkel]{--qlef-akzent:#2fd6c4}
+  /* nur Klaviaturen außerhalb einer Aufgabe */
+  qlef-klaviatur{--qlef-marke:#b7e3b0}
+  /* nur die Component mit id="refrain" */
+  #refrain{--qlef-papier:#fff6dc}
+</style></script>
+<p>Deine Angaben gewinnen immer, egal was zuerst lädt. Das Aussehen der Library steht nämlich in einer eigenen CSS-Ebene, <code>@layer qlef</code>, und CSS ohne Ebene hat Vorrang. Schreibst du dein CSS selbst in Ebenen, lege ganz am Anfang die Reihenfolge fest: <code>@layer qlef, meine-seite;</code></p>
+</article>
+<article data-option="Farben" data-stueck="lied">
+<h3>Farben</h3>
+<p>Die Felder zeigen die Farbe, die gerade gilt, auch nach dem Umschalten auf Dunkel. Im Beispiel darunter kannst du sie ausprobieren. Tippe eine Note an, um <code>--qlef-klang</code> zu sehen.</p>
+<table class="werte">
+<tr><td><i style="background:var(--qlef-papier)"></i></td><td><code>--qlef-papier</code></td><td>Hintergrund der Component</td></tr>
+<tr><td><i style="background:var(--qlef-tinte)"></i></td><td><code>--qlef-tinte</code></td><td>Noten und Text</td></tr>
+<tr><td><i style="background:var(--qlef-akzent)"></i></td><td><code>--qlef-akzent</code></td><td>Rahmen der Knöpfe, Auswahl</td></tr>
+<tr><td><i style="background:var(--qlef-klang)"></i></td><td><code>--qlef-klang</code></td><td>Noten, die gerade klingen. Dazu leuchten sie in <code>--qlef-aktiv</code>. Mit <code>notenfarben</code> behalten sie ihre eigene Farbe.</td></tr>
+<tr><td><i style="background:var(--qlef-aktiv)"></i><i style="background:var(--qlef-aktiv-schrift)"></i></td><td><code>--qlef-aktiv</code> <code>--qlef-aktiv-schrift</code></td><td>klingende Tasten und eingeschaltete Knöpfe: Fläche und Schrift</td></tr>
+<tr><td><i style="background:var(--qlef-eigen)"></i><i style="background:var(--qlef-fremd)"></i></td><td><code>--qlef-eigen</code> <code>--qlef-fremd</code></td><td>leitereigen und leiterfremd</td></tr>
+<tr><td><i style="background:var(--qlef-falsch)"></i></td><td><code>--qlef-falsch</code></td><td>Fehler nach „Checken“</td></tr>
+<tr><td><i style="background:var(--qlef-neu)"></i></td><td><code>--qlef-neu</code></td><td>neu hinzugekommener Ton beim schrittweisen Erklären</td></tr>
+<tr><td><i style="background:var(--qlef-stimme-1)"></i><i style="background:var(--qlef-stimme-2)"></i><i style="background:var(--qlef-stimme-3)"></i><i style="background:var(--qlef-stimme-4)"></i></td><td><code>--qlef-stimme-1</code> <code>--qlef-stimme-2</code> <code>--qlef-stimme-3</code> <code>--qlef-stimme-4</code></td><td>Stimmen beim Markieren</td></tr>
+<tr><td><i style="background:var(--qlef-stufe)"></i><i style="background:var(--qlef-hts)"></i></td><td><code>--qlef-stufe</code> <code>--qlef-hts</code></td><td>Stammtöne und Halbtonschritte beim Erkunden</td></tr>
+<tr><td><i style="background:var(--qlef-stufe-flaeche)"></i><i style="background:var(--qlef-stufe-schrift)"></i></td><td><code>--qlef-stufe-flaeche</code> <code>--qlef-stufe-schrift</code></td><td>Spaltenkopf beim Intervall, Halbtonfelder im Modi-Rad</td></tr>
+<tr><td><i style="background:var(--qlef-siegel-rand)"></i><i style="background:var(--qlef-siegel-dunkel)"></i><i style="background:var(--qlef-siegel-silber)"></i><i style="background:var(--qlef-siegel-silber-tief)"></i><i style="background:var(--qlef-siegel-silber-hell)"></i><i style="background:var(--qlef-siegel-gold-schatten)"></i></td><td><code>--qlef-siegel-rand</code> <code>--qlef-siegel-dunkel</code> <code>--qlef-siegel-silber</code> <code>--qlef-siegel-silber-tief</code> <code>--qlef-siegel-silber-hell</code> <code>--qlef-siegel-gold-schatten</code></td><td>Siegel nach dem Lösen: heller Rand, dunkle Bänder, drei Silbertöne und die Schattierung des Golds. Das Gold selbst ist <code>--qlef-aktiv</code>.</td></tr>
+</table>
+<p>Färbt ein Beispiel jeden Ton anders, stehen die Farbtöne fest. <code>--qlef-tonhell</code> ändert ihre Helligkeit, in Hell sind es <code>36%</code>.</p>
 <script type="text/plain" data-name="Papier"><qlef-notenblatt abspielen style="--qlef-papier:#fff6dc; --qlef-tinte:#3b2a14">
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="Klang und Knöpfe"><qlef-notenblatt abspielen style="--qlef-klang:#c2187a; --qlef-akzent:#c2187a">
+<script type="text/plain" data-name="Klang und Knöpfe"><qlef-notenblatt abspielen style="--qlef-klang:#c2187a; --qlef-akzent:#c2187a; --qlef-aktiv:#f3a6cf">
   [Noten]
 </qlef-notenblatt></script>
-<script type="text/plain" data-name="Klaviatur"><qlef-notenblatt klaviatur tonvorrat abspielen style="--qlef-marke:#b7e3b0; --qlef-marke-dunkel:#2f7a3d; --qlef-klaviatur-hoehe:130px">
+</article>
+<article data-option="Schrift" data-stueck="lied">
+<h3>Schrift und Ecken</h3>
+<p><code>--qlef-schrift</code> gilt für Text, Knöpfe und die Schrift in den Noten, <code>--qlef-titelschrift</code> für den Titel. Es gehen alle Schriften, die auf dem Gerät sind oder die deine Seite mit <code>@font-face</code> lädt. Die Zeichen ♭, ♮ und ♯ sehen dabei immer gleich aus. <code>--qlef-ecken</code> rundet die Component ab, <code>--qlef-knopf-ecken</code> die Knöpfe.</p>
+<script type="text/plain" data-name="Schrift"><qlef-notenblatt abspielen tonnamen title="Joy to the World" style="--qlef-schrift:Georgia,serif; --qlef-titelschrift:Georgia,serif">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="Ecken"><qlef-notenblatt abspielen loesung="Runde Ecken" style="--qlef-ecken:24px; --qlef-knopf-ecken:22px">
+  [Noten]
+</qlef-notenblatt></script>
+</article>
+<article data-option="Klaviatur" data-stueck="lied">
+<h3>Klaviatur</h3>
+<table class="werte">
+<tr><td><i style="background:var(--qlef-weiss)"></i><i style="background:var(--qlef-schwarz)"></i></td><td><code>--qlef-weiss</code> <code>--qlef-schwarz</code></td><td>weiße und schwarze Tasten</td></tr>
+<tr><td><i style="background:var(--qlef-weiss-schrift)"></i></td><td><code>--qlef-weiss-schrift</code></td><td>Tonnamen auf weißen Tasten</td></tr>
+<tr><td><i style="background:var(--qlef-marke)"></i><i style="background:var(--qlef-marke-dunkel)"></i></td><td><code>--qlef-marke</code> <code>--qlef-marke-dunkel</code></td><td>markierte weiße und schwarze Tasten</td></tr>
+</table>
+<table class="werte">
+<tr><td><code>--qlef-klaviatur-hoehe</code></td><td>Höhe der Tasten, etwa <code>130px</code></td></tr>
+<tr><td><code>--qlef-klaviatur-leiste</code></td><td>Filz über den Tasten, etwa <code>4px solid green</code></td></tr>
+<tr><td><code>--qlef-tasten-rand</code> <code>--qlef-schwarz-rand</code></td><td>Rand der Tasten, etwa <code>1px solid black</code></td></tr>
+<tr><td><code>--qlef-tasten-ecken</code></td><td>Rundung der Tasten, etwa <code>0 0 9px 9px</code></td></tr>
+<tr><td><code>--qlef-schwarz-hoehe</code></td><td>Länge der schwarzen Tasten, etwa <code>62%</code></td></tr>
+<tr><td><code>--qlef-weiss-glanz</code> <code>--qlef-schwarz-glanz</code></td><td>Schattierung über den Tasten, <code>none</code> schaltet sie aus</td></tr>
+</table>
+<script type="text/plain" data-name="Farben"><qlef-notenblatt klaviatur tonvorrat abspielen style="--qlef-marke:#b7e3b0; --qlef-marke-dunkel:#2f7a3d; --qlef-klaviatur-leiste:3.5px solid #2f7a3d">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="Form"><qlef-notenblatt klaviatur tonvorrat abspielen style="--qlef-klaviatur-hoehe:130px; --qlef-tasten-ecken:0 0 9px 9px; --qlef-weiss-glanz:none; --qlef-schwarz-glanz:none">
   [Noten]
 </qlef-notenblatt></script>
 </article>
@@ -218,8 +388,12 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-stueck="lied moll" data-option="Fassungen">
 <h3>Zwei Fassungen vergleichen</h3>
-<p>Jedes weitere MusicXML im Element ist eine Fassung. <code>info</code> gibt ihr einen Namen, <code>title</code> und <code>composer</code> gehen hier auch.</p>
-<script type="text/plain"><qlef-notenblatt abspielen tempo="80">
+<p>Jedes weitere MusicXML im Element ist eine Fassung. <code>info</code> gibt ihr einen Namen, <code>title</code> und <code>composer</code> gehen hier auch. <code>loesung</code> nennt von selbst die Takte, in denen sich die Fassungen unterscheiden.</p>
+<script type="text/plain" data-name="zwei Fassungen"><qlef-notenblatt abspielen tempo="80">
+  [Noten info="in Dur"]
+  [Noten info="in Moll"]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="mit Lösung"><qlef-notenblatt abspielen loesung tempo="80">
   [Noten info="in Dur"]
   [Noten info="in Moll"]
 </qlef-notenblatt></script>
@@ -238,6 +412,16 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3><code>rap</code></h3>
 <p>Der Rhythmus klopft ohne Tonhöhe, die Notenköpfe werden zu Kreuzen. <code>rap="1"</code> gilt nur für die oberste Notenzeile, <code>rap="x"</code> nur für Noten, die in der Datei schon Kreuze haben.</p>
 <script type="text/plain"><qlef-notenblatt abspielen rap tempo="80">
+  [Noten]
+</qlef-notenblatt></script>
+</article>
+<article data-option="rap in Teilen" data-stueck="zweizeilig">
+<h3><code>rap</code> nur für einen Teil</h3>
+<p>Gesang und Bass stehen hier in zwei Notenzeilen. Mit <code>rap="1"</code> klopft die obere, der Bass klingt normal. Mit <code>rap="x"</code> klopfen nur die vier Achtel und die zwei Viertel, die in der Datei Kreuze haben, der Rest wird gesungen.</p>
+<script type="text/plain" data-name="obere Notenzeile"><qlef-notenblatt abspielen rap="1" tempo="80">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="nur die Kreuze"><qlef-notenblatt abspielen rap="x" tempo="80">
   [Noten]
 </qlef-notenblatt></script>
 </article>
@@ -272,7 +456,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="abstaende" data-stueck="akkorde" data-vor="stimmen">
 <h3><code>abstaende</code></h3>
-<p>Schreibt an jede Linie, wie viele Halbtonschritte es sind. Stehen diese Zahlen auf der Klaviatur, bleiben die Punkte dort ohne Nummern.</p>
+<p>Schreibt an jede Linie, wie viele Halbtonschritte es sind, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“. Stehen die Schilder auf der Klaviatur, bleiben die Punkte dort ohne Nummern.</p>
 <script type="text/plain" data-name="überall"><qlef-markieren stimmen="3" abstaende klaviatur>
   [Noten]
 </qlef-markieren></script>
@@ -303,6 +487,16 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </qlef-markieren></script>
 <script type="text/plain" data-name="mit Hilfe"><qlef-markieren gesucht="Tritonus" abstaende intervalle klaviatur loesung checken fehler-markieren>
+  [Noten]
+</qlef-markieren></script>
+</article>
+<article data-option="gesuchte Töne" data-stueck="akkorde" data-vor="stimmen">
+<h3><code>gesucht</code> bei Stimmen und Basstönen</h3>
+<p>Die Töne jeder Stimme der Reihe nach, <code>/</code> trennt die Stimmen. Die Reihenfolge der Stimmen ist egal. So gilt auch ein Weg, den die Engine nicht vorschlagen würde.</p>
+<script type="text/plain" data-name="drei Stimmen"><qlef-markieren stimmen="3" gesucht="E F♯ G / C D♯ E / A H H" loesung checken fehler-markieren>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="Basstöne"><qlef-markieren stimmen="bass" gesucht="A H H" loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
 </article>
@@ -415,7 +609,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="stufen" data-stueck="lied">
 <h3><code>stufen</code></h3>
-<p>Bietet nur diese Stufen an. Großbuchstaben sind Dur, kleine Moll. Leiterfremde Stufen wie <code>II</code> sind erlaubt und erscheinen gefüllt.</p>
+<p>Bietet nur diese Stufen an. Großbuchstaben sind Dur, kleine Moll. Leiterfremde Stufen wie <code>II</code> sind erlaubt und erscheinen leicht eingefärbt.</p>
 <script type="text/plain" data-name="drei Hauptstufen"><qlef-harmonie tonart="D-Dur" stufen="I IV V" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
@@ -443,20 +637,26 @@ article{margin-top:44px;scroll-margin-top:16px}
 <article data-option="gesucht" data-stueck="lied" data-vor="offen">
 <h3><code>gesucht</code></h3>
 <p>Ein Akkord pro Takt, <code>–</code> für einen leeren Takt, <code>IV/V</code> für zwei Akkorde im Takt. Die Lösung lässt sich auch anhören.</p>
-<script type="text/plain"><qlef-harmonie tonart="D-Dur" loesung gesucht="I V I I IV V I" tempo="80">
+<script type="text/plain" data-name="ein Akkord pro Takt"><qlef-harmonie tonart="D-Dur" loesung gesucht="I V I I IV V I" tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+<script type="text/plain" data-name="zwei im Takt, einer leer"><qlef-harmonie tonart="D-Dur" loesung gesucht="I/V – I I IV V I" tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+<script type="text/plain" data-name="Vorschlag der Engine"><qlef-harmonie tonart="D-Dur" loesung tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>
 <article data-option="merken" data-stueck="lied">
 <h3><code>merken</code></h3>
-<p>Das Gerät merkt sich die gewählten Akkorde. Wähle einen, lade die Seite neu, und er ist noch da. Braucht eine <code>id</code>.</p>
-<script type="text/plain"><qlef-harmonie id="mein-lied" merken tonart="D-Dur" abspielen tempo="80">
+<p>Das Gerät merkt sich die gewählten Akkorde. Wähle einen, lade die Seite neu, und er ist noch da. Mehr unter <a href="#merken">Merken</a>.</p>
+<script type="text/plain"><qlef-harmonie merken tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>
 <article data-option="QLEF.marken" data-nur-code>
 <h3><code>QLEF.marken</code></h3>
-<p>Hebt Akkorde oder Wechsel mit eigenem CSS hervor. Das Skript steht direkt nach <code>engine.js</code> und gilt für die ganze Seite.</p>
+<p>Hebt Akkorde oder Wechsel mit eigenem CSS hervor. Das Skript steht direkt nach <code>qlef-components.js</code> und gilt für die ganze Seite.</p>
 <script type="text/plain">QLEF.marken=[
   {name:'Tonika', wenn:a=>a.stufe==='I', css:'box-shadow:0 0 8px gold'},
   {name:'Vollschluss', wechsel:(a,b)=>a.stufe==='V'&&b.stufe==='I', css:'text-decoration:underline'}
@@ -489,6 +689,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="text/plain" data-name="auslassen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" checken fehler-markieren></qlef-stufen></script>
 <script type="text/plain" data-name="bestimmen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="bestimmen" checken fehler-markieren></qlef-stufen></script>
 </article>
+<article data-option="gesucht">
+<h3><code>gesucht</code></h3>
+<p>Ein Eintrag pro Akkord, wenn eine andere Lösung gelten soll als die berechnete. Ein <code>?</code> verlangt „nicht leitereigen“ statt der genauen Stufe, hier beim dritten Akkord.</p>
+<script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" gesucht="i iv ? V" checken fehler-markieren></qlef-stufen></script>
+</article>
 <article data-option="leiter">
 <h3><code>leiter</code></h3>
 <p>Eigene Tonleiter statt <code>tonart</code>, Grundton zuerst. Sie legt fest, welche Akkorde leitereigen sind.</p>
@@ -496,8 +701,8 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="merken">
 <h3><code>merken</code></h3>
-<p>Das Gerät merkt sich die Eingaben, auch nach dem Neuladen. Braucht eine <code>id</code>. Änderst du die Akkorde, beginnt die Aufgabe neu.</p>
-<script type="text/plain"><qlef-stufen id="refrain" tonart="A-Moll" akkorde="Am F C G" merken></qlef-stufen></script>
+<p>Das Gerät merkt sich Eingabe und Siegel, auch nach dem Neuladen. Änderst du die Akkorde, beginnt die Aufgabe neu. Mehr unter <a href="#merken">Merken</a>.</p>
+<script type="text/plain"><qlef-stufen tonart="A-Moll" akkorde="Am F C G" checken merken></qlef-stufen></script>
 </article>
 </section>
 
@@ -510,6 +715,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="text/plain" data-name="Tonleiter"><qlef-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5"></qlef-tafel></script>
 <script type="text/plain" data-name="Akkorde"><qlef-tafel toene="C4+E4+G4 F4+A4+C5 G4+H4+D5"></qlef-tafel></script>
 <script type="text/plain" data-name="Taktstriche"><qlef-tafel toene="C4 D4 E4 | F4 G4 A4 || H4 C5"></qlef-tafel></script>
+</article>
+<article data-option="abspielen">
+<h3><code>abspielen</code>, <code>klaviatur</code> und <code>tonvorrat</code></h3>
+<p>Gelten wie bei allen Aufgaben. So wird aus der Tafel ein kleines Hörbeispiel.</p>
+<script type="text/plain"><qlef-tafel toene="C4 D4 E4 F♯4 G4 A4 H4 C5" tonnamen abspielen klaviatur tonvorrat tempo="120"></qlef-tafel></script>
 </article>
 <article data-option="namen">
 <h3><code>namen</code>, <code>stufen</code> und <code>text</code></h3>
@@ -541,7 +751,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="marken" data-nur-code>
 <h3><code>marken</code></h3>
-<p>Eigene Markierungen aus <code>QLEF.marken</code>: das Kürzel, ein Doppelpunkt und die Spalten. Das Skript steht direkt nach <code>engine.js</code>. Alle Angaben in <code>tafel</code> sind freiwillig: <code>farbe</code>, <code>kasten</code>, <code>rahmen</code>, <code>schein</code> (Leuchten), <code>linie</code> (Strich unter dem Akkordnamen), <code>text</code> und <code>textfarbe</code>.</p>
+<p>Eigene Markierungen aus <code>QLEF.marken</code>: das Kürzel, ein Doppelpunkt und die Spalten. Das Skript steht direkt nach <code>qlef-components.js</code>. Alle Angaben in <code>tafel</code> sind freiwillig: <code>farbe</code>, <code>kasten</code>, <code>rahmen</code>, <code>schein</code> (Leuchten), <code>linie</code> (Strich unter dem Akkordnamen), <code>text</code> und <code>textfarbe</code>.</p>
 <script type="text/plain">QLEF.marken=[
   {kurz:'schluss', tafel:{linie:'#a9c2ff'}},
   {kurz:'ziel', tafel:{farbe:'purple', rahmen:'purple', schein:'rgba(128,0,128,.08)', text:'Ziel'}}
@@ -554,58 +764,91 @@ article{margin-top:44px;scroll-margin-top:16px}
 <section id="qlef-schritte" data-titel="Schrittweise erklären" data-gruppe="Aufgaben">
 <h1>Schrittweise erklären <code>&lt;qlef-schritte&gt;</code></h1>
 <p>Ein Beispiel baut sich mit „Weiter“ Schritt für Schritt auf. Jedes <code>&lt;li&gt;</code> ist ein Schritt mit seinem Text.</p>
-<article data-option="data-dazu" data-stueck="akkord">
-<h3><code>data-dazu</code> und <code>data-hoch</code></h3>
-<p><code>data-dazu</code> lässt Töne, Namen oder Stufen erscheinen. Die Zahl nach dem Doppelpunkt nennt die Spalte. <code>data-hoch</code> schiebt einen Ton eine Oktave nach oben, <code>data-tief</code> wieder hinunter.</p>
+<article data-option="data-add" data-stueck="viertelakkord">
+<h3><code>data-add</code> und <code>data-remove</code></h3>
+<p><code>data-add</code> lässt Töne, Namen oder Stufen erscheinen. Die Zahl nach dem Doppelpunkt nennt die Spalte. <code>data-remove</code> blendet etwas wieder aus. Mit „Zurück“ geht es jeweils rückwärts.</p>
 <script type="text/plain"><qlef-schritte tonart="E-Moll">
   [Noten]
   <ol>
-    <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
-    <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
-    <li data-hoch="ton:1">Das H wandert nach oben. Jetzt liegt alles in Terzen.</li>
-    <li data-dazu="name:1 stufe:1" data-spiel="1">Das ist Em, in E-Moll die Stufe i.</li>
+    <li data-add="alle:1">Wie heißt dieser Akkord?</li>
+    <li data-add="tonname:1" data-play="1">Bestimme die Töne: H, E und G.</li>
+    <li data-add="name:1 stufe:1" data-remove="tonname" data-play="1">Das ist Em mit H im Bass, in E-Moll die Stufe i.</li>
   </ol>
 </qlef-schritte></script>
 </article>
-<article data-option="data-wandern" data-stueck="leiter">
-<h3><code>data-wandern</code></h3>
-<p>Die tiefsten Töne einer Tonleiter wandern nacheinander nach oben, hier zwei.</p>
-<script type="text/plain"><qlef-schritte>
+<article data-option="data-update" data-stueck="viertelakkord">
+<h3><code>data-update</code> bei Akkorden</h3>
+<p>Nennt, was in der Spalte stehen soll. Jeder Ton wandert von selbst zu seinem neuen Platz. <code>1:Em</code> steht in Grundstellung, <code>1:Em/H</code> mit H im Bass, <code>1:E4+H4+G5</code> nennt jeden Ton einzeln. Mehrere Ziele trennt ein Leerzeichen.</p>
+<script type="text/plain" data-name="Umkehrung ordnen"><qlef-schritte tonart="E-Moll">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname schritt zahl">Das ist D-Moll.</li>
-    <li data-wandern="2">D und E wandern nach oben. Daraus wird F-Dur.</li>
+    <li data-add="alle tonname">Welcher Akkord ist das?</li>
+    <li data-update="1:Em">Das H wandert nach oben. Jetzt liegt alles in Terzen.</li>
+    <li data-add="name stufe">Das ist Em.</li>
+  </ol>
+</qlef-schritte></script>
+<script type="text/plain" data-name="Moll wird Dur"><qlef-schritte tonart="E-Moll">
+  [Noten]
+  <ol>
+    <li data-add="alle tonname name" data-update="1:Em">Das ist Em.</li>
+    <li data-update="1:E">Aus G wird G♯. Mehr braucht es nicht für E-Dur.</li>
+    <li data-update="1:Em">Und zurück.</li>
+  </ol>
+</qlef-schritte></script>
+<script type="text/plain" data-name="nächster Akkord"><qlef-schritte tonart="E-Moll">
+  [Noten]
+  <ol>
+    <li data-add="alle tonname name" data-update="1:Em">Das ist Em.</li>
+    <li data-update="1:C/E">Nur das H bewegt sich, einen Halbton nach oben. Das ist C mit E im Bass.</li>
+    <li data-update="1:E4+H4+G5">Em in weiter Lage.</li>
   </ol>
 </qlef-schritte></script>
 </article>
-<article data-option="merksatz" data-stueck="leiter">
+<article data-option="data-update Tonleiter" data-stueck="viertelleiter">
+<h3><code>data-update</code> bei Tonleitern</h3>
+<p>Der Bereich reicht vom Grundton bis zur Oktave. Gehört der neue Grundton schon zur Tonleiter, wandern die Töne nacheinander.</p>
+<script type="text/plain" data-name="Paralleltonart"><qlef-schritte>
+  [Noten]
+  <ol>
+    <li data-add="alle tonname schritt zahl">Das ist D-Moll.</li>
+    <li data-update="1-8:F-Dur">D und E wandern nach oben. Daraus wird F-Dur.</li>
+  </ol>
+</qlef-schritte></script>
+<script type="text/plain" data-name="Modus"><qlef-schritte>
+  [Noten]
+  <ol>
+    <li data-add="alle tonname schritt zahl">Das ist D-Moll.</li>
+    <li data-update="1-8:D-Dorisch">Aus B♭ wird H. Das ist D-Dorisch.</li>
+  </ol>
+</qlef-schritte></script>
+</article>
+<article data-option="merksatz" data-stueck="viertelleiter">
 <h3><code>merksatz</code> und <code>farben</code></h3>
-<p>Ein Wort unter jedem Schrittzeichen und eine feste Farbe pro Ton. Beides wandert mit, so lässt sich jeder Ton verfolgen. Ohne Wert wählt <code>merksatz</code> den passenden Satz. <code>farben</code> gibt jeder Spalte eine Nummer für <code>data-farbe</code>, gleiche Töne bekommen dieselbe.</p>
+<p>Ein Wort unter jedem Schrittzeichen und eine feste Farbe pro Ton. Beides wandert bei <code>data-update</code> mit, so lässt sich jeder Ton verfolgen. Ohne Wert wählt <code>merksatz</code> den passenden Satz. <code>farben</code> gibt jeder Spalte eine Nummer für <code>data-color</code>, gleiche Töne bekommen dieselbe.</p>
 <script type="text/plain" data-name="mit eigenen Farben"><qlef-schritte merksatz farben="0 1 2 3 4 5 6 0">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname schritt" data-farbe="1-8">Das ist D-Moll.</li>
-    <li data-wandern="1">Das D wandert nach oben.</li>
-    <li data-wandern="1">Auch das E wandert nach oben. Daraus wird F-Dur.</li>
+    <li data-add="alle tonname schritt" data-color="1-8">Das ist D-Moll.</li>
+    <li data-update="1-8:F-Dur">D und E wandern nach oben. Daraus wird F-Dur.</li>
   </ol>
 </qlef-schritte></script>
 <script type="text/plain" data-name="eigener Satz"><qlef-schritte merksatz="eins zwei drei vier fünf sechs sieben">
   [Noten]
   <ol>
-    <li data-dazu="alle tonname schritt">Das ist D-Moll.</li>
-    <li data-wandern="2">D und E wandern nach oben. Daraus wird F-Dur.</li>
+    <li data-add="alle tonname schritt">Das ist D-Moll.</li>
+    <li data-update="1-8:F-Dur">D und E wandern nach oben. Daraus wird F-Dur.</li>
   </ol>
 </qlef-schritte></script>
 </article>
-<article data-option="data-farbe" data-stueck="lied">
-<h3><code>data-farbe</code>, <code>data-spiel</code> und <code>data-tempo</code></h3>
-<p><code>data-farbe</code> färbt Töne und alle gleichen im Stück. <code>data-spiel</code> legt fest, welche Spalten klingen. Mit <code>data-tempo</code> klingt der Schritt im notierten Rhythmus.</p>
+<article data-option="data-color" data-stueck="lied">
+<h3><code>data-color</code>, <code>data-play</code> und <code>data-tempo</code></h3>
+<p><code>data-color</code> färbt Töne und alle gleichen im Stück. <code>data-play</code> legt fest, welche Spalten klingen. Mit <code>data-tempo</code> klingt der Schritt im notierten Rhythmus.</p>
 <script type="text/plain"><qlef-schritte>
   [Noten]
   <ol>
-    <li data-dazu="alle" data-tempo="80">Hör dir die Melodie an.</li>
-    <li data-farbe="1-3" data-dazu="tonname:1-3">Die ersten drei Töne sind D, C♯ und H.</li>
-    <li data-spiel="1-8" data-tempo="80">So klingt der Anfang im Rhythmus.</li>
+    <li data-add="alle" data-tempo="80">Hör dir die Melodie an.</li>
+    <li data-color="1-3" data-add="tonname:1-3">Die ersten drei Töne sind D, C♯ und H.</li>
+    <li data-play="1-8" data-tempo="80">So klingt der Anfang im Rhythmus.</li>
   </ol>
 </qlef-schritte></script>
 </article>
@@ -616,12 +859,12 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </qlef-schritte></script>
 </article>
-<article data-option="namen" data-stueck="akkord">
+<article data-option="namen" data-stueck="viertelakkord">
 <h3><code>namen</code> und <code>stufen</code></h3>
 <p>Ersetzen die automatischen Akkordnamen und Stufen, ein Eintrag pro Spalte. <code>*</code> lässt eine Spalte leer.</p>
 <script type="text/plain"><qlef-schritte namen="Em/H" stufen="i">
   [Noten]
-  <ol><li data-dazu="alle name stufe">Der Name steht jetzt mit Basston da.</li></ol>
+  <ol><li data-add="alle name stufe">Der Name steht jetzt mit Basston da.</li></ol>
 </qlef-schritte></script>
 </article>
 </section>
@@ -639,6 +882,13 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3><code>beispiele</code></h3>
 <p>Fertige Tonpaare als Knöpfe, durch Komma getrennt.</p>
 <script type="text/plain"><qlef-intervall beispiele="F4 H4, H3 F4, C4 F♯4"></qlef-intervall></script>
+</article>
+<article data-option="eigene Klaviatur">
+<h3>Eigene Klaviatur</h3>
+<p>Eine <code>&lt;qlef-klaviatur&gt;</code> im Element stellt die eingebaute ein, zum Beispiel mit anderem Umfang.</p>
+<script type="text/plain"><qlef-intervall start="C4" ziel="G4">
+  <qlef-klaviatur umfang="C4 C5">
+</qlef-intervall></script>
 </article>
 </section>
 
@@ -665,6 +915,12 @@ article{margin-top:44px;scroll-margin-top:16px}
 <h3><code>merksatz</code></h3>
 <p>Sieben eigene Wörter, eins pro Schritt ab dem ersten Modus.</p>
 <script type="text/plain"><qlef-modi merksatz="Ganz gute Hunde graben gern große Höhlen"></qlef-modi></script>
+</article>
+<article data-option="tempo">
+<h3><code>tempo</code></h3>
+<p>Töne pro Minute beim Anhören, sonst 140.</p>
+<script type="text/plain" data-name="langsam"><qlef-modi tempo="70"></qlef-modi></script>
+<script type="text/plain" data-name="schnell"><qlef-modi tempo="240"></qlef-modi></script>
 </article>
 </section>
 
@@ -809,9 +1065,14 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="application/xml" id="stueck-intervalle">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
 <measure number="2"><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
-<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
-<measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
+<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
 </part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-zweizeilig">
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Gesang</part-name></score-part><score-part id="P2"><part-name>Bass</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure></part>
+<part id="P2"><measure number="1"><attributes><divisions>2</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>E</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note><note><pitch><step>B</step><octave>2</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note><note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure></part>
+</score-partwise>
 </script>
 <script type="application/xml" id="stueck-akkorde">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
@@ -823,6 +1084,17 @@ article{margin-top:44px;scroll-margin-top:16px}
 <?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
 <measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
+</part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-viertelakkord">
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>1</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>3</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure>
+</part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-viertelleiter">
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">
+<measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure>
+<measure number="2"><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure>
 </part></score-partwise>
 </script>
 <script type="application/xml" id="stueck-leiter">
@@ -838,7 +1110,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 <measure number="8"><note><pitch><step>D</step><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
 </part></score-partwise>
 </script>
-<script src="engine.js"></script>
+<script src="qlef-components.js"></script>
 <script>
 QLEF.bereit.then(function(){
   var W=document.documentElement,PLATZ='… MusicXML …',abschnitte=[].slice.call(document.querySelectorAll('main>section')),nav=document.querySelector('aside nav'),jetzt=null;
@@ -869,7 +1141,7 @@ QLEF.bereit.then(function(){
       if(!n.plaetze||!n.plaetze.length)return false;
       l.forEach(function(w,i){var x=n.plaetze[i];if(!x)return;w.split('+').forEach(function(t,j){x.aktiv=j;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0}});n.male(x)});
       // Mit Hilfestellung nicht checken, sonst erschiene sie auch ohne Druck auf den Button und verschwände bei der ersten Änderung
-      if(n.hilfen.length)n.zeigeHilfe();n.markiereEingabe();if(n.hasAttribute('checken')&&n.erlaubt.length&&!n.hilfen.length)n.pruefe()},
+      if(n.hilfen.length)n.zeigeHilfe();n.markiereEingabe();if(n.hasAttribute('checken')&&n.erlaubt.length&&!n.hilfen.length)n.pruefung.checke()},
     akkorde:function(n,l){
       if(!n.leiter||n.osmd!==n.zweizeilig)return false;
       l.forEach(function(s,i){n.akkorde[2*i]=n.finde(s)});n.schreibe()}};
@@ -912,10 +1184,17 @@ QLEF.bereit.then(function(){
   function klaviaturen(feld){
     var K=[].slice.call(feld.querySelectorAll('qlef-klaviatur')).filter(function(k){return k.parentElement===feld}),B=[].slice.call(feld.querySelectorAll('qlef-notenblatt'));if(!K.length)return;
     B.forEach(function(b,i){
-      ['qlef-markiert','qlef-klingt'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[b]})})});
-      if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('qlef-bereit',function(){b.markiere()},{once:true})});
+      ['qlef-highlight','qlef-sound'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[b]})})});
+      if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('qlef-render',function(){b.markiere()},{once:true})});
     K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[B[0]||k]})}
   document.querySelectorAll('main article').forEach(baue);
+
+  // Abschnitt „Ereignisse“: zeigen, was die Aufgabe dort zuletzt gemeldet hat
+  ['qlef-change','qlef-check','qlef-help'].forEach(function(n){document.addEventListener(n,function(e){
+    if(e.target.closest('#ereignisse'))document.getElementById('gemeldet').textContent=n+'  '+JSON.stringify(e.detail)})});
+
+  document.addEventListener('qlef-progress',function(e){
+    if(e.target.closest('#merken'))document.getElementById('fortschritt').textContent=JSON.stringify(e.detail)});
 
   // ---------- Immer nur ein Abschnitt, damit die Seite schnell bleibt ----------
   function geh(){
