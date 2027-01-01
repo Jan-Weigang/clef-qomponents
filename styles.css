@@ -19,7 +19,7 @@
 [data-stil=dunkel]{color-scheme:dark;
   --seite:#1f1e1c;--titelfarbe:#a6c8ea;--linie:#a37b38;
   --qlef-papier:#2b2927;--qlef-tinte:#d5cfc5;--qlef-akzent:#dfaa4c;--qlef-aktiv:#dfaa4c;--qlef-aktiv-schrift:#2b2927;--qlef-marke:#86b6e0;--qlef-marke-dunkel:#336b9c;
-  --qlef-tonhell:68%;--qlef-farbig-hell:68%;--qlef-stimme-1:#ff9560;--qlef-stimme-2:#86d65a;--qlef-stimme-3:#c598ff;--qlef-stimme-4:#62bbff;
+  --qlef-tonhell:68%;--qlef-stimme-1:#ff9560;--qlef-stimme-2:#86d65a;--qlef-stimme-3:#c598ff;--qlef-stimme-4:#62bbff;
   --qlef-stufe:#6ccbc4;--qlef-stufe-flaeche:#6ccbc4;--qlef-hts:#cb9cff;--qlef-neu:#ff9560;--qlef-eigen:#7fb0ff;--qlef-fremd:#4ed3c2;--qlef-falsch:#ff8175}
 
 /* Klaviatur: warme Tasten unter rotem Filz. Eine leichte Schattierung liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */

@@ -1,0 +1,5 @@
+# Nur die eigenen Skripte formatieren
+lib/
+*.html
+*.css
+*.md

@@ -28,6 +28,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | Datei | Inhalt |
 |---|---|
 | `engine.js` | einzige Datei zum Einbinden, lädt alle anderen |
+| `colors.js` | alle Farben der Engine, eine Zeile je Rolle |
 | `sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `analysis.js` | Lösungsvorschläge: passende Tonarten |
 | `score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
@@ -220,7 +221,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 
 Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-schritt` mit `detail.schritt` und `detail.von`.
 
-Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-farbig-hell` (auf dunklem Papier etwa 70%).
+Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf dunklem Papier etwa 70%).
 
 ## `<qlef-eintragen>`: Töne eintragen
 
@@ -374,6 +375,8 @@ Datei in `types/` anlegen und in `engine.js` unter `TEILE` eintragen:
     });
 
 Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `QLEF.typ` stehen, zum Beispiel `[['abstaende','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
+
+Farben im eigenen CSS nur als Rolle aus `colors.js` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
 
 Beim Drehen des iPads zeichnet OSMD neu, danach sind alle SVG-Elemente andere. Zustand deshalb am Eintrag in `this.toene` merken (Reihenfolge bleibt gleich), nie am SVG.
 
