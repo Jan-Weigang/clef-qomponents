@@ -3,7 +3,13 @@
 //   QLEF.analyse.skala('E','moll')           ['E','F♯','G','A','H','C','D']
 //   QLEF.analyse.leiter('e-mixolydisch')     {name:'E-Mixolydisch',toene:['E','F♯','G♯','A','H','C♯','D']}, unbekannt: null. Auch 'fis-moll', 'F♯ harmonisch Moll'
 //   QLEF.analyse.akkord('Em')                {name:'Em',art:'Moll',halb:[0,3,7],stufen:[0,2,4],toene:['E','G','H']}, unbekannt: null. Arten in AKKORDE
-//   QLEF.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0)
+// Namen lesen, für alle Aufgabentypen gleich: F♯, F# und Fis sind dasselbe, B ist B♭. Heraus kommt immer die Schreibweise mit ♯ und ♭, unbekannt: null.
+//   QLEF.analyse.ton('fis') ton('Eb4')       {name:'F♯',l:3,v:1,oktave:null} (l = Platz in CDEFGAH, v = Vorzeichen)
+//   QLEF.analyse.toene('E Fis G')            Liste solcher Töne. Auch '1. Stimme: E – F♯ – G (Ende)', null, wenn ein Wort kein Ton ist
+//   QLEF.analyse.findeLeiter('Es ist G-Dur') {name,toene} aus einem ganzen Satz. Vier oder mehr Töne in Folge gehen vor, sonst der erste Name
+//   QLEF.analyse.dreiklang('Fism7/E')        {grund:'F♯',art:'moll',bass:'E'}, auch zu Zeichen, die akkord() nicht kennt. art: dur, moll, vermindert, uebermaessig
+//   QLEF.analyse.intervall('kleine Terz')    {name,h:3,st:2,art:'kleine'} (h Halbtonschritte, st Stufe ab 0). Was offen ist, fehlt: 'Terz' ohne h, '3' ohne st
+//   QLEF.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0), nur für Namen in der Schreibweise mit ♯ und ♭
 //   QLEF.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
 // Es sind Vorschläge nach Regeln, kein Gehör: Blue Notes, Modi und mehrdeutige Stellen muss die Lehrkraft prüfen.
 QLEF.analyse = (function () {
@@ -97,11 +103,56 @@ QLEF.analyse = (function () {
       .replace(/^natürlich(es)? /, '')
       .trim();
   }
-  // 'fis', 'F♯', 'Es' oder 'b' wird zum Tonnamen, sonst null. B allein ist B♭.
+  // Zusatz hinter dem Stammton: Vorzeichen als Zahl. s, ses und sas gibt es nur bei As und Es
+  var ZUSATZ = {
+      '': 0,
+      '♮': 0,
+      is: 1,
+      '♯': 1,
+      '#': 1,
+      isis: 2,
+      '♯♯': 2,
+      '##': 2,
+      es: -1,
+      s: -1,
+      '♭': -1,
+      b: -1,
+      eses: -2,
+      ses: -2,
+      sas: -2,
+      '♭♭': -2,
+      bb: -2,
+    },
+    ZEICHEN = 'isis|is|eses|es|ses|sas|s(?!us)|♯♯|##|♯|#|♭♭|bb|♭|b|♮';
+  function ton(text) {
+    var q = new RegExp('^([A-Ha-h])(' + ZEICHEN + ')?(\\d)?$').exec((text || '').trim());
+    if (!q) return null;
+    var b = q[1].toUpperCase(),
+      z = q[2] || '',
+      v = ZUSATZ[z];
+    if ((z[0] === 's' && !/[AE]/.test(b)) || (z === 'sas' && b !== 'A')) return null;
+    // B ist schon H mit ♭: B und B♭ sind derselbe Ton, B♭♭ liegt einen Halbton tiefer. Bis und Bes gibt es nicht
+    if (b === 'B') {
+      if (z && !/^[♭b]/.test(z)) return null;
+      b = 'H';
+      v = v || -1;
+    }
+    return { name: name(b, v), l: L.indexOf(b), v: v, oktave: q[3] ? +q[3] : null };
+  }
+  // Alles vor einem Doppelpunkt, in Klammern und hinter „, gleiche Töne wie …“ ist freier Text
+  function toene(text) {
+    var w = (text || '')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/^[^]*:/, '')
+      .replace(/,\s*(gleiche|leiterfremd)[^]*$/, '')
+      .split(/[\s.,;|–-]+/)
+      .filter(Boolean)
+      .map(ton);
+    return w.length && w.every(Boolean) ? w : null;
+  }
   function grundton(t) {
-    var q = /^([A-H])(is|es|s|♯|#|♭|b)?$/.exec(t[0].toUpperCase() + t.slice(1));
-    if (!q || (q[2] === 's' && !/[AE]/.test(q[1])) || (q[1] === 'B' && /is|es|♯|#/.test(q[2] || ''))) return null;
-    return name(q[1] === 'B' ? 'H' : q[1], q[1] === 'B' ? -1 : !q[2] ? 0 : /is|♯|#/.test(q[2]) ? 1 : -1);
+    var x = ton(t);
+    return x && x.name;
   }
   function baue(g, halb, stufen) {
     var i = L.indexOf(g[0] === 'B' ? 'H' : g[0]),
@@ -112,7 +163,7 @@ QLEF.analyse = (function () {
     });
   }
   function leiter(text) {
-    var q = /^\s*([A-Ha-h](?:is|es|s|♯|#|♭|b)?)(?:\s*-\s*|\s+)(\S.*)$/.exec(text),
+    var q = /^\s*([A-Ha-h][a-z♯#♭]*)(?:\s*-\s*|\s+)(\S.*)$/.exec(text || ''),
       g = q && grundton(q[1]),
       e =
         g &&
@@ -120,6 +171,26 @@ QLEF.analyse = (function () {
           return klein(x[0]) === klein(q[2]);
         })[0];
     return e ? { name: g + '-' + e[0].replace('isch-M', 'isch M'), toene: baue(g, e[1], e[2]) } : null;
+  }
+  function findeLeiter(text) {
+    var T = '[A-H](?:' + ZEICHEN + ')?',
+      q = new RegExp('(?:^|[\\s:(])(' + T + '(?:[\\s,;–-]+' + T + '){3,})(?![\\wäöüß♯♭])').exec(text),
+      folge = q && toene(q[1]),
+      e = null;
+    if (folge)
+      return {
+        name: '',
+        toene: folge.map(function (x) {
+          return x.name;
+        }),
+      };
+    // Name im Satz: ab jedem möglichen Grundton das längste Stück nehmen, das eine Tonleiter ist
+    var name_ = /(^|[\s(„"])(?=([A-Ha-h][a-z♯#♭]{0,4}(?:\s*-\s*|\s+)[^\s,;:.()“"]+(?:\s+[^\s,;:.()“"]+)?))/g;
+    while (!e && (q = name_.exec(text))) {
+      for (var t = q[2]; t && !(e = leiter(t));) t = t.replace(/(^|[\s-]+)[^\s-]*$/, '');
+      if (!q[0]) name_.lastIndex++;
+    }
+    return e;
   }
   function akkord(text) {
     var q = /^([A-Ha-h](?:is|es|s(?!us)|♯|#|♭|b)?)(-?)(.*)$/.exec(text.trim());
@@ -140,6 +211,28 @@ QLEF.analyse = (function () {
           stufen: e[3] || [0, 2, 4, 6].slice(0, e[2].length),
           toene: baue(g, e[2], e[3] || [0, 2, 4, 6]),
         }
+      : null;
+  }
+  // Nur der Dreiklang zählt: Cmaj7, C7 und C/E sind Dur, auch Csus4. Hinter der Art dürfen nur übliche Zusätze stehen, sonst ist der Name unbekannt
+  function dreiklang(text) {
+    var s = /^([^/]+)(?:\/(.+))?$/.exec((text || '').trim());
+    if (!s) return null;
+    var bass = s[2] && grundton(s[2]),
+      a = akkord(s[1]),
+      q = new RegExp('^([A-H](?:' + ZEICHEN + ')?)(.*)$').exec(s[1]),
+      g = q && grundton(q[1]);
+    if (s[2] && !bass && !/^\d+$/.test(s[2])) return null;
+    if (a)
+      return {
+        grund: a.toene[0],
+        art: a.halb[2] === 6 ? 'vermindert' : a.halb[2] === 8 ? 'uebermaessig' : a.halb[1] === 3 ? 'moll' : 'dur',
+        bass: bass || null,
+      };
+    var z =
+      g &&
+      /^(°|o|dim|ø|(?=m7[♭b]5)m|(\+|aug)|(min|mi|m(?!aj)|-))?((?:maj|sus|add|alt|[Mj+(),]|[♯#♭b-]?\d+)*)$/.exec(q[2]);
+    return z
+      ? { grund: g, art: z[3] ? 'moll' : z[2] ? 'uebermaessig' : z[1] ? 'vermindert' : 'dur', bass: bass || null }
       : null;
   }
   function zeichen(s) {
@@ -264,11 +357,45 @@ QLEF.analyse = (function () {
       h = s[1].m - s[0].m;
     return { st: st, h: h, art: st < 8 ? groesse(st, h) : '' };
   }
+  // Intervall nach Namen oder Zahl der Halbtonschritte
+  var GROESSEN = {
+      klein: 'kleine',
+      gross: 'große',
+      rein: 'reine',
+      uebermaessig: 'überm.',
+      ueberm: 'überm.',
+      vermindert: 'verm.',
+      verm: 'verm.',
+    },
+    LANG = { 'überm.': 'übermäßige', 'verm.': 'verminderte' };
+  function intervall(text) {
+    var t = (text || '').trim().toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ü/g, 'ue'),
+      m;
+    if (t === 'tritonus') return { name: 'Tritonus', h: 6, tritonus: true };
+    if ((m = /^(\d+)\s*(hts|halbtonschritte?)?$/.exec(t)))
+      return +m[1] <= 12 ? { name: m[1] + (m[1] === '1' ? ' Halbtonschritt' : ' Halbtonschritte'), h: +m[1] } : null;
+    m = /^(?:([a-z]+?)(?:er?)?\.?\s+)?([a-z]+)$/.exec(t);
+    if (!m) return null;
+    var st = STUFEN.findIndex(function (s) {
+        return s.toLowerCase().replace(/e$/, '') === m[2].replace(/e$/, '');
+      }),
+      art = m[1] && GROESSEN[m[1]];
+    if (st < 0 || (m[1] && !art)) return null;
+    if (!art) return { name: STUFEN[st], st: st };
+    for (var h = 0; h <= 13; h++)
+      if (groesse(st, h) === art) return { name: (LANG[art] || art) + ' ' + STUFEN[st], st: st, h: h, art: art };
+    return null;
+  }
   return {
     tonarten: tonarten,
     skala: skala,
     leiter: leiter,
     akkord: akkord,
+    ton: ton,
+    toene: toene,
+    findeLeiter: findeLeiter,
+    dreiklang: dreiklang,
+    intervall: intervall,
     FAMILIEN: FAMILIEN,
     AKKORDE: AKKORDE,
     hoehe: hoehe,
