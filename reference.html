@@ -685,13 +685,13 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="leiterfremd">
 <h3><code>leiterfremd</code></h3>
-<p>Mit <code>auslassen</code> steht in der Auswahl zusätzlich „? nicht leitereigen“. Bei leiterfremden Akkorden ist das richtig, die genaue Stufe aber auch. Mit <code>bestimmen</code> brauchen auch sie ihre genaue Stufe, das gilt ebenso ohne das Attribut.</p>
+<p>Mit <code>auslassen</code> zeigt die Auswahl nur leitereigene Stufen und dazu „? nicht leitereigen“ für alle anderen Akkorde. In Moll ist auch die Dur-Dominante leiterfremd, hier also H. Mit <code>bestimmen</code> brauchen auch sie ihre genaue Stufe, das gilt ebenso ohne das Attribut.</p>
 <script type="text/plain" data-name="auslassen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" checken fehler-markieren></qlef-stufen></script>
 <script type="text/plain" data-name="bestimmen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="bestimmen" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="gesucht">
 <h3><code>gesucht</code></h3>
-<p>Ein Eintrag pro Akkord, wenn eine andere Lösung gelten soll als die berechnete. Ein <code>?</code> verlangt „nicht leitereigen“ statt der genauen Stufe, hier beim dritten Akkord.</p>
+<p>Ein Eintrag pro Akkord, wenn eine andere Lösung gelten soll als die berechnete. Ein <code>?</code> verlangt „nicht leitereigen“ statt der genauen Stufe, hier beim dritten Akkord. Mit <code>leiterfremd="auslassen"</code> stehen nur die leitereigenen Stufen zur Wahl und dazu die leiterfremden aus <code>gesucht</code>, hier <code>V</code>.</p>
 <script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" gesucht="i iv ? V" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="leiter">

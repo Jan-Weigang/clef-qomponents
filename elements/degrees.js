@@ -8,7 +8,8 @@
 //   fehler-markieren           beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben auch dann, wenn noch nicht alles stimmt
 //   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete
 //   stufen="i ii° II iv V"     nur diese Stufen anbieten, sonst alle üblichen
-//   leiterfremd="auslassen"    in der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei jedem leiterfremden Akkord als richtig, die genaue Stufe auch.
+//   leiterfremd="auslassen"    die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei jedem leiterfremden Akkord als richtig gilt.
+//                              Leiterfremde Stufen stehen nur dann zur Wahl, wenn sie in gesucht oder stufen vorkommen, und gelten dort auch als richtig.
 //                              Voreingestellt ist "bestimmen": Auch leiterfremde Akkorde brauchen ihre genaue Stufe. In gesucht verlangt ein ? genau das Fragezeichen
 //   merken                     das Gerät merkt sich Eingabe und Siegel
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
@@ -209,14 +210,22 @@
       }
 
       // ---------- Auswahl ----------
-      // Lauter gleich große Felder. Kommt jede Stufenzahl nur einmal vor, genügt eine Reihe, sonst eine Tabelle mit einer Spalte je Stufenzahl
+      // Was ohne das Attribut stufen zur Wahl steht. Beim Auslassen nur Leitereigenes und was gesucht ausdrücklich verlangt
+      ueblich() {
+        var alle = liste(ALLE.join(' ') + (this.namen.some(n => lies(n).art === 'uebermaessig') ? ' ' + UEBER : ''));
+        if (!this.auslassen) return alle;
+        var verlangt = liste(this.getAttribute('gesucht'))
+          .map(s => this.akkord(s))
+          .filter(Boolean)
+          .map(a => a.stufe);
+        return [...new Set(alle.filter(s => this.akkord(s).eigen).concat(verlangt))];
+      }
+      // Lauter gleich große Felder. Kommt jede Stufenzahl nur einmal vor, genügt eine Reihe, sonst eine Tabelle mit einer Spalte je Stufenzahl.
+      // Beim Auslassen sind es so wenige, dass jede Spalte oben beginnt, sonst bliebe die Tabelle fast leer
       baueAuswahl() {
         var eigene = liste(this.getAttribute('stufen')),
           L = [];
-        (eigene.length
-          ? eigene
-          : liste(ALLE.join(' ') + (this.namen.some(n => lies(n).art === 'uebermaessig') ? ' ' + UEBER : ''))
-        ).forEach(s => {
+        (eigene.length ? eigene : this.ueblich()).forEach(s => {
           var a = this.akkord(s);
           if (a)
             L.push({
@@ -227,6 +236,7 @@
           else console.warn('qlef-stufen: „' + s + '“ ist keine Stufe');
         });
         this.kopf = neu('p', {}, this.auswahl);
+        L.sort((a, b) => a.z - b.z || a.n - b.n);
         var einmal = L.every((x, i) => !L.some((y, j) => j < i && y.n === x.n)),
           zeilen = L.map(x => x.z)
             .filter((z, i, A) => A.indexOf(z) === i)
@@ -242,8 +252,11 @@
           };
         this.wahl = neu('div', { className: 'wahl' }, this.auswahl);
         this.wahl.style.setProperty('--spalten', spalten.length || 1);
-        L.sort((a, b) => (einmal ? a.n - b.n : a.z - b.z || a.n - b.n)).forEach(x => {
-          dazu(x.s, x.s).style.gridArea = (einmal ? 1 : zeilen.indexOf(x.z) + 1) + '/' + (spalten.indexOf(x.n) + 1);
+        L.forEach((x, i) => {
+          x.zeile = einmal || this.auslassen ? L.filter((y, j) => j < i && y.n === x.n).length : zeilen.indexOf(x.z);
+        });
+        L.sort((a, b) => a.zeile - b.zeile || a.n - b.n).forEach(x => {
+          dazu(x.s, x.s).style.gridArea = x.zeile + 1 + '/' + (spalten.indexOf(x.n) + 1);
         });
         if (this.auslassen) dazu('?', '? ' + FREMD).className = 'fremd';
         this.weg = neu(
