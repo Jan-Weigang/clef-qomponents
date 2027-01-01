@@ -271,19 +271,16 @@
           },
           z,
         );
-        this.letzterknopf(
-          'Letzten Ton löschen',
-          () => {
-            var x = this.plaetze.filter(x => x.ton).pop();
-            if (x) {
-              x.aktiv = x.toene.length - 1;
-              x.ton = null;
-              this.schliesse();
-              this.geaendert(x);
-            }
-          },
-          alles,
-        );
+        var letzter = QLEF.knoepfe.letzter('Letzten Ton löschen', () => {
+          var x = this.plaetze.filter(x => x.ton).pop();
+          if (x) {
+            x.aktiv = x.toene.length - 1;
+            x.ton = null;
+            this.schliesse();
+            this.geaendert(x);
+          }
+        });
+        alles.before(letzter);
       }
       ordneKlaviaturen() {
         super.ordneKlaviaturen();

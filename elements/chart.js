@@ -170,7 +170,7 @@
         R.MinSkyBottomDistBetweenSystems = R.MinimumDistanceBetweenSystems = oben + unten + 2;
         super.zeichne();
       }
-      mitNamen(text) {
+      vorLaden(text) {
         return text;
       } // Tonnamen stehen hier als Beschriftung, nicht als Liedtext
 

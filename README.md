@@ -43,6 +43,9 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/targets.js` | Ziele wie `1:Em` lesen: Welcher Ton wandert wohin? |
 | `core/versions.js` | dasselbe Stück mit anderen Tönen auf einem gemeinsamen Raster zeichnen |
 | `core/motion.js` | Uhr für Bewegungen in den Noten |
+| `core/buttons.js` | Knöpfe über den Noten: Abspielen, Zurücksetzen, letzten Eintrag löschen |
+| `core/notenames.js` | Tonnamen unter den Noten |
+| `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |
 | `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
 | `elements/keyboard.js` | `<qlef-klaviatur>` |
 | `elements/` | alles mit eigenem Tag: ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
