@@ -1,5 +1,5 @@
 /* Alle Farben der Engine, einmal festgelegt: links die Rolle, dahinter der Name für die Seite (--qlef-…) und die Farbe, wenn sie nichts angibt.
-   engine.js bindet diese Datei selbst ein. Bausteine schreiben in ihrem CSS nur die Rolle, etwa color:var(--falsch), nie eine Farbe und nie var(--qlef-falsch,…).
+   qlef-components.js bindet diese Datei selbst ein. Bausteine schreiben in ihrem CSS nur die Rolle, etwa color:var(--falsch), nie eine Farbe und nie var(--qlef-falsch,…).
    Neue Farbe: hier eine Zeile ergänzen. Neuer Baustein: sein Element in die Liste eintragen, sonst hat er keine Farben.
    Eine Klaviatur innerhalb eines Bausteins erbt dessen Rollen. Wer sie dort umfärbt, setzt deshalb die Rolle, nicht den Namen --qlef-….
    Die Namen --qlef-… sind nach außen zugesagt und bleiben gleich. */

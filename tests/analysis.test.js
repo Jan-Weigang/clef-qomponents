@@ -1,6 +1,6 @@
 const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
-const A = require('./load')('analysis.js').analyse;
+const A = require('./load')('core/analysis.js').analyse;
 
 // Je Zeile ein Test: [Eingabe, erwarteter Name, erwartete Töne]. Ohne Name und Töne: muss unbekannt sein
 function names(read, rows) {

@@ -2,7 +2,7 @@
 // Geprüft wird jede Art auf jedem Grundton. Ohne „npm install“ in tests/ wird diese Datei übersprungen.
 const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
-const A = require('./load')('analysis.js').analyse;
+const A = require('./load')('core/analysis.js').analyse;
 
 let T = null;
 try { T = require('tonal'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }

@@ -1,26 +1,27 @@
-// Engine einbinden: nur diese eine Datei.   <script src="clef-qomponents/engine.js"></script>
-// Sie lädt alle Teile in dieser Reihenfolge nach. Neuer Aufgabentyp: Datei in types/ anlegen und hier eintragen.
+// Qomponents einbinden: nur diese eine Datei.   <script src="clef-qomponents/qlef-components.js"></script>
+// Sie lädt alle Teile in dieser Reihenfolge nach. core/: gemeinsame Teile ohne eigenen Tag. elements/: Dateien mit eigenem Tag.
+// Neues Element: Datei in elements/ anlegen, hier eintragen und den Tag oben in core/colors.css ergänzen.
 // Klassische Skripte statt Module, damit alles auch per Doppelklick (file://) läuft.
 (function () {
   var TEILE = [
-    'helpers.js',
-    'component.js',
-    'check.js',
-    'remember.js',
-    'sound.js',
-    'player.js',
-    'analysis.js',
-    'score.js',
-    'keyboard.js',
-    'types/sheet.js',
-    'types/mark.js',
-    'types/determine.js',
-    'types/write.js',
-    'types/harmonize.js',
-    'types/degrees.js',
-    'types/chart.js',
-    'types/steps.js',
-    'types/explore.js',
+    'core/helpers.js',
+    'core/component.js',
+    'core/check.js',
+    'core/remember.js',
+    'core/sound.js',
+    'core/player.js',
+    'core/analysis.js',
+    'core/score.js',
+    'elements/keyboard.js',
+    'elements/sheet.js',
+    'elements/mark.js',
+    'elements/determine.js',
+    'elements/write.js',
+    'elements/harmonize.js',
+    'elements/degrees.js',
+    'elements/chart.js',
+    'elements/steps.js',
+    'elements/explore.js',
   ];
   var basis = document.currentScript.src.replace(/[^/]*$/, '');
   window.QLEF = { basis: basis, typen: {} };
@@ -44,10 +45,10 @@
   var farben = new Promise(function (ja, nein) {
     var l = document.createElement('link');
     l.rel = 'stylesheet';
-    l.href = basis + 'colors.css';
+    l.href = basis + 'core/colors.css';
     l.onload = ja;
     l.onerror = function () {
-      nein(new Error('colors.css fehlt'));
+      nein(new Error('core/colors.css fehlt'));
     };
     document.head.appendChild(l);
   });
