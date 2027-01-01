@@ -221,27 +221,44 @@ document.addEventListener('qlef-check', e => {
 });</script>
 </article>
 <article data-stueck="lied">
-<h3>Ausprobieren</h3>
+<h3>In der Console mitverfolgen</h3>
+<p>Öffne die Console deines Browsers (F12, am Mac ⌥⌘J in Chrome und ⌥⌘K in Firefox) und bearbeite die Aufgabe. Jedes Ereignis aus diesem Abschnitt steht dort mit Name, <code>event.detail</code> und der Aufgabe, von der es kommt.</p>
+<p>Die erste Aufgabe meldet fast alles: Tasten, Eingaben, Hilfestellung, „Checken“ und Fortschritt. <code>qlef-step</code> siehst du bei „Schritte“, <code>qlef-load</code> bei allen Beispielen mit Noten.</p>
 <p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
-<p>Zuletzt gemeldet:</p>
+<p>Die letzte Eingabe, Hilfestellung oder Prüfung steht auch hier:</p>
 <pre id="gemeldet" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;height:6em;overflow:auto">noch nichts</pre>
+<script type="text/plain" data-name="Eintragen mit Klaviatur"><qlef-eintragen id="leiter" gesucht="E-Moll" klaviatur hilfestellung="merksatz button" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Stufen"><qlef-stufen id="stufen" tonart="E-Moll" akkorde="Em Am H" checken></qlef-stufen></script>
 <script type="text/plain" data-name="Intervalle"><qlef-bestimmen id="intervalle" aufgabe="stufe hts name" checken>
   [Noten]
 </qlef-bestimmen></script>
-<script type="text/plain" data-name="Eintragen"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
-<script type="text/plain" data-name="Hilfestellung"><qlef-eintragen id="leiter" gesucht="E-Moll" hilfestellung="merksatz button" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Akkorde"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Markieren"><qlef-markieren id="toene" gesucht="C-Dur" checken>
   [Noten]
 </qlef-markieren></script>
 <script type="text/plain" data-name="Harmonisieren"><qlef-harmonie id="harmonie">
   [Noten]
 </qlef-harmonie></script>
+<script type="text/plain" data-name="Schritte"><qlef-schritte id="schritte" tonart="D-Dur">
+  [Noten]
+  <ol>
+    <li data-add="alle:1">Der erste Ton.</li>
+    <li data-add="alle:2">Der zweite Ton.</li>
+  </ol>
+</qlef-schritte></script>
+</article>
+<article data-nur-code>
+<h3>Auf der eigenen Seite mitschreiben</h3>
+<p>Diese Zeilen machen dasselbe auf deiner Seite. Setze sie vor die erste Aufgabe, sonst fehlen die Ereignisse vom Laden.</p>
+<script type="text/plain">['qlef-change', 'qlef-check', 'qlef-help', 'qlef-progress', 'qlef-load', 'qlef-render', 'qlef-step', 'qlef-key'].forEach(name => {
+  document.addEventListener(name, e => console.log(name, e.detail, e.target));
+});</script>
 </article>
 <article data-nur-code>
 <h3>Weitere Ereignisse</h3>
 <p>Hinter dem Namen stehen die Felder in <code>event.detail</code>.</p>
-<script type="text/plain">qlef-load     xml, uploaded   ein Stück ist geladen
+<script type="text/plain">qlef-progress started, helped, solved   der Fortschritt hat sich geändert, siehe „Merken“
+qlef-load     xml, uploaded   ein Stück ist geladen
 qlef-render   –               die Noten sind neu gezeichnet, auch beim Drehen des iPads
 qlef-step     step, total     anderer Schritt in qlef-schritte
 qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
@@ -1189,7 +1206,9 @@ QLEF.bereit.then(function(){
     K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[B[0]||k]})}
   document.querySelectorAll('main article').forEach(baue);
 
-  // Abschnitt „Ereignisse“: zeigen, was die Aufgabe dort zuletzt gemeldet hat
+  // Abschnitt „Ereignisse“: alles in die Console schreiben, die letzte Meldung zur Eingabe auch auf die Seite
+  ['qlef-change','qlef-check','qlef-help','qlef-progress','qlef-load','qlef-render','qlef-step','qlef-key'].forEach(function(n){document.addEventListener(n,function(e){
+    if(e.target.closest('#ereignisse'))console.log(n,e.detail,e.target)})});
   ['qlef-change','qlef-check','qlef-help'].forEach(function(n){document.addEventListener(n,function(e){
     if(e.target.closest('#ereignisse'))document.getElementById('gemeldet').textContent=n+'  '+JSON.stringify(e.detail)})});
 
