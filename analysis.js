@@ -75,4 +75,8 @@ QLEF.analyse=(function(){
   // Intervalle: Stufe aus den Stammtönen (0 = Prime), Größe aus den Halbtonschritten
   var STUFEN=['Prime','Sekunde','Terz','Quarte','Quinte','Sexte','Septime','Oktave'],REIN=[0,5,7,12],GROSS=[0,2,4,5,7,9,11,12];
   function groesse(st,h){var d=h-GROSS[st];return (REIN.indexOf(GROSS[st])>=0?{'-1':'verm.',0:'reine',1:'überm.'}:{'-2':'verm.','-1':'kleine',0:'große',1:'überm.'})[d]||''}
-  return {tonarten:tonarten,skala:skala,leiter:leiter,akkord:akkord,FAMILIEN:FAMILIEN,AKKORDE:AKKORDE,hoehe:hoehe,name:name,groesse:groesse,STUFEN:STUFEN}})();
+  // Stufe, Halbtonschritte und Größe zwischen zwei Tönen aus this.toene, wie sie geschrieben sind. Die Richtung ist egal.
+  function abstand(x,y){
+    var s=[x,y].map(function(x){return {m:x.m,s:7*x.oktave+'CDEFGAH'.indexOf(x.name[0]==='B'?'H':x.name[0])}}).sort(function(p,q){return p.s-q.s||p.m-q.m}),st=s[1].s-s[0].s,h=s[1].m-s[0].m;
+    return {st:st,h:h,art:st<8?groesse(st,h):''}}
+  return {tonarten:tonarten,skala:skala,leiter:leiter,akkord:akkord,FAMILIEN:FAMILIEN,AKKORDE:AKKORDE,hoehe:hoehe,name:name,groesse:groesse,abstand:abstand,STUFEN:STUFEN}})();

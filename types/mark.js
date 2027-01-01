@@ -162,11 +162,7 @@
         this.svg(svg,'circle',{cx:z[0],cy:z[1],r:z[2]*.72},'zahl '+z[4]);
         this.svg(svg,'text',{x:z[0],y:z[1]+z[2]*.36,'text-anchor':'middle','font-size':z[2]*1.02}).textContent=z[3]})}
     svg(in_,t,o,kl){var n=document.createElementNS(NS,t);for(var k in o)n.setAttribute(k,o[k]);n.setAttribute('class','marke '+(kl||''));return in_.appendChild(n)}
-    // Mitte, Breite und Höhe eines Notenkopfs in den Koordinaten der Noten
-    ort(svg,i){
-      // getBBox statt getBoundingClientRect: Firefox rechnet dort die Randlinie klingender Noten mit
-      var k=this.toene[i].kopf,r=k.getBBox(),m=svg.getScreenCTM().inverse().multiply(k.getScreenCTM()),p=new DOMPoint(r.x+r.width/2,r.y+r.height/2).matrixTransform(m);
-      return {x:p.x,y:p.y,b:r.width*m.a,h:r.height*m.d}}
+    ort(svg,i){return this.kopfort(svg,this.toene[i])}
     letzterKopf(a){var l=a;this.toene.forEach((x,i)=>{if(this.einsatz[i]===a)l=i});return l}
 
     // ---------- Intervalle anhören ----------
@@ -205,10 +201,7 @@
         jetzt.map((a,s)=>s).filter(s=>l.indexOf(jetzt[s])<0).sort((p,q)=>hoch(jetzt[p],jetzt[q])).forEach((s,i)=>{w[s].push(neu[i]);jetzt[s]=neu[i]})}
       return w.length?w:null}
 
-    // Stufe, Halbtonschritte und Größe zwischen zwei Tönen, wie sie geschrieben sind
-    abstand(a,b){
-      var s=[a,b].map(i=>{var x=this.toene[i];return {m:x.m,s:7*x.oktave+'CDEFGAH'.indexOf(x.name[0]==='B'?'H':x.name[0])}}).sort((p,q)=>p.s-q.s||p.m-q.m),st=s[1].s-s[0].s,h=s[1].m-s[0].m;
-      return {st:st,h:h,art:st<8?QLEF.analyse.groesse(st,h):''}}
+    abstand(a,b){return QLEF.analyse.abstand(this.toene[a],this.toene[b])}
     // Ohne Stufe im Ziel (Tritonus, Zahl) zählt nur der Klang, sonst auch die Schreibweise
     trifft(l){var z=this.ziel;return z.st===undefined?Math.abs(l.h)===z.h:l.st===z.st&&(z.art?l.art===z.art:!!l.art)}
     // Alle Paare, die passen, die nächstgelegenen zuerst, gleiche Töne nur einmal

@@ -9,6 +9,7 @@
     'keyboard.js',
     'types/sheet.js',
     'types/mark.js',
+    'types/determine.js',
     'types/write.js',
     'types/harmonize.js',
     'types/degrees.js',

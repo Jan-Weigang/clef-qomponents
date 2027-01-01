@@ -161,6 +161,27 @@ Ohne eigenen Text in `gesucht` schlägt die Engine vor: die passende Tonart, den
 
 Farben: `--qlef-eigen`, `--qlef-falsch`, `--qlef-stimme-1` bis `--qlef-stimme-4`.
 
+## `<qlef-bestimmen>`: Intervalle bestimmen
+
+Unter je zwei aufeinanderfolgenden Tönen einer Melodie steht ein Feld mit „+“. Antippen öffnet die Auswahl, dort geben die Lernenden das Intervall selbst an.
+
+    <qlef-bestimmen checken fehler-markieren>
+      <script type="application/xml"> … MusicXML … </script>
+    </qlef-bestimmen>
+
+| `aufgabe` | Das wird eingetragen |
+|---|---|
+| `name` (voreingestellt) | das genaue Intervall, etwa „kleine Terz“ |
+| `stufe` | nur grob: Prime bis Oktave |
+| `hts` | nur die Halbtonschritte, 0 bis 12 |
+| `stufe hts name` | Unteraufgaben nacheinander an denselben Noten, in dieser Reihenfolge. Ist eine richtig gecheckt, kommt die nächste, das Ergebnis bleibt im Feld stehen. Auch zwei gehen, etwa `hts name` |
+
+`checken` und `fehler-markieren` wirken wie sonst. Bei mehreren Unteraufgaben ist der Knopf „Checken“ immer da, weil es ohne ihn nicht weiterginge. `loesung` nennt nur, was gefragt ist. `gesucht` hat keine Wirkung: Die Noten legen die Lösung fest.
+
+Gelesen wird die oberste Notenzeile, bei mehreren Tönen zugleich der höchste. Haltebögen zählen als ein Ton, Pausen trennen nicht. Intervalle über eine Oktave hinaus bekommen kein Feld, die Konsole meldet das. Bei `hts` zählt der Klang, bei `stufe` und `name` die Schreibweise. Mit eigener Klaviatur zeigt sie die beiden Töne des offenen Felds.
+
+Bei jeder Änderung meldet das Element `qlef-bestimmt` mit `detail.aufgabe` und `detail.eingaben`. Auf Papier bleiben leere Felder zum Ausfüllen stehen.
+
 ## Schrittweise erklären: `<qlef-schritte>`
 
 Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen.

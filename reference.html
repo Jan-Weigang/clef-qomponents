@@ -318,6 +318,34 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 </section>
 
+<section id="qlef-bestimmen" data-titel="Intervalle bestimmen" data-gruppe="Aufgaben">
+<h1>Intervalle bestimmen <code>&lt;qlef-bestimmen&gt;</code></h1>
+<p>Unter je zwei aufeinanderfolgenden Tönen steht ein Feld. Lernende tippen es an und geben das Intervall selbst an. Bei mehreren Tönen zugleich zählt der höchste, Intervalle über eine Oktave hinaus bekommen kein Feld.</p>
+<article data-option="aufgabe" data-stueck="intervalle">
+<h3><code>aufgabe</code></h3>
+<p>Was wird angegeben? <code>stufe</code> ist die grobe Bestimmung, etwa „Terz“. <code>hts</code> sind nur die Halbtonschritte. <code>name</code> ist das genaue Intervall, etwa „kleine Terz“, das gilt auch ohne das Attribut.</p>
+<script type="text/plain" data-name="genaues Intervall"><qlef-bestimmen aufgabe="name" loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="nur Stufe"><qlef-bestimmen aufgabe="stufe" loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="nur Halbtonschritte"><qlef-bestimmen aufgabe="hts" klaviatur loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+</article>
+<article data-option="Unteraufgaben" data-stueck="intervalle">
+<h3>Unteraufgaben</h3>
+<p>Mehrere Wörter in <code>aufgabe</code> werden zu Unteraufgaben an denselben Noten, in dieser Reihenfolge. Ist eine richtig gecheckt, kommt die nächste. Das Ergebnis bleibt als Hilfe im Feld stehen. Der Knopf „Checken“ ist hier auch ohne <code>checken</code> da.</p>
+<script type="text/plain" data-name="alle drei"><qlef-bestimmen aufgabe="stufe hts name" klaviatur fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="Halbtonschritte, dann genau"><qlef-bestimmen aufgabe="hts name" klaviatur fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+</article>
+</section>
+
 <section id="qlef-eintragen" data-titel="Eintragen" data-gruppe="Aufgaben">
 <h1>Eintragen <code>&lt;qlef-eintragen&gt;</code></h1>
 <p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, daneben stehen ♯, ♮ und ♭ zur Wahl.</p>
@@ -777,6 +805,13 @@ article{margin-top:44px;scroll-margin-top:16px}
 </script>
 <script type="application/xml" id="stueck-melodie">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>2</duration><tie type="start"/><voice>1</voice><type>half</type><notations><tied type="start"/></notations></note></measure><measure number="3"><note><pitch><step>E</step><octave>5</octave></pitch><duration>4</duration><tie type="stop"/><voice>1</voice><type>whole</type><notations><tied type="stop"/></notations></note></measure><measure number="4"><note><pitch><step>D</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note></measure><measure number="5"><note><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
+</script>
+<script type="application/xml" id="stueck-intervalle">
+<score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
+<measure number="2"><note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
+<measure number="3"><note><pitch><step>F</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
+<measure number="4"><note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note></measure>
+</part></score-partwise>
 </script>
 <script type="application/xml" id="stueck-akkorde">
 <score-partwise version="3.1"><part-list><score-part id="P"><part-name>P</part-name></score-part></part-list><part id="P"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>A</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="2"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure><measure number="3"><note><pitch><step>B</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>E</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note><note><chord/><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>
