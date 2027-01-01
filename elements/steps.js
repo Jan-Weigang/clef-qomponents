@@ -30,9 +30,9 @@
     STIL =
       '.schritte{display:grid;list-style:none;margin:10px 0 0;padding:0;font-size:1.12em}.schritte li{grid-area:1/1;max-width:62ch;visibility:hidden}.schritte li.jetzt{visibility:visible}' +
       '.gang{align-items:center}.gang button{min-height:44px;min-width:6.2em}.gang button:disabled{opacity:.4;cursor:default}.herkunft{margin:10px 0 0;font-size:.85em}' +
-      '.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--neu)}.noten .farbig{fill:hsl(var(--farbton) 80% var(--tonhell))}' +
+      '.noten .osmd-chord-symbol{display:none}.noten .verdeckt{opacity:0}.noten .neu{fill:var(--neu)}.noten .farbig{--tonfarbe:hsl(var(--farbton) 80% var(--tonhell));fill:var(--tonfarbe)}' +
       '.noten .schild{fill:currentColor;stroke:none;text-anchor:middle;font-family:var(--schrift)}.noten .schild.neu{fill:var(--neu)}' +
-      '.noten .schild.farbig{fill:hsl(var(--farbton) 80% var(--tonhell))}' +
+      '.noten .schild.farbig{fill:var(--tonfarbe)}' +
       '.noten .linie{stroke:currentColor;fill:none}.noten .linie.neu{stroke:var(--neu);fill:none}' +
       'textarea{display:block;box-sizing:border-box;width:100%;height:220px;margin-top:8px;font:14px/1.4 ui-monospace,monospace}' +
       '@media(prefers-reduced-motion:no-preference){.weich :is(.teil,.osmd-staffline){transition:opacity .35s,transform 1.1s ease-in-out,translate 1.1s cubic-bezier(.2,.8,.4,1)}.weich .danach{animation:da .3s .9s backwards}@keyframes da{from{opacity:0}}}' +
