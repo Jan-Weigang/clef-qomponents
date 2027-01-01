@@ -312,7 +312,7 @@
           this.lage && this.lage.art
             ? u.xs.map((x, i) => el(u.svg, 'text', { x: x, y: 18 }, ROEM[this.lage.st ? i : 0]))
             : [];
-        this.k.markiere(this.marken());
+        this.k.markiere({ notes: this.marken() });
         this.male();
       }
       marken() {
