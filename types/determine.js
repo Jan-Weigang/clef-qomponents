@@ -11,7 +11,6 @@
 // Gelesen wird die oberste Notenzeile, bei mehreren Tönen zugleich der höchste. Haltebögen zählen als ein Ton, Pausen trennen nicht.
 // Intervalle über eine Oktave hinaus bekommen kein Feld. gesucht hat keine Wirkung, weil die Noten die Lösung eindeutig festlegen.
 // Bei Halbtonschritten zählt der Klang, bei Stufe und Name die Schreibweise: F mit dem H darüber ist eine überm. Quarte, H mit dem F darüber eine verm. Quinte, egal welcher Ton zuerst kommt.
-// Meldet qlef-bestimmt mit detail.aufgabe und detail.eingaben bei jeder Änderung.
 (function () {
   var A = QLEF.analyse,
     GROESSEN = ['kleine', 'große', 'reine', 'verm.', 'überm.'],
@@ -70,7 +69,7 @@
         this.zurueckknopf('Eingaben löschen', () => {
           this.leere();
           this.male();
-          this.melde_();
+          this.meldeEingabe();
         });
         w.addEventListener('keydown', e => {
           if (e.key === 'Escape' && this.offen >= 0) {
@@ -335,22 +334,13 @@
       get geschafft() {
         return !!this.fertig;
       }
-      melde_() {
-        QLEF.sende(this, 'qlef-bestimmt', {
-          aufgabe: this.jetzt,
-          eingaben: this.paare.map((p, i) => {
-            var e = this.eingaben[this.jetzt][i];
-            return e === undefined ? null : this.jetzt === 'name' ? Object.assign({}, e) : e;
-          }),
-        });
-      }
       // Wer etwas ändert, sieht erst nach dem nächsten Checken wieder, was stimmt
       setze(i, e) {
         this.eingaben[this.jetzt][i] = e;
         this.pruefung.vergiss();
         this.fertig = false;
         this.male();
-        this.melde_();
+        this.meldeEingabe();
       }
 
       // ---------- Auswahl ----------
@@ -476,11 +466,9 @@
       // Ist alles richtig, kommt die nächste Unteraufgabe
       gecheckt(richtig) {
         this.schliesse();
-        var weiter = richtig && this.schritt < this.aufgaben.length - 1;
-        if (weiter) this.schritt++;
+        if (richtig && this.schritt < this.aufgaben.length - 1) this.schritt++;
         else if (richtig) this.fertig = true;
         this.male();
-        if (weiter) this.melde_();
       }
       // Die Lösung nennt nur, was gefragt ist
       vorschlag() {

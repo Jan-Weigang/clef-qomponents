@@ -94,6 +94,7 @@
           this.leere();
           this.male();
           this.markiere();
+          this.meldeEingabe();
         });
         this.leere();
       }
@@ -179,12 +180,8 @@
         var a = this.einsatz[this.toene.indexOf(x)];
         if (a === undefined || this.gesperrt(a)) return;
         this.pruefung.vergiss();
-        if (this.ziel) {
-          this.paar(a);
-          this.male();
-          return this.markiere();
-        }
-        if (!this.anzahl) {
+        if (this.ziel) this.paar(a);
+        else if (!this.anzahl) {
           if (!this.eigen.delete(a)) this.eigen.add(a);
         } else {
           // Ein Ton gehört höchstens zu einer Stimme, eine Stimme hat in jedem Moment einen Ton. Noch einmal antippen löscht.
@@ -196,11 +193,10 @@
             this.wege[s].push(a);
             this.wege[s].sort((p, q) => T[p].t - T[q].t);
           }
-          this.male();
-          return this.markiere();
         }
         this.male();
         this.markiere();
+        this.meldeEingabe();
       }
       // Gesuchtes Intervall: zwei Töne, auch gleichzeitig klingende. Ein dritter beginnt ein neues Paar.
       paar(a) {

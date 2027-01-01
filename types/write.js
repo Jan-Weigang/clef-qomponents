@@ -265,6 +265,7 @@
             this.melde('');
             this.zeigeHilfe();
             this.markiereEingabe();
+            this.meldeEingabe();
           },
           z,
         );
@@ -521,6 +522,9 @@
         this.male(x);
         this.zeigeHilfe();
         this.markiereEingabe();
+        // Beim Ziehen erst nach dem Loslassen melden
+        if (this.zug) this.zug.geaendert = true;
+        else this.meldeEingabe();
       }
 
       // ---------- Eingabe ----------
@@ -654,11 +658,10 @@
             x.aktiv = nah.d <= 0.8 || x.toene.length >= MEHR ? nah.i : x.toene.length;
           }
           // Nur auf einem leeren Platz entsteht ein Ton. Einer, der schon da ist, klingt beim Antippen und bewegt sich erst beim Ziehen.
-          if (!x.ton) {
-            x.ton = { s: p.s, v: 0 };
-            this.geaendert(x);
-          }
-          this.zug = { x: x, finger: e.pointerId, y: e.clientY, von: p.s, s: x.ton.s, bewegt: false };
+          var leer = !x.ton;
+          if (leer) x.ton = { s: p.s, v: 0 };
+          this.zug = { x: x, finger: e.pointerId, y: e.clientY, von: p.s, s: x.ton.s, bewegt: false, geaendert: false };
+          if (leer) this.geaendert(x);
         });
         svg.addEventListener('pointermove', e => {
           var z = this.zug;
@@ -679,9 +682,12 @@
           this.markiereEingabe();
           this.oeffne(z.x);
           this.anschlagen(z.x);
+          if (z.geaendert) this.meldeEingabe();
         });
         svg.addEventListener('pointercancel', () => {
+          var z = this.zug;
           this.zug = null;
+          if (z && z.geaendert) this.meldeEingabe();
         });
       }
 
