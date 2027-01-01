@@ -62,71 +62,36 @@
   var neu = QLEF.neuSvg;
 
   // ---------- Akkorde bestimmen ----------
-  // Halbtöne zwischen den Tönen in Terzen: [Zusatz zum Namen, Bezeichnung]
-  var AKKORDE = {
-      '4,3': ['', 'Dur'],
-      '3,4': ['m', 'Moll'],
-      '3,3': ['°', 'vermindert'],
-      '4,4': ['+', 'übermäßig'],
-      '4,3,3': ['7', 'ein Dominantseptakkord'],
-      '4,3,4': ['maj7', 'Dur mit großer Septime'],
-      '3,4,3': ['m7', 'Moll mit kleiner Septime'],
-      '3,4,4': ['m(maj7)', 'Moll mit großer Septime'],
-      '3,3,4': ['m7♭5', 'ein halbverminderter Septakkord'],
-      '3,3,3': ['°7', 'ein verminderter Septakkord'],
-    },
-    // Akkordsymbole aus der Datei, Nummern wie in OSMD (ChordSymbolEnum)
-    SYMBOLE = {
-      0: '',
-      1: 'm',
-      2: '+',
-      3: '°',
-      4: '7',
-      5: 'maj7',
-      6: 'm7',
-      7: '°7',
-      9: 'm7♭5',
-      10: 'm(maj7)',
-      11: '6',
-      12: 'm6',
-      22: 'sus2',
-      23: 'sus4',
-      29: '5',
-    };
+  // Akkordsymbole aus der Datei, Nummern wie in OSMD (ChordSymbolEnum)
+  var SYMBOLE = {
+    0: '',
+    1: 'm',
+    2: '+',
+    3: '°',
+    4: '7',
+    5: 'maj7',
+    6: 'm7',
+    7: '°7',
+    9: 'm7♭5',
+    10: 'm(maj7)',
+    11: '6',
+    12: 'm6',
+    22: 'sus2',
+    23: 'sus4',
+    29: '5',
+  };
   function klasse(x) {
     return ((QLEF.ziele.hoehe(x) % 12) + 12) % 12;
   }
-  // Lassen sich die Töne in Terzen schichten? Sonst null
+  // Halbvermindert heißt hier m7♭5 wie in den Akkordsymbolen der Datei, sonst überall ø
   function akkord(namen) {
-    var N = namen.filter(function (n, i) {
-        return namen.indexOf(n) === i;
-      }),
-      fund = null;
-    N.forEach(function (g) {
-      var S = N.slice().sort(function (a, b) {
-        function f(n) {
-          return (QLEF.analyse.platz(n) - QLEF.analyse.platz(g) + 7) % 7;
-        }
-        return f(a) - f(b);
-      });
-      if (
-        !S.every(function (n, i) {
-          return (QLEF.analyse.platz(n) - QLEF.analyse.platz(g) + 7) % 7 === 2 * i;
-        })
-      )
-        return;
-      var H = S.slice(1).map(function (n, i) {
-          return (A.hoehe(n) - A.hoehe(S[i]) + 12) % 12;
-        }),
-        a = AKKORDE[H.join()];
-      if (a) fund = { grund: g, zusatz: a[0], art: a[1], toene: S, schritte: H };
-    });
-    return fund;
+    var a = A.bestimme(namen);
+    return a && a.zusatz === 'ø' ? Object.assign(a, { zusatz: 'm7♭5' }) : a;
   }
   // Stufe bezogen auf die Durtonleiter über demselben Grundton: In Moll heißt es also i, ♭III, ♭VI
   function stufe(a, grundton) {
     var i = (QLEF.analyse.platz(a.grund) - QLEF.analyse.platz(grundton) + 7) % 7,
-      v = ((((A.hoehe(a.grund) - A.hoehe(grundton) - [0, 2, 4, 5, 7, 9, 11][i]) % 12) + 18) % 12) - 6,
+      v = ((((A.hoehe(a.grund) - A.hoehe(grundton) - A.HALB[i]) % 12) + 18) % 12) - 6,
       z = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][i],
       klein = /^(m(?!aj)|°)/.test(a.zusatz);
     return (v < 0 ? '♭' : '♯').repeat(Math.abs(v)) + (klein ? z.toLowerCase() : z) + a.zusatz.replace(/^m(?!aj)/, '');
@@ -381,7 +346,7 @@
       deute() {
         var fest = n => (this.hochgeladen || !this.hasAttribute(n) ? null : this.getAttribute(n).trim().split(/\s+/)),
           symbole = {},
-          P = x => A.name('CDEFGAH'[[0, 2, 4, 5, 7, 9, 11].indexOf(x.FundamentalNote)], x.AccidentalHalfTones);
+          P = x => A.name(A.stammton(x.FundamentalNote), x.AccidentalHalfTones);
         this.osmd.GraphicSheet.MeasureList.forEach(z =>
           z.forEach(
             m =>
@@ -1407,7 +1372,7 @@
               'Die Abstände von unten nach oben sind ' +
               reihe(a.schritte) +
               ' Halbtöne. Das ist ' +
-              (/^(verm|über)/.test(a.art) ? 'ein ' + a.art + 'er Dreiklang' : a.art) +
+              a.satz +
               '.' +
               (name === eigen
                 ? ' Der Akkord heißt <b>' + eigen + '</b>.'

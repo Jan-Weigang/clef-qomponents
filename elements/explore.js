@@ -6,13 +6,13 @@
 //     Rad mit dem Merksatz: drehen wählt den Modus, Noten und Schritte stehen darunter. Beim Drehen laufen sie als Band mit, genau so weit wie das Rad.
 // Attribute in der README. Beide stehen nicht in der Werkstatt, weil es kein Stück zum Hinterlegen gibt.
 (function () {
-  var FOLGE = 'CDEFGAH',
-    HALB = [0, 2, 4, 5, 7, 9, 11];
+  var FOLGE = QLEF.analyse.STAMM,
+    HALB = QLEF.analyse.HALB;
   var el = (wo, tag, attribute, text) => QLEF.neuSvg(tag, attribute, wo, text);
 
   // ---------- Töne: {m Tonhöhe, s Stammton durchgezählt (C0 = 0), v Vorzeichen, n Name} ----------
   function ton(s, v) {
-    return { m: 12 * (Math.floor(s / 7) + 1) + HALB[s % 7] + v, s: s, v: v, n: QLEF.analyse.name(FOLGE[s % 7], v) };
+    return { m: QLEF.analyse.midi(s, v), s: s, v: v, n: QLEF.analyse.name(FOLGE[s % 7], v) };
   }
   // „E♭4“, „Es4“, „F#4“, „H3“ lesen, sonst null
   function lies(t) {

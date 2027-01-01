@@ -8,7 +8,7 @@
 //   1-8:F-Dur   Tonleiter vom Grundton bis zur Oktave. Liegt der neue Grundton schon in der alten, wandert ein Ton nach dem anderen
 (function () {
   var A = QLEF.analyse,
-    HALB = [0, 2, 4, 5, 7, 9, 11];
+    HALB = A.HALB;
   function platz(x) {
     return A.platz(x.n);
   }

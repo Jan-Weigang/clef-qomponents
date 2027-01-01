@@ -375,9 +375,8 @@
                 x.kopf = koepfe[g.vfnoteIndex] || koepfe[0] || x.el;
                 x.note = n;
                 if (p && !pause) {
-                  var i = 'CDEFGAH'[[0, 2, 4, 5, 7, 9, 11].indexOf(p.FundamentalNote)];
                   x.m = n.halfTone + 12 + (n.ParentStaff.ParentInstrument.PlaybackTranspose || 0);
-                  x.name = QLEF.analyse.name(i, p.AccidentalHalfTones);
+                  x.name = QLEF.analyse.name(QLEF.analyse.stammton(p.FundamentalNote), p.AccidentalHalfTones);
                   x.oktave = p.Octave + 3;
                 }
                 toene.push(x);
