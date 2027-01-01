@@ -8,6 +8,8 @@ Web Components für Noten, Klang und Aufgaben aus MusicXML. Zum Verwenden das ga
 
 Alle drei laufen per Doppelklick. Neue Optionen bekommen auch ein Beispiel in `reference.html`, wie das geht, steht dort oben im Quelltext.
 
+Der Ordner `tests/` ist nur für die Entwicklung und kann im Projekt fehlen, siehe `tests/README.md`.
+
 ## Einbinden
 
     <script src="clef-qomponents/engine.js"></script>
@@ -219,7 +221,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 
 Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-schritt` mit `detail.schritt` und `detail.von`.
 
-Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-farbig-hell` (auf dunklem Papier etwa 70%).
+Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf dunklem Papier etwa 70%).
 
 ## `<qlef-eintragen>`: Töne eintragen
 

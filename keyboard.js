@@ -428,22 +428,20 @@
           if (w.nummern) this.nummeriere(orte[s], w.farbe, schilder, N, H);
         });
         var linien = (w, o, rand) =>
-          o
-            .slice(1)
-            .forEach((p, i) =>
-              neu(
-                'line',
-                Object.assign(
-                  { x1: o[i].x, y1: o[i].y, x2: p.x, y2: p.y },
-                  rand
-                    ? { 'class': 'rand' }
-                    : {
-                        style: 'stroke:' + (w.linie || w.farbe) + (w.linie ? ';stroke-width:2' : ''),
-                        'stroke-dasharray': w.strich || 'none',
-                      },
-                ),
+          o.slice(1).forEach((p, i) =>
+            neu(
+              'line',
+              Object.assign(
+                { x1: o[i].x, y1: o[i].y, x2: p.x, y2: p.y },
+                rand
+                  ? { 'class': 'rand' }
+                  : {
+                      style: 'stroke:' + (w.linie || w.farbe) + (w.linie ? ';stroke-width:2' : ''),
+                      'stroke-dasharray': w.strich || 'none',
+                    },
               ),
-            );
+            ),
+          );
         wege.forEach((w, s) => linien(w, orte[s], true));
         wege.forEach((w, s) => linien(w, orte[s]));
         wege.forEach((w, s) => {

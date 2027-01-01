@@ -14,11 +14,9 @@
     --aktiv-schrift:var(--qlef-aktiv-schrift,var(--papier));
 
     /* Leitereigen, leiterfremd, falsch, neuer Ton */
-    --eigen:var(--qlef-eigen,#2456c9);
-    --eigen-kasten:var(--qlef-eigen,#2b5fa8);
+    --eigen:var(--qlef-eigen,#2b5fa8);
     --fremd:var(--qlef-fremd,#0a7d72);
     --falsch:var(--qlef-falsch,#c81e1e);
-    --falsch-2:var(--qlef-falsch,#c0261c);
     --neu:var(--qlef-neu,#b3541e);
 
     /* Stimmen 1 bis 4 */
@@ -30,7 +28,6 @@
     /* Intervalle und Modi: Stammtöne, Halbtonschritte */
     --stufe:var(--qlef-stufe,#8a5a00);
     --hts:var(--qlef-hts,#7430b0);
-    --hts-tafel:var(--qlef-hts,#7a3fb5);
 
     /* Klaviatur: Tasten und markierte Tasten */
     --weiss:var(--qlef-weiss,#fff);
@@ -40,5 +37,9 @@
 
     /* Helligkeit der Tonfarben (jeder Ton eine Farbe) */
     --tonhell:var(--qlef-tonhell,36%);
-    --farbig-hell:var(--qlef-farbig-hell,36%)}`;
+
+    /* Grau: Fläche beim Darüberfahren, eingeschaltete Fläche, Linien */
+    --grau-leicht:rgba(128,128,128,.14);
+    --grau-aktiv:rgba(128,128,128,.2);
+    --grau-linie:rgba(128,128,128,.35)}`;
 })();
