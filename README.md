@@ -270,13 +270,23 @@ Alles zusammen: `hilfestellung="bauplan terzen klaviatur"`. Auf Handys wird die 
 
 Mit `button` erscheint die Hilfestellung auch von selbst, sobald beim Checken alles stimmt. Bei der nächsten Änderung verschwindet sie dann wieder, außer der Button ist gedrückt. Einen Schritt oder ein Intervall antippen spielt beide Töne und zeigt sie auf der Klaviatur. Beim Tonvorrat gibt es keine Hilfestellung.
 
-**Namen für `gesucht`:** `E-Moll`, `fis-moll`, `B-Dur`, `E-Mixolydisch`, `A harmonisch Moll`, `C melodisch Moll` (aufwärts), `A-Moll-Pentatonik`. Dazu alle Kirchentonarten und Modi der harmonischen Molltonleiter. Groß und klein ist egal, `F♯`, `F#` und `Fis` bedeuten dasselbe, `B` ist B♭. Akkorde: `Em`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Hø`, `H°7`, `Dsus2`, `Dsus4`, `C6`, `Am6`. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `analysis.js`.
+**Namen für `gesucht`:** Eine Tonleiter wie `E-Moll` oder Akkorde wie `Em C H`, siehe [Namen](#namen).
 
 **Töne für `gesucht`:** `E F♯ G A`. Bei der Tonleiter liegt jeder über dem vorigen, mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage.
 
 **Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Töne gesucht, die im Stück vorkommen. Akkorde schlägt sie nicht vor.
 
 Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--qlef-falsch` ist die Farbe falscher Töne.
+
+## Namen
+
+Alle Aufgabentypen lesen Namen gleich, in jedem Attribut.
+
+- **Töne:** `F♯`, `F#` und `Fis` bedeuten dasselbe, ebenso `E♭`, `Eb` und `Es`. `B` ist B♭, der Ton darüber heißt `H`. Mit Oktave: `F♯4`, `Es4`.
+- **Tonleitern:** `E-Moll`, `fis-moll`, `B-Dur`, `E-Mixolydisch`, `A harmonisch Moll`, `C melodisch Moll` (aufwärts), `A-Moll-Pentatonik`. Dazu alle Kirchentonarten und Modi der harmonischen Molltonleiter. Groß und klein ist egal.
+- **Akkorde:** `Em`, `Fism`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Hø`, `H°7`, `Dsus2`, `Dsus4`, `C6`, `Am6`.
+
+Was sich nicht lesen lässt, meldet die Aufgabe unter den Noten. Beim Markieren erscheint die Meldung erst nach „Checken“. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `analysis.js`.
 
 ## Drucken
 
@@ -306,7 +316,7 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 
 | Attribut | Bedeutung |
 |---|---|
-| `tonart` | „E-Moll“, „G-Dur“, „A-harmonisch Moll“. Sonst bestimmt die Engine sie aus der Melodie |
+| `tonart` | „E-Moll“, „fis-moll“, „E-Dorisch“, „A-harmonisch Moll“, siehe [Namen](#namen). Sonst bestimmt die Engine sie aus der Melodie |
 | `leiter` | eigene Leiter statt `tonart`, Grundton zuerst: `E F♯ G A H C D` |
 | `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
 | `gesucht` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
@@ -335,7 +345,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 
 | Attribut | Bedeutung |
 |---|---|
-| `akkorde` | Akkordnamen: Dur ohne Zusatz, `m`, `°`, `+`. Bei `maj7`, `7` und `m7` zählt nur der Dreiklang |
+| `akkorde` | Akkordnamen: Dur ohne Zusatz, `m`, `°`, `+`. Bei Zusätzen wie `maj7`, `7`, `add9` oder `/G` zählt nur der Dreiklang |
 | `tonart`, `leiter` | wie bei `<qlef-harmonie>`, eins von beiden ist nötig |
 | `checken` | Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen Farben und eigene Markierungen. Ohne `checken` wird nichts geprüft oder verraten |
 | `fehler-markieren` | zusammen mit `checken`: falsche Stufen werden rot, richtige bekommen ihre Farben sofort |

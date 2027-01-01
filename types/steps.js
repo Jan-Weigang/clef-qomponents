@@ -280,9 +280,13 @@
           ),
         );
         var K = A.tonarten(this.toene, this.vorzeichen)[0],
-          g = !this.hochgeladen && this.getAttribute('tonart');
+          text = !this.hochgeladen && this.getAttribute('tonart'),
+          // Auch ein Grundton allein genügt
+          g = text && (A.leiter(text) || (A.ton(text) && { name: A.ton(text).name, toene: [A.ton(text).name] }));
+        if (text && !g)
+          this.melde('Die Tonart „' + text + '“ ist unbekannt. Möglich sind zum Beispiel „E-Moll“ und „D-Dorisch“.');
         this.tonart = g
-          ? { name: g, grund: g.split('-')[0] }
+          ? { name: g.name, grund: g.toene[0] }
           : K && { name: K.name, grund: K.leiter[0], leiter: K.leiter, fremd: K.fremd };
         this.akkorde = this.spalten.map(s => akkord(s.filter(x => x.name).map(x => x.name)));
         // Ein einzelner Akkord verrät keine Tonart: Er gilt dann selbst als Grundakkord

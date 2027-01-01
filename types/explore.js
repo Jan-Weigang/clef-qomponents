@@ -15,11 +15,10 @@
   function ton(s, v) {
     return { m: 12 * (Math.floor(s / 7) + 1) + HALB[s % 7] + v, s: s, v: v, n: QLEF.analyse.name(FOLGE[s % 7], v) };
   }
-  // „E♭4“, „Eb4“, „F#4“, „H3“ lesen, sonst null
+  // „E♭4“, „Es4“, „F#4“, „H3“ lesen, sonst null
   function lies(t) {
-    var q = /^([A-H])([♭b♯#]?)([1-7])$/.exec((t || '').trim());
-    if (!q) return null;
-    return ton(q[3] * 7 + FOLGE.indexOf(q[1] === 'B' ? 'H' : q[1]), q[2] === '' ? 0 : '♭b'.indexOf(q[2]) < 0 ? 1 : -1);
+    var x = QLEF.analyse.ton(t);
+    return x && x.oktave > 0 && x.oktave < 8 && Math.abs(x.v) < 2 ? ton(x.oktave * 7 + x.l, x.v) : null;
   }
   // Schreibweisen einer Taste mit höchstens einem Vorzeichen, die übliche zuerst (Stammton, dann ♭, dann ♯)
   function schreibweisen(m) {
@@ -57,7 +56,20 @@
     // Es gibt kein Stück: nichts zu laden, kein Knopf für Dateien. Abspielen hat jeder Baustein selbst.
     hole() {
       this.anfang = this.zustand;
-      return this.zeig();
+      // Erst nach dem Zeichnen melden, das Laden leert die Meldung
+      return Promise.resolve(this.zeig()).then(ok => {
+        if (this.unklar) this.melde(this.unklar);
+        return ok;
+      });
+    }
+    // Ton aus einem Attribut. Fehlt es, gilt sonst. Steht etwas Unlesbares da, gilt sonst auch, aber mit Meldung. oktave, wenn der Ton ohne steht
+    tonAus(attribut, sonst, oktave = '') {
+      var text = this.getAttribute(attribut),
+        t = text && lies(text.trim() + oktave);
+      if (text && !t)
+        this.unklar =
+          '„' + text + '“ bei ' + attribut + ' ist kein Ton, zum Beispiel ' + sonst + '. Gezeigt wird ' + sonst + '.';
+      return t || lies(sonst + oktave);
     }
     dateiknopf() {}
     spielknopf() {}
@@ -188,13 +200,12 @@
             t = p.map(lies);
           if (t.length === 2 && t[0] && t[1])
             this.knopf(t[0].n + ' – ' + t[1].n + ' herleiten', () => this.leiteHer(p[0], p[1]));
+          else if (b.trim()) this.unklar = '„' + b.trim() + '“ bei beispiele sind keine zwei Töne, zum Beispiel F4 H4.';
         });
         this.zeilen = [].slice.call($('table').rows);
         this.T = [
-          lies(this.getAttribute('start')) || lies('C4'),
-          this.hasAttribute('start') && !this.hasAttribute('ziel')
-            ? null
-            : lies(this.getAttribute('ziel')) || lies('A4'),
+          this.tonAus('start', 'C4'),
+          this.hasAttribute('start') && !this.hasAttribute('ziel') ? null : this.tonAus('ziel', 'A4'),
         ];
         this.dran = this.T[1] ? 0 : 1;
         this.lage = this.rechne();
@@ -660,7 +671,7 @@
       }
       aufbau() {
         var A = (this.q = Object.assign({}, SKALEN[this.getAttribute('skala')] || SKALEN.kirche)),
-          g = lies((this.getAttribute('grundton') || A.G) + '4') || lies(A.G + '4'),
+          g = this.tonAus('grundton', A.G, '4'),
           w = (this.getAttribute('merksatz') || '').trim().split(/\s+/);
         if (w.length === 7) A.W = w;
         // Die sieben Töne ab Grundton, ohne Oktave

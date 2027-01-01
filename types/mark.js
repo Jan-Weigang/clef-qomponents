@@ -16,8 +16,6 @@
 // Verglichen wird der Klang: Cis und Des zählen gleich.
 (function () {
   var STRICH = ['', '6 4', '.1 4', '10 3 2 3'],
-    NOTE = '[A-H][♯♭#b]*',
-    TRENNER = '[\\s,;–-]+',
     STIL =
       '.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--eigen)!important;stroke:var(--eigen)!important}.marke.ring{stroke:var(--eigen)}' +
       '.falsch,.falsch path{fill:var(--falsch)!important;stroke:var(--falsch)!important}.marke.ring.rot{stroke:var(--falsch);stroke-width:2.2}' +
@@ -50,72 +48,6 @@
       '@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}' +
       '.wahl button[aria-pressed=true]{border-color:var(--klang);box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
-  function ton(n) {
-    return n === 'B' ? 'B♭' : n;
-  } // ein einzelnes B meint im Deutschen B♭
-  // Tonleiter aus dem Lösungstext: mindestens vier Töne hintereinander, sonst der Name der Tonart
-  function leiter(text) {
-    var m = text.match(new RegExp('(?:^|[\\s:(])(' + NOTE + '(?:' + TRENNER + NOTE + '){3,})(?![\\wäöüß♯♭])'));
-    if (m) return m[1].split(new RegExp(TRENNER)).map(ton);
-    m = text.match(/(?:^|\s)([A-Ha-h][♯♭#b]?)[- ](?:(harmonisch|natürlich)[- ])?(dur|moll)(?![a-zäöü])/i);
-    return m
-      ? QLEF.analyse.skala(
-          ton(m[1][0].toUpperCase() + m[1].slice(1).replace('#', '♯').replace(/b/i, '♭')),
-          (/harm/i.test(m[2] || '') ? 'harmonisch-' : '') + m[3].toLowerCase(),
-        )
-      : null;
-  }
-  // Wege der Stimmen: durch / getrennt, je eine Folge von Tönen
-  function wege(text) {
-    var l = text.split('/').map(function (s) {
-        return s
-          .replace(/\([^)]*\)/g, ' ')
-          .replace(/^.*:/, '')
-          .split(new RegExp('[\\s.,;–-]+'))
-          .filter(Boolean);
-      }),
-      gut = new RegExp('^' + NOTE + '$');
-    return l.every(function (w) {
-      return (
-        w.length &&
-        w.every(function (n) {
-          return gut.test(n);
-        })
-      );
-    })
-      ? l.map(function (w) {
-          return w.map(ton);
-        })
-      : null;
-  }
-  // Gesuchtes Intervall: {name, h Halbtonschritte, st Stufe ab 0, art} – was offen ist, fehlt. null = nicht lesbar
-  var GROESSEN = {
-      klein: 'kleine',
-      gross: 'große',
-      rein: 'reine',
-      uebermaessig: 'überm.',
-      ueberm: 'überm.',
-      vermindert: 'verm.',
-      verm: 'verm.',
-    },
-    LANG = { 'überm.': 'übermäßige', 'verm.': 'verminderte' };
-  function intervall(text) {
-    var A = QLEF.analyse,
-      t = text.trim().toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ü/g, 'ue'),
-      m;
-    if (t === 'tritonus') return { name: 'Tritonus', h: 6, tritonus: true };
-    if ((m = /^(\d+)\s*(hts|halbtonschritte?)?$/.exec(t)))
-      return +m[1] <= 12 ? { name: m[1] + (m[1] === '1' ? ' Halbtonschritt' : ' Halbtonschritte'), h: +m[1] } : null;
-    m = /^(?:([a-z]+?)(?:er?)?\.?\s+)?([a-z]+)$/.exec(t);
-    if (!m) return null;
-    var st = A.STUFEN.findIndex(s => s.toLowerCase().replace(/e$/, '') === m[2].replace(/e$/, '')),
-      art = m[1] && GROESSEN[m[1]];
-    if (st < 0 || (m[1] && !art)) return null;
-    if (!art) return { name: A.STUFEN[st], st: st };
-    for (var h = 0; h <= 13; h++)
-      if (A.groesse(st, h) === art) return { name: (LANG[art] || art) + ' ' + A.STUFEN[st], st: st, h: h, art: art };
-    return null;
-  }
   function gleich(a, b) {
     return QLEF.analyse.hoehe(a) === QLEF.analyse.hoehe(b);
   }
@@ -127,7 +59,7 @@
     class extends QLEF.Aufgabe {
       aufbau() {
         var st = this.getAttribute('stimmen');
-        this.ziel = intervall(this.getAttribute('gesucht') || ''); // anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
+        this.ziel = QLEF.analyse.intervall(this.getAttribute('gesucht')); // anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
         this.bass = !this.ziel && st === 'bass';
         this.anzahl = this.ziel ? 1 : st === null ? 0 : this.bass ? 1 : Math.max(1, Math.min(4, +st || 3));
         var w = this.shadowRoot,
@@ -674,12 +606,12 @@
       }
       // Jede Prüfung füllt this.falsch und gibt Sätze zurück: leer = alles richtig, null = Lösung nicht lesbar
       checkeLeiter(l) {
-        var L = leiter(l.text);
+        var L = QLEF.analyse.findeLeiter(l.text);
         if (!L) return null;
         var fehlt = 0,
           f = this.falsch;
         this.frei.forEach(a => {
-          var drin = L.some(n => gleich(n, this.toene[a].name)),
+          var drin = L.toene.some(n => gleich(n, this.toene[a].name)),
             an = this.eigen.has(a);
           if (an && !drin) f.add(a);
           if (!an && drin) fehlt++;
@@ -740,9 +672,11 @@
         return z;
       }
       checkeWege(l) {
-        var W = wege(l.text),
+        // Ein / trennt die Stimmen
+        var W = l.text.split('/').map(QLEF.analyse.toene),
           z = [];
-        if (!W || W.length !== this.anzahl) return null;
+        if (!W.every(Boolean) || W.length !== this.anzahl) return null;
+        W = W.map(w => w.map(t => t.name));
         // Zuerst die Stimmen zuordnen, die genau passen
         var offen = this.wege
           .map((v, s) => s)

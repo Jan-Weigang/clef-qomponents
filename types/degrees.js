@@ -2,7 +2,7 @@
 //   <qlef-stufen tonart="E-Moll" akkorde="Em Am H C" checken fehler-markieren></qlef-stufen>
 // Attribute:
 //   akkorde="Em Am H C"        Akkordnamen: Dur ohne Zusatz, m, ° oder dim, + . Bei „maj7“, „7“ und „m7“ zählt nur der Dreiklang
-//   tonart="E-Moll"            auch „G-Dur“ oder „A-harmonisch Moll“
+//   tonart="E-Moll"            auch „fis-moll“, „E-Dorisch“ oder „A-harmonisch Moll“
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   checken                    Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen die Farben und QLEF.marken wie beim Harmonisieren
 //   fehler-markieren           beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben auch dann, wenn noch nicht alles stimmt
@@ -52,17 +52,8 @@
   var menge = QLEF.menge;
   // „G♭maj7“ wird zu {grund,art}, null bei unlesbaren Namen
   function lies(n) {
-    var q = /^([A-H])([♯#♭b]?)(.*)$/.exec(n);
-    if (!q) return null;
-    var z = q[3].split('/')[0],
-      art = /^(°|o|dim|ø|m7(♭|b)5)/.test(z)
-        ? 'vermindert'
-        : /^(\+|aug)/.test(z)
-          ? 'uebermaessig'
-          : /^(m(?!aj)|-|min)/.test(z)
-            ? 'moll'
-            : 'dur';
-    return { grund: QLEF.analyse.hoehe(q[1] + q[2]), art: art };
+    var d = QLEF.analyse.dreiklang(n);
+    return d && { grund: QLEF.analyse.hoehe(d.grund), art: d.art };
   }
 
   customElements.define(
@@ -83,12 +74,13 @@
         this.geprueft = false;
         this.auslassen = this.getAttribute('leiterfremd') === 'auslassen';
         this.namen = liste(this.getAttribute('akkorde'));
-        this.leiter = this.hasAttribute('leiter')
-          ? liste(this.getAttribute('leiter'))
-          : S.leiter(this.getAttribute('tonart'));
+        var b = S.bezug(this.getAttribute('leiter'), this.getAttribute('tonart'));
+        this.leiter = b.leiter;
         if (!this.namen.length || !this.leiter) {
           this.melde(
-            this.namen.length ? 'Hier fehlt die Tonart, zum Beispiel tonart="E-Moll".' : 'Hier fehlen die Akkorde.',
+            this.namen.length
+              ? b.fehler || 'Hier fehlt die Tonart, zum Beispiel tonart="E-Moll".'
+              : 'Hier fehlen die Akkorde.',
           );
           return;
         }
