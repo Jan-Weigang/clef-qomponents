@@ -39,6 +39,9 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
 | `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, Zurück und Weiter |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
+| `core/targets.js` | Ziele wie `1:Em` lesen: Welcher Ton wandert wohin? |
+| `core/versions.js` | dasselbe Stück mit anderen Tönen auf einem gemeinsamen Raster zeichnen |
+| `core/motion.js` | Uhr für Bewegungen in den Noten |
 | `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
 | `elements/keyboard.js` | `<qlef-klaviatur>` |
 | `elements/` | alles mit eigenem Tag: ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
@@ -202,7 +205,7 @@ Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mi
       <ol>
         <li data-dazu="alle:1">Wie heißt dieser Akkord?</li>
         <li data-dazu="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
-        <li data-hoch="ton:1">Das H wandert eine Oktave nach oben. Jetzt liegt alles in Terzen.</li>
+        <li data-update="1:Em">Das H wandert eine Oktave nach oben. Jetzt liegt alles in Terzen.</li>
         <li data-dazu="name:1 stufe:1" data-spiel="1">Der Akkord heißt <b>Em</b>.</li>
       </ol>
     </qlef-schritte>
@@ -212,8 +215,7 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | Am `<li>` | Bedeutung |
 |---|---|
 | `data-dazu`, `data-weg` | Teile erscheinen oder verschwinden: `ton`, `terz`, `quinte`, `septime` (von unten gezählt), `alle`, `tonname`, `stufe`, `name` (Akkord), `zahl`, `schritt` (Halb- oder Ganzton zur vorigen Spalte) |
-| `data-hoch`, `data-tief` | Töne wandern eine Oktave |
-| `data-wandern="2"` | die zwei tiefsten Töne einer Tonleiter wandern nacheinander nach oben, aus D-Moll wird F-Dur. `-2` wandert zurück |
+| `data-update="1:Em"` | das Ziel: Was soll in der Spalte stehen? Jeder Ton wandert von selbst dorthin, siehe unten |
 | `data-farbe="1-3"` | diese Töne und alle gleichen im Beispiel bekommen Farben |
 | `data-spiel="1-7"` | diese Spalten klingen, sonst die neuen. Leer: nichts klingt |
 | `data-tempo="80"` | im notierten Rhythmus. Leer: Tempo des Stücks |
@@ -222,14 +224,24 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 |---|---|
 | `tonart="E-Moll"` | Bezug der Stufen, sonst der Vorschlag der Engine |
 | `namen="Em F♯° *"`, `stufen="i ii° *"` | ersetzen Akkordnamen und Stufen, ein Eintrag pro Spalte, `*` = nichts. Ohne `namen` gelten die Akkordsymbole der Datei, sonst die Töne |
-| `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter, wandert mit. Ohne Wert wählt die Engine den passenden Satz |
+| `merksatz` | ein Wort unter jedem Schrittzeichen der Tonleiter. Eigene Wörter wandern mit ihrem Ton. Ohne Wert wählt die Engine den passenden Satz |
 | `farben="4 3 0 1"` | eigene Farbnummer pro Spalte für `data-farbe`, gleicher Ton = gleiche Nummer. Farbverlauf wie bei `<qlef-notenblatt notenfarben>` |
-| `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `data-wandern` und `zahl`, sonst alle |
+| `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `merksatz` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
 Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-step` mit `detail.step` und `detail.total`.
 
-Wandernde Töne verlieren ihr Fähnchen, am besten eignen sich ganze, halbe und Viertelnoten. Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf dunklem Papier etwa 70%).
+`data-update` versteht diese Ziele, mehrere trennt ein Leerzeichen:
+
+| Ziel | Was danach dort steht |
+|---|---|
+| `1:Em`, `1:Em/H` | der Akkord in Grundstellung oder mit diesem Basston, in der engen Lage, für die sich die Töne am wenigsten bewegen |
+| `1:E4+H4+G5` | genau diese Töne |
+| `1-8:F-Dur`, `1-8:D-Dorisch` | die Tonleiter vom Grundton bis zur Oktave. Gehört der neue Grundton schon zur alten, wandern die Töne nacheinander |
+
+Gleiche Töne bleiben dieselben, die übrigen gehen zum nächsten freien Platz. Akkordname, Stufe und Schrittzeichen passen sich an. Erst kommt die Bewegung, danach erscheint oder verschwindet, was im selben Schritt in `data-dazu` und `data-weg` steht. Bei Akkorden über zwei Notenzeilen am besten jeden Ton nennen. Balken erscheinen erst wieder, wenn alle Töne angekommen sind.
+
+Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf dunklem Papier etwa 70%).
 
 ## `<qlef-eintragen>`: Töne eintragen
 
