@@ -7,6 +7,7 @@
     'helpers.js',
     'component.js',
     'check.js',
+    'remember.js',
     'sound.js',
     'analysis.js',
     'score.js',

@@ -96,6 +96,7 @@
           this.melde('„' + unklar[0] + '“ ist kein Akkordname.');
           return;
         }
+        this.merken = new QLEF.Merken(this);
         this.stufen = this.gemerkt();
         this.felder = this.namen.map((n, i) => {
           var b = neu('button', { type: 'button' }, w.querySelector('.kaesten'));
@@ -272,14 +273,8 @@
 
       // ---------- Merken ----------
       // Zu jeder Eingabe gehört die Akkordfolge: Ändert die Lehrkraft sie, beginnt die Aufgabe neu
-      get merkname() {
-        return this.id && this.hasAttribute('merken') ? 'qlef-stufen:' + location.pathname + '#' + this.id : '';
-      }
       gemerkt() {
-        var g = null;
-        try {
-          g = this.merkname && JSON.parse(localStorage.getItem(this.merkname));
-        } catch (e) {}
+        var g = this.merken.lies();
         return this.namen.map((n, i) =>
           g &&
           g.akkorde === this.namen.join(' ') &&
@@ -289,10 +284,7 @@
         );
       }
       speichere() {
-        if (this.merkname)
-          try {
-            localStorage.setItem(this.merkname, JSON.stringify({ akkorde: this.namen.join(' '), stufen: this.stufen }));
-          } catch (e) {}
+        this.merken.schreib({ akkorde: this.namen.join(' '), stufen: this.stufen });
       }
     },
   );
