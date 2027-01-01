@@ -108,13 +108,24 @@
         var w = this.shadowRoot;
         w.appendChild(document.createElement('style')).textContent = STIL;
         this.ablauf = new QLEF.Ablauf(this, (k, richtung) => this.zeigeSchritt(k, richtung));
-        this.nochmal = this.ablauf.hoerknopf('Noch einmal anhören', () => {
+        this.nochmal = this.ablauf.hoerknopf('Anhören', () => {
           var k = this.ablauf.stand,
             wartet = this.ablauf.wartet;
           this.stoppe();
           if (wartet) this.ablauf.gesehen.delete(k); // noch einmal von vorn, also weiter warten
           this.fuehreVor(true);
         });
+        // Steht der erste Schritt noch aus, zeigt „Weiter“ erst ihn, noch bevor der Ablauf den Klick bekommt. Ebenso der Punkt des aktuellen Schritts
+        this.ablauf.leiste.addEventListener(
+          'click',
+          e => {
+            if (!this.ausstehend) return;
+            if (!this.ablauf.weiter.contains(e.target) && !e.target.closest('[aria-current]')) return;
+            e.stopPropagation();
+            this.fuehreVor();
+          },
+          true,
+        );
         this.herkunft = document.createElement('p');
         this.herkunft.className = 'herkunft';
         this.feld.after(this.ablauf.texte, this.herkunft, this.ablauf.leiste);
@@ -255,7 +266,18 @@
       }
       gezeichnet() {
         this.feld.classList.remove('weich');
+        var aus = this.ausstehend,
+          p = this.plan[0];
         if (this.plan.length) this.ablauf.gehe(this.ablauf.stand);
+        // Was sich Ton für Ton aufbaut, fehlt am Anfang und erscheint mit dem ersten Klick. Sonst brächte „Anhören“ etwas, das schon da war.
+        // Beim Drucken hat das Feld eine feste Breite, dann steht alles da
+        if (aus && p && this.bautAuf(p)) {
+          if (!this.feld.style.width) {
+            this.raeumeAb(p);
+            this.male();
+          }
+          this.ausstehend = true;
+        }
         this.werdeWeich();
       }
       // Erst danach weich überblenden, sonst blitzt beim Öffnen kurz alles auf
@@ -284,6 +306,7 @@
           art = this.hochgeladen ? 'moeglich' : L && L.length ? '' : 'vorschlag',
           roh = art ? this.schrittvorschlag() : [].map.call(L, l => Object.assign({ text: l.innerHTML }, l.dataset));
         this.plan = [];
+        this.ausstehend = true; // der erste Schritt war noch nicht zu sehen
         roh.forEach(p => this.plan.push(this.pruefe(p, this.plan[this.plan.length - 1])));
         this.fassungen = this.bilder.map((b, i) => (i ? {} : { osmd: this.osmd, blatt: this.feld.firstElementChild }));
         this.ablauf.fuelle(this.plan.map(p => p.text));
@@ -942,6 +965,7 @@
       // ---------- Schritte ----------
       zeigeSchritt(k, richtung) {
         this.stoppe();
+        this.ausstehend = false;
         this.nochmal.disabled = !this.plan[k].spiel.length;
         // Auch nach einem Sprung beginnt der Schritt dort, wo der vorige aufhört
         if (richtung > 0) {
@@ -968,30 +992,42 @@
         this.male();
         this.klingt([]);
       }
+      // Auch der Play-Knopf über den Noten baut den ersten Schritt auf, wenn er noch aussteht
+      spiele(toene, fertig) {
+        if (this.ausstehend && !toene) return this.fuehreVor(true, fertig);
+        return super.spiele(toene, fertig);
+      }
+      // Erscheint in diesem Schritt eine Spalte nach der anderen?
+      bautAuf(p) {
+        return p.spiel.length > 1 && (p.neu.some(t => !/:/.test(t)) || p.farbe.length > 0);
+      }
+      // Was erst mit seiner Spalte erscheint, ist am Anfang noch nicht da
+      raeumeAb(p) {
+        p.neu.forEach(t => {
+          if (p.spiel.indexOf(p.orte[t]) >= 0) delete this.da[t];
+        });
+        if (p.farbe.length) this.farben = Object.assign({}, p.farbenVorher);
+      }
       // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
-      fuehreVor(nochmal) {
+      fuehreVor(nochmal, fertig) {
+        this.ausstehend = false;
         var k = this.ablauf.stand,
           p = this.plan[k],
           S = p.spiel,
           klang = null,
-          neueToene = p.neu.filter(t => !/:/.test(t)),
-          aufbauen = S.length > 1 && (neueToene.length || p.farbe.length);
+          aufbauen = this.bautAuf(p);
         var halt = this.spieler.beginne(() => {
           if (klang) klang();
           this.zeigeStand(k);
           this.ablauf.beende(k);
+          if (fertig) fertig();
         });
         this.ablauf.beginne(k);
         this.klingt([]);
         var spiele = () => {
           if (!S.length) return halt();
           this.setze(k);
-          if (aufbauen) {
-            p.neu.forEach(t => {
-              if (S.indexOf(p.orte[t]) >= 0) delete this.da[t];
-            });
-            if (p.farbe.length) this.farben = Object.assign({}, p.farbenVorher);
-          }
+          if (aufbauen) this.raeumeAb(p);
           this.male();
           var F,
             liste = [].concat
