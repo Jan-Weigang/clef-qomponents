@@ -245,6 +245,7 @@
           this.schicht.addEventListener(n, e => e.stopPropagation()),
         );
         this.schicht.addEventListener('pointerenter', () => {
+          this.beruehrung.maus = null;
           if (!this.spieler.laeuft) this.klingt([]);
         });
         this.addEventListener(

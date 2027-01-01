@@ -254,7 +254,7 @@ Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf
 
 ## `<qlef-eintragen>`: Töne eintragen
 
-Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
+Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.
 
     <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur" checken fehler-markieren></qlef-eintragen>
 
