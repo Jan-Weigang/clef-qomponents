@@ -10,6 +10,8 @@
 //   checken   Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
+//   mit-oktaven  Tonvorrat: Jede Oktave zählt als eigener Ton, C4 und C5 gehören also beide dazu, in der richtigen Lage.
+//             Gilt für die Töne eines Stücks und für Töne mit Oktavzahl in gesucht. Ohne Oktavzahl bleibt die Lage eines Tons frei.
 //   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
@@ -65,13 +67,18 @@
   function name(x) {
     return QLEF.analyse.name(BUCHSTABEN[x.s % 7], x.v);
   }
+  // Im Tonvorrat mit Oktaven hat ein Ton eine feste Lage und heißt dann „C5“
+  function nameMitLage(x) {
+    return name(x) + (x.lage ? Math.floor(x.s / 7) : '');
+  }
   function midi(x) {
     return QLEF.analyse.midi(x.s, x.v);
   }
 
   // Gesuchtes lesen. Ergebnis {name,fest,toene}, beim Akkord dazu akkorde [{name,toene}], oder {fehler}.
   // Töne gehen als Name („E-Moll“), als Liste („E F♯ G“) oder beides wie aus der Werkstatt („E-Moll: E F♯ G A H C D, gleiche Töne wie G-Dur“).
-  function lies(text, aufgabe) {
+  // Mit oktaven behalten Töne des Tonvorrats ihre Oktavzahl.
+  function lies(text, aufgabe, oktaven) {
     if (aufgabe === 'akkord') {
       var A = text.split(/[\s,]+/).filter(Boolean),
         fremd = '',
@@ -117,8 +124,11 @@
       toene = [];
     liste.forEach(function (t) {
       if (aufgabe === 'tonvorrat') {
-        if (!da[t.name]) toene.push({ s: t.l, v: t.v });
-        da[t.name] = 1;
+        var lage = !!oktaven && t.oktave !== null,
+          x = { s: t.l + (lage ? 7 * t.oktave : 0), v: t.v, lage: lage },
+          n = nameMitLage(x);
+        if (!da[n]) toene.push(x);
+        da[n] = 1;
         return;
       }
       if (t.oktave !== null) {
@@ -130,9 +140,8 @@
       toene.push({ s: s, v: t.v });
     });
     if (
-      aufgabe !== 'tonvorrat' &&
       toene.some(function (x) {
-        return x.s < TIEF || x.s > HOCH;
+        return (aufgabe !== 'tonvorrat' || x.lage) && (x.s < TIEF || x.s > HOCH);
       })
     )
       return { fehler: 'Das Gesuchte passt nicht in die Notenzeile, sie reicht von A3 bis C6.' };
@@ -152,6 +161,9 @@
       get aufgabe() {
         var a = (this.getAttribute('aufgabe') || '').trim().toLowerCase();
         return a === 'tonvorrat' || a === 'akkord' ? a : 'tonleiter';
+      }
+      get mitOktaven() {
+        return this.aufgabe === 'tonvorrat' && this.hasAttribute('mit-oktaven');
       }
       // Wörter aus hilfestellung. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
       get hilfen() {
@@ -307,9 +319,9 @@
         if (this.aufgabe === 'tonvorrat')
           return this.toene
             .filter(x => !x.pause && !x.schlag)
-            .map(x => x.name)
+            .sort((a, b) => (this.mitOktaven ? a.m - b.m : QLEF.analyse.hoehe(a.name) - QLEF.analyse.hoehe(b.name)))
+            .map(x => x.name + (this.mitOktaven ? x.oktave : ''))
             .filter((n, i, A) => A.indexOf(n) === i)
-            .sort((a, b) => QLEF.analyse.hoehe(a) - QLEF.analyse.hoehe(b))
             .join(' ');
         var k = QLEF.analyse.tonarten(this.toene, this.vorzeichen)[0];
         if (!k) return '';
@@ -324,14 +336,14 @@
         return Object.assign({}, l, {
           text: k.akkorde
             ? k.akkorde.map(a => a.name + ': ' + a.toene.join(' ')).join(', ')
-            : (k.name ? k.name + ': ' : '') + k.toene.map(t => name(t)).join(' '),
+            : (k.name ? k.name + ': ' : '') + k.toene.map(nameMitLage).join(' '),
         });
       }
       // Erlaubte Lösungen, die beste zuerst. Beim automatischen Vorschlag gilt auch die Tonart mit denselben Tönen (G-Dur und E-Moll).
       moegliche() {
         var l = this.gesucht;
-        if (l.art === 'lehrkraft') return [lies(l.text, this.aufgabe)];
-        if (this.aufgabe !== 'tonleiter') return l.text ? [lies(l.text, this.aufgabe)] : [];
+        if (l.art === 'lehrkraft') return [lies(l.text, this.aufgabe, this.mitOktaven)];
+        if (this.aufgabe !== 'tonleiter') return l.text ? [lies(l.text, this.aufgabe, this.mitOktaven)] : [];
         var K = QLEF.analyse.tonarten(this.toene, this.vorzeichen);
         if (!K.length) return [];
         function menge(k) {
@@ -806,20 +818,20 @@
               '.',
         );
       }
-      // Reihenfolge und Oktave sind egal, jeder Ton gilt einmal
+      // Die Reihenfolge ist egal, jeder Ton gilt einmal. Die Oktave zählt nur bei Tönen mit fester Lage.
       regelVorrat() {
         var k = this.erlaubt[0],
-          soll = k.toene.map(name),
+          soll = k.toene.map(nameMitLage),
           da = new Set(),
           f = [],
           doppelt = [];
         this.plaetze.forEach(x => {
           var t = x.ton,
-            n = t && name(t);
+            N = t && [nameMitLage({ s: t.s, v: t.v, lage: true }), name(t)].filter(n => soll.indexOf(n) >= 0),
+            n = N && N.filter(n => !da.has(n))[0];
           if (!t) return;
-          if (soll.indexOf(n) < 0) f.push(t);
-          else if (da.has(n)) doppelt.push(t);
-          else da.add(n);
+          if (n) da.add(n);
+          else (N.length ? doppelt : f).push(t);
         });
         var e = this.ergebnis(
           f,
@@ -1107,6 +1119,7 @@
           ['akkord', 'Akkorde'],
         ],
       ],
+      ['mit-oktaven', 'Tonvorrat: Jede Oktave zählt als eigener Ton'],
       [
         'hilfestellung',
         'Hilfestellung',

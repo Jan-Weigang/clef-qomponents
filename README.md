@@ -267,12 +267,13 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` 
 | `aufgabe` | So wird gecheckt |
 |---|---|
 | `tonleiter` (voreingestellt) | vom Grundton bis zur Oktave der Reihe nach, auf Wunsch eine Oktave höher |
-| `tonvorrat` | beliebig viele Töne, Reihenfolge und Oktave sind egal, jeder Ton einmal |
+| `tonvorrat` | beliebig viele Töne, Reihenfolge und Oktave sind egal, jeder Ton einmal. Mit `mit-oktaven` zählt auch die Oktave |
 | `akkord` | ein Platz pro Akkord, die Töne stehen übereinander. Umkehrungen und Verdopplungen gelten auch. ✕ neben dem Ton löscht ihn |
 
 | Attribut | Bedeutung |
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
+| `mit-oktaven` | Tonvorrat: Jede Oktave zählt als eigener Ton. Kommen C4 und C5 vor, müssen beide dastehen, in der richtigen Lage. Gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf in jeder Lage stehen |
 | `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |

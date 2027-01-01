@@ -589,6 +589,17 @@ document.addEventListener('qlef-progress', e => {
 <p>Eigene Wörter für <code>hilfestellung="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
 <script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen" checken fehler-markieren></qlef-eintragen></script>
 </article>
+<article data-option="mit-oktaven" data-stueck="melodie">
+<h3><code>mit-oktaven</code></h3>
+<p>Beim Tonvorrat zählt damit jede Oktave als eigener Ton: Kommen C4 und C5 vor, gehören beide in die Notenzeile, in der richtigen Lage. Das gilt für die Töne eines Stücks und für <code>gesucht</code> mit Oktavzahl. Ohne das Attribut steht jeder Ton nur einmal da, die Oktave ist egal.</p>
+<script type="text/plain" data-name="Töne mit Oktavzahl"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" mit-oktaven loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Stück"><qlef-eintragen aufgabe="tonvorrat" mit-oktaven abspielen loesung checken fehler-markieren>
+  [Noten]
+</qlef-eintragen></script>
+<script type="text/plain" data-name="Stück, ohne"><qlef-eintragen aufgabe="tonvorrat" abspielen loesung checken fehler-markieren>
+  [Noten]
+</qlef-eintragen></script>
+</article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
 <p>Zahl der Plätze, wenn nichts gesucht ist. Dann lässt sich frei schreiben, aber nichts checken. Beim Tonvorrat dürfen es auch mehr Plätze sein als gesuchte Töne, damit ihre Zahl nichts verrät.</p>
