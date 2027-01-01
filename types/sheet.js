@@ -12,7 +12,7 @@
 (function(){
   var STIL='qlef-notenblatt{padding:0;margin-top:18px}'
     +'.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}'
-    +'button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
+    +'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
   QLEF.typ('qlef-notenblatt','Noten zeigen und spielen',class extends QLEF.Aufgabe{
     aufbau(){
@@ -110,7 +110,7 @@
       if(!this.legende)return;
       var alle=[].concat.apply([],this.fassungen.map(b=>b.toene)),namen={},pc=[];
       alle.forEach(x=>{[x.kopf,x.schild].forEach(e=>e&&e.classList.remove('ton'));if(this.farbig&&x.m!==undefined&&!namen[x.m%12]){namen[x.m%12]=x.name;pc.push(x.m%12)}});
-      var schritt=pc.length>7?22:132/Math.max(1,pc.length-1),farbe=p=>'hsl('+Math.round(280+schritt*pc.indexOf(p))%360+' 85% var(--qlef-tonhell,36%))';
+      var schritt=pc.length>7?22:132/Math.max(1,pc.length-1),farbe=p=>'hsl('+Math.round(280+schritt*pc.indexOf(p))%360+' 85% var(--tonhell))';
       alle.forEach(x=>{if(this.farbig&&x.m!==undefined)[x.kopf,x.schild].forEach(e=>{if(e){e.classList.add('ton');e.style.setProperty('--farbe',farbe(x.m%12))}})});
       this.legende.hidden=!pc.length;this.legende.textContent='Gleiche Farbe, gleicher Ton:';
       pc.forEach(p=>{var b=this.legende.appendChild(document.createElement('b'));b.textContent=namen[p];b.style.setProperty('--farbe',farbe(p))})}

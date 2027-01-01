@@ -16,14 +16,14 @@
   var A=QLEF.analyse,GROESSEN=['kleine','große','reine','verm.','überm.'],LANG={'verm.':'verminderte','überm.':'übermäßige'},
     // wort: Überschrift der Unteraufgabe, zeilen: Platz im Feld
     AUFGABEN={stufe:{wort:'Stufe',frage:'Welche Stufe?',zeilen:1},hts:{wort:'Halbtonschritte',frage:'Wie viele Halbtonschritte?',zeilen:1},name:{wort:'Genaues Intervall',frage:'Welches Intervall genau?',zeilen:2}},
-    STIL='.strecke{stroke:var(--qlef-stimme-1,#b8400a);stroke-width:2;stroke-linecap:round;opacity:.75}.strecke.offen{stroke-width:4;opacity:1}'
-      +'.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--qlef-papier,#fff);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}'
-      +'.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--qlef-klang,var(--qlef-akzent,#0a7d72));outline-offset:1px}'
-      +'.feld.falsch{border-color:var(--qlef-falsch,#c81e1e);border-style:dashed}.feld.falsch .neu{color:var(--qlef-falsch,#c81e1e)}'
-      +'.teile{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;padding:0;list-style:none}.teile li{opacity:.6}.teile [aria-current]{opacity:1;font-weight:700;box-shadow:0 3px var(--qlef-akzent,#0a7d72)}.teile .fertig{opacity:1}'
+    STIL='.strecke{stroke:var(--stimme-1);stroke-width:2;stroke-linecap:round;opacity:.75}.strecke.offen{stroke-width:4;opacity:1}'
+      +'.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}'
+      +'.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:1px}'
+      +'.feld.falsch{border-color:var(--falsch);border-style:dashed}.feld.falsch .neu{color:var(--falsch)}'
+      +'.teile{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;padding:0;list-style:none}.teile li{opacity:.6}.teile [aria-current]{opacity:1;font-weight:700;box-shadow:0 3px var(--akzent)}.teile .fertig{opacity:1}'
       +QLEF.auswahl.stil
       +'.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,1fr));gap:6px;margin-bottom:12px}.wahl button{min-width:44px;height:44px;padding:0 8px;border:1px solid currentColor;background:none}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{min-width:0;padding:0 3px;font-size:15px}'
-      +'.wahl button[aria-pressed=true]{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}.auswahl .weg:disabled{opacity:.4;cursor:default}'
+      +'.wahl button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}.auswahl .weg:disabled{opacity:.4;cursor:default}'
       +'@media print{.feld .plus{visibility:hidden}.teile{display:none}}';
   function neu(t,o,in_){var n=document.createElement(t);for(var k in o)n[k]=o[k];return in_?in_.appendChild(n):n}
   function menge(n,einer,viele){return n===1?einer:n+' '+viele}
@@ -159,7 +159,7 @@
     // Solange ein Feld offen ist, zeigt die Klaviatur seine beiden Töne, ohne die Halbtonschritte zu nennen
     markiere(){
       var p=this.offen>=0&&this.paare[this.offen];if(!p)return super.markiere();
-      var farbe='var(--qlef-stimme-1,#b8400a)',T=[p.x,p.y];
+      var farbe='var(--stimme-1)',T=[p.x,p.y];
       this.dispatchEvent(new CustomEvent('qlef-markiert',{bubbles:true,composed:true,detail:{umfang:this.toene.filter(x=>x.m!==undefined).map(x=>x.m),
         toene:T.filter((x,i)=>!i||x.m!==T[0].m).map(x=>({m:x.m,name:x.name,farben:[farbe]})),wege:[{farbe:farbe,strich:'',zahlen:false,nummern:false,punkte:T.map((x,i)=>({m:x.m,ort:i}))}]}}))}
 

@@ -15,16 +15,16 @@
 //   Stimmen    gesucht="E D♯ E / G F♯ G / H H H"   Reihenfolge der Stimmen egal; Text vor „:“ und in Klammern ist frei
 // Verglichen wird der Klang: Cis und Des zählen gleich.
 (function(){
-  var NS='http://www.w3.org/2000/svg',FARBEN=['#b8400a','#2f7a0c','#7a2fc4','#0f5e9c'],STRICH=['','6 4','.1 4','10 3 2 3'],
+  var NS='http://www.w3.org/2000/svg',STRICH=['','6 4','.1 4','10 3 2 3'],
     NOTE='[A-H][♯♭#b]*',TRENNER='[\\s,;–-]+',
-    STIL='.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--qlef-eigen,#2456c9)!important;stroke:var(--qlef-eigen,#2456c9)!important}.marke.ring{stroke:var(--qlef-eigen,#2456c9)}'
-      +'.falsch,.falsch path{fill:var(--qlef-falsch,#c81e1e)!important;stroke:var(--qlef-falsch,#c81e1e)!important}.marke.ring.rot{stroke:var(--qlef-falsch,#c81e1e);stroke-width:2.2}'
-      +'.klingt.klingt,.klingt.klingt path{stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:3px}'
-      +FARBEN.map(function(f,s){var v='var(--qlef-stimme-'+(s+1)+','+f+')';
+    STIL='.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--eigen)!important;stroke:var(--eigen)!important}.marke.ring{stroke:var(--eigen)}'
+      +'.falsch,.falsch path{fill:var(--falsch)!important;stroke:var(--falsch)!important}.marke.ring.rot{stroke:var(--falsch);stroke-width:2.2}'
+      +'.klingt.klingt,.klingt.klingt path{stroke:var(--klang)!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}'
+      +STRICH.map(function(_,s){var v='var(--stimme-'+(s+1)+')';
         return '.s'+(s+1)+':not(.marke),.s'+(s+1)+' path{fill:'+v+'!important;stroke:'+v+'!important}.marke.s'+(s+1)+'{stroke:'+v+';stroke-width:2;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}.wahl .s'+(s+1)+' path{stroke-width:4;stroke-linecap:round;stroke-dasharray:'+(STRICH[s]||'none')+'}'}).join('')
-      +'.marke.zahl{fill:var(--qlef-papier,#fff);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--qlef-tinte,#1b1b1b);stroke:none;font-weight:700;font-family:var(--qlef-schrift,system-ui,sans-serif)}'
+      +'.marke.zahl{fill:var(--papier);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--tinte);stroke:none;font-weight:700;font-family:var(--qlef-schrift,system-ui,sans-serif)}'
       +'@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}'
-      +'.wahl button[aria-pressed=true]{border-color:var(--qlef-klang,var(--qlef-akzent,#0a7d72));box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}';
+      +'.wahl button[aria-pressed=true]{border-color:var(--klang);box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
   function ton(n){return n==='B'?'B♭':n} // ein einzelnes B meint im Deutschen B♭
   // Tonleiter aus dem Lösungstext: mindestens vier Töne hintereinander, sonst der Name der Tonart
@@ -126,7 +126,7 @@
     // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder die Wege aller Stimmen in deren Farben
     markiere(){
       if(!this.weit&&this.toene.length){this.weit=true;super.markiere()} // einmal alle Töne, damit die Klaviatur weit genug wird
-      var l=[],da={},T=this.toene,farbe=s=>'var(--qlef-stimme-'+(s+1)+','+FARBEN[s]+')',merke=(a,s)=>{
+      var l=[],da={},T=this.toene,farbe=s=>'var(--stimme-'+(s+1)+')',merke=(a,s)=>{
         var x=T[a],z=da[x.m];if(!z)l.push(z=da[x.m]={m:x.m,name:x.name});
         if(s!==undefined&&(z.farben=z.farben||[]).indexOf(farbe(s))<0)z.farben.push(farbe(s))};
       if(!this.anzahl)[...this.eigen].sort((a,b)=>T[a].m-T[b].m).forEach(a=>merke(a));

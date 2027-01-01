@@ -3,6 +3,7 @@
 // Klassische Skripte statt Module, damit alles auch per Doppelklick (file://) läuft.
 (function(){
   var TEILE=[
+    'colors.js',
     'sound.js',
     'analysis.js',
     'score.js',

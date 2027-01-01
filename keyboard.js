@@ -11,26 +11,26 @@
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
 // Jede gespielte Taste meldet das Ereignis qlef-taste mit detail.m (MIDI-Nummer).
 (function(){
-  var HELL=['C','','D','','E','F','','G','','A','','H'],FREI=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','H'],NS='http://www.w3.org/2000/svg',AKZENT='var(--qlef-akzent,#0a7d72)',
-    STIL=':host{display:block;background:var(--qlef-papier,#fff);color:var(--qlef-tinte,#1b1b1b);font-family:var(--qlef-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}'
+  var HELL=['C','','D','','E','F','','G','','A','','H'],FREI=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','H'],NS='http://www.w3.org/2000/svg',
+    STIL=QLEF.farben+':host{display:block;background:var(--papier);color:var(--tinte);font-family:var(--qlef-schrift,system-ui,sans-serif);padding:8px 12px;user-select:none;-webkit-user-select:none}'
     +':host([hidden]){display:none}:host([klebt]){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}'
     // Die Klaviatur ist über Variablen gestaltbar, Beispiele in styles.css
     +'.tasten{position:relative;height:var(--qlef-klaviatur-hoehe,98px);touch-action:none;background:var(--qlef-klaviatur-grund,none);border:var(--qlef-klaviatur-rahmen,0 solid);border-top:var(--qlef-klaviatur-leiste,var(--qlef-klaviatur-rahmen,0 solid));border-radius:var(--qlef-klaviatur-ecken,0)}'
     +'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--qlef-tasten-rand,1px solid #333);border-radius:var(--qlef-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--qlef-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}'
-    +'.w{height:100%;background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-weiss,#fff);color:var(--qlef-weiss-schrift,#666);--schatten:var(--qlef-weiss-schatten,0 0 transparent)}.s{height:var(--qlef-schwarz-hoehe,60%);background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-schwarz,#2b2b2b);color:#fff;border:var(--qlef-schwarz-rand,var(--qlef-tasten-rand,1px solid #333));border-radius:var(--qlef-schwarz-ecken,var(--qlef-tasten-ecken,0 0 5px 5px));--schatten:var(--qlef-schwarz-schatten,0 0 transparent);z-index:1}'
-    +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-marke,#f2cd7e);color:#222}.s.mark{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-marke-dunkel,#8f5f14);color:#fff}'
+    +'.w{height:100%;background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--weiss);color:var(--qlef-weiss-schrift,#666);--schatten:var(--qlef-weiss-schatten,0 0 transparent)}.s{height:var(--qlef-schwarz-hoehe,60%);background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--schwarz);color:#fff;border:var(--qlef-schwarz-rand,var(--qlef-tasten-rand,1px solid #333));border-radius:var(--qlef-schwarz-ecken,var(--qlef-tasten-ecken,0 0 5px 5px));--schatten:var(--qlef-schwarz-schatten,0 0 transparent);z-index:1}'
+    +'.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--marke);color:#222}.s.mark{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--marke-dunkel);color:#fff}'
     +'.w.benannt{color:#111}'
-    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--qlef-papier,#fff);stroke-width:6}.wege circle{stroke:var(--qlef-papier,#fff);stroke-width:1.5}.wege .nummer{stroke:var(--qlef-papier,#fff);stroke-width:1}.wege .ton{stroke-width:2.5;paint-order:stroke}.wege .zahl{fill:var(--qlef-papier,#fff)}.wege text{fill:var(--qlef-tinte,#1b1b1b);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--qlef-papier,#fff)}'
+    +'.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--papier);stroke-width:6}.wege circle{stroke:var(--papier);stroke-width:1.5}.wege .nummer{stroke:var(--papier);stroke-width:1}.wege .ton{stroke-width:2.5;paint-order:stroke}.wege .zahl{fill:var(--papier)}.wege text{fill:var(--tinte);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--papier)}'
     +'.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}'
-    +'.w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff));--schatten:var(--qlef-gedrueckt,0 0 transparent)}.s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff));--schatten:var(--qlef-gedrueckt,0 0 transparent)}'
+    +'.w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--aktiv);color:var(--aktiv-schrift);--schatten:var(--qlef-gedrueckt,0 0 transparent)}.s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--aktiv);color:var(--aktiv-schrift);--schatten:var(--qlef-gedrueckt,0 0 transparent)}'
     // tastenlicht="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
-    +'button{--streifen:29px}.w{--grund:var(--qlef-weiss,#fff)}.s{--grund:var(--qlef-schwarz,#2b2b2b)}.w.mark{--grund:var(--qlef-marke,#f2cd7e)}.s.mark{--grund:var(--qlef-marke-dunkel,#8f5f14)}'
-    +':host([tastenlicht=unten]) .w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--qlef-aktiv,var(--qlef-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}:host([tastenlicht=unten]) .s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--qlef-aktiv,var(--qlef-akzent,#0a7d72)) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}'
+    +'button{--streifen:29px}.w{--grund:var(--weiss)}.s{--grund:var(--schwarz)}.w.mark{--grund:var(--marke)}.s.mark{--grund:var(--marke-dunkel)}'
+    +':host([tastenlicht=unten]) .w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--aktiv) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--aktiv-schrift)}:host([tastenlicht=unten]) .s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),linear-gradient(0deg,var(--aktiv) var(--streifen),transparent var(--streifen)),var(--grund);color:var(--aktiv-schrift)}'
     +'.zeichen{position:absolute;top:64%;height:12%;z-index:2;pointer-events:none;overflow:visible}.zeichen path{fill:none;stroke:#14181f;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
-    +'button:focus-visible{outline:3px solid '+AKZENT+';outline-offset:-4px;z-index:2}'
+    +'button:focus-visible{outline:3px solid var(--akzent);outline-offset:-4px;z-index:2}'
     +'.zeile{height:84px;margin-top:8px}.zeile svg{display:block;width:100%;height:100%;overflow:visible}.zeile path{fill:currentColor;stroke:none}.zeile .linie{stroke:currentColor;stroke-width:1;fill:none}'
     +'.zeile.klavier{height:126px}'
-    +'.zeile .an path{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))}.zeile .an .linie{stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72))}'
+    +'.zeile .an path{fill:var(--klang)}.zeile .an .linie{stroke:var(--klang)}'
     +'@media(max-width:760px){.tasten{height:var(--qlef-klaviatur-hoehe,78px)}button{font-size:10px!important;--streifen:22px}}';
 
   // Schlüssel, Notenkopf und Vorzeichen einmal von OSMD zeichnen lassen und die Umrisse übernehmen
@@ -170,7 +170,7 @@
           var x=Math.max(b/2+1,Math.min(B-b/2-1,q.x+(p.x-q.x)*t)),y=q.y+(p.y-q.y)*t-a*h,k=Math.abs(a)*2+Math.abs(t-.5)*4+Math.max(0,h/2+1-y,y+h/2-H)*9;
           voll.forEach(v=>{k+=Math.max(0,Math.min((v.b+b)/2+1-Math.abs(v.x-x),(v.h+h)/2+1-Math.abs(v.y-y)))*3});if(!gut||k<gut.k)gut={x:x,y:y,k:k}}));
         voll.push({x:gut.x,y:gut.y,b:b,h:h});
-        neu('rect',{x:gut.x-b/2,y:gut.y-h/2,width:b,height:h,rx:h/2,style:'fill:var(--qlef-papier,#fff);stroke-width:1.2;stroke:'+farbe});
+        neu('rect',{x:gut.x-b/2,y:gut.y-h/2,width:b,height:h,rx:h/2,style:'fill:var(--papier);stroke-width:1.2;stroke:'+farbe});
         neu('text',{x:gut.x,y:gut.y,dy:'.35em',style:'fill:'+farbe+';font-size:'+f+'px'},text)})}
     // Nummern in den Punkten einer Stimme. Kommt sie auf dieselbe Taste zurück und ist darunter kein Platz, teilen sich die Töne einen Punkt: „2. 3.“, ab drei Nummern in mehreren Reihen.
     // Verschiebt die Punkte in o auf ihr Schild, damit die Linien dort ankommen, und weicht Schildern anderer Stimmen und Tastennamen aus, auf weißen Tasten auch weit nach unten.
@@ -204,12 +204,12 @@
         var x=(s.x0+s.x1)/2,b=h*.62*s.text.length+(schmal?2:4),h1=s.n?Math.min(h,13):h,y=Y[s.n]-(s.n?schmal?3:4.5:tief+h/2-(schmal?1:0));
         // Stößt ein Kürzel an das vorige, steht es eine Reihe höher
         if(!s.n){oben=x-b/2<rechts+1&&!oben;rechts=x+b/2;if(oben)y=Math.max(h/2+1,y-h-1)}
-        neu('rect',{x:x-b/2,y:y-h1/2,width:b,height:h1,rx:h1/2,style:'fill:var(--qlef-papier,#fff);stroke-width:1.5;stroke:'+s.farbe});
+        neu('rect',{x:x-b/2,y:y-h1/2,width:b,height:h1,rx:h1/2,style:'fill:var(--papier);stroke-width:1.5;stroke:'+s.farbe});
         neu('text',{x:x,y:y,dy:'.35em',style:'fill:'+s.farbe+';font-size:'+h*.74+'px'},s.text)})}
     // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen je eine 1. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.
     zaehle(z){this.zaehlung=z;this.linien()}
     maleZaehlung(feld,z){
-      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,farbe='var(--qlef-hts,#7430b0)',schmal=B<600,o=[],y=H*.34,i;
+      var neu=this.flaeche(feld),B=feld.clientWidth,H=feld.clientHeight,farbe='var(--hts)',schmal=B<600,o=[],y=H*.34,i;
       for(i=0;i<=z.zahl;i++)if(this.tasten[z.von+i])o.push(this.mitte(z.von+i,B));if(!o.length)return;
       var ende=o[o.length-1],strich=(a,b,y)=>['rand',''].forEach(k=>neu('line',{'class':k,x1:a,y1:y,x2:b,y2:y,style:k?'':'stroke:'+farbe})),
         schild=(x,y,b,h,text)=>{neu('rect',{x:x-b/2,y:y-h/2,width:b,height:h,rx:h/2,style:'fill:'+farbe});neu('text',{x:x,y:y,dy:'.35em','class':'hell',style:'font-size:'+h*.72+'px'},text)};

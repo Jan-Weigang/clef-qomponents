@@ -54,21 +54,22 @@
     var z='<tr><th scope="col">HTS</th>'+STUFEN.map(s=>'<th scope="col">'+s+'</th>').join('')+'</tr>';
     for(var h=12;h>=0;h--)z+='<tr><th scope="row">'+h+'</th>'+STUFEN.map((s,st)=>{var g=groesse(st,h);return '<td'+(g&&!LANG[g]?' class="haupt"':'')+'>'+g+'</td>'}).join('')+'</tr>';
     return '<table>'+z+'<tr><th>HTS</th>'+ROEM.map(r=>'<th>'+r+'</th>').join('')+'</tr></table><p class="kurz">HTS = Halbtonschritte, überm. = übermäßig, verm. = vermindert</p>'}
-  var STIL_INTERVALL=':host{--stufe:var(--qlef-stufe,#8a5a00);--hts:var(--qlef-hts,#7430b0)}p{margin:0}'
+  var STIL_INTERVALL='p{margin:0}'
     +'.klavier,.erst,.dann,.ergebnis{border:2px solid transparent;border-radius:8px;transition:opacity .4s}.klavier{padding:4px 0}.klavier qlef-klaviatur{padding:4px 8px}'
     +'.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 24px;align-items:start;margin-top:10px}.links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.links .leiste{margin:0}'
-    +'.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wahl button{width:100%}.wahl .ton{font-weight:400;border-color:currentColor}.wahl .ton[aria-pressed=true]{border-color:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));box-shadow:inset 0 0 0 2px var(--qlef-aktiv,var(--qlef-akzent,#0a7d72))}'
+    +'.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wahl button{width:100%}.wahl .ton{font-weight:400;border-color:currentColor}.wahl .ton[aria-pressed=true]{border-color:var(--aktiv);box-shadow:inset 0 0 0 2px var(--aktiv)}'
     +'.wahl .anders{border:0;padding:8px 4px;font-weight:400;font-size:15px;text-decoration:underline}button:disabled{opacity:.4;cursor:default}'
     +'.erst,.dann{padding:8px 12px;border-color:rgba(128,128,128,.35)}.erst{border-left:6px solid var(--stufe)}.dann{border-left:6px solid var(--hts)}.erst>p,.dann>p{display:flex;justify-content:space-between;gap:8px;min-height:1.45em}'
     +'.erst b,.erst output{color:var(--stufe)}.dann b,.dann output{color:var(--hts)}output{font-weight:700;white-space:nowrap}'
-    +'.ruht{opacity:.35}.zaehlt.erst{--qlef-klang:var(--stufe);border-color:var(--stufe);background:rgba(217,160,50,.14)}.zaehlt.dann,.zaehlt.klavier{--qlef-klang:var(--hts);--qlef-aktiv:var(--hts);--qlef-aktiv-schrift:var(--qlef-papier,#fff);border-color:var(--hts);background:rgba(150,80,220,.12)}'
+    // Die Klaviatur darin ist ein eigenes Element und hört nur auf die Namen --qlef-…
+    +'.ruht{opacity:.35}.zaehlt.erst{border-color:var(--stufe);background:rgba(217,160,50,.14)}.zaehlt.klavier{--qlef-klang:var(--hts);--qlef-aktiv:var(--hts);--qlef-aktiv-schrift:var(--papier)}.zaehlt:is(.dann,.klavier){border-color:var(--hts);background:rgba(150,80,220,.12)}'
     +'.zwischen{opacity:.55}.versteckt{opacity:0}.unter{display:block}.unter text{fill:var(--stufe);font-weight:700;font-size:16px;text-anchor:middle}'
     +'.ergebnis{padding:10px 12px;border-color:rgba(128,128,128,.35);min-height:4.4em}.ergebnis.fertig{border-color:currentColor}.ergebnis p,.flug{font-weight:800;font-size:26px;line-height:1.25}.ergebnis p{display:flex;flex-wrap:wrap;gap:4px 10px}'
     +'.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}'
-    +'.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--qlef-papier,#fff),0 0 3px var(--qlef-papier,#fff)}'
+    +'.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--papier),0 0 3px var(--papier)}'
     +'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.25;text-align:center}th,td{padding:3px 1px;border:1px solid rgba(128,128,128,.35);transition:background .25s}tr:first-child th,tr:last-child th{font-size:12px}th:first-child{width:8%}'
     +'td{font-style:italic;opacity:.75}td.haupt{background:rgba(128,128,128,.14);font-style:normal;font-weight:700;opacity:1}.spalte{background:rgba(217,160,50,.28)!important}.reihe{background:rgba(150,80,220,.2)!important}'
-    +'th.spalte{background:var(--qlef-stufe-flaeche,var(--stufe))!important;color:var(--qlef-stufe-schrift,var(--qlef-papier,#fff))}th.reihe{background:var(--hts)!important;color:var(--qlef-papier,#fff)}td.treffer{background:var(--hts)!important;color:var(--qlef-papier,#fff);font-style:normal;font-weight:700;opacity:1}'
+    +'th.spalte{background:var(--qlef-stufe-flaeche,var(--stufe))!important;color:var(--qlef-stufe-schrift,var(--papier))}th.reihe{background:var(--hts)!important;color:var(--papier)}td.treffer{background:var(--hts)!important;color:var(--papier);font-style:normal;font-weight:700;opacity:1}'
     +'.kurz{font-size:14px;margin-top:6px}@media(max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}table{font-size:12px}tr:first-child th,tr:last-child th{font-size:9.5px}}@media(max-width:480px){table{font-size:10px}tr:first-child th,tr:last-child th{font-size:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
   var nummer=0;
 
@@ -197,17 +198,17 @@
   };
   // Schrittarten nach Zahl der Halbtöne: Klasse, Kürzel, Zeichen im Rad
   var ART={1:['ht','HT','M-17 -126L0 -106L17 -126'],2:['gt','GT','M-17 -124V-108H17V-124'],3:['ues','ÜS','M-19 -126C-19 -100 19 -100 19 -126']},WINKEL=360/7;
-  var STIL_MODI=':host{--ht:var(--qlef-stufe,#8a5a00);--ues:var(--qlef-hts,#7430b0)}p{margin:0}'
+  var STIL_MODI='p{margin:0}'
     +'.radfeld{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px 36px;align-items:center;margin-bottom:12px}'
-    +'.rad{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:8px}.rad.zieht{cursor:grabbing}.rad svg{display:block;width:100%;height:auto;overflow:visible}.rad:focus-visible{outline:3px solid var(--qlef-akzent,#0a7d72);outline-offset:4px}'
-    +'.rad text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:21px}.flaeche{fill:currentColor;fill-opacity:.07;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}.ht .flaeche{fill:var(--qlef-stufe-flaeche,var(--qlef-marke,#f2cd7e));fill-opacity:.45}.ues .flaeche{fill:var(--ues);fill-opacity:.25}'
-    +'.vorn .flaeche{stroke:var(--qlef-klang,var(--qlef-akzent,#0a7d72));stroke-width:5;stroke-opacity:1}.mark{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}'
-    +'.rad circle{fill:var(--qlef-papier,#fff);stroke:currentColor;stroke-width:2}.rad .rand text{font-size:16px}.rand.start circle{fill:var(--qlef-aktiv,var(--qlef-akzent,#0a7d72));stroke:none}.rand.start text{fill:var(--qlef-aktiv-schrift,var(--qlef-papier,#fff))}'
-    +'.zeiger{fill:var(--qlef-klang,var(--qlef-akzent,#0a7d72))}.rad .n1{font-family:var(--qlef-titelschrift,inherit);font-size:42px;font-weight:800}.rad .n2{font-size:22px}'
-    +'.titel{font-family:var(--qlef-titelschrift,inherit);font-size:32px;font-weight:800;line-height:1.2}.satz{font-size:19px;font-weight:700;margin:4px 0}.satz .ht{color:var(--ht)}.satz .ues{color:var(--ues)}'
-    +'fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-weight:700}label{display:flex;gap:9px;align-items:center;padding:4px 0;cursor:pointer}input{accent-color:var(--qlef-klang,var(--qlef-akzent,#0a7d72));width:18px;height:18px;margin:0}'
+    +'.rad{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:8px}.rad.zieht{cursor:grabbing}.rad svg{display:block;width:100%;height:auto;overflow:visible}.rad:focus-visible{outline:3px solid var(--akzent);outline-offset:4px}'
+    +'.rad text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:21px}.flaeche{fill:currentColor;fill-opacity:.07;stroke:currentColor;stroke-opacity:.45;stroke-width:1.5}.ht .flaeche{fill:var(--qlef-stufe-flaeche,var(--marke));fill-opacity:.45}.ues .flaeche{fill:var(--hts);fill-opacity:.25}'
+    +'.vorn .flaeche{stroke:var(--klang);stroke-width:5;stroke-opacity:1}.mark{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}'
+    +'.rad circle{fill:var(--papier);stroke:currentColor;stroke-width:2}.rad .rand text{font-size:16px}.rand.start circle{fill:var(--aktiv);stroke:none}.rand.start text{fill:var(--aktiv-schrift)}'
+    +'.zeiger{fill:var(--klang)}.rad .n1{font-family:var(--qlef-titelschrift,inherit);font-size:42px;font-weight:800}.rad .n2{font-size:22px}'
+    +'.titel{font-family:var(--qlef-titelschrift,inherit);font-size:32px;font-weight:800;line-height:1.2}.satz{font-size:19px;font-weight:700;margin:4px 0}.satz .ht{color:var(--stufe)}.satz .ues{color:var(--hts)}'
+    +'fieldset{border:0;padding:0;margin:14px 0 0}legend{padding:0;font-weight:700}label{display:flex;gap:9px;align-items:center;padding:4px 0;cursor:pointer}input{accent-color:var(--klang);width:18px;height:18px;margin:0}'
     +'.unter{display:block}.unter text{fill:currentColor;text-anchor:middle;font-weight:700;font-size:15px}.unter .kurz{font-size:13px;font-weight:400}.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}'
-    +'.unter .ht text{fill:var(--ht)}.unter .ht path{stroke:var(--ht);stroke-width:3}.unter .ues text{fill:var(--ues)}.unter .ues path{stroke:var(--ues);stroke-width:3}.unter .an text{fill:var(--qlef-akzent,#0a7d72)}.unter .an path{stroke:var(--qlef-akzent,#0a7d72);stroke-width:4}'
+    +'.unter .ht text{fill:var(--stufe)}.unter .ht path{stroke:var(--stufe);stroke-width:3}.unter .ues text{fill:var(--hts)}.unter .ues path{stroke:var(--hts);stroke-width:3}.unter .an text{fill:var(--akzent)}.unter .an path{stroke:var(--akzent);stroke-width:4}'
     +'.laeuft .vf-stavenote,.laeuft .vf-ledgers,.laeuft .fest,.noten:not(.laeuft) .band{visibility:hidden}'
     +'@media(max-width:760px){.radfeld{grid-template-columns:minmax(0,1fr)}.rad{max-width:380px;width:100%;margin:0 auto}}';
   // As, Es, Des, Fis; B♭ und H bleiben
