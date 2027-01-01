@@ -58,7 +58,7 @@
 
   // ---------- Leiste unten in jeder Aufgabe ----------
   // Links Checken, direkt daneben die Rückmeldung, rechts Hilfestellung und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
-  // Die Knöpfe bleiben dabei, wo sie sind. Ohne Checken stehen die anderen Knöpfe links. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
+  // Die Knöpfe bleiben dabei, wo sie sind. Das gilt auch ohne Checken. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
   // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung oder checken
   var ZEICHEN = {
     hilfe:
@@ -104,7 +104,7 @@
   }
   QLEF.fussleiste.stil =
     '.fuss{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--akzent) 15%,var(--papier));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}' +
-    '.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.hilfen{display:flex;gap:6px}.fuss:has(.checken) .hilfen{margin-left:auto}' +
+    '.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.hilfen{display:flex;gap:6px;margin-left:auto}' +
     '.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--papier)}' +
     '.fuss svg{flex:none;width:22px;height:22px;fill:var(--akzent)}.fuss .fk:hover{background:color-mix(in srgb,var(--akzent) 12%,var(--papier))}' +
     '.fuss .fk:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--akzent) 24%,var(--papier));border-color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}' +
