@@ -32,11 +32,10 @@
   --aktiv:var(--qlef-aktiv);
   --aktiv-schrift:var(--qlef-aktiv-schrift);
 
-  /* Leitereigen, leiterfremd, falsch, richtig gecheckt, neuer Ton */
+  /* Leitereigen, leiterfremd, falsch, neuer Ton */
   --eigen:var(--qlef-eigen);
   --fremd:var(--qlef-fremd);
   --falsch:var(--qlef-falsch);
-  --richtig:var(--qlef-richtig);
   --neu:var(--qlef-neu);
 
   /* Stimmen 1 bis 4 */

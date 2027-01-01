@@ -34,7 +34,7 @@
       '.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}' +
       '.k strong{display:block;font-size:22px}.k span{font-size:16px}.k.leer strong{opacity:.5}.k[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:2px}' +
       QLEF.stufen.stil +
-      '.legende{display:flex;flex-wrap:wrap;gap:4px 18px;flex:1 0 100%;margin:0;font-size:16px}.legende span{display:flex;align-items:center;gap:7px}.legende .k{min-width:0;width:26px;height:20px;padding:0}' +
+      '.legende{display:flex;flex-wrap:wrap;gap:4px 18px;min-height:1.45em;margin:10px 0 0;font-size:16px}.legende span{display:flex;align-items:center;gap:7px}.legende .k{min-width:0;width:26px;height:20px;padding:0}' +
       '.k.falsch{border-color:var(--falsch);border-style:dashed}.k.falsch strong{color:var(--falsch)}' +
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,56px));gap:6px;margin-bottom:12px}' +
@@ -66,10 +66,10 @@
             STIL,
             '<div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group"></div>',
           );
+        this.legende = neu('p', { className: 'legende', hidden: !this.hasAttribute('checken') }, w);
         this.legeFuss();
         this.auswahl = w.querySelector('.auswahl');
         this.box = QLEF.auswahl(this.auswahl);
-        this.legende = neu('p', { className: 'legende', hidden: true }, this.fuss);
         this.offen = -1;
         this.pruefung = new QLEF.Pruefung(
           this,
@@ -187,9 +187,8 @@
               .join(', '),
           );
         });
-        // Die Legende erklärt nur Farben, die gerade zu sehen sind
+        // Die Legende erklärt nur Farben, die gerade zu sehen sind. Ihre Zeile ist immer da, damit beim Checken nichts verrutscht
         this.legende.textContent = '';
-        this.legende.hidden = !art.some(Boolean);
         [
           ['eigen', 'leitereigen'],
           ['fremd', FREMD],
