@@ -55,7 +55,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="text/plain"><html lang="de" data-stil="hell">
 <link rel="stylesheet" href="clef-qomponents/fonts.css">
 <link rel="stylesheet" href="clef-qomponents/styles.css">
-[Skript src="clef-qomponents/engine.js"]</script>
+[Skript src="clef-qomponents/qlef-components.js"]</script>
 </article>
 <article data-stueck="lied">
 <h3>Das erste Beispiel</h3>
@@ -544,7 +544,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-option="QLEF.marken" data-nur-code>
 <h3><code>QLEF.marken</code></h3>
-<p>Hebt Akkorde oder Wechsel mit eigenem CSS hervor. Das Skript steht direkt nach <code>engine.js</code> und gilt für die ganze Seite.</p>
+<p>Hebt Akkorde oder Wechsel mit eigenem CSS hervor. Das Skript steht direkt nach <code>qlef-components.js</code> und gilt für die ganze Seite.</p>
 <script type="text/plain">QLEF.marken=[
   {name:'Tonika', wenn:a=>a.stufe==='I', css:'box-shadow:0 0 8px gold'},
   {name:'Vollschluss', wechsel:(a,b)=>a.stufe==='V'&&b.stufe==='I', css:'text-decoration:underline'}
@@ -639,7 +639,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-option="marken" data-nur-code>
 <h3><code>marken</code></h3>
-<p>Eigene Markierungen aus <code>QLEF.marken</code>: das Kürzel, ein Doppelpunkt und die Spalten. Das Skript steht direkt nach <code>engine.js</code>. Alle Angaben in <code>tafel</code> sind freiwillig: <code>farbe</code>, <code>kasten</code>, <code>rahmen</code>, <code>schein</code> (Leuchten), <code>linie</code> (Strich unter dem Akkordnamen), <code>text</code> und <code>textfarbe</code>.</p>
+<p>Eigene Markierungen aus <code>QLEF.marken</code>: das Kürzel, ein Doppelpunkt und die Spalten. Das Skript steht direkt nach <code>qlef-components.js</code>. Alle Angaben in <code>tafel</code> sind freiwillig: <code>farbe</code>, <code>kasten</code>, <code>rahmen</code>, <code>schein</code> (Leuchten), <code>linie</code> (Strich unter dem Akkordnamen), <code>text</code> und <code>textfarbe</code>.</p>
 <script type="text/plain">QLEF.marken=[
   {kurz:'schluss', tafel:{linie:'#a9c2ff'}},
   {kurz:'ziel', tafel:{farbe:'purple', rahmen:'purple', schein:'rgba(128,0,128,.08)', text:'Ziel'}}
@@ -967,7 +967,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 <measure number="8"><note><pitch><step>D</step><octave>5</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure>
 </part></score-partwise>
 </script>
-<script src="engine.js"></script>
+<script src="qlef-components.js"></script>
 <script>
 QLEF.bereit.then(function(){
   var W=document.documentElement,PLATZ='… MusicXML …',abschnitte=[].slice.call(document.querySelectorAll('main>section')),nav=document.querySelector('aside nav'),jetzt=null;

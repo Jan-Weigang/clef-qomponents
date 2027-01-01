@@ -1,7 +1,7 @@
 // Der gemeinsame Leser für Namen: deutsche und internationale Schreibweisen hinein, immer dieselbe Schreibweise heraus
 const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
-const A = require('./load')('analysis.js').analyse;
+const A = require('./load')('core/analysis.js').analyse;
 
 const names = l => l.map(x => x.name).join(' ');
 

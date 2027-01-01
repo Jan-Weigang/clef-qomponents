@@ -1,4 +1,4 @@
-// Grundklasse aller Notenbeispiele aus MusicXML, <qlef-notenblatt> selbst steht in types/sheet.js: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
+// Grundklasse aller Notenbeispiele aus MusicXML, <qlef-notenblatt> selbst steht in elements/sheet.js: zeichnen (OSMD), auslesen, abspielen, hochladen, Lösung vorschlagen.
 //   <qlef-notenblatt src="stueck.musicxml" tempo="90"></qlef-notenblatt>          braucht einen Server
 //   <qlef-notenblatt><script type="application/xml">…</script></qlef-notenblatt>  läuft auch per Doppelklick
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
