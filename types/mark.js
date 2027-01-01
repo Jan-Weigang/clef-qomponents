@@ -235,25 +235,25 @@
           merke = (a, s) => {
             var x = T[a],
               z = da[x.m];
-            if (!z) l.push((z = da[x.m] = { m: x.m, name: x.name }));
-            if (s !== undefined && (z.farben = z.farben || []).indexOf(farbe(s)) < 0) z.farben.push(farbe(s));
+            if (!z) l.push((z = da[x.m] = { midi: x.m, name: x.name }));
+            if (s !== undefined && (z.colors = z.colors || []).indexOf(farbe(s)) < 0) z.colors.push(farbe(s));
           };
         if (!this.anzahl) [...this.eigen].sort((a, b) => T[a].m - T[b].m).forEach(a => merke(a));
         this.wege.forEach((v, s) => v.forEach(a => merke(a, s)));
         var M = this.momente || [],
           wege = this.anzahl
             ? this.wege.map((v, s) => ({
-                farbe: farbe(s),
-                strich: STRICH[s],
-                zahlen: this.zahlenIn('klaviatur'),
-                nummern: !this.ziel && !this.zahlenIn('klaviatur'),
-                punkte: v.map(a => ({
-                  m: T[a].m,
-                  ort: M.length < 2 ? 0 : M.findIndex(t => Math.abs(t - T[a].t) < 1e-6) / (M.length - 1),
+                color: farbe(s),
+                dash: STRICH[s],
+                counts: this.zahlenIn('klaviatur'),
+                numbers: !this.ziel && !this.zahlenIn('klaviatur'),
+                points: v.map(a => ({
+                  midi: T[a].m,
+                  position: M.length < 2 ? 0 : M.findIndex(t => Math.abs(t - T[a].t) < 1e-6) / (M.length - 1),
                 })),
               }))
             : null;
-        QLEF.sende(this, 'qlef-markiert', { toene: l, wege: wege });
+        QLEF.sende(this, 'qlef-highlight', { notes: l, paths: wege });
       }
 
       // ---------- Zeichnen ----------

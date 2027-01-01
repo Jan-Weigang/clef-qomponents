@@ -282,7 +282,7 @@
             this.zeigeAngaben();
             this.melde('');
             this.zeichne();
-            QLEF.sende(this, 'qlef-geladen', { xml: text, hochgeladen: this.hochgeladen });
+            QLEF.sende(this, 'qlef-load', { xml: text, uploaded: this.hochgeladen });
             return true;
           });
         })
@@ -389,7 +389,7 @@
         QLEF.erstes = this;
         this.markiere();
       }
-      QLEF.sende(this, 'qlef-bereit');
+      QLEF.sende(this, 'qlef-render');
     }
     lies() {
       var toene = [],
@@ -664,10 +664,10 @@
       this.toene.forEach(x => {
         if (x.m !== undefined && !da[x.m]) {
           da[x.m] = 1;
-          l.push({ m: x.m, name: x.name });
+          l.push({ midi: x.m, name: x.name });
         }
       });
-      QLEF.sende(this, 'qlef-markiert', { toene: this.zeigtTonvorrat ? l : [], umfang: l.map(x => x.m) });
+      QLEF.sende(this, 'qlef-highlight', { notes: this.zeigtTonvorrat ? l : [], range: l.map(x => x.midi) });
     }
     // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
     klingt(liste) {
@@ -676,9 +676,9 @@
         x.kopf.classList.add('klingt');
         if (x.schild) x.schild.classList.add('klingt');
       });
-      QLEF.sende(this, 'qlef-klingt', {
-        toene: liste.filter(x => x.m !== undefined).map(x => x.m),
-        namen: Object.fromEntries(liste.filter(x => x.name).map(x => [x.m, x.name])),
+      QLEF.sende(this, 'qlef-sound', {
+        notes: liste.filter(x => x.m !== undefined).map(x => x.m),
+        names: Object.fromEntries(liste.filter(x => x.name).map(x => [x.m, x.name])),
       });
     }
 

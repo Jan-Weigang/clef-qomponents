@@ -416,16 +416,16 @@
         if (!p) return super.markiere();
         var farbe = 'var(--stimme-1)',
           T = [p.x, p.y];
-        QLEF.sende(this, 'qlef-markiert', {
-          umfang: this.toene.filter(x => x.m !== undefined).map(x => x.m),
-          toene: T.filter((x, i) => !i || x.m !== T[0].m).map(x => ({ m: x.m, name: x.name, farben: [farbe] })),
-          wege: [
+        QLEF.sende(this, 'qlef-highlight', {
+          range: this.toene.filter(x => x.m !== undefined).map(x => x.m),
+          notes: T.filter((x, i) => !i || x.m !== T[0].m).map(x => ({ midi: x.m, name: x.name, colors: [farbe] })),
+          paths: [
             {
-              farbe: farbe,
-              strich: '',
-              zahlen: false,
-              nummern: false,
-              punkte: T.map((x, i) => ({ m: x.m, ort: i })),
+              color: farbe,
+              dash: '',
+              counts: false,
+              numbers: false,
+              points: T.map((x, i) => ({ midi: x.m, position: i })),
             },
           ],
         });

@@ -1004,8 +1004,8 @@ QLEF.bereit.then(function(){
   function klaviaturen(feld){
     var K=[].slice.call(feld.querySelectorAll('qlef-klaviatur')).filter(function(k){return k.parentElement===feld}),B=[].slice.call(feld.querySelectorAll('qlef-notenblatt'));if(!K.length)return;
     B.forEach(function(b,i){
-      ['qlef-markiert','qlef-klingt'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[b]})})});
-      if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('qlef-bereit',function(){b.markiere()},{once:true})});
+      ['qlef-highlight','qlef-sound'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[b]})})});
+      if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('qlef-render',function(){b.markiere()},{once:true})});
     K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[B[0]||k]})}
   document.querySelectorAll('main article').forEach(baue);
 

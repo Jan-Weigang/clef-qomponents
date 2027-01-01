@@ -9,7 +9,7 @@
 //   tastenlicht="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
 // Eine Klaviatur in einer Aufgabe ordnet score.js zu: beispiele nennt dann die Notenbeispiele, die sie zeigt.
 // Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
-// Jede gespielte Taste meldet das Ereignis qlef-taste mit detail.m (MIDI-Nummer).
+// Jede gespielte Taste meldet das Ereignis qlef-key mit detail.midi (MIDI-Nummer).
 (function () {
   var HELL = ['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'H'],
     FREI = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'H'],
@@ -151,15 +151,15 @@
           return this.beispiele ? this.beispiele.indexOf(q) >= 0 : f ? e.target.id === f : !q.eigeneKlaviatur;
         };
         this.horch = {
-          'qlef-klingt': e => {
-            if (gilt(e)) this.zeig(e.detail.toene, e.detail.namen);
+          'qlef-sound': e => {
+            if (gilt(e)) this.zeig(e.detail.notes, e.detail.names);
           },
-          'qlef-markiert': e => {
+          'qlef-highlight': e => {
             if (
               gilt(e) &&
               (beruehrt || !QLEF.erstes || this.beispiele || this.hasAttribute('fuer') || e.target === QLEF.erstes)
             )
-              this.markiere(e.detail.toene, e.detail.zeichen, e.detail.wege, e.detail.umfang, e.detail.schritte);
+              this.markiere(e.detail.notes, e.detail.sign, e.detail.paths, e.detail.range, e.detail.steps);
           },
         };
         for (var n in this.horch) document.addEventListener(n, this.horch[n]);
@@ -260,7 +260,7 @@
         var spiel = m => {
           this.zeig([m]);
           QLEF.klang.ton(m);
-          QLEF.sende(this, 'qlef-taste', { m: m });
+          QLEF.sende(this, 'qlef-key', { midi: m });
         };
         // Drücken und mit gehaltener Taste über die Klaviatur wischen
         var druck = e => {
@@ -304,15 +304,15 @@
         });
         feld.addEventListener('keyup', () => this.zeig([]));
       }
-      // Töne des Beispiels: Liste {m,name}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
+      // Töne des Beispiels: Liste {midi,name,colors}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
       // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
-      // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {farbe,strich,linie,zahlen,schilder,nummern,punkte:[{m,ort}]}, ort 0 = Anfang, 1 = Ende des Stücks, ohne ort sitzt der Punkt dort, wo man die Taste anschlägt, linie = eigene Farbe der Linien, zahlen = HTS an den Linien, schilder = HTS als ovales Schild „3 HTS“, nummern = Punkte zählen die Töne durch (1. 2. 3.)
+      // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {color,dash,line,counts,labels,numbers,points:[{midi,position}]}, position 0 = Anfang, 1 = Ende des Stücks, ohne position sitzt der Punkt dort, wo man die Taste anschlägt, line = eigene Farbe der Linien, counts = HTS an den Linien, labels = HTS als ovales Schild „3 HTS“, numbers = Punkte zählen die Töne durch (1. 2. 3.)
       // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
-      // schritte: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {von,bis,text,farbe,zeichen,sprung}, zeichen = Pfad 100 breit und 20 hoch, sprung = gestrichelt
+      // schritte: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {from,to,text,color,sign,leap}, sign = Pfad 100 breit und 20 hoch, leap = gestrichelt
       markiere(l, zeichen, wege, umfang, schritte) {
         var von = this.von,
           bis = this.bis,
-          platz = l.map(x => x.m).concat(umfang || []);
+          platz = l.map(x => x.midi).concat(umfang || []);
         if (!this.fest)
           platz.forEach(m => {
             while (m < von || 'CF'.indexOf(HELL[von % 12] || '-') < 0) von--;
@@ -337,7 +337,7 @@
           this.tasten[m].textContent = HELL[m % 12];
         }
         l.forEach((x, i) => {
-          var t = this.tasten[x.m];
+          var t = this.tasten[x.midi];
           if (!t) return;
           t.textContent = x.name;
           if (wege) return t.classList.add('benannt');
@@ -349,11 +349,11 @@
         this.wege = wege;
         this.schritte = schritte;
         this.linien();
-        if (zeichen && !schritte && l[1] && this.tasten[l[0].m] && this.tasten[l[1].m]) {
+        if (zeichen && !schritte && l[1] && this.tasten[l[0].midi] && this.tasten[l[1].midi]) {
           var mitte = l
               .slice(0, 2)
               .map(x => {
-                var s = this.tasten[x.m].style;
+                var s = this.tasten[x.midi].style;
                 return parseFloat(s.left) + parseFloat(s.width) / 2;
               })
               .sort((a, b) => a - b),
@@ -389,25 +389,25 @@
           H = feld.clientHeight,
           lang = Math.max.apply(
             null,
-            wege.map(w => w.punkte.length),
+            wege.map(w => w.points.length),
           ),
           R = lang > 6 ? 3.5 : B < 600 ? 4 : 5.5,
           N = B < 600 ? 7 : 8,
           schilder = this.marken
-            .filter(x => this.tasten[x.m] && !HELL[x.m % 12])
-            .map(x => ({ x: this.mitte(x.m, B), y: H * 0.6 - 13, b: B < 600 ? 12 : 18, h: 12 })); // zuerst nur die Namen der schwarzen Tasten, die frei bleiben sollen
+            .filter(x => this.tasten[x.midi] && !HELL[x.midi % 12])
+            .map(x => ({ x: this.mitte(x.midi, B), y: H * 0.6 - 13, b: B < 600 ? 12 : 18, h: 12 })); // zuerst nur die Namen der schwarzen Tasten, die frei bleiben sollen
         var orte = wege.map(w =>
-          w.punkte
+          w.points
             .map((p, i) => ({
               nr: i + 1 + '.',
-              m: p.m,
-              x: this.mitte(p.m, B),
-              y: p.ort === undefined ? H * (HELL[p.m % 12] ? 0.685 : 0.33) : ((8 + p.ort * 34) / 100) * H,
+              m: p.midi,
+              x: this.mitte(p.midi, B),
+              y: p.position === undefined ? H * (HELL[p.midi % 12] ? 0.685 : 0.33) : ((8 + p.position * 34) / 100) * H,
             }))
             .filter(p => this.tasten[p.m]),
         );
         wege.forEach((w, s) => {
-          if (w.nummern) this.nummeriere(orte[s], w.farbe, schilder, N, H);
+          if (w.numbers) this.nummeriere(orte[s], w.color, schilder, N, H);
         });
         var linien = (w, o, rand) =>
           o.slice(1).forEach((p, i) =>
@@ -418,8 +418,8 @@
                 rand
                   ? { 'class': 'rand' }
                   : {
-                      style: 'stroke:' + (w.linie || w.farbe) + (w.linie ? ';stroke-width:2' : ''),
-                      'stroke-dasharray': w.strich || 'none',
+                      style: 'stroke:' + (w.line || w.color) + (w.line ? ';stroke-width:2' : ''),
+                      'stroke-dasharray': w.dash || 'none',
                     },
               ),
             ),
@@ -427,9 +427,9 @@
         wege.forEach((w, s) => linien(w, orte[s], true));
         wege.forEach((w, s) => linien(w, orte[s]));
         wege.forEach((w, s) => {
-          if (!w.nummern)
+          if (!w.numbers)
             orte[s].forEach(p =>
-              neu('circle', { 'class': w.linie ? 'ton' : '', cx: p.x, cy: p.y, r: R, style: 'fill:' + w.farbe }),
+              neu('circle', { 'class': w.line ? 'ton' : '', cx: p.x, cy: p.y, r: R, style: 'fill:' + w.color }),
             );
         });
         schilder
@@ -459,16 +459,16 @@
             );
           });
         wege.forEach((w, s) => {
-          if (w.schilder) this.beschildere(neu, orte[s], w.linie || w.farbe, B, H, R);
+          if (w.labels) this.beschildere(neu, orte[s], w.line || w.color, B, H, R);
         });
         // Zahl der Halbtonschritte auf der Linie. Ist dort kein Platz, rückt sie daneben: nicht auf Punkte, andere Zahlen oder Namen schwarzer Tasten.
         var r = B < 600 ? 6.5 : 8,
           voll = [].concat.apply([], orte).map(p => ({ x: p.x, y: p.y, r: R + 1 }));
         this.marken.forEach(x => {
-          if (this.tasten[x.m] && !HELL[x.m % 12]) voll.push({ x: this.mitte(x.m, B), y: H * 0.6 - 13, r: 8 });
+          if (this.tasten[x.midi] && !HELL[x.midi % 12]) voll.push({ x: this.mitte(x.midi, B), y: H * 0.6 - 13, r: 8 });
         });
         wege.forEach((w, s) => {
-          if (w.zahlen)
+          if (w.counts)
             orte[s].slice(1).forEach((p, i) => {
               var q = orte[s][i],
                 dx = p.x - q.x,
@@ -488,7 +488,7 @@
                 }),
               );
               voll.push({ x: gut.x, y: gut.y, r: r });
-              neu('circle', { 'class': 'zahl', cx: gut.x, cy: gut.y, r: r, style: 'stroke:' + w.farbe });
+              neu('circle', { 'class': 'zahl', cx: gut.x, cy: gut.y, r: r, style: 'stroke:' + w.color });
               neu(
                 'text',
                 { x: gut.x, y: gut.y, dy: '.35em', style: 'font-size:' + r * 1.45 + 'px' },
@@ -503,10 +503,10 @@
           h = f * 1.45,
           voll = o.map(p => ({ x: p.x, y: p.y, b: 2 * R + 3, h: 2 * R + 3 }));
         this.marken.forEach(x => {
-          if (this.tasten[x.m])
+          if (this.tasten[x.midi])
             voll.push({
-              x: this.mitte(x.m, B),
-              y: HELL[x.m % 12] ? H * 0.86 : H * 0.6 - 13,
+              x: this.mitte(x.midi, B),
+              y: HELL[x.midi % 12] ? H * 0.86 : H * 0.6 - 13,
               b: B < 600 ? 11 : 16,
               h: B < 600 ? 9 : 12,
             });
@@ -606,14 +606,14 @@
           h = schmal ? 11 : 15,
           tief = schmal ? 7 : 12;
         var l = schritte
-          .map(s => Object.assign({}, s, { a: Math.min(s.von, s.bis), b: Math.max(s.von, s.bis) }))
+          .map(s => Object.assign({}, s, { a: Math.min(s.from, s.to), b: Math.max(s.from, s.to) }))
           .filter(s => {
             var k = s.a + '-' + s.b;
             return s.a < s.b && this.tasten[s.a] && this.tasten[s.b] && !da[k] && (da[k] = 1);
           });
         // Schritte zuerst, damit ein Sprung ihnen nicht den Platz oben nimmt
-        l.sort((p, q) => !!p.sprung - !!q.sprung || p.a - q.a).forEach(s => {
-          var n = s.sprung ? 1 : 0;
+        l.sort((p, q) => !!p.leap - !!q.leap || p.a - q.a).forEach(s => {
+          var n = s.leap ? 1 : 0;
           while (n < 2 && bahnen[n].some(q => q.a < s.b && s.a < q.b)) n++;
           s.x0 = this.mitte(s.a, B) + 2.5;
           s.x1 = this.mitte(s.b, B) - 2.5;
@@ -629,20 +629,20 @@
         ['rand', ''].forEach(k =>
           l.forEach(s => {
             var t = s.n ? (schmal ? 6 : 9) : tief,
-              o = s.sprung ? Y[s.n] - t : Y[s.n] - t * (s.zeichen.indexOf('H') > 0 ? 0.85 : 1);
+              o = s.leap ? Y[s.n] - t : Y[s.n] - t * (s.sign.indexOf('H') > 0 ? 0.85 : 1);
             neu(
               'path',
               Object.assign(
                 {
                   'class': k,
-                  d: s.zeichen,
+                  d: s.sign,
                   transform: 'translate(' + s.x0 + ' ' + o + ') scale(' + (s.x1 - s.x0) / 100 + ' ' + t / 20 + ')',
                 },
                 k
                   ? { style: 'stroke-width:' + (schmal ? 4.5 : 6) }
                   : {
-                      style: 'stroke-width:' + (schmal ? 2 : 3) + ';stroke:' + s.farbe,
-                      'stroke-dasharray': s.sprung ? '3 6' : 'none',
+                      style: 'stroke-width:' + (schmal ? 2 : 3) + ';stroke:' + s.color,
+                      'stroke-dasharray': s.leap ? '3 6' : 'none',
                     },
               ),
             );
@@ -665,9 +665,9 @@
             width: b,
             height: h1,
             rx: h1 / 2,
-            style: 'fill:var(--papier);stroke-width:1.5;stroke:' + s.farbe,
+            style: 'fill:var(--papier);stroke-width:1.5;stroke:' + s.color,
           });
-          neu('text', { x: x, y: y, dy: '.35em', style: 'fill:' + s.farbe + ';font-size:' + h * 0.74 + 'px' }, s.text);
+          neu('text', { x: x, y: y, dy: '.35em', style: 'fill:' + s.color + ';font-size:' + h * 0.74 + 'px' }, s.text);
         });
       }
       // Halbtonschritte ab der Taste von zählen: Linie von Taste zu Taste, dazwischen je eine 1. gesamt = darunter die Summe vom ersten zum letzten Ton. null löscht.
@@ -810,12 +810,12 @@
           );
         }
         var alle = this.marken
-          .map(x => ({ m: x.m, n: x.name, farbe: x.farben && x.farben[0], farben: x.farben }))
+          .map(x => ({ m: x.midi, n: x.name, farbe: x.colors && x.colors[0], farben: x.colors }))
           .concat(
             this.spielt
-              .filter(m => !this.marken.some(x => x.m === m))
+              .filter(m => !this.marken.some(x => x.midi === m))
               .map(m => {
-                var g = this.marken.filter(x => (x.m - m) % 12 === 0)[0];
+                var g = this.marken.filter(x => (x.midi - m) % 12 === 0)[0];
                 return { m: m, n: g ? g.name : this.namen[m] || FREI[m % 12] };
               }),
           );
