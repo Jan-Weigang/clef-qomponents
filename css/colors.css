@@ -61,4 +61,13 @@
   --grau-leicht:rgba(128,128,128,.14);
   --grau-aktiv:rgba(128,128,128,.2);
   --grau-linie:rgba(128,128,128,.35);
+
+  /* Siegel „alles richtig“, hell und dunkel gleich. Das Gold selbst ist --aktiv */
+  --siegel-rand:#f7fafd;
+  --siegel-dunkel:#14233d;
+  --siegel-silber:#adb2bd;
+  --siegel-silber-tief:#7d8794;
+  --siegel-silber-hell:#e6eaee;
+  --siegel-gold-tief:color-mix(in srgb,var(--aktiv) 72%,#5a3600);
+  --siegel-gold-hell:color-mix(in srgb,var(--aktiv) 45%,#fff);
 }
