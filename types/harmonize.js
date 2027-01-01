@@ -2,7 +2,7 @@
 // Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf der dritten Zählzeit.
 //   <qlef-harmonie abspielen tonart="E-Moll" stufen="i II iv V"> … MusicXML wie bei <qlef-notenblatt> … </qlef-harmonie>
 // Zusätzliche Attribute:
-//   tonart="E-Moll"            auch „G-Dur“ oder „A-harmonisch Moll“. Ohne Angabe bestimmt die Engine die Tonart aus der Melodie
+//   tonart="E-Moll"            auch „fis-moll“, „E-Dorisch“ oder „A-harmonisch Moll“. Ohne Angabe bestimmt die Engine die Tonart aus der Melodie
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   stufen="i II iv V"         nur diese Stufen anbieten, Schreibweise siehe akkord()
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
@@ -100,9 +100,20 @@
 
   // „E-Moll“ wird zur Leiter. Ohne Treffer null
   function leiterAus(text) {
-    var q = /^\s*([A-H][♭♯b#]?)[\s-]+(harmonisch[\s-]+)?(dur|moll)\s*$/i.exec(text || '');
-    if (!q || (q[2] && /dur/i.test(q[3]))) return null;
-    return QLEF.analyse.skala(q[1][0].toUpperCase() + q[1].slice(1), q[2] ? 'harmonisch-moll' : q[3].toLowerCase());
+    var l = QLEF.analyse.leiter(text);
+    return l && l.toene;
+  }
+  // Attribute leiter und tonart lesen: {leiter} oder, wenn etwas dasteht und nicht lesbar ist, {fehler}
+  function bezug(leiter, tonart) {
+    var l = leiter ? QLEF.analyse.toene(leiter) : leiterAus(tonart);
+    if (l) return { leiter: leiter ? l.map(t => t.name) : l };
+    if (leiter)
+      return {
+        fehler: 'In der Leiter „' + leiter + '“ stehen nicht nur Töne. Möglich ist zum Beispiel „E F♯ G A H C D“.',
+      };
+    return tonart
+      ? { fehler: 'Die Tonart „' + tonart + '“ ist unbekannt. Möglich sind zum Beispiel „E-Moll“ und „D-Dorisch“.' }
+      : {};
   }
   // Eigene Markierungen des Projekts, die auf Akkord x zutreffen: [Markierung, CSS]
   function markenFuer(x, vor, nach) {
@@ -116,7 +127,7 @@
       return l;
     }, []);
   }
-  QLEF.stufen = { akkord: akkord, leiter: leiterAus, marken: markenFuer }; // auch für types/degrees.js
+  QLEF.stufen = { akkord: akkord, leiter: leiterAus, bezug: bezug, marken: markenFuer }; // auch für types/degrees.js
   function geschlecht(leiter) {
     var pc = leiter.map(QLEF.analyse.hoehe);
     return pc.indexOf(mod(pc[0] + 3)) < 0 && pc.indexOf(mod(pc[0] + 4)) >= 0 ? 'dur' : 'moll';
@@ -433,12 +444,10 @@
         var eigene = !this.hochgeladen,
           a = n => (eigene && this.getAttribute(n)) || '',
           K = [];
-        this.leiter = leiterAus(tonart) || (a('leiter') ? liste(a('leiter')) : leiterAus(a('tonart')));
+        var b = tonart ? { leiter: leiterAus(tonart) } : bezug(a('leiter'), a('tonart'));
+        this.leiter = b.leiter;
         if (!this.leiter) {
-          if (a('tonart'))
-            this.melde(
-              'Die Tonart „' + a('tonart') + '“ ist unbekannt. Möglich sind zum Beispiel „E-Moll“ und „G-Dur“.',
-            );
+          if (b.fehler) this.melde(b.fehler);
           K = QLEF.analyse.tonarten(
             this.melodie().map(x =>
               x.pause || x.schlag ? x : Object.assign({}, x, { m: x.m - mod(x.m - QLEF.analyse.hoehe(x.name)) }),

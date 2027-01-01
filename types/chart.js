@@ -66,20 +66,19 @@
         t
           .split('+')
           .map(function (n, i) {
-            var q = /^([A-H])([♯#♭b♮]*)(\d)$/.exec(n);
-            if (!q) throw new Error('„' + n + '“ ist kein Ton. Gebraucht wird zum Beispiel F♯4.');
-            var v = (q[2].match(/[♯#]/g) || []).length - (q[2].match(/[♭b]/g) || []).length;
+            var q = QLEF.analyse.ton(n);
+            if (!q || q.oktave === null) throw new Error('„' + n + '“ ist kein Ton. Gebraucht wird zum Beispiel F♯4.');
             return (
               '<note>' +
               (i ? '<chord/>' : '') +
               '<pitch><step>' +
-              (q[1] === 'H' ? 'B' : q[1]) +
+              'CDEFGAB'[q.l] +
               '</step><alter>' +
-              v +
+              q.v +
               '</alter><octave>' +
-              q[3] +
+              q.oktave +
               '</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type>' +
-              (/♮/.test(q[2]) ? '<accidental>natural</accidental>' : '') +
+              (/♮/.test(n) ? '<accidental>natural</accidental>' : '') +
               '</note>'
             );
           })
