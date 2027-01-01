@@ -4,7 +4,7 @@
 //   this.wennGelesen(tu)            sobald der Browser die Seite und damit den Inhalt des Elements gelesen hat
 //   this.legeFuss()                 Leiste unten anlegen, danach gehen:
 //   this.fussknopf(art,text,tu)     Knopf darin: art checken (links), hilfe oder loesung (rechts)
-//   this.melde(text)                Rückmeldung darunter
+//   this.melde(text,richtig)        Rückmeldung in der Leiste, mit richtig wird die Leiste grün
 //   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
 //   this.meldeEingabe()             nach jeder Änderung durch die Person: Ereignis qlef-change mit detail {answer, task}. Nicht beim Laden von Gemerktem
 //   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
@@ -103,6 +103,7 @@
   }
   QLEF.fussleiste.stil =
     '.fuss{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--akzent) 15%,var(--papier));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}' +
+    '.fuss.richtig{--akzent:var(--richtig)}' +
     '.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.hilfen{display:flex;gap:6px}.fuss:has(.checken) .hilfen{margin-left:auto}' +
     '.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--papier)}' +
     '.fuss svg{flex:none;width:22px;height:22px;fill:var(--akzent)}.fuss .fk:hover{background:color-mix(in srgb,var(--akzent) 12%,var(--papier))}' +
@@ -134,8 +135,9 @@
     fussknopf(art, text, tu) {
       return this.fuss.knopf(art, text, tu);
     }
-    melde(text) {
+    melde(text, richtig) {
       this.fuss.meldung.textContent = text;
+      this.fuss.classList.toggle('richtig', !!richtig);
     }
     get eingabe() {
       return null;

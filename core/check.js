@@ -47,6 +47,7 @@
           ]
             .filter(Boolean)
             .join(' '),
+        richtig,
       );
       if (!e.hinweis)
         QLEF.sende(this.element, 'qlef-check', Object.assign({ correct: richtig, done: richtig && !e.weiter }, stand));
