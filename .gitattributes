@@ -1,0 +1,3 @@
+# Nur für die Entwicklung: fehlt im ZIP von GitHub („Download ZIP“, Releases)
+/tests export-ignore
+/.gitattributes export-ignore

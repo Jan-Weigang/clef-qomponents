@@ -8,6 +8,8 @@ Web Components für Noten, Klang und Aufgaben aus MusicXML. Zum Verwenden das ga
 
 Alle drei laufen per Doppelklick. Neue Optionen bekommen auch ein Beispiel in `reference.html`, wie das geht, steht dort oben im Quelltext.
 
+Der Ordner `tests/` ist nur für die Entwicklung und kann im Projekt fehlen, siehe `tests/README.md`.
+
 ## Einbinden
 
     <script src="clef-qomponents/engine.js"></script>
