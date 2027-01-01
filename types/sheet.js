@@ -291,7 +291,7 @@
         if (!l.some(x => x.schlag)) return super.schlageAn(l);
         var da = {};
         this.stoppe();
-        clearTimeout(this.uhr);
+        this.spieler.bleib();
         QLEF.klang.folge(
           l
             .filter(x => {

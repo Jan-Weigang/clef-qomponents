@@ -321,7 +321,7 @@
           this.schicht.addEventListener(n, e => e.stopPropagation()),
         );
         this.schicht.addEventListener('pointerenter', () => {
-          if (!this.halt) this.klingt([]);
+          if (!this.spieler.laeuft) this.klingt([]);
         });
         this.addEventListener(
           'qlef-geladen',
@@ -380,11 +380,11 @@
           w.querySelector('div.loesung'),
         ));
         l.addEventListener('click', () => {
-          if (this.halt) return this.stoppe();
+          if (this.spieler.laeuft) return this.stoppe();
           this.spiele(this.mitAkkorden(this.musterakkorde()), () => {
             l.textContent = 'Lösung anhören';
           });
-          if (this.halt) l.textContent = 'Stopp';
+          if (this.spieler.laeuft) l.textContent = 'Stopp';
         });
       }
       disconnectedCallback() {

@@ -193,7 +193,9 @@
         this.k = document.createElement('qlef-klaviatur');
         this.k.setAttribute('fuer', this.id);
         $('.klavier').appendChild(this.k);
-        this.los = this.knopf('Herleiten', () => (this.halt && !this.hoert ? this.stoppe() : this.herleiten()));
+        this.los = this.knopf('Herleiten', () =>
+          this.spieler.laeuft && !this.hoert ? this.stoppe() : this.herleiten(),
+        );
         this.hoer = this.playknopf('Abspielen', () => (this.hoert ? this.stoppe() : this.anhoeren()));
         (this.getAttribute('beispiele') || '').split(',').forEach(b => {
           var p = b.trim().split(/\s+/),
@@ -337,7 +339,7 @@
           a.textContent = x ? 'als ' + x.n + ' schreiben' : '';
         });
         this.los.disabled = !art;
-        this.los.textContent = this.halt && !this.hoert ? 'Stopp' : 'Herleiten';
+        this.los.textContent = this.spieler.laeuft && !this.hoert ? 'Stopp' : 'Herleiten';
         this.hoer.zeige(!!this.hoert);
         this.hoer.disabled = !this.T[1];
         // Zwischentöne erscheinen erst beim Zählen, vorher lassen sie sich auch nicht antippen
@@ -369,7 +371,7 @@
         $('.erst output').textContent = z.stufe < 0 ? '' : z.name ? STUFEN[l.st] : ROEM[z.stufe];
         $('.dann output').textContent = z.hts < 0 ? '' : z.hts + ' HTS';
         // Beide Wörter stehen schon unsichtbar an ihrem Platz, damit beim Ankommen nichts springt
-        var laeuft = this.halt || z.fertig;
+        var laeuft = this.spieler.laeuft || z.fertig;
         $('.art').textContent = laeuft ? LANG[l.art] || l.art : '';
         $('.name').textContent = laeuft ? STUFEN[l.st] : '';
         $('.art').classList.toggle('da', z.art);
@@ -405,20 +407,18 @@
       beginne(ende) {
         QLEF.klang.stopp();
         this.stoppe();
-        clearTimeout(this.uhr);
         var andere = e => {
-          if (e.target !== this && e.target.halt && e.detail.toene.length) this.stoppe();
+          if (e.target !== this && e.target.spieler && e.target.spieler.laeuft && e.detail.toene.length) this.stoppe();
         };
         document.addEventListener('qlef-klingt', andere);
-        this.halt = () => {
-          this.halt = null;
+        this.spieler.beginne(() => {
           clearTimeout(this.wecker);
           document.removeEventListener('qlef-klingt', andere);
           this.shadowRoot.querySelectorAll('.flug').forEach(f => f.remove());
           this.tasten([]);
           if (ende) ende();
           this.male();
-        };
+        });
       }
       leiteHer(von, bis) {
         var t = [lies(von), lies(bis)];
@@ -475,7 +475,7 @@
         this.tasten([l.u.m, l.o.m]);
         QLEF.klang.ton([l.u.m, l.o.m], 1500);
         await this.warte(1500);
-        this.halt();
+        this.stoppe();
       }
       // Ein Wort fliegt aus der Tabelle an seinen Platz im Ergebniskasten
       async fliege(zelle, ziel) {
@@ -521,7 +521,7 @@
           QLEF.klang.ton(t, s[1]);
           await this.warte(s[1]);
         }
-        this.halt();
+        this.stoppe();
       }
     },
   );
@@ -704,7 +704,7 @@
           }),
         );
         this.eine = this.playknopf('Tonleiter abspielen', () => {
-          if (this.halt && !this.lauf) return this.halte();
+          if (this.spieler.laeuft && !this.lauf) return this.halte();
           this.halte();
           this.eine.zeige(true);
           var start = (this.start = {});
@@ -1138,7 +1138,7 @@
         this.beschrifte();
       }
       beschrifte() {
-        this.eine.zeige(!!this.halt && !this.lauf);
+        this.eine.zeige(this.spieler.laeuft && !this.lauf);
         this.alleSieben.textContent = this.lauf ? 'Stopp' : 'Alle sieben durchlaufen';
       }
       // Alle Modi nacheinander; lauf unterscheidet diesen Durchgang von einem späteren

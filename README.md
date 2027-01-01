@@ -34,6 +34,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/engine.
 | `check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
 | `remember.js` | Bauteil `QLEF.Merken`: Eingaben auf dem Gerät merken |
 | `sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
+| `player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
 | `analysis.js` | Lösungsvorschläge: passende Tonarten |
 | `score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
 | `keyboard.js` | `<qlef-klaviatur>` |

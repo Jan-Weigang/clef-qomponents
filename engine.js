@@ -9,6 +9,7 @@
     'check.js',
     'remember.js',
     'sound.js',
+    'player.js',
     'analysis.js',
     'score.js',
     'keyboard.js',

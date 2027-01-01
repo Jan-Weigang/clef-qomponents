@@ -246,7 +246,7 @@
                 () => k.zeige(false),
                 this.eintrag,
               );
-              k.zeige(!!this.halt);
+              k.zeige(this.spieler.laeuft);
             },
             z,
           );

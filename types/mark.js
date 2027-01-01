@@ -392,13 +392,11 @@
         var f = [];
         for (var i = 0; i < 60; i++)
           f.push({ m: x.m, t: i * 1600, d: 600, noten: x }, { m: y.m, t: i * 1600 + 600, d: 600, noten: y });
-        clearTimeout(this.uhr);
         k.classList.add('laeuft');
         k.setAttribute('aria-pressed', 'true');
-        this.halt = QLEF.klang.folge(f, {
+        this.spieler.spiele(f, {
           zeig: l => this.klingt(l.map(z => z.noten)),
           ende: () => {
-            this.halt = null;
             k.classList.remove('laeuft');
             k.setAttribute('aria-pressed', 'false');
           },

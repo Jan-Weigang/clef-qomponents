@@ -912,17 +912,13 @@
           ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches,
           neueToene = p.neu.filter(t => /^t\d/.test(t)),
           aufbauen = S.length > 1 && (neueToene.length || p.farbe.length) && !p.wandern;
-        var halt = () => {
-          if (this.halt !== halt) return;
-          this.halt = null;
+        var halt = this.spieler.beginne(() => {
           clearTimeout(uhr);
           if (klang) klang();
           this.setze(k);
           this.male();
           this.klingt([]);
-        };
-        this.halt = halt;
-        clearTimeout(this.uhr);
+        });
         this.klingt([]);
         var spiele = () => {
           if (!S.length) return halt();
@@ -986,7 +982,7 @@
           var h = QLEF.klang.folge(F, {
             ende: halt,
             zeig: l => {
-              if (this.halt !== halt) return;
+              if (this.spieler.halt !== halt) return;
               var X = [].concat.apply(
                 [],
                 l.map(x => x.noten),
