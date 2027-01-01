@@ -6,15 +6,10 @@
 //   QLEF.stufen.stil                        Farben der Kästen: leitereigen und leiterfremd
 // Die Markierungen selbst legt die Seite in QLEF.marken fest, erklärt in elements/harmonize.js.
 (function () {
-  var STAMM = 'CDEFGAH',
-    HALB = [0, 2, 4, 5, 7, 9, 11],
+  var STAMM = QLEF.analyse.STAMM,
+    HALB = QLEF.analyse.HALB,
     ZAHL = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
-    ARTEN = {
-      dur: [[0, 4, 7], ''],
-      moll: [[0, 3, 7], 'm'],
-      vermindert: [[0, 3, 6], '°'],
-      uebermaessig: [[0, 4, 8], '+'],
-    },
+    ARTEN = { dur: '', moll: 'm', vermindert: '°', uebermaessig: '+' }, // Zeichen wie in analysis.js
     TIEF = 55, // tiefster Akkordton (G3): Alle Akkorde liegen in derselben Oktave, so entstehen Umkehrungen mit kurzen Wegen
     TIEF_WEIT = 38, // weite Lage: tiefster Grundton (D2), so bleiben alle Akkorde nah an der Notenzeile im Bassschlüssel
     FARBEN =
@@ -43,7 +38,7 @@
       ),
       l0 = A.ton(leiter[0]).l + n,
       pc = leiter.map(A.hoehe),
-      toene = ARTEN[art][0].map(function (h, i) {
+      toene = A.akkord('C' + ARTEN[art]).halb.map(function (h, i) {
         var l = (l0 + 2 * i) % 7,
           p = mod(grund + h),
           v = mod(p - HALB[l] + 6) - 6,
@@ -52,7 +47,7 @@
       });
     return {
       stufe: vor + q[2] + q[3].replace('o', '°'),
-      name: toene[0].name + ARTEN[art][1],
+      name: toene[0].name + ARTEN[art],
       grund: grund,
       art: art,
       dur: art === 'dur',

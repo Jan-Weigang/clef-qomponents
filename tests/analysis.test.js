@@ -94,6 +94,16 @@ describe('akkord: Akkorde nach Namen', () => {
     ['e-moll', 'Em', 'E G H'],
     ['Fis-Dur', 'F♯', 'F♯ A♯ C♯']]));
 
+  // Aus den Tönen zurück zum Namen, auch aus Umkehrungen und mit verdoppelten Tönen
+  describe('Akkord aus Tönen bestimmen', () => [
+    ['E G C', 'C', '', [4, 3]], ['G E H E', 'E', 'm', [3, 4]], ['F H D', 'H', '°', [3, 3]], ['C E G♯', 'C', '+', [4, 4]],
+    ['C D F♯ A', 'D', '7', [4, 3, 3]], ['A C E G♯', 'A', 'm(maj7)', [3, 4, 4]], ['A H D F', 'H', 'ø', [3, 3, 4]], ['B♭ D F', 'B♭', '', [4, 3]],
+  ].forEach(([tones, root, suffix, steps]) => test(tones, () => {
+    const a = A.bestimme(tones.split(' '));
+    assert.deepEqual([a.grund, a.zusatz, [...a.schritte]], [root, suffix, steps]);
+  })));
+  test('nicht in Terzen: kein Akkord', () => assert.equal(A.bestimme(['C', 'D', 'G']), null));
+
   describe('Vier- und Vorhaltsklänge', () => names(A.akkord, [
     ['D7', 'D7', 'D F♯ A C'],
     ['Cmaj7', 'Cmaj7', 'C E G H'],

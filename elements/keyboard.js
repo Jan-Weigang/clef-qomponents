@@ -185,9 +185,7 @@
       // Tasten am Anfang. fest: umfang ist angegeben, dann wächst die Klaviatur nicht mit dem Stück.
       messe() {
         var u = this.getAttribute('umfang'),
-          l = (QLEF.analyse.toene(u) || []).map(
-            t => t.oktave !== null && 12 * (t.oktave + 1) + [0, 2, 4, 5, 7, 9, 11][t.l] + t.v,
-          );
+          l = (QLEF.analyse.toene(u) || []).map(t => t.oktave !== null && QLEF.analyse.midi(7 * t.oktave + t.l, t.v));
         if (b(l[0]) && b(l[1]) && l[1] > l[0]) {
           this.fest = true;
           this.von = HELL[l[0] % 12] ? l[0] : l[0] - 1;

@@ -9,8 +9,12 @@
 //   QLEF.analyse.findeLeiter('Es ist G-Dur') {name,toene} aus einem ganzen Satz. Vier oder mehr Töne in Folge gehen vor, sonst der erste Name
 //   QLEF.analyse.dreiklang('Fism7/E')        {grund:'F♯',art:'moll',bass:'E'}, auch zu Zeichen, die akkord() nicht kennt. art: dur, moll, vermindert, uebermaessig
 //   QLEF.analyse.intervall('kleine Terz')    {name,h:3,st:2,art:'kleine'} (h Halbtonschritte, st Stufe ab 0). Was offen ist, fehlt: 'Terz' ohne h, '3' ohne st
+//   QLEF.analyse.bestimme(['E','G','C'])     umgekehrt aus Tönen: {grund:'C',zusatz:'',satz:'Dur',toene:['C','E','G'],schritte:[4,3]}. Nur Akkorde, die sich in Terzen schichten lassen, sonst null
 //   QLEF.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0), nur für Namen in der Schreibweise mit ♯ und ♭
 //   QLEF.analyse.platz('B♭')                 6 (Platz in CDEFGAH), ebenfalls nur für diese Schreibweise
+//   QLEF.analyse.midi(31,1)                  66 (Tonhöhe zu Platz in der Notenzeile s = 7 × Oktave + Platz und Vorzeichen)
+//   QLEF.analyse.stammton(5)                 'F' (Stammton zu Halbtönen über C)
+//   STAMM, HALB                              'CDEFGAH' und dazu die Halbtöne über C
 //   QLEF.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
 // Es sind Vorschläge nach Regeln, kein Gehör: Blue Notes, Modi und mehrdeutige Stellen muss die Lehrkraft prüfen.
 QLEF.analyse = (function () {
@@ -27,6 +31,12 @@ QLEF.analyse = (function () {
   }
   function platz(n) {
     return L.indexOf(n[0] === 'B' ? 'H' : n[0]);
+  }
+  function stammton(h) {
+    return L[H.indexOf(h)];
+  }
+  function midi(s, v) {
+    return 12 * (Math.floor(s / 7) + 1) + H[s % 7] + v;
   }
   function hoehe(n) {
     var z = n.slice(1).replace(/b/g, '♭').replace(/#/g, '♯');
@@ -83,17 +93,19 @@ QLEF.analyse = (function () {
       ]);
     });
   });
-  // Akkorde: Zeichen hinter dem Grundton, Name, Halbtöne und Stufen. Mehrere Schreibweisen sind mit Leerzeichen getrennt, – = ohne Zeichen.
+  // Akkorde: Zeichen hinter dem Grundton, Name, Halbtöne, Stufen (null = in Terzen geschichtet) und wie es nach „Das ist …“ heißt, wenn nicht wie der Name.
+  // Mehrere Schreibweisen sind mit Leerzeichen getrennt, – = ohne Zeichen. Eine neue Akkordart gehört nur hierher.
   var AKKORDE = [
     ['– dur', 'Dur', [0, 4, 7]],
     ['m moll', 'Moll', [0, 3, 7]],
-    ['° o dim', 'vermindert', [0, 3, 6]],
-    ['+ aug', 'übermäßig', [0, 4, 8]],
-    ['7', 'Dur mit kleiner 7', [0, 4, 7, 10]],
-    ['maj7 j7', 'Dur mit großer 7', [0, 4, 7, 11]],
-    ['m7', 'Moll mit kleiner 7', [0, 3, 7, 10]],
-    ['ø m7♭5 m7b5', 'halbvermindert', [0, 3, 6, 10]],
-    ['°7 o7 dim7', 'vermindert mit 7', [0, 3, 6, 9]],
+    ['° o dim', 'vermindert', [0, 3, 6], null, 'ein verminderter Dreiklang'],
+    ['+ aug', 'übermäßig', [0, 4, 8], null, 'ein übermäßiger Dreiklang'],
+    ['7', 'Dur mit kleiner 7', [0, 4, 7, 10], null, 'ein Dominantseptakkord'],
+    ['maj7 j7', 'Dur mit großer 7', [0, 4, 7, 11], null, 'Dur mit großer Septime'],
+    ['m7', 'Moll mit kleiner 7', [0, 3, 7, 10], null, 'Moll mit kleiner Septime'],
+    ['m(maj7) mmaj7', 'Moll mit großer 7', [0, 3, 7, 11], null, 'Moll mit großer Septime'],
+    ['ø m7♭5 m7b5', 'halbvermindert', [0, 3, 6, 10], null, 'ein halbverminderter Septakkord'],
+    ['°7 o7 dim7', 'vermindert mit 7', [0, 3, 6, 9], null, 'ein verminderter Septakkord'],
     ['sus2', 'sus2', [0, 2, 7], [0, 1, 4]],
     ['sus4', 'sus4', [0, 5, 7], [0, 3, 4]],
     ['6', 'Dur mit 6', [0, 4, 7, 9], [0, 2, 4, 5]],
@@ -215,6 +227,42 @@ QLEF.analyse = (function () {
           toene: baue(g, e[2], e[3] || [0, 2, 4, 6]),
         }
       : null;
+  }
+  function bestimme(namen) {
+    var N = namen.filter(function (n, i) {
+        return namen.indexOf(n) === i;
+      }),
+      fund = null;
+    N.forEach(function (g) {
+      function stufe(n) {
+        return (platz(n) - platz(g) + 7) % 7;
+      }
+      var S = N.slice().sort(function (a, b) {
+          return stufe(a) - stufe(b);
+        }),
+        terzen = S.every(function (n, i) {
+          return stufe(n) === 2 * i;
+        }),
+        halb = S.map(function (n) {
+          return (hoehe(n) - hoehe(g) + 12) % 12;
+        }),
+        e =
+          terzen &&
+          AKKORDE.filter(function (x) {
+            return !x[3] && x[2].join() === halb.join();
+          })[0];
+      if (e)
+        fund = {
+          grund: g,
+          zusatz: e[0].split(' ')[0].replace('–', ''),
+          satz: e[4] || e[1],
+          toene: S,
+          schritte: halb.slice(1).map(function (h, i) {
+            return h - halb[i];
+          }),
+        };
+    });
+    return fund;
   }
   // Nur der Dreiklang zählt: Cmaj7, C7 und C/E sind Dur, auch Csus4. Hinter der Art dürfen nur übliche Zusätze stehen, sonst ist der Name unbekannt
   function dreiklang(text) {
@@ -403,6 +451,11 @@ QLEF.analyse = (function () {
     AKKORDE: AKKORDE,
     hoehe: hoehe,
     platz: platz,
+    midi: midi,
+    stammton: stammton,
+    STAMM: L,
+    HALB: H,
+    bestimme: bestimme,
     name: name,
     groesse: groesse,
     abstand: abstand,

@@ -18,8 +18,8 @@
 // Akkord a: stufe („♭VI“), name („C“), grund (0 bis 11, C = 0), art (dur, moll, vermindert, uebermaessig), dur (ja/nein), eigen (leitereigen), toene ([{name,p,m}]).
 (function () {
   var S = QLEF.stufen, // core/numerals.js
-    STAMM = 'CDEFGAH',
-    HALB = [0, 2, 4, 5, 7, 9, 11],
+    STAMM = QLEF.analyse.STAMM,
+    HALB = QLEF.analyse.HALB,
     NAME = 'Akkorde',
     ANGEBOT = { dur: 'I ii iii IV V vi vii°', moll: 'i ii° ♭III iv v V ♭VI ♭VII' },
     ABSTAND = 37,

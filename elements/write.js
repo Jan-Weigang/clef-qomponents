@@ -31,8 +31,7 @@
     TIEF = 26,
     HOCH = 42,
     LINKS = 84,
-    BUCHSTABEN = 'CDEFGAH',
-    HALB = [0, 2, 4, 5, 7, 9, 11],
+    BUCHSTABEN = QLEF.analyse.STAMM,
     ZEILE = 17,
     MEHR = 6, // höchstens so viele Töne im Akkord
     // Zeichen für 1 bis 3 Halbtöne in einem Feld von 100 mal 20
@@ -67,7 +66,7 @@
     return QLEF.analyse.name(BUCHSTABEN[x.s % 7], x.v);
   }
   function midi(x) {
-    return 12 * (Math.floor(x.s / 7) + 1) + HALB[x.s % 7] + x.v;
+    return QLEF.analyse.midi(x.s, x.v);
   }
 
   // Gesuchtes lesen. Ergebnis {name,fest,toene}, beim Akkord dazu akkorde [{name,toene}], oder {fehler}.
