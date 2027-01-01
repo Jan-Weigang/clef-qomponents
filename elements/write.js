@@ -35,10 +35,6 @@
     HALB = [0, 2, 4, 5, 7, 9, 11],
     ZEILE = 17,
     MEHR = 6, // höchstens so viele Töne im Akkord
-    SAETZE = [
-      ['Gustav Gans hat ganz goldenes gelocktes Haar', [2, 2, 1, 2, 2, 2, 1]],
-      ['Gierige Hamster genießen ganze Haselnüsse übermäßig hastig', [2, 1, 2, 2, 1, 3, 1]],
-    ],
     // Zeichen für 1 bis 3 Halbtöne in einem Feld von 100 mal 20
     FORM = { 1: 'M0 0L50 20L100 0', 2: 'M0 0V17H100V0', 3: 'M0 0C0 26 100 26 100 0' },
     SPRUNG = 'M0 10H100',
@@ -149,25 +145,6 @@
       return midi(x) - midi(L[i]);
     });
   }
-  // Merksatz so drehen, dass er zu den Schritten passt; ohne passenden Satz nur die Zeichen
-  function merksatz(schritte) {
-    var aus = [];
-    if (schritte.length < 6) return aus;
-    SAETZE.forEach(function (z) {
-      var w = z[0].split(' ');
-      for (var d = 0; d < 7 && !aus.length; d++)
-        if (
-          schritte.every(function (v, i) {
-            return v === z[1][(d + i) % 7];
-          })
-        )
-          aus = schritte.map(function (v, i) {
-            return w[(d + i) % 7];
-          });
-    });
-    return aus;
-  }
-  QLEF.merksatz = merksatz; // auch für elements/steps.js: Halbtöne pro Schritt, ergibt ein Wort pro Schritt oder []
 
   QLEF.typ(
     'qlef-eintragen',
@@ -911,7 +888,7 @@
           return [];
         var k = this.gemeint(),
           eigene = (this.getAttribute('merksatz') || '').split(/\s+/).filter(Boolean);
-        return eigene.length && !this.hochgeladen && k === this.erlaubt[0] ? eigene : merksatz(abstaende(k.toene));
+        return eigene.length && !this.hochgeladen && k === this.erlaubt[0] ? eigene : QLEF.merksatz(abstaende(k.toene));
       }
       // ---------- Hilfestellung beim Akkord ----------
       // Der Platz für die Hilfestellung ist von Anfang an da, damit darunter nichts springt, wenn sie erscheint
