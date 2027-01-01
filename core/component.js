@@ -83,7 +83,10 @@
       b.className = 'fk ' + art;
       b.innerHTML = zeichen(art) + '<span></span>';
       b.lastChild.textContent = text;
-      b.addEventListener('click', tu);
+      b.addEventListener('click', () => {
+        if (art !== 'checken') f.geholfen = true; // auch wer die Lösung ansieht, hatte Hilfe
+        tu();
+      });
       if (art === 'checken') f.prepend(b);
       else hilfen.appendChild(b);
       return b;
@@ -104,9 +107,9 @@
   QLEF.fussleiste.stil =
     '.fuss{container-type:inline-size;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:14px -12px -12px;padding:9px 12px;background:color-mix(in srgb,var(--akzent) 15%,var(--papier));border-radius:0 0 var(--qlef-ecken,8px) var(--qlef-ecken,8px)}' +
     '.fuss.richtig .meldung{font-weight:700}' +
-    // Siegel „alles richtig“: ragt oben rechts über den Rand und reicht nur in den Innenabstand, verdeckt also keine Knöpfe. Den Platz darüber hält der Außenabstand frei
-    ':host{position:relative}:host([checken]),:host(qlef-bestimmen){margin-top:44px}' +
-    '.siegel{position:absolute;z-index:3;top:-30px;right:14px;box-sizing:border-box;width:38px;height:38px;padding:7px;border-radius:50%;color:var(--aktiv-schrift);background:var(--aktiv);box-shadow:0 0 0 4px var(--papier),0 2px 7px rgba(0,0,0,.4);pointer-events:none}.siegel svg{display:block;width:24px;height:24px;fill:currentColor}' +
+    // Siegel „alles richtig“ aus seal.js: ragt oben rechts über den Rand und reicht nur in den Innenabstand, verdeckt also keine Knöpfe. Den Platz darüber hält der Außenabstand frei
+    ':host{position:relative}:host([checken]),:host(qlef-bestimmen){margin-top:60px}' +
+    '.siegel{position:absolute;z-index:3;top:-48px;right:10px;width:60px;height:60px}.siegel svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}' +
     '.fuss:not(:has(.fk:not([hidden]))){margin:0;padding:0;background:none}.fuss .meldung{flex:1 0 100%;margin:0}.fuss:not(:has(.fk:not([hidden]))) .meldung{margin-top:8px}.fuss .meldung:empty{display:none}.hilfen{display:flex;gap:6px}.fuss:has(.checken) .hilfen{margin-left:auto}' +
     '.fuss .fk{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:44px;margin:0;padding:6px 14px 6px 10px;font:inherit;color:inherit;cursor:pointer;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:var(--qlef-knopf-ecken,8px);background:var(--papier)}' +
     '.fuss svg{flex:none;width:22px;height:22px;fill:var(--akzent)}.fuss .fk:hover{background:color-mix(in srgb,var(--akzent) 12%,var(--papier))}' +
@@ -133,11 +136,7 @@
       else tu();
     }
     legeFuss() {
-      this.siegel = QLEF.neu(
-        'span',
-        { className: 'siegel', hidden: true, innerHTML: zeichen('checken') },
-        this.shadowRoot,
-      );
+      this.siegel = QLEF.neu('span', { className: 'siegel', hidden: true, role: 'img' }, this.shadowRoot);
       return (this.fuss = this.shadowRoot.appendChild(QLEF.fussleiste()));
     }
     fussknopf(art, text, tu) {
@@ -147,6 +146,11 @@
       this.fuss.meldung.textContent = text;
       this.fuss.classList.toggle('richtig', !!richtig);
       this.siegel.hidden = !richtig;
+      if (!richtig) return;
+      // Das bessere Siegel setzt voraus, dass es überhaupt eine Hilfestellung zum Auslassen gab
+      var allein = !!this.fuss.querySelector('.hilfe') && !this.fuss.geholfen;
+      this.siegel.innerHTML = QLEF.siegel(allein);
+      this.siegel.title = allein ? 'Ohne Hilfestellung gelöst' : 'Gelöst';
     }
     get eingabe() {
       return null;
