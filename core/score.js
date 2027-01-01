@@ -492,7 +492,7 @@
       return this.toene.filter(x => !x.pause && !x.vorschlagsnote && x.t <= t + 1e-6 && t < x.t + x.d - 1e-6);
     }
     // Was liegt an dieser Stelle? {kopf} direkt getroffen, {t} nächster Moment in derselben Notenzeile, sonst null
-    stelle(e) {
+    stelle(e, toene = this.toene) {
       var kopf = null,
         b = 1e9,
         reihe = null,
@@ -500,7 +500,7 @@
         x,
         y = e.clientY,
         t = null;
-      this.toene.forEach(n => {
+      toene.forEach(n => {
         var r = n.kopf.getBoundingClientRect(),
           dx = Math.abs(r.left + r.width / 2 - e.clientX),
           dy = Math.abs(r.top + r.height / 2 - y),
@@ -520,7 +520,7 @@
         rand = this.zeilenrand(z);
       b = 1e9;
       if (!kopf && (e.clientX < rand.links - 10 || e.clientX > rand.rechts + 10)) return null; // neben einer kurzen Zeile steht nichts
-      this.toene.forEach(n => {
+      toene.forEach(n => {
         if (n.pause || this.zeile(n) !== z) return;
         x = n.kopf.getBoundingClientRect();
         var d = Math.abs(x.left + x.width / 2 - e.clientX);
@@ -672,10 +672,10 @@
     get zeigtTonvorrat() {
       return this.hasAttribute('tonvorrat');
     }
-    markiere() {
+    markiere(toene = this.toene) {
       var l = [],
         da = {};
-      this.toene.forEach(x => {
+      toene.forEach(x => {
         if (x.m !== undefined && !da[x.m]) {
           da[x.m] = 1;
           l.push({ midi: x.m, name: x.name });

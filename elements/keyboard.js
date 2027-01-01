@@ -161,7 +161,7 @@
               gilt(e) &&
               (beruehrt || !QLEF.erstes || this.beispiele || this.hasAttribute('fuer') || e.target === QLEF.erstes)
             )
-              this.markiere(e.detail.notes, e.detail.sign, e.detail.paths, e.detail.range, e.detail.steps);
+              this.markiere(e.detail);
           },
         };
         for (var n in this.horch) document.addEventListener(n, this.horch[n]);
@@ -179,7 +179,7 @@
         if (n === 'umfang' || a !== this.schluessel) {
           this.messe();
           this.baue();
-          this.markiere(this.marken, null, this.wege, null, this.schritte);
+          this.markiere({ notes: this.marken, paths: this.wege, steps: this.schritte });
         }
       }
       // Tasten am Anfang. fest: umfang ist angegeben, dann wächst die Klaviatur nicht mit dem Stück.
@@ -306,12 +306,13 @@
         });
         feld.addEventListener('keyup', () => this.zeig([]));
       }
-      // Töne des Beispiels: Liste {midi,name,colors}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
-      // zeichen: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
-      // wege: verfolgte Stimmen als Punkte und Linien, je Stimme {color,dash,line,labels,numbers,points:[{midi,position}]}, position 0 = Anfang, 1 = Ende des Stücks, ohne position sitzt der Punkt dort, wo man die Taste anschlägt, line = eigene Farbe der Linien, labels = HTS als ovales Schild „3 HTS“ an den Linien, numbers = Punkte zählen die Töne durch (1. 2. 3.)
-      // umfang: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
-      // schritte: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {from,to,text,color,sign,leap}, sign = Pfad 100 breit und 20 hoch, leap = gestrichelt
-      markiere(l, zeichen, wege, umfang, schritte) {
+      // Was die Klaviatur zu einem Beispiel zeigt, derselbe Inhalt wie im Ereignis qlef-highlight. Alles außer notes ist freiwillig.
+      // notes: Töne des Beispiels, Liste {midi,name,colors}, der erste zuerst. Reicht die Klaviatur nicht, wächst sie bis zum nächsten C, F oder H, E.
+      // sign: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
+      // paths: verfolgte Stimmen als Punkte und Linien, je Stimme {color,dash,line,labels,numbers,points:[{midi,position}]}, position 0 = Anfang, 1 = Ende des Stücks, ohne position sitzt der Punkt dort, wo man die Taste anschlägt, line = eigene Farbe der Linien, labels = HTS als ovales Schild „3 HTS“ an den Linien, numbers = Punkte zählen die Töne durch (1. 2. 3.)
+      // range: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
+      // steps: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {from,to,text,color,sign,leap}, sign = Pfad 100 breit und 20 hoch, leap = gestrichelt
+      markiere({ notes: l, sign: zeichen, paths: wege, range: umfang, steps: schritte }) {
         var von = this.von,
           bis = this.bis,
           platz = l.map(x => x.midi).concat(umfang || []);

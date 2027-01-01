@@ -1315,20 +1315,11 @@
       // ---------- Antippen, Abspielen und Klaviatur kennen nur, was schon zu sehen ist ----------
       // Farbe heißt hier „neu“ oder „bewegt sich“. Was klingt, zeigt deshalb nur die Klaviatur
       leuchte() {}
-      mit(liste, tu) {
-        var a = this.toene;
-        this.toene = liste;
-        try {
-          return tu();
-        } finally {
-          this.toene = a;
-        }
-      }
       sichtbar() {
         return this.toene.filter(x => x.da);
       }
       stelle(e) {
-        return this.mit(this.sichtbar(), () => super.stelle(e));
+        return super.stelle(e, this.sichtbar());
       }
       imMoment(t) {
         return super.imMoment(t).filter(x => x.da);
@@ -1345,10 +1336,7 @@
         var S = this.jetzt ? this.jetzt.spiel : [],
           V = this.sichtbar(),
           l = V.filter(x => S.indexOf(x.sp) >= 0);
-        this.mit(
-          (l.length ? l : V).slice().sort((a, b) => a.t - b.t || a.m - b.m),
-          () => super.markiere(),
-        );
+        super.markiere((l.length ? l : V).slice().sort((a, b) => a.t - b.t || a.m - b.m));
       }
 
       // ---------- Vorschläge ----------

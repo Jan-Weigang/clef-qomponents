@@ -363,14 +363,7 @@
       markiere() {
         if (!this.akkorde || !this.toene.length) return super.markiere();
         if (this.zuletzt === undefined) return; // noch nichts angetippt: Die Töne zu bestimmen kann die Aufgabe sein
-        var alle = this.toene,
-          t = this.zuletzt;
-        this.toene = alle.filter(x => x.t === t);
-        try {
-          super.markiere();
-        } finally {
-          this.toene = alle;
-        }
+        super.markiere(this.toene.filter(x => x.t === this.zuletzt));
       }
     },
   );
