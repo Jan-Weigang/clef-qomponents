@@ -45,6 +45,8 @@
       '.eintrag g:focus-visible .flaeche{stroke:var(--akzent);stroke-width:3}' +
       '.eintrag text{text-anchor:middle;font-size:20px;font-weight:700;fill:currentColor}.eintrag .nummer{font-weight:400;font-size:16px;opacity:.7}' +
       '.eintrag .klingt .flaeche,.eintrag .klingt text{stroke:none}' +
+      // Der Ton, zu dem die Auswahl gehört. Ein roter bleibt rot und bekommt nur den Schein
+      '@media screen{.eintrag .bearbeitet{filter:drop-shadow(0 0 3px var(--aktiv))}.eintrag .bearbeitet path:not(.linie){fill:var(--klang)}}' +
       '.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--falsch)}' +
       '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}' +
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
@@ -482,6 +484,12 @@
           var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : '' }, n);
           q.textContent = (i ? '\u00a0' : '') + name(t);
         });
+        this.zeigeBearbeitet();
+      }
+      // Solange die Auswahl offen ist, bleibt ihr Ton markiert, im Akkord nur dieser eine
+      zeigeBearbeitet() {
+        var ton = this.wahl && this.wahl.x.ton;
+        this.plaetze.forEach(x => x.toene.forEach(t => t.g && t.g.classList.toggle('bearbeitet', t === ton)));
       }
       // Ein Ton pro Platz, beim Akkord eine Liste von unten nach oben
       get eingabe() {
@@ -567,6 +575,7 @@
           this.wahl = { x: x, p: p, zu: () => document.removeEventListener('pointerdown', weg, true) };
           this.eintrag.appendChild(p);
         }
+        this.zeigeBearbeitet();
         var p = this.wahl.p;
         p.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === x.ton.v));
         // Prozent statt Pixel, damit es auch beim Drehen des iPads über dem Ton bleibt
@@ -591,6 +600,7 @@
           this.wahl.zu();
           this.wahl.p.remove();
           this.wahl = null;
+          this.zeigeBearbeitet();
         }
       }
       taste(e, x) {
@@ -683,11 +693,12 @@
 
       // ---------- Klang und Klaviatur ----------
       anschlagen(x) {
-        this.schlageAn(x.toene.map(t => ({ m: midi(t), kopf: x.g })));
+        // Ohne kopf: Hier leuchtet nur die Klaviatur, denn in den Noten zeigt die Farbe den bearbeiteten Ton
+        this.schlageAn(x.toene.map(t => ({ m: midi(t) })));
       }
-      klingt(l) {
+      leuchte(l) {
         this.eintrag.querySelectorAll('.klingt').forEach(g => g.classList.remove('klingt'));
-        super.klingt(l);
+        super.leuchte(l.filter(x => x.kopf));
       }
       // Die Klaviatur zeigt die eingetragenen Töne in ihrer Schreibweise
       // Die eigene Klaviatur bleibt auch bei Berührung des Stücks bei der Eingabe, sonst verriete sie die Töne

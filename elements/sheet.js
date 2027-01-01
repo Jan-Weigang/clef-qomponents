@@ -299,7 +299,7 @@
               return da[k] ? false : (da[k] = true);
             })
             .map(x => ({ m: x.m, schlag: x.schlag, t: 0, d: 700 })),
-          { zeig: a => this.klingt(a.length ? l : []) },
+          { zeig: a => this.klingt(a.length ? l : this.beruehrung.unterMaus()) },
         );
       }
 
