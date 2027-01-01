@@ -1,6 +1,8 @@
 // Bauteil Bewegung: eine Uhr für alles, was sich in den Noten bewegt.
 //   var halt = QLEF.bewege(1100, p => …, fertig)   ruft p von 0 bis 1 auf, am Ende genau 1. halt() bricht ab, ohne fertig
-// Bewusst kein CSS und keine Web Animations: Der Browser legt animierte Teile sonst auf eigene Ebenen und zeichnet sie dort etwas anders.
+//   QLEF.bewege(ms, tu, fertig, x => x)            eigener Verlauf statt sanft los und sanft an
+//   QLEF.ruhig()                                   wünscht sich die Person am Gerät weniger Bewegung?
+// Für Text und Knöpfe genügen CSS oder element.animate(). In den Noten bewusst kein CSS und keine Web Animations: Der Browser legt animierte Teile sonst auf eigene Ebenen und zeichnet sie dort etwas anders.
 // Man sähe dann bei jedem Start und jedem Ende einen kleinen Sprung.
 (function () {
   // wie cubic-bezier(.45,0,.25,1): sanft los, sanfter an
@@ -15,7 +17,8 @@
     }
     return f(a, 0, 1);
   }
-  QLEF.bewege = function (dauer, tu, fertig) {
+  QLEF.ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  QLEF.bewege = function (dauer, tu, fertig, verlauf = sanft) {
     var ab = performance.now(),
       aus = false;
     tu(0);
@@ -23,7 +26,7 @@
       if (aus) return;
       var x = (performance.now() - ab) / dauer;
       if (x < 1) {
-        tu(sanft(x));
+        tu(verlauf(x));
         return requestAnimationFrame(bild);
       }
       aus = true;

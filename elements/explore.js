@@ -8,7 +8,6 @@
 (function () {
   var FOLGE = 'CDEFGAH',
     HALB = [0, 2, 4, 5, 7, 9, 11];
-  var ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   var el = (wo, tag, attribute, text) => QLEF.neuSvg(tag, attribute, wo, text);
 
   // ---------- Töne: {m Tonhöhe, s Stammton durchgezählt (C0 = 0), v Vorzeichen, n Name} ----------
@@ -440,7 +439,7 @@
         this.beginne(() => {
           if (!z.fertig) this.leer();
         });
-        this.scrollIntoView({ block: 'nearest', behavior: ruhig() ? 'auto' : 'smooth' });
+        this.scrollIntoView({ block: 'nearest', behavior: QLEF.ruhig() ? 'auto' : 'smooth' });
         z.ort = 'noten';
         for (i = 0; i <= l.st; i++) {
           z.stufe = i;
@@ -478,8 +477,8 @@
         this.stoppe();
       }
       // Ein Wort fliegt aus der Tabelle an seinen Platz im Ergebniskasten
-      async fliege(zelle, ziel) {
-        if (ruhig()) return;
+      fliege(zelle, ziel) {
+        if (QLEF.ruhig()) return;
         var a = zelle.getBoundingClientRect(),
           b = ziel.getBoundingClientRect(),
           f = document.createElement('span'),
@@ -491,17 +490,22 @@
         f.style.left = b.left + 'px';
         f.style.top = b.top + 'px';
         this.shadowRoot.appendChild(f);
-        f.animate(
-          [
-            { transform: 'translate(' + x + 'px,' + y + 'px) scale(.6)' },
-            { transform: 'translate(' + x + 'px,' + y + 'px) scale(1.25)', offset: 0.25 },
-            { transform: 'translate(' + x * 0.45 + 'px,' + (y * 0.45 - 30) + 'px) scale(1.35)', offset: 0.65 },
-            { transform: 'none' },
-          ],
-          { duration: FLUG_MS, easing: 'ease-in-out', fill: 'both' },
-        );
-        await this.warte(FLUG_MS);
-        f.remove();
+        return new Promise(ja => {
+          f.animate(
+            [
+              { transform: 'translate(' + x + 'px,' + y + 'px) scale(.6)' },
+              { transform: 'translate(' + x + 'px,' + y + 'px) scale(1.25)', offset: 0.25 },
+              { transform: 'translate(' + x * 0.45 + 'px,' + (y * 0.45 - 30) + 'px) scale(1.35)', offset: 0.65 },
+              { transform: 'none' },
+            ],
+            { duration: FLUG_MS, easing: 'ease-in-out', fill: 'both' },
+          ).onfinish = () => {
+            // stoppe() hat das Wort schon entfernt: dann geht auch der Ablauf nicht weiter
+            if (!f.isConnected) return;
+            f.remove();
+            ja();
+          };
+        });
       }
       // Nacheinander, dann zusammen
       async anhoeren() {
@@ -847,7 +851,7 @@
         if (!B) return;
         var p = -this.rot / WINKEL,
           still = Math.abs(p - Math.round(p)) < STILL;
-        if (still || ruhig()) p = Math.round(p);
+        if (still || QLEF.ruhig()) p = Math.round(p);
         var laeuft =
           !!this.zeichen &&
           !(still && B.passt && this.leiter().every((x, i) => x.m === this.toene[i].m && x.n === this.toene[i].name));
@@ -1109,19 +1113,19 @@
         } else if (this.offen) this.warteRuhe(70);
         this.schiebe();
       }
+      // Hält die laufende Drehung an, fahre() setzt sie ein
+      halteRad() {}
       fahre(ziel, ms) {
-        cancelAnimationFrame(this.raf);
-        var a = this.rot,
-          t0 = performance.now();
-        if (ruhig()) ms = 1;
+        var a = this.rot;
+        this.halteRad();
         return new Promise(ja => {
-          var f = t => {
-            var p = Math.min(1, Math.max(0, (t - t0) / ms));
-            this.drehe(a + (ziel - a) * (1 - Math.pow(1 - p, 3)));
-            if (p < 1) this.raf = requestAnimationFrame(f);
-            else ja();
-          };
-          f(t0);
+          // Ohne sanften Start: Beim Loslassen dreht sich das Rad schon
+          this.halteRad = QLEF.bewege(
+            QLEF.ruhig() ? 1 : ms,
+            p => this.drehe(a + (ziel - a) * p),
+            ja,
+            x => 1 - Math.pow(1 - x, 3),
+          );
         });
       }
       zu(i) {
@@ -1133,7 +1137,7 @@
       halte() {
         this.lauf = this.start = null;
         clearTimeout(this.pause);
-        cancelAnimationFrame(this.raf);
+        this.halteRad();
         this.stoppe();
         this.beschrifte();
       }
