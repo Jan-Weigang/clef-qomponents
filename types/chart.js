@@ -23,7 +23,7 @@
   var NS='http://www.w3.org/2000/svg',
     STIL='.noten text{font-family:var(--qlef-schrift,system-ui,sans-serif);text-anchor:middle;font-weight:700;stroke:none}.noten .spalte{color:var(--farbe);fill:var(--farbe)}'
       +'.kasten{fill:var(--qlef-tafel-kasten,color-mix(in srgb,var(--fremd) 14%,var(--papier)));stroke:var(--qlef-tafel-rahmen,var(--fremd));stroke-width:1.5}.schein{stroke:none}.noten .punkt{fill:var(--qlef-tafel-punkt,var(--farbe))}'
-      +'.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--qlef-tafel-ht,var(--akzent))}.ues{color:var(--qlef-tafel-ues,var(--hts-tafel))}',
+      +'.schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.schritt text{fill:currentColor}.schritt .kurz{font-weight:400;font-size:13px;opacity:.75}.ht{color:var(--qlef-tafel-ht,var(--akzent))}.ues{color:var(--qlef-tafel-ues,var(--hts))}',
     // Schritte nach Zahl der Halbtöne: Klasse und Kürzel
     SCHRITT={1:['ht','HT'],2:['gt','GT'],3:['ues','ÜS']};
   function nummern(t){return (t||'').split(/[\s,]+/).filter(Boolean).map(Number)}
