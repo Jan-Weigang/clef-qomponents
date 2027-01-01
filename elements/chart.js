@@ -243,6 +243,7 @@
             s.forEach(x => {
               x.el.classList.add('spalte');
               x.el.style.setProperty('--farbe', farbe);
+              if (farben) x.el.style.setProperty('--tonfarbe', farbe);
             });
           if (namen[i]) setze(namen[i], 21, r.o - 16);
           if (this.hasAttribute('tonnamen')) schreib(s[0].name, 18, 26);

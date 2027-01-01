@@ -12,7 +12,7 @@
 (function () {
   var STIL =
     'qlef-notenblatt{padding:0;margin-top:18px}' +
-    '.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
+    '.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.ton{--tonfarbe:var(--farbe)}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
     'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
   QLEF.typ(
