@@ -112,11 +112,12 @@
           this.stoppe();
           this.fuehreVor(true);
         });
-        // Steht der erste Schritt noch aus, zeigt „Weiter“ erst ihn, noch bevor der Ablauf den Klick bekommt
+        // Steht der erste Schritt noch aus, zeigt „Weiter“ erst ihn, noch bevor der Ablauf den Klick bekommt. Ebenso der Punkt des aktuellen Schritts
         this.ablauf.leiste.addEventListener(
           'click',
           e => {
-            if (!this.ausstehend || !this.ablauf.weiter.contains(e.target)) return;
+            if (!this.ausstehend) return;
+            if (!this.ablauf.weiter.contains(e.target) && !e.target.closest('[aria-current]')) return;
             e.stopPropagation();
             this.fuehreVor();
           },
