@@ -1,3 +1,4 @@
+// Qomponents, Copyright (C) 2026–2027 Jan Weigang. SPDX-License-Identifier: AGPL-3.0-only. Siehe LICENSE und additional-terms.md
 // Engine einbinden: nur diese eine Datei.   <script src="clef-qomponents/engine.js"></script>
 // Sie lädt alle Teile in dieser Reihenfolge nach. Neuer Aufgabentyp: Datei in types/ anlegen und hier eintragen.
 // Klassische Skripte statt Module, damit alles auch per Doppelklick (file://) läuft.
