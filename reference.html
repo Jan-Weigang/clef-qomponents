@@ -770,8 +770,8 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
   <ol>
     <li data-add="alle:1">Wie heißt dieser Akkord?</li>
-    <li data-add="tonname:1" data-spiel="1">Bestimme die Töne: H, E und G.</li>
-    <li data-add="name:1 stufe:1" data-remove="tonname" data-spiel="1">Das ist Em mit H im Bass, in E-Moll die Stufe i.</li>
+    <li data-add="tonname:1" data-play="1">Bestimme die Töne: H, E und G.</li>
+    <li data-add="name:1 stufe:1" data-remove="tonname" data-play="1">Das ist Em mit H im Bass, in E-Moll die Stufe i.</li>
   </ol>
 </qlef-schritte></script>
 </article>
@@ -823,11 +823,11 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="merksatz" data-stueck="viertelleiter">
 <h3><code>merksatz</code> und <code>farben</code></h3>
-<p>Ein Wort unter jedem Schrittzeichen und eine feste Farbe pro Ton. Beides wandert bei <code>data-update</code> mit, so lässt sich jeder Ton verfolgen. Ohne Wert wählt <code>merksatz</code> den passenden Satz. <code>farben</code> gibt jeder Spalte eine Nummer für <code>data-farbe</code>, gleiche Töne bekommen dieselbe.</p>
+<p>Ein Wort unter jedem Schrittzeichen und eine feste Farbe pro Ton. Beides wandert bei <code>data-update</code> mit, so lässt sich jeder Ton verfolgen. Ohne Wert wählt <code>merksatz</code> den passenden Satz. <code>farben</code> gibt jeder Spalte eine Nummer für <code>data-color</code>, gleiche Töne bekommen dieselbe.</p>
 <script type="text/plain" data-name="mit eigenen Farben"><qlef-schritte merksatz farben="0 1 2 3 4 5 6 0">
   [Noten]
   <ol>
-    <li data-add="alle tonname schritt" data-farbe="1-8">Das ist D-Moll.</li>
+    <li data-add="alle tonname schritt" data-color="1-8">Das ist D-Moll.</li>
     <li data-update="1-8:F-Dur">D und E wandern nach oben. Daraus wird F-Dur.</li>
   </ol>
 </qlef-schritte></script>
@@ -839,15 +839,15 @@ document.addEventListener('qlef-progress', e => {
   </ol>
 </qlef-schritte></script>
 </article>
-<article data-option="data-farbe" data-stueck="lied">
-<h3><code>data-farbe</code>, <code>data-spiel</code> und <code>data-tempo</code></h3>
-<p><code>data-farbe</code> färbt Töne und alle gleichen im Stück. <code>data-spiel</code> legt fest, welche Spalten klingen. Mit <code>data-tempo</code> klingt der Schritt im notierten Rhythmus.</p>
+<article data-option="data-color" data-stueck="lied">
+<h3><code>data-color</code>, <code>data-play</code> und <code>data-tempo</code></h3>
+<p><code>data-color</code> färbt Töne und alle gleichen im Stück. <code>data-play</code> legt fest, welche Spalten klingen. Mit <code>data-tempo</code> klingt der Schritt im notierten Rhythmus.</p>
 <script type="text/plain"><qlef-schritte>
   [Noten]
   <ol>
     <li data-add="alle" data-tempo="80">Hör dir die Melodie an.</li>
-    <li data-farbe="1-3" data-add="tonname:1-3">Die ersten drei Töne sind D, C♯ und H.</li>
-    <li data-spiel="1-8" data-tempo="80">So klingt der Anfang im Rhythmus.</li>
+    <li data-color="1-3" data-add="tonname:1-3">Die ersten drei Töne sind D, C♯ und H.</li>
+    <li data-play="1-8" data-tempo="80">So klingt der Anfang im Rhythmus.</li>
   </ol>
 </qlef-schritte></script>
 </article>

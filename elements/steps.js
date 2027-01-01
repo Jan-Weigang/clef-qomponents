@@ -15,12 +15,12 @@
 // data-update="1:Em" nennt das Ziel, den Weg dorthin findet die Engine: Jeder Ton wandert zu seinem neuen Platz.
 //   1:Em Akkord in Grundstellung, 1:Em/H mit Basston, 1:E4+H4+G5 genau diese Töne, 1-8:F-Dur Tonleiter vom Grundton bis zur Oktave. Mehrere mit Leerzeichen.
 //   Erst die Bewegung, dann erscheint oder verschwindet, was im selben Schritt in data-add und data-remove steht. Regeln in core/targets.js
-// data-farbe="1-3": Diese Töne bekommen Farben, und mit ihnen alle gleichen Töne im Beispiel
-// data-spiel="1-7": Diese Spalten klingen, sonst die neuen. data-spiel="" lässt den Schritt stumm
+// data-color="1-3": Diese Töne bekommen Farben, und mit ihnen alle gleichen Töne im Beispiel
+// data-play="1-7": Diese Spalten klingen, sonst die neuen. data-play="" lässt den Schritt stumm
 // data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang
 // Attribute zusätzlich zu <qlef-notenblatt>: namen="Em F♯° *" und stufen="i ii° *" ersetzen die Vorschläge (ein Eintrag pro Spalte, * = nichts),
 //   merksatz="Gustav Gans …" (ein Wort unter jedem Schrittzeichen der Tonleiter, bleibt bei seinen Tönen; ohne Wert wählt die Engine den passenden),
-//   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-farbe, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <qlef-notenblatt notenfarben>),
+//   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-color, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <qlef-notenblatt notenfarben>),
 //   tonart="E-Moll" (Bezug der Stufen), leiter="1-8" (Spalten der Tonleiter für merksatz und zahl), vorlage (zeigt die Schritte als HTML zum Kopieren und Ändern)
 (function () {
   var TOENE = ['ton', 'terz', 'quinte', 'septime'],
@@ -513,7 +513,7 @@
           // Solange noch nichts da ist, wäre alles neu. Hervorheben hilft erst danach
           betont: Object.keys(vor.da).length > 0,
           neu: this.teile(p.add, b),
-          farbe: spalten(p.farbe).filter(i => this.spalten[i - 1]),
+          farbe: spalten(p.color).filter(i => this.spalten[i - 1]),
           tempo: p.tempo,
           roh: p,
           bild: this.bilder.indexOf(b),
@@ -534,8 +534,8 @@
         q.neu.forEach(t => {
           q.orte[t] = this.ort(t, b);
         });
-        var S = spalten(p.spiel).filter(i => this.spalten[i - 1]);
-        if (p.spiel === undefined) {
+        var S = spalten(p.play).filter(i => this.spalten[i - 1]);
+        if (p.play === undefined) {
           S = q.neu
             .filter(t => !/:/.test(t))
             .map(t => q.orte[t])
@@ -1383,7 +1383,7 @@
           P.push({
             add: 'alle:' + n + ' tonname:' + n,
             update: zurueck,
-            spiel: String(n),
+            play: String(n),
             text:
               (P.length ? 'Der nächste Akkord. ' : 'Bestimme zuerst die Töne. ') +
               'Von unten nach oben sind es ' +
@@ -1414,7 +1414,7 @@
             });
           } else if (!terzen)
             P.push({
-              spiel: String(n),
+              play: String(n),
               text:
                 'Ordne die Töne in Terzen und lass doppelte weg: ' +
                 a.toene.join(' – ') +
@@ -1428,7 +1428,7 @@
           b.textContent = name;
           P.push({
             add: 'name:' + n,
-            spiel: String(n),
+            play: String(n),
             text:
               (u || !terzen ? '' : 'Die Töne liegen schon in Terzen übereinander, ' + a.grund + ' ist der Grundton. ') +
               'Die Abstände von unten nach oben sind ' +
@@ -1449,7 +1449,7 @@
         P.push({
           add: 'alle tonname name stufe',
           update: zurueck,
-          spiel: '1-' + this.spalten.length,
+          play: '1-' + this.spalten.length,
           text:
             'Alle Akkorde im Zusammenhang. Als Tonart passt ' + t.outerHTML + '. Unter den Noten stehen die Stufen.',
         });
@@ -1481,7 +1481,7 @@
             );
           P.push({
             add: 'tonname:' + k,
-            farbe: k,
+            color: k,
             text:
               (i ? 'Weiter geht es mit ' : 'Sammle jeden neuen Ton. Zuerst ' + (N.length > 1 ? 'kommen ' : 'kommt ')) +
               reihe(N) +
@@ -1491,9 +1491,9 @@
         var V = Object.keys(da),
           ab = A.hoehe(g);
         V.sort((a, b) => ((A.hoehe(a) - ab + 12) % 12) - ((A.hoehe(b) - ab + 12) % 12));
-        P.push({ spiel: '', text: 'Das ist der <b>Tonvorrat</b>: ' + V.join(' ') + '.' });
+        P.push({ play: '', text: 'Das ist der <b>Tonvorrat</b>: ' + V.join(' ') + '.' });
         P.push({
-          spiel: String(n),
+          play: String(n),
           text:
             'Suche den Grundton. Das Stück endet auf ' +
             letzte +
@@ -1507,7 +1507,7 @@
         var b = document.createElement('b');
         b.textContent = T.name;
         P.push({
-          spiel: '',
+          play: '',
           text:
             'Vom Grundton aus geordnet passt der Tonvorrat zu ' +
             b.outerHTML +
@@ -1526,8 +1526,8 @@
             .map(
               p =>
                 '  <li' +
-                ['update', 'add', 'remove', 'farbe', 'spiel', 'tempo']
-                  .filter(k => p.roh[k] !== undefined && (p.roh[k] !== '' || k === 'spiel' || k === 'tempo'))
+                ['update', 'add', 'remove', 'color', 'play', 'tempo']
+                  .filter(k => p.roh[k] !== undefined && (p.roh[k] !== '' || k === 'play' || k === 'tempo'))
                   .map(k => ' data-' + k + '="' + w(p.roh[k]) + '"')
                   .join('') +
                 '>' +
