@@ -980,7 +980,7 @@
         this.nochmal.disabled = !this.plan[k].spiel.length;
         if (richtung > 0) return this.fuehreVor();
         var n = this.plan[k + 1];
-        if (richtung < 0 && n.wege.length && !this.ruhig) {
+        if (richtung < 0 && n.wege.length && !QLEF.ruhig()) {
           var halt = this.spieler.beginne(() => this.zeigeStand(k));
           return this.wandle(
             n.wege.slice(0, -1).reverse().concat(this.plan[k].bild),
@@ -991,9 +991,6 @@
         }
         this.setze(k);
         this.male();
-      }
-      get ruhig() {
-        return matchMedia('(prefers-reduced-motion:reduce)').matches;
       }
       // Schritt k fertig, auch mitten aus der Bewegung heraus
       zeigeStand(k) {
@@ -1076,7 +1073,7 @@
           });
           klang = h;
         };
-        if (!p.wege.length || nochmal || this.ruhig) return spiele();
+        if (!p.wege.length || nochmal || QLEF.ruhig()) return spiele();
         this.wandle(p.wege, p.unterwegs, p.farbenVorher, spiele);
       }
       // Von einer Fassung zur nächsten. Die neue ist sofort da, aber jeder Ton beginnt dort, wo er vorher stand, und wandert an seinen Platz
