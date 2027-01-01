@@ -33,16 +33,10 @@
     // Mit title sind linke und rechte Spalte gleich breit, damit er in der Mitte steht. In schmalen Beispielen bekommt er eine eigene Zeile darüber.
     '.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-info{font-weight:700}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--titelschrift)}.q-composer{text-align:right}' +
     '.mittig{flex-wrap:wrap;container-type:inline-size}.mittig>:is(.neben,.rechts){flex:1 1 0;max-width:none}@container (max-width:620px){.mittig>.q-title{order:-1;width:100%;max-width:none;padding:0}.mittig>.rechts{flex-grow:2}}' +
-    '.play,.zurueck{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.play,.zurueck):hover{background:var(--grau-leicht)}:is(.play,.zurueck) svg{width:22px;height:22px;fill:var(--akzent)}' +
-    '.zurueck+.play{margin-left:-6px}.zurueck{position:relative;overflow:hidden;width:44px}.zurueck>*{position:relative}.zurueck .uhr{display:none}' +
-    '.zurueck.scharf{--rot:var(--falsch);gap:1px;border-color:var(--rot);box-shadow:0 0 0 1px var(--rot),0 0 14px 4px color-mix(in srgb,var(--rot) 60%,transparent);background:none;color:var(--falsch);font-size:20px;line-height:1}.zurueck.scharf svg{fill:currentColor}' +
-    '.zurueck.scharf .uhr{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:color-mix(in srgb,var(--rot) 32%,transparent);stroke-width:32;animation:uhr 2s linear both}@keyframes uhr{from{stroke-dasharray:0 0 100 100}to{stroke-dasharray:0 100 0 100}}' +
-    '.wisch{position:absolute;z-index:4;pointer-events:none}.wisch>:first-child{margin:0!important;width:100%;height:100%;overflow:hidden;background:var(--papier)}.wisch>i{position:absolute;top:0;bottom:0;left:100%;width:3px;border-radius:2px;background:#8a8a8a;box-shadow:0 0 14px 4px rgba(138,138,138,.55)}.zurueck span:empty{display:none}' +
-    '.play:not(.an) .halt,.play.an .los{display:none}' +
+    QLEF.knoepfe.stil +
     '.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--klang));opacity:.7;pointer-events:none;z-index:2}' +
     '.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty{display:none}' +
     QLEF.fussleiste.stil +
-    '.letzter{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.letzter+.zurueck{margin-left:-6px}.letzter:hover{background:var(--grau-leicht)}.letzter svg{width:22px;height:22px;fill:var(--akzent)}' +
     'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}' +
     'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
     '.datei input{position:absolute;opacity:0;width:1px;height:1px}.fuss>.loesung{flex:1 0 100%;min-width:0}.loesung p{margin:2px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}' +
@@ -87,7 +81,7 @@
       this.neben = this.kopf.firstChild;
       this.feld.before(this.kopf);
       this.leiste = w.querySelector('.leiste');
-      this.beruehren();
+      new QLEF.Beruehrung(this);
       if (this.hasAttribute('hochladen')) this.dateiknopf();
       if (this.hasAttribute('abspielen')) this.spielknopf();
       this.aufbau();
@@ -304,65 +298,11 @@
     }
     // Zum Überschreiben: MusicXML ändern, bevor OSMD es liest. Was in o.namen steht, misst OSMD als fetten Text
     vorLaden(text, o) {
-      return this.hasAttribute('tonnamen') ? this.mitNamen(text, (o.namen = new Set())) : text;
-    }
-    // Tonnamen als Liedtext in die Datei schreiben, dann schafft OSMD von selbst Platz. Vorhandener Text bleibt darüber stehen.
-    // texte sammelt, was unter den Noten steht
-    mitNamen(text, texte) {
-      var d = QLEF.liesXml(text),
-        erste = 0;
-      if (!d) return text;
-      var liste = (e, q) => [].slice.call(e.querySelectorAll(q)),
-        wert = (n, q) => (n.querySelector(q) || {}).textContent,
-        nr =
-          Math.max.apply(
-            null,
-            liste(d, 'lyric')
-              .map(l => parseInt(l.getAttribute('number')) || 1)
-              .concat(0),
-          ) + 1;
-      this.namenvers = String(nr);
-      liste(d, 'part').forEach(p => {
-        var klang = [],
-          zeilen = Math.max.apply(
-            null,
-            liste(p, 'staves')
-              .map(s => +s.textContent)
-              .concat(1),
-          ),
-          fertig = () => {
-            if (!klang.length) return;
-            var l = d.createElementNS(klang[0].n.namespaceURI, 'lyric'),
-              e = (t, x) => {
-                l.appendChild(d.createElementNS(l.namespaceURI, t)).textContent = x;
-              };
-            l.setAttribute('number', nr);
-            var namen = klang
-              .sort((a, b) => a.h - b.h)
-              .map(x => x.name)
-              .join(' ');
-            e('syllabic', 'single');
-            e('text', namen);
-            texte.add(namen);
-            klang[0].n.appendChild(l);
-            klang = [];
-          };
-        liste(p, 'note').forEach(n => {
-          if (!n.querySelector('chord')) fertig();
-          var s = wert(n, 'pitch>step');
-          if (!s || n.querySelector('grace,tie[type=stop]') || !this.benannt(erste + (+wert(n, 'staff') || 1) - 1, n))
-            return;
-          var v = Math.round(+wert(n, 'pitch>alter') || 0);
-          klang.push({
-            n: n,
-            name: QLEF.analyse.name(s === 'B' ? 'H' : s, v),
-            h: 7 * wert(n, 'pitch>octave') + 'CDEFGAB'.indexOf(s),
-          });
-        });
-        fertig();
-        erste += zeilen;
-      });
-      return QLEF.schreibXml(d);
+      if (!this.hasAttribute('tonnamen')) return text;
+      var N = QLEF.tonnamen.schreibe(text, (system, note) => this.benannt(system, note));
+      this.namenvers = N.vers;
+      o.namen = N.texte;
+      return N.xml;
     }
     benannt() {
       return true;
@@ -447,89 +387,19 @@
         }),
       );
       this.toene = toene.sort((a, b) => a.t - b.t || a.system - b.system || (a.m || 0) - (b.m || 0));
-      if (this.hasAttribute('tonnamen')) this.beschildere();
+      if (this.namenvers) QLEF.tonnamen.trenne(o, this.toene, this.namenvers);
       var tonart = ((o.Sheet.SourceMeasures[0] || {}).FirstInstructionsStaffEntries || [])
         .map(e => e && e.Instructions.filter(i => i instanceof opensheetmusicdisplay.KeyInstruction)[0])
         .filter(Boolean)[0];
       this.vorzeichen = tonart ? tonart.Key : 0;
     }
-    // Tonnamen unter den Noten: aus dem Liedtext von OSMD ein eigenes Stück Text pro Ton machen, damit sich jeder Name mit seinem Notenkopf färben kann
-    beschildere() {
-      this.osmd.GraphicSheet.MeasureList.forEach(z =>
-        z.forEach(m => {
-          if (m)
-            m.staffEntries.forEach(s =>
-              s.LyricsEntries.forEach(g => {
-                var l = g.LyricsEntry,
-                  text = l.VerseNumber === this.namenvers && g.GraphicalLabel.SVGNode;
-                text = text && (text.localName === 'text' ? text : text.querySelector('text'));
-                if (!text) return;
-                var frei = this.toene.filter(x => x.name && !x.haelt && x.note.ParentVoiceEntry === l.Parent);
-                var namen = text.textContent.split(' ');
-                text.textContent = '';
-                namen.forEach((n, i) => {
-                  if (i) text.append(' ');
-                  var t = text.appendChild(document.createElementNS(text.namespaceURI, 'tspan')),
-                    k = frei.findIndex(x => x.name === n);
-                  t.textContent = n;
-                  t.setAttribute('class', 'name-ton');
-                  if (k >= 0) frei.splice(k, 1)[0].schild = t;
-                });
-              }),
-            );
-        }),
-      );
-      // Übergebundene Noten haben keinen eigenen Namen, es gilt der vom Anfang des Bogens
-      this.toene.forEach(x => {
-        if (x.haelt) {
-          var a = this.toene.find(y => y.note === x.note.NoteTie.StartNote);
-          if (a) x.schild = a.schild;
-        }
-      });
+    // Zum Überschreiben, wenn noch nicht alle Noten zu sehen sind: Was lässt sich antippen und abspielen?
+    get sichtbare() {
+      return this.toene;
     }
     // Klingende Töne im Moment t, auch liegende
     imMoment(t) {
-      return this.toene.filter(x => !x.pause && !x.vorschlagsnote && x.t <= t + 1e-6 && t < x.t + x.d - 1e-6);
-    }
-    // Was liegt an dieser Stelle? {kopf} direkt getroffen, {t} nächster Moment in derselben Notenzeile, sonst null
-    stelle(e, toene = this.toene) {
-      var kopf = null,
-        b = 1e9,
-        reihe = null,
-        r0 = 1e9,
-        x,
-        y = e.clientY,
-        t = null;
-      toene.forEach(n => {
-        var r = n.kopf.getBoundingClientRect(),
-          dx = Math.abs(r.left + r.width / 2 - e.clientX),
-          dy = Math.abs(r.top + r.height / 2 - y),
-          f = e.pointerType === 'mouse' ? 1 : 1.6;
-        if (!n.pause && dx < r.width * 0.7 * f && dy < Math.max(r.height * 0.7, 5) * f && dx + dy < b) {
-          b = dx + dy;
-          kopf = n;
-        }
-        // Systeme untereinander nicht verwechseln: erst die senkrecht nächste Notenzeile, darin die nächste Note
-        if (dy < r0) {
-          r0 = dy;
-          reihe = n;
-        }
-      });
-      if (!reihe || r0 > 90) return null;
-      var z = this.zeile(reihe),
-        rand = this.zeilenrand(z);
-      b = 1e9;
-      if (!kopf && (e.clientX < rand.links - 10 || e.clientX > rand.rechts + 10)) return null; // neben einer kurzen Zeile steht nichts
-      toene.forEach(n => {
-        if (n.pause || this.zeile(n) !== z) return;
-        x = n.kopf.getBoundingClientRect();
-        var d = Math.abs(x.left + x.width / 2 - e.clientX);
-        if (d < b) {
-          b = d;
-          t = n.t;
-        }
-      });
-      return t === null && !kopf ? null : { kopf: kopf, t: t };
+      return this.sichtbare.filter(x => !x.pause && !x.vorschlagsnote && x.t <= t + 1e-6 && t < x.t + x.d - 1e-6);
     }
     // Nummer der Druckzeile, in der eine Note steht
     zeile(n) {
@@ -544,77 +414,6 @@
         p = new DOMPoint(r.x + r.width / 2, r.y + r.height / 2).matrixTransform(m);
       return { x: p.x, y: p.y, b: r.width * m.a, h: r.height * m.d };
     }
-    // Linkes und rechtes Ende einer Druckzeile auf dem Bildschirm
-    zeilenrand(z) {
-      var svg = this.feld.querySelector('svg'),
-        r = svg.getBoundingClientRect(),
-        f = (10 * r.width) / (svg.viewBox.baseVal.width || r.width),
-        l = 1e9,
-        e = -1e9;
-      this.osmd.GraphicSheet.MeasureList.forEach(m =>
-        m.forEach(x => {
-          if (!x || x.ParentMusicSystem.Id !== z) return;
-          var p = x.PositionAndShape,
-            a = p.AbsolutePosition.x;
-          l = Math.min(l, a);
-          e = Math.max(e, a + p.Size.width);
-        }),
-      );
-      return { links: r.left + l * f, rechts: r.left + e * f };
-    }
-    beruehren() {
-      var f = this.feld,
-        start = null,
-        zieht = false,
-        zuletzt = null;
-      f.addEventListener('pointerdown', e => {
-        if (!e.button) {
-          start = e.clientX;
-          zieht = false;
-          zuletzt = null;
-        }
-      });
-      f.addEventListener('pointermove', e => {
-        var s;
-        if (start === null) {
-          // Maus darüber: nur zeigen, nicht spielen
-          if (e.pointerType !== 'mouse' || this.spieler.laeuft) return;
-          s = this.stelle(e);
-          this.spieler.bleib();
-          this.markiere();
-          return this.klingt(!s ? [] : s.kopf ? [s.kopf] : this.imMoment(s.t));
-        }
-        if (!zieht && Math.abs(e.clientX - start) < 8) return;
-        zieht = true;
-        s = this.stelle(e);
-        if (s && s.t !== zuletzt) {
-          zuletzt = s.t;
-          this.moment(this.imMoment(s.t));
-        }
-      });
-      f.addEventListener('pointerleave', e => {
-        start = null;
-        if (e.pointerType === 'mouse' && !this.spieler.laeuft) this.klingt([]);
-      });
-      f.addEventListener('pointercancel', () => {
-        start = null;
-      });
-      f.addEventListener('pointerup', () => {
-        start = null;
-      });
-      f.addEventListener('click', e => {
-        if (zieht) {
-          zieht = false;
-          return;
-        }
-        var s = this.stelle(e);
-        if (!s) return;
-        this.markiere();
-        if (s.kopf) this.getippt(s.kopf);
-        else this.moment(this.imMoment(s.t));
-      });
-    }
-
     // ---------- Abspielen ----------
     get tempo() {
       return (
@@ -624,7 +423,7 @@
       );
     }
     klangfolge(liste) {
-      return this.spieler.folge(liste || this.toene);
+      return this.spieler.folge(liste || this.sichtbare);
     }
     // Ganzes Beispiel oder nur einige Einträge aus this.toene; fertig() kommt am Ende und beim Anhalten.
     // feld nur, wenn die Töne nicht in this.feld stehen, sondern in einer eigenen Notenzeile (Linien: svg>.linie)
@@ -739,95 +538,17 @@
       b.addEventListener('click', tu);
       return this.leiste.appendChild(b);
     }
-    // Play-Symbol, rechts über den Noten oder in einer anderen Zeile. knopf.zeige(true) macht daraus Stopp.
+    // Knöpfe rechts über den Noten oder in einer anderen Zeile, siehe buttons.js
     playknopf(name, tu, zeile) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.innerHTML =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="los" d="M7 4.5v15l12.5-7.5z"/><path class="halt" d="M6 6h12v12H6z"/></svg>';
-      b.zeige = an => {
-        b.className = an ? 'play an' : 'play';
-        b.title = an ? 'Stopp' : name;
-        b.setAttribute('aria-label', b.title);
-      };
-      b.zeige(false);
-      b.addEventListener('click', tu);
-      return (zeile || this.kopf).querySelector('.rechts').appendChild(b);
+      return (zeile || this.kopf).querySelector('.rechts').appendChild(QLEF.knoepfe.play(name, tu));
     }
-    // Zurücksetzen mit Refresh-Symbol, links neben dem Play-Knopf. Der erste Druck zeigt nur ein rotes Fragezeichen, erst der zweite löscht.
-    // Dafür bleiben 2 Sekunden, so lange läuft im Knopf die Uhr leer (Dauer auch im Stil .uhr). Tippen woandershin bricht ab.
     zurueckknopf(name, tu, zeile) {
-      var b = document.createElement('button'),
-        uhr = 0;
-      b.type = 'button';
-      b.innerHTML =
-        '<svg class="uhr" viewBox="-22 -20 44 40" aria-hidden="true"><circle r="16" pathLength="100" transform="rotate(-90)"/></svg><svg class="kreis" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg><span></span>';
-      var scharf = an => {
-        clearTimeout(uhr);
-        document.removeEventListener('pointerdown', daneben, true);
-        b.className = an ? 'zurueck scharf' : 'zurueck';
-        b.lastChild.textContent = an ? '?' : '';
-        b.title = an ? 'Nochmal drücken: ' + name : name;
-        b.setAttribute('aria-label', b.title);
-        if (an) {
-          uhr = setTimeout(() => scharf(), 2000);
-          document.addEventListener('pointerdown', daneben, true);
-        }
-      };
-      var daneben = e => {
-        if (e.composedPath().indexOf(b) < 0) scharf();
-      };
-      scharf();
-      b.addEventListener('click', () => {
-        if (!b.classList.contains('scharf')) return scharf(true);
-        scharf();
-        this.stoppe();
-        this.wische(b, tu);
-      });
-      var r = (zeile || this.kopf).querySelector('.rechts');
-      r.insertBefore(b, r.querySelector('.play'));
-      return b;
-    }
-    // Nimmt nur den letzten Eintrag zurück, links neben dem Knopf zum Zurücksetzen
-    letzterknopf(name, tu, zurueck) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'letzter';
-      b.innerHTML = QLEF.zeichen('letzter');
-      b.title = name;
-      b.setAttribute('aria-label', name);
-      b.addEventListener('click', tu);
-      zurueck.before(b);
-      return b;
-    }
-    // Zurücksetzen sichtbar machen: Ein Bild des alten Stands liegt kurz über dem neuen und wird vom Knopf aus weggewischt
-    wische(b, tu) {
-      var alt = b.closest('.kopf').nextElementSibling,
-        r = alt.getBoundingClientRect(),
-        w = document.createElement('div'),
-        ruhig = QLEF.ruhig(),
-        zeit = { duration: ruhig ? 250 : 650, easing: 'ease-in-out', fill: 'both' };
-      this.shadowRoot.querySelectorAll('.wisch').forEach(x => x.remove());
-      w.className = 'wisch';
-      w.setAttribute('aria-hidden', 'true');
-      w.inert = true;
-      w.append(alt.cloneNode(true), document.createElement('i'));
-      tu();
-      w.style.cssText = 'left:0;top:0;width:' + r.width + 'px;height:' + r.height + 'px';
-      this.shadowRoot.append(w);
-      var q = w.getBoundingClientRect(),
-        n = alt.getBoundingClientRect();
-      w.style.left = n.left - q.left + 'px';
-      w.style.top = n.top - q.top + 'px';
-      if (ruhig) {
-        w.lastChild.remove();
-        w.animate([{ opacity: 1 }, { opacity: 0 }], zeit).onfinish = () => w.remove();
-        return;
-      }
-      b.querySelector('.kreis').animate([{ transform: 'none' }, { transform: 'rotate(360deg)' }], zeit);
-      w.lastChild.animate([{ left: '100%' }, { left: '0%' }], zeit);
-      w.firstChild.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], zeit).onfinish = () =>
-        w.remove();
+      var r = (zeile || this.kopf).querySelector('.rechts'),
+        b = QLEF.knoepfe.zurueck(name, () => {
+          this.stoppe();
+          QLEF.knoepfe.wische(b, tu);
+        });
+      return r.insertBefore(b, r.querySelector('.play'));
     }
   };
 

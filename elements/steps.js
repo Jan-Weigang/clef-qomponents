@@ -1309,17 +1309,8 @@
       // ---------- Antippen, Abspielen und Klaviatur kennen nur, was schon zu sehen ist ----------
       // Farbe heißt hier „neu“ oder „bewegt sich“. Was klingt, zeigt deshalb nur die Klaviatur
       leuchte() {}
-      sichtbar() {
+      get sichtbare() {
         return this.toene.filter(x => x.da);
-      }
-      stelle(e) {
-        return super.stelle(e, this.sichtbar());
-      }
-      imMoment(t) {
-        return super.imMoment(t).filter(x => x.da);
-      }
-      klangfolge(l) {
-        return super.klangfolge(l || this.sichtbar());
       }
       // Die Klaviatur zeigt die Töne des Schritts, ohne neue Töne alles Sichtbare. Das gehört zur Erklärung und braucht kein tonvorrat.
       get zeigtTonvorrat() {
@@ -1328,7 +1319,7 @@
       markiere() {
         if (!this.plan) return super.markiere();
         var S = this.jetzt ? this.jetzt.spiel : [],
-          V = this.sichtbar(),
+          V = this.sichtbare,
           l = V.filter(x => S.indexOf(x.sp) >= 0);
         super.markiere((l.length ? l : V).slice().sort((a, b) => a.t - b.t || a.m - b.m));
       }
