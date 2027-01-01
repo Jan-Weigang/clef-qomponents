@@ -205,7 +205,7 @@ Auf Papier bleiben leere Felder zum Ausfüllen stehen.
 
 ## Schrittweise erklären: `<qlef-schritte>`
 
-Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen. Unter dem Text blättern zwei Pfeile, und jeder Punkt dazwischen springt direkt zu seinem Schritt. Im letzten Schritt führt der rechte Pfeil zurück zum Anfang. Vorwärts läuft der Schritt ab, zurück steht er sofort da. Der Lautsprecher spielt ihn noch einmal.
+Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen. Unter dem Text blättern zwei Pfeile, und jeder Punkt dazwischen springt direkt zu seinem Schritt. Im letzten Schritt führt der rechte Pfeil zurück zum Anfang. Beim ersten Mal wartet der rechte Pfeil, bis der Schritt abgelaufen ist. Die Punkte springen jederzeit. Vorwärts läuft der Schritt ab, zurück steht er sofort da. Der Lautsprecher spielt ihn noch einmal.
 
     <qlef-schritte tonart="E-Moll">
       <script type="application/xml"> … ein Akkord H E G … </script>

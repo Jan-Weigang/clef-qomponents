@@ -4,6 +4,7 @@
 //   this.ablauf.hoerknopf(name, tu)                           Lautsprecher links in der Leiste
 //   this.ablauf.fuelle(['Text als HTML', …])                  neue Schritte, es geht wieder beim ersten los
 //   this.ablauf.gehe(k, richtung)
+//   this.ablauf.beginne(k), this.ablauf.beende(k)             Schritt k läuft ab oder ist fertig. Beim ersten Mal wartet der rechte Pfeil so lange, die Punkte nicht
 //   this.ablauf.stand                                         aktueller Schritt ab 0
 // Die Leiste: in der Mitte Pfeile und dazwischen ein Punkt pro Schritt, rechts „2 / 5“. Jeder Punkt springt zu seinem Schritt, am Ende führt der rechte Pfeil zurück zum Anfang.
 // Bei jedem Schritt meldet das Element qlef-step mit detail {step, total}, gezählt ab 1.
@@ -19,6 +20,7 @@
       this.element = element;
       this.zeige = zeige;
       this.stand = 0;
+      this.gesehen = new Set();
       this.texte = QLEF.neu('ol', { className: 'schritte' });
       this.texte.setAttribute('aria-live', 'polite');
       this.leiste = QLEF.neu('div', { className: 'gang', hidden: true });
@@ -29,12 +31,7 @@
       this.zaehler = QLEF.neu('div', { className: 'zaehler' }, this.leiste);
       this.zurueck = this.knopf('rueck', 'Zurück', () => this.springe(this.stand - 1), this.mitte);
       this.punkte = QLEF.neu('div', { className: 'punkte' }, this.mitte);
-      this.weiter = this.knopf(
-        'vor',
-        'Weiter',
-        () => (this.amEnde ? this.gehe(0, 0) : this.springe(this.stand + 1)),
-        this.mitte,
-      );
+      this.weiter = this.knopf('vor', 'Weiter', () => this.geheVor(), this.mitte);
     }
     get anzahl() {
       return this.texte.children.length;
@@ -66,10 +63,29 @@
           return b;
         }),
       );
+      this.gesehen.clear();
       this.leiste.hidden = !texte.length;
       // Bei einem einzigen Schritt bleibt nur der Lautsprecher
       this.mitte.hidden = this.zaehler.hidden = texte.length < 2;
       this.stand = 0;
+    }
+    geheVor() {
+      if (this.wartet) return;
+      if (this.amEnde) this.gehe(0, 0);
+      else this.springe(this.stand + 1);
+    }
+    // aria-disabled statt disabled, sonst verlöre der Pfeil bei jedem Schritt den Fokus der Tastatur
+    get wartet() {
+      return this.weiter.getAttribute('aria-disabled') === 'true';
+    }
+    beginne(k) {
+      this.weiter.setAttribute('aria-disabled', !this.gesehen.has(k));
+    }
+    // Wer über einen Punkt weggeht, hat den Schritt noch nicht gesehen
+    beende(k) {
+      if (k !== this.stand) return;
+      this.gesehen.add(k);
+      this.weiter.setAttribute('aria-disabled', false);
     }
     springe(k) {
       var weg = k - this.stand;
@@ -89,6 +105,7 @@
       this.weiter.classList.toggle('ende', this.amEnde);
       if (this.amEnde) this.benenne(this.weiter, 'anfang', 'Zurück zum Anfang');
       else this.benenne(this.weiter, 'vor', 'Weiter');
+      this.weiter.setAttribute('aria-disabled', false);
       this.zaehler.textContent = k + 1 + ' / ' + n;
       this.zeige(k, richtung || 0);
       QLEF.sende(this.element, 'qlef-step', { step: k + 1, total: n });
@@ -99,8 +116,8 @@
     '.schritte{display:grid;list-style:none;margin:10px 0 0;padding:0;font-size:1.12em}.schritte li{grid-area:1/1;max-width:62ch;visibility:hidden}.schritte li.jetzt{visibility:visible}' +
     '.gang{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:12px}.gang .mitte{display:flex;align-items:center;gap:6px;min-width:0}.zaehler{text-align:right;white-space:nowrap;font-size:.9em;font-variant-numeric:tabular-nums}' +
     '.gang .rund{flex:none;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%}.rund svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
-    '.gang .rund:hover:not(:disabled){background:color-mix(in srgb,var(--akzent) 15%,transparent)}.gang .rund:disabled{opacity:.3;cursor:default}' +
-    '.gang .vor:not(.ende),.gang .vor:not(.ende):hover{color:var(--papier);background:var(--akzent)}.gang .ende path{fill:currentColor}.gang .hoeren{border-color:transparent;margin-left:-10px}' +
+    '.gang .rund:hover:not(:disabled,[aria-disabled=true]){background:color-mix(in srgb,var(--akzent) 15%,transparent)}.gang .rund:is(:disabled,[aria-disabled=true]){opacity:.3;cursor:default}' +
+    '.gang .ende path{fill:currentColor}.gang .hoeren{border-color:transparent;margin-left:-10px}' +
     // Der Knopf um jeden Punkt ist größer als der Punkt und immer gleich breit, damit beim Blättern nichts verrutscht
     '.punkte{display:flex;flex-wrap:wrap;justify-content:center}.punkte button{display:grid;place-items:center;width:26px;height:44px;padding:0;border:0}' +
     '.punkte button::before{content:"";box-sizing:border-box;width:11px;height:11px;border:2px solid var(--akzent);border-radius:6px}.punkte .war::before{background:color-mix(in srgb,var(--akzent) 45%,transparent)}' +

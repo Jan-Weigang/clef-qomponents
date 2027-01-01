@@ -109,7 +109,10 @@
         w.appendChild(document.createElement('style')).textContent = STIL;
         this.ablauf = new QLEF.Ablauf(this, (k, richtung) => this.zeigeSchritt(k, richtung));
         this.nochmal = this.ablauf.hoerknopf('Noch einmal anhören', () => {
+          var k = this.ablauf.stand,
+            wartet = this.ablauf.wartet;
           this.stoppe();
+          if (wartet) this.ablauf.gesehen.delete(k); // noch einmal von vorn, also weiter warten
           this.fuehreVor(true);
         });
         this.herkunft = document.createElement('p');
@@ -976,7 +979,9 @@
         var halt = this.spieler.beginne(() => {
           if (klang) klang();
           this.zeigeStand(k);
+          this.ablauf.beende(k);
         });
+        this.ablauf.beginne(k);
         this.klingt([]);
         var spiele = () => {
           if (!S.length) return halt();
