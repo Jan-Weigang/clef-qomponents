@@ -4,6 +4,7 @@
 //   this.wennGelesen(tu)            sobald der Browser die Seite und damit den Inhalt des Elements gelesen hat
 //   this.legeFuss()                 Leiste unten anlegen, danach gehen:
 //   this.fussknopf(art,text,tu)     Knopf darin: art checken (links), hilfe oder loesung (rechts)
+//   this.legeHilfe(worte,tu)        liest die Wörter aus hilfestellung: this.hilfe sagt, ob die Hilfe gerade zu sehen ist. Mit „button“ kommt der Knopf, tu() läuft nach jedem Druck
 //   this.melde(text)                Rückmeldung in der Leiste. Ob etwas richtig ist, weiß nur das Bauteil Checken (check.js)
 //   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
 //   this.meldeEingabe()             nach jeder Änderung durch die Person: Ereignis qlef-change mit detail {answer, task}. Nicht beim Laden von Gemerktem
@@ -11,8 +12,8 @@
 //   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
 (function () {
   // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
-  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
-  QLEF.auswahl = function (p) {
+  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. Mit nurUnten bleibt sie auch dort unten, die Seite wird dann länger. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
+  QLEF.auswahl = function (p, nurUnten) {
     var feld = null,
       D = document.documentElement;
     p.popover = 'manual';
@@ -24,11 +25,14 @@
         b = feld.getRootNode().host.offsetWidth;
       p.classList.toggle('eng', W < 480);
       p.style.maxWidth = Math.min(W - 16, Math.max(b, 460)) + 'px';
-      p.style.left = p.style.top = '0';
+      p.style.left = '0';
+      // Mit nurUnten kann die Box die Seite verlängern. Rückte sie zum Messen nach oben, spränge die Seite beim Scrollen zurück
+      if (!nurUnten) p.style.top = '0';
       var h = p.offsetHeight,
         oben = f.top + scrollY - h - 6,
         unten = f.bottom + scrollY + 6;
-      p.style.top = (unten + h > Math.max(D.scrollHeight, D.clientHeight) && oben >= 0 ? oben : unten) + 'px';
+      p.style.top =
+        (!nurUnten && unten + h > Math.max(D.scrollHeight, D.clientHeight) && oben >= 0 ? oben : unten) + 'px';
       p.style.left =
         scrollX + Math.max(8, Math.min(W - p.offsetWidth - 8, f.left + f.width / 2 - p.offsetWidth / 2)) + 'px';
     }
@@ -124,6 +128,29 @@
         if (art !== 'checken') this.merken.mitHilfe(art);
         tu();
       });
+    }
+    legeHilfe(worte, tu) {
+      var mitKnopf = worte.indexOf('button') >= 0;
+      this.hilfe = !!worte.length && !mitKnopf;
+      if (!mitKnopf) return null;
+      var k = this.fussknopf('hilfe', 'Hilfestellung', () => {
+        this.hilfe = !this.hilfe;
+        k.setAttribute('aria-pressed', this.hilfe);
+        tu();
+        QLEF.sende(this, 'qlef-help', { open: this.hilfe });
+      });
+      k.setAttribute('aria-pressed', 'false');
+      return k;
+    }
+    // Wörter aus dem Attribut hilfestellung, kleingeschrieben. Steht es ohne Wert da, gilt alles
+    get hilfeworte() {
+      var h = this.getAttribute('hilfestellung');
+      if (h === null) return [];
+      var l = h
+        .toLowerCase()
+        .split(/[\s,]+/)
+        .filter(Boolean);
+      return l.length ? l : ['alles'];
     }
     melde(text) {
       this.fuss.meldung.textContent = text;

@@ -202,7 +202,14 @@ Unter je zwei aufeinanderfolgenden Tönen einer Melodie steht ein Feld mit „+�
 
 `checken` und `fehler-markieren` wirken wie sonst. Bei mehreren Unteraufgaben ist der Knopf „Checken“ immer da, weil es ohne ihn nicht weiterginge. `loesung` nennt nur, was gefragt ist. `gesucht` hat keine Wirkung: Die Noten legen die Lösung fest.
 
-Gelesen wird die oberste Notenzeile, bei mehreren Tönen zugleich der höchste. Haltebögen zählen als ein Ton, Pausen trennen nicht. Intervalle über eine Oktave hinaus bekommen kein Feld, die Konsole meldet das. Bei `hts` zählt der Klang, bei `stufe` und `name` die Schreibweise. Mit eigener Klaviatur zeigt sie die beiden Töne des offenen Felds.
+Gelesen wird die oberste Notenzeile, bei mehreren Tönen zugleich der höchste. Haltebögen zählen als ein Ton, Pausen trennen nicht. Intervalle über eine Oktave hinaus bekommen kein Feld, die Konsole meldet das. Bei `hts` zählt der Klang, bei `stufe` und `name` die Schreibweise. Solange ein Feld offen ist oder die Maus darauf steht, leuchten seine beiden Töne in den Noten und auf der Klaviatur. Die Auswahl öffnet sich immer unter dem Feld.
+
+| `hilfestellung` | Das ist zum Intervall des Felds zu sehen |
+|---|---|
+| `stufen` | in den Noten die Stammtöne vom unteren zum oberen Ton, darunter I. II. III. |
+| `klaviatur` | auf der Klaviatur die Halbtonschritte als Punkte und Linien |
+
+Ohne eins der beiden Wörter gibt es beides. Mit dem Zusatz `button` erscheint die Hilfe erst nach Druck auf „Hilfestellung“, etwa `hilfestellung="stufen klaviatur button"`. Ist dann kein Feld offen, geht eins auf.
 
 Auf Papier bleiben leere Felder zum Ausfüllen stehen.
 
@@ -382,6 +389,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll. Genau dieser Eintrag ist dann richtig, `?` heißt nicht leitereigen. Alles daraus steht immer zur Wahl |
 | `stufen` | nur diese Stufen und die aus `gesucht` anbieten, sonst alle üblichen |
 | `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: Die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei leiterfremden Akkorden richtig ist. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in `gesucht` oder `stufen` vorkommen. |
+| `hilfestellung` | in der Auswahl sind die leitereigenen Stufen blau umrandet, mit `hilfestellung="button"` erst nach Druck auf „Hilfestellung“. Stehen nur leitereigene zur Wahl, fehlt der Knopf |
 | `merken` | das Gerät merkt sich Eingabe und Siegel, siehe [Merken](#merken) |
 
 Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Leitereigen sind die Dreiklänge, die entstehen, wenn man auf jedem Ton der Leiter zwei Terzen schichtet. Dabei zählt die Schreibweise: In A-harmonisch Moll ist F – G♯ – C kein f-Moll. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende unter den Kästen die Farben, ihr Platz ist von Anfang an frei. In der Werkstatt fehlt es, weil es kein Stück braucht.
