@@ -1,11 +1,24 @@
 // Bauteil Export: ein Stück als MusicXML-Datei auf das Gerät legen, zum Weiterarbeiten in Notenprogrammen.
-//   QLEF.ausgabe.symbol('F♯m/C♯')              Akkordsymbol für MusicXML: {root:['F',1],kind:'minor',bass:['C',1]}, null, wenn der Name kein Dreiklang ist
+//   QLEF.ausgabe.symbol('F♯m/C♯')              Akkordsymbol für MusicXML: {root:['F',1],kind:'minor',bass:['C',1]}, null, wenn der Name kein Akkord ist. Bei D7 und Dsus4 steht der Zusatz in kind, D+maj7 hat dazu quinte:1
 //   QLEF.ausgabe.schreibSymbol(dokument, name) dasselbe als Element <harmony>, es gehört direkt vor die Note. null wie oben
 //   QLEF.ausgabe.ergaenze(xml, {tempo, title, ersetzen})
 //                                              trägt Tempo (Viertel pro Minute) und Titel ein, wo die Datei keine hat. ersetzen: das Tempo gilt statt dem in der Datei
 //   QLEF.ausgabe.speichere(xml, 'Mein Lied')   der Browser legt „Mein Lied.musicxml“ in die Downloads
 (function () {
-  var KIND = { dur: 'major', moll: 'minor', vermindert: 'diminished', uebermaessig: 'augmented' };
+  var KIND = { dur: 'major', moll: 'minor', vermindert: 'diminished', uebermaessig: 'augmented' },
+    // Akkorde mit Zusatz, Zeichen aus AKKORDE in core/analysis.js
+    MEHR = {
+      7: 'dominant',
+      maj7: 'major-seventh',
+      m7: 'minor-seventh',
+      'm(maj7)': 'major-minor',
+      ø: 'half-diminished',
+      '°7': 'diminished-seventh',
+      '+7': 'augmented-seventh',
+      '+maj7': 'major-seventh', // dazu die Quinte hochalteriert, einen eigenen Namen hat MusicXML nicht
+      sus2: 'suspended-second',
+      sus4: 'suspended-fourth',
+    };
 
   // MusicXML schreibt englisch: B ist H
   function ton(name) {
@@ -14,7 +27,12 @@
   }
   function symbol(name) {
     var d = name && QLEF.analyse.dreiklang(name);
-    return d && KIND[d.art] ? { root: ton(d.grund), kind: KIND[d.art], bass: d.bass ? ton(d.bass) : null } : null;
+    if (!d || !KIND[d.art]) return null;
+    var a = QLEF.analyse.akkord(name.split('/')[0]),
+      zusatz = a ? a.name.slice(d.grund.length) : '',
+      s = { root: ton(d.grund), kind: MEHR[zusatz] || KIND[d.art], bass: d.bass ? ton(d.bass) : null };
+    if (zusatz === '+maj7') s.quinte = 1;
+    return s;
   }
 
   function el(wo, name, text) {
@@ -35,6 +53,12 @@
     teil('root', s.root);
     el(h, 'kind', s.kind);
     if (s.bass) teil('bass', s.bass);
+    if (s.quinte) {
+      var q = el(h, 'degree');
+      el(q, 'degree-value', 5);
+      el(q, 'degree-alter', s.quinte);
+      el(q, 'degree-type', 'alter');
+    }
     return h;
   }
 

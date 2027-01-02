@@ -6,7 +6,7 @@
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   stufen="i II iv V/D♯"      nur diese Stufen anbieten, Schreibweise siehe core/numerals.js. Nach dem Schrägstrich steht der Basston
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
-//   aufgabe="akkord"           Statt einer Stufe trägt man die Töne selbst ein, in einem Popover mit <qlef-eintragen>. Steht ein Dreiklang da, zeigt der Kasten seine Stufe, sonst „?“.
+//   aufgabe="akkord"           Statt einer Stufe trägt man die Töne selbst ein, in einem Popover mit <qlef-eintragen>. Steht ein Dreiklang, Septakkord oder Sus-Akkord da, zeigt der Kasten seine Stufe, sonst „?“.
 //   aufgabe="stufe akkord"     Zwei Unteraufgaben: erst nur die Stufen wählen, ohne Noten und Akkordnamen, dann stehen sie fest und werden in Noten umgesetzt.
 //                              Nur der zweite Schritt lässt sich checken: Er vergleicht die Töne mit der gewählten Stufe. Die Lage ist frei, bei Slash-Stufen zählt der Basston.
 //                              Ohne das Attribut gilt "stufe": Stufe wählen, die Noten kommen von selbst
@@ -28,7 +28,7 @@
 //     {name:'Tonika',wenn:function(a){return a.stufe==='i'},css:'box-shadow:0 0 8px gold'},
 //     {name:'Terzverwandt',wechsel:function(a,b){return a.dur&&b.dur&&(b.grund-a.grund+12)%12===4},css:'text-decoration:underline',cssVon:'…',cssNach:'…'}];
 // wenn prüft einen Akkord, wechsel zwei benachbarte. css gilt für jeden beteiligten Kasten, cssVon nur für den ersten, cssNach nur für den zweiten.
-// Akkord a: stufe („♭VI“), angabe (mit Basston, „V/D♯“), name („C“), grund (0 bis 11, C = 0), art (dur, moll, vermindert, uebermaessig), dur (ja/nein), eigen (leitereigen), toene ([{name,p,m}]).
+// Akkord a: stufe („♭VI“), angabe (mit Basston, „V/D♯“), name („C“), grund (0 bis 11, C = 0), art (dur, moll, vermindert, uebermaessig, bei Sus-Akkorden ''), zusatz ('' bei Dreiklängen, sonst 7, m7, maj7, sus4 …, nur bei eigenen Tönen), dur (ja/nein, auch bei D7), eigen (leitereigen), toene ([{name,p,m}]).
 (function () {
   var S = QLEF.stufen, // core/numerals.js
     STAMM = QLEF.analyse.STAMM,
@@ -445,7 +445,7 @@
         b.setAttribute('aria-pressed', 'false');
         leiste.append(b);
       }
-      // Töne [[Stufe, Vorzeichen], …] als Akkord, wie S.akkord ihn liefert. Ohne Dreiklang steht „?“ da, ohne Töne null
+      // Töne [[Stufe, Vorzeichen], …] als Akkord, wie S.akkord ihn liefert. Ohne erkannten Akkord steht „?“ da, ohne Töne null
       deute(eigene) {
         if (!eigene || !eigene.length) return null;
         var A = QLEF.analyse,
@@ -530,7 +530,13 @@
       stimmt(j) {
         var x = this.akkorde[j],
           n = this.noten[j];
-        return !!n && n.grund === x.grund && n.art === x.art && (x.angabe === x.stufe || n.toene[0].p === x.bass.p);
+        return (
+          !!n &&
+          n.grund === x.grund &&
+          n.art === x.art &&
+          !n.zusatz &&
+          (x.angabe === x.stufe || n.toene[0].p === x.bass.p)
+        );
       }
       regel() {
         var leer = this.orte.filter(j => !this.noten[j]).length,
@@ -757,9 +763,10 @@
             );
             b.textContent = '';
             var wahl = M && M[j].wahl,
-              in_ = wahl ? neu('span', { className: 'paar' }, b) : b;
+              in_ = wahl ? neu('span', { className: 'paar' }, b) : b,
+              mein = null;
             if (wahl) {
-              var mein = neu('span', {}, in_);
+              mein = neu('span', {}, in_);
               this.kasten(mein, wahl, this.nachbar(j, -1, this.akkorde), this.nachbar(j, 1, this.akkorde));
               mein.classList.add('meins');
               // Hier steht gar kein eigener Akkord, der vorige gilt nur weiter
@@ -775,6 +782,8 @@
               neu('strong', { textContent: M || this.schritt ? '–' : '+' }, k);
             }
             if (!M && this.schritt && z) this.zeigeStand(b, k, j);
+            if (z) this.passeEin(k);
+            if (mein) this.passeEin(mein);
             if (M && M[j].art === 'stimmt') neu('i', { className: 'haken', innerHTML: QLEF.zeichen('checken') }, k);
             // Das kleine Plus steht direkt neben dem Kasten des ersten Akkords
             if (!M && h && !z && x) {
@@ -827,8 +836,22 @@
           .map(m => m[1] || '')
           .join(';');
       }
+      // Lange Stufen wie ♭VImaj7 werden in engen Takten kleiner, statt über den Rand zu laufen
+      passeEin(k) {
+        var platz = k.clientWidth - 6,
+          r = document.createRange();
+        k.querySelectorAll('strong,span').forEach(n => {
+          r.selectNodeContents(n);
+          var breit = r.getBoundingClientRect().width,
+            stil = getComputedStyle(n);
+          if (breit <= platz) return;
+          k.style.paddingLeft = k.style.paddingRight = '3px';
+          n.style.lineHeight = stil.lineHeight; // Die Zeilen bleiben, wo sie sind
+          n.style.fontSize = (parseFloat(stil.fontSize) * platz) / breit + 'px';
+        });
+      }
       sprich(x, vor, nach) {
-        if (x.unklar) return 'kein Dreiklang, Töne: ' + x.toene.map(t => t.name).join(' ');
+        if (x.unklar) return 'kein Akkord erkannt, Töne: ' + x.toene.map(t => t.name).join(' ');
         return (this.verdeckt ? [x.angabe] : [x.stufe, x.name])
           .concat(x.eigen ? 'leitereigen' : 'leiterfremd')
           .concat(

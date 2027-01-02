@@ -64,6 +64,24 @@ const recognize = (notes, key) => {
   ['C E G♯', 'C-Dur', ['I+', 'C+', false]],
   ['F♯ A♯ C♯', 'C-Dur', ['♯IV', 'F♯', false]],
   ['G♭ B♭ D♭', 'C-Dur', ['♭V', 'G♭', false]],
+  // Septakkorde
+  ['A C♯ E G', 'D-Dur', ['V7', 'A7', true]],
+  ['C♯ E G A', 'D-Dur', ['V7', 'A7/C♯', true]],
+  ['E G H D', 'D-Dur', ['ii7', 'Em7', true]],
+  ['D F♯ A C♯', 'D-Dur', ['Imaj7', 'Dmaj7', true]],
+  ['D F♯ A C', 'D-Dur', ['I7', 'D7', false]],
+  ['C♯ E G H', 'D-Dur', ['viiø', 'C♯ø', true]],
+  ['G♯ H D F', 'A-harmonisch Moll', ['vii°7', 'G♯°7', true]],
+  ['A C E G♯', 'A-harmonisch Moll', ['i(maj7)', 'Am(maj7)', true]],
+  ['C E G♯ H', 'A-harmonisch Moll', ['♭III+maj7', 'C+maj7', true]],
+  ['C E G A', 'C-Dur', ['vi7', 'Am7/C', true]],
+  // Sus-Akkorde: Stufe immer groß, der tiefste Ton gilt als Grundton
+  ['E A H', 'D-Dur', ['IIsus', 'Esus4', true]],
+  ['E F♯ H', 'D-Dur', ['IIsus', 'Esus2', true]],
+  ['G C D', 'D-Dur', ['IVsus', 'Gsus4', false]],
+  ['G A D', 'D-Dur', ['IVsus', 'Gsus2', true]],
+  ['D G A', 'D-Dur', ['Isus', 'Dsus4', true]],
+  ['A D G', 'D-Dur', ['Isus', 'Dsus4/A', true]],
 ].forEach(([notes, key, expected]) =>
   test(`${notes} in ${key}`, () => assert.deepEqual(recognize(notes, key), expected)));
 
@@ -77,5 +95,18 @@ test('jede leitereigene Stufe hin und zurück, in jeder Umkehrung', () =>
     });
   }));
 
-test('kein Dreiklang: zu wenige Töne, falsch geschrieben, Septakkord', () =>
-  ['E G', 'F G♯ C', 'H D♯ F♯ A'].forEach(notes => assert.equal(recognize(notes, 'E-Moll'), null)));
+test('kein Akkord: zu wenige Töne, falsch geschrieben, zu viele Töne', () =>
+  ['E G', 'F G♯ C', 'E G H D F♯'].forEach(notes => assert.equal(recognize(notes, 'E-Moll'), null)));
+
+test('art ist der Dreiklang im Akkord, zusatz gibt es nur über den Dreiklang hinaus', () =>
+  [
+    ['A C♯ E', 'dur', ''],
+    ['E G H', 'moll', ''],
+    ['A C♯ E G', 'dur', '7'],
+    ['E G H D', 'moll', 'm7'],
+    ['C♯ E G H', 'vermindert', 'ø'],
+    ['E A H', '', 'sus4'],
+  ].forEach(([notes, art, zusatz]) => {
+    const a = Q.stufen.ausToenen(notes.split(' '), Q.stufen.leiter('D-Dur'));
+    assert.deepEqual([a.art, a.zusatz, a.dur], [art, zusatz, art === 'dur'], notes);
+  }));

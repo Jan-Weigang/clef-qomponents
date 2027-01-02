@@ -737,7 +737,7 @@ document.addEventListener('qlef-progress', e => {
 <article data-option="aufgabe" data-stueck="lied">
 <h3><code>aufgabe</code></h3>
 <p>Was die Lernenden tun. Ohne das Attribut wählen sie eine Stufe, und die Noten erscheinen von selbst.</p>
-<p>Mit <code>akkord</code> geht beim Tippen auf einen Takt eine kleine Notenzeile auf. Steht dort ein Dreiklang, erkennt die Engine seine Stufe, auch in Umkehrungen. Sonst zeigt der Kasten ein <code>?</code>.</p>
+<p>Mit <code>akkord</code> geht beim Tippen auf einen Takt eine kleine Notenzeile auf. Steht dort ein Dreiklang, Septakkord oder Sus-Akkord, erkennt die Engine seine Stufe, auch in Umkehrungen: <code>V7</code>, <code>ii7</code>, <code>IVsus</code>. Sonst zeigt der Kasten ein <code>?</code>.</p>
 <p>Mit <code>stufe akkord</code> sind es zwei Schritte: erst nur die Stufen wählen, dann stehen sie fest und werden in Noten umgesetzt. „Checken“ vergleicht die Töne mit der gewählten Stufe. Die Lage ist frei.</p>
 <script type="text/plain" data-name="Akkord selbst eintragen"><qlef-harmonie aufgabe="akkord" tonart="D-Dur" abspielen tempo="80">
   [Noten]
