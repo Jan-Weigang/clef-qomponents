@@ -77,7 +77,7 @@
           '<div class="loesung" hidden><b></b><p></p></div>',
       );
       this.legeFuss();
-      // Zeile direkt über den Noten: rechts die Knöpfe, links daneben Platz für Angaben und Legenden
+      // Zeile direkt über den Noten: rechts die Knöpfe, links daneben Platz für Angaben
       this.feld = w.querySelector('.noten');
       this.kopf = this.kopfzeile();
       this.neben = this.kopf.firstChild;
