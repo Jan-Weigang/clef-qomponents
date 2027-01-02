@@ -79,7 +79,10 @@
         this.legende = neu('p', { className: 'legende', hidden: !this.ist('checken') }, w);
         this.legeFuss();
         this.auswahl = w.querySelector('.auswahl');
-        this.box = QLEF.auswahl(this.auswahl);
+        this.box = QLEF.auswahl(this.auswahl, {
+          zu: zurueck => this.schliesse(zurueck),
+          bleibt: weg => weg.indexOf(this.hilfeknopf) >= 0 || this.felder.some(f => weg.indexOf(f) >= 0),
+        });
         this.offen = this.zuletzt = -1;
         this.pruefung = new QLEF.Pruefung(
           this,
@@ -130,20 +133,6 @@
         this.male();
         this.merken.beginne();
         this.merken.stelleHer();
-        w.addEventListener('keydown', e => {
-          if (e.key === 'Escape' && this.offen >= 0) {
-            e.preventDefault();
-            this.schliesse(true);
-          }
-        });
-        this.daneben = e => {
-          if (
-            e.composedPath().indexOf(this.auswahl) < 0 &&
-            e.composedPath().indexOf(this.hilfeknopf) < 0 &&
-            !this.felder.some(f => e.composedPath().indexOf(f) >= 0)
-          )
-            this.schliesse();
-        };
         new ResizeObserver(() => this.box.lege()).observe(this);
       }
       disconnectedCallback() {
@@ -313,7 +302,6 @@
         this.box.lege();
       }
       oeffne(i) {
-        if (this.offen < 0) document.addEventListener('click', this.daneben);
         this.offen = this.zuletzt = i;
         this.kopf.textContent = 'Welche Stufe ist ' + this.namen[i] + '?';
         this.auswahl.setAttribute('aria-label', this.kopf.textContent);
@@ -324,12 +312,9 @@
       }
       schliesse(zurueck) {
         if (this.offen < 0) return;
-        var i = this.offen;
         this.offen = -1;
-        this.box.weg();
-        document.removeEventListener('click', this.daneben);
+        this.box.weg(zurueck);
         this.male();
-        if (zurueck) this.felder[i].focus({ preventScroll: true });
       }
 
       // ---------- Merken ----------
