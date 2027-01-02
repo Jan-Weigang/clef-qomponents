@@ -1,5 +1,7 @@
 // Stufen lesen und färben, für <qlef-harmonie> und <qlef-stufen>.
-//   QLEF.stufen.akkord('♭VI',leiter,weit)   {stufe,name,grund,art,dur,eigen,toene:[{name,p,m,l,v}]}, unbekannt: null. weit: weite Lage im Bassschlüssel
+//   QLEF.stufen.akkord('♭VI',leiter,weit)   {stufe,angabe,name,grund,art,dur,eigen,toene:[{name,p,m,l,v}],dreiklang,bass}, unbekannt: null. weit: weite Lage im Bassschlüssel
+//                                           Slash-Akkord „V/D♯“: nach dem Schrägstrich steht der Basston. stufe bleibt „V“, angabe ist „V/D♯“, name „H/D♯“
+//   QLEF.stufen.trenne('i/V/D♯')            zwei Akkorde in einem Takt: ['i','V/D♯']. Tonnamen nach dem Schrägstrich gehören zum Akkord davor
 //   QLEF.stufen.eigene(leiter)              leitereigene Dreiklänge: auf jedem Ton zwei Terzen aus der Leiter geschichtet, [{stufe,grund,art}, …]
 //   QLEF.stufen.leiter('E-Moll')            ['E','F♯',…], unbekannt: null
 //   QLEF.stufen.bezug(leiter,tonart)        die beiden Attribute lesen: {leiter} oder {fehler}
@@ -47,7 +49,10 @@
 
   // Stufe: Zahl wie über einer Dur-Tonleiter (♭III = kleine Terz), groß = Dur, klein = Moll, ° vermindert, + übermäßig
   function akkord(text, leiter, weit) {
-    var q = /^([♭♯b#]*)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)([°o+]?)$/.exec(text);
+    var s = text.split('/'),
+      unten = s.length > 1 ? basston(s[1]) : null;
+    if (s.length > 2 || (s.length > 1 && !unten)) return null;
+    var q = /^([♭♯b#]*)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)([°o+]?)$/.exec(s[0]);
     if (!q) return null;
     var gross = q[2] === q[2].toUpperCase();
     if (q[3] && gross !== (q[3] === '+')) return null;
@@ -70,15 +75,45 @@
           m = weit ? TIEF_WEIT + mod(grund - TIEF_WEIT) + h + (i === 1 ? 12 : 0) : TIEF + mod(p - TIEF);
         return { name: A.name(STAMM[l], v), p: p, m: m, l: l, v: v };
       });
+    var stufe = vor + q[2] + q[3].replace('o', '°'),
+      name = toene[0].name + ARTEN[art],
+      slash = unten ? '/' + unten.name : '';
     return {
-      stufe: vor + q[2] + q[3].replace('o', '°'),
-      name: toene[0].name + ARTEN[art],
+      stufe: stufe,
+      angabe: stufe + slash,
+      name: name + slash,
       grund: grund,
       art: art,
       dur: art === 'dur',
-      toene: toene,
-      eigen: eigene(leiter).some(e => e.grund === grund && e.art === art),
+      toene: unten ? mitBass(toene, unten, weit) : toene,
+      dreiklang: toene,
+      bass: unten || toene[0],
+      eigen:
+        eigene(leiter).some(e => e.grund === grund && e.art === art) &&
+        (!unten || leiter.some(n => A.hoehe(n) === unten.p)),
     };
+  }
+  function basston(text) {
+    var t = /^[A-H]/.test(text) && QLEF.analyse.ton(text);
+    return t ? { name: t.name, p: QLEF.analyse.hoehe(t.name), l: t.l, v: t.v } : null;
+  }
+  // Basston unten, die übrigen Töne direkt darüber. In weiter Lage springt der vorletzte eine Oktave hoch
+  function mitBass(toene, bass, weit) {
+    var tief = weit ? TIEF_WEIT : TIEF,
+      b = Object.assign({}, bass, { m: tief + mod(bass.p - tief) }),
+      rest = toene
+        .filter(t => t.p !== bass.p)
+        .map(t => Object.assign({}, t, { m: b.m + mod(t.p - b.m) }))
+        .sort((x, y) => x.m - y.m);
+    if (weit) rest[rest.length - 2].m += 12;
+    return [b].concat(rest);
+  }
+  function trenne(text) {
+    return text.split('/').reduce((l, s) => {
+      if (l.length && basston(s)) l.push(l.pop() + '/' + s);
+      else l.push(s);
+      return l;
+    }, []);
   }
   // „E-Moll“ wird zur Leiter. Ohne Treffer null
   function leiterAus(text) {
@@ -109,5 +144,13 @@
       return l;
     }, []);
   }
-  QLEF.stufen = { akkord: akkord, eigene: eigene, leiter: leiterAus, bezug: bezug, marken: markenFuer, stil: FARBEN };
+  QLEF.stufen = {
+    akkord: akkord,
+    trenne: trenne,
+    eigene: eigene,
+    leiter: leiterAus,
+    bezug: bezug,
+    marken: markenFuer,
+    stil: FARBEN,
+  };
 })();
