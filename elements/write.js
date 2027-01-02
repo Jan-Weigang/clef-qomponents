@@ -11,8 +11,7 @@
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   oktave-lage  Tonvorrat: Gesucht ist jede vorkommende Tonhöhe, C4 und C5 gehören also beide dazu, in der richtigen Lage.
-//             Mit „alle reduziert“ kommt beides nacheinander: Sind alle Tonhöhen richtig gecheckt, friert „Weiter“ die Zeile ein
-//             und legt darunter eine Kopie an, aus der sich Töne nur noch entfernen lassen.
+//             Mit „alle reduziert“ kommt beides nacheinander: Sind alle Tonhöhen richtig gecheckt, markiert man in derselben Zeile jeden Ton einmal.
 //             Mit „reduziert“ genügt jeder Ton einmal, die Oktave ist egal. Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei.
 //   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
@@ -51,7 +50,8 @@
       '.eintrag .klingt .flaeche,.eintrag .klingt text{stroke:none}' +
       // Der Ton, zu dem die Auswahl gehört. Ein roter bleibt rot und bekommt nur den Schein
       '@media screen{.eintrag .bearbeitet{filter:drop-shadow(0 0 3px var(--aktiv))}.eintrag .bearbeitet path:not(.linie){fill:var(--klang)}}' +
-      '.fest{opacity:.65}.fest svg{cursor:default;touch-action:auto;pointer-events:none}.reduziert .leer{cursor:default}' +
+      // Markierte Töne sehen aus wie in qlef-markieren
+      '.eintrag .eigen path:not(.linie),.eintrag tspan.eigen{fill:var(--eigen)}.eintrag .ring{fill:none;stroke:var(--eigen);stroke-width:2.5}.eintrag .ring.rot{stroke:var(--falsch)}' +
       '.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--falsch)}' +
       '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}' +
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
@@ -221,14 +221,8 @@
         );
         this.pruefknopf = this.pruefung.legeKnopf();
         this.pruefknopf.hidden = true;
-        if (this.inSchritten) {
-          this.teile = new QLEF.Unteraufgaben(this, ['Alle Tonhöhen', 'Reduzieren']);
-          this.weiterknopf = this.fuss.knopf('weiter', 'Weiter: Reduzieren', () => {
-            this.reduziere();
-            this.merken.halteFest();
-          });
-          this.weiterknopf.hidden = true;
-        }
+        if (this.inSchritten)
+          this.teile = new QLEF.Unteraufgaben(this, ['Alle Tonhöhen', 'Reduzieren: jeden Ton einmal markieren']);
         this.hilfe = !!this.hilfen.length && !this.hilft('button');
         if (this.hilft('button')) {
           var h = (this.hilfeknopf = this.fussknopf('hilfe', 'Hilfestellung', () => {
@@ -251,10 +245,12 @@
             'Eingabe abspielen',
             () => {
               var l = this.plaetze.filter(x => x.ton),
+                M = l.filter(x => x.marke),
                 D = this.aufgabe === 'akkord' ? 1 / 2 : 1 / 4,
                 aktiv = k.classList.contains('an');
               this.stoppe();
               if (aktiv || !l.length) return;
+              if (M.length) l = M;
               this.markiereEingabe();
               this.spiele(
                 [].concat.apply(
@@ -274,7 +270,7 @@
           () => {
             this.schliesse();
             this.jetzt = null;
-            this.vonVorn();
+            this.reduziere(false);
             this.plaetze.forEach(x => {
               x.toene = [];
               x.aktiv = 0;
@@ -289,10 +285,6 @@
           z,
         );
         var letzter = (this.letzterknopf = QLEF.knoepfe.letzter('Letzten Ton löschen', () => {
-          if (this.reduziert) {
-            if (this.entfernt.length) this.holeZurueck(this.entfernt[this.entfernt.length - 1]);
-            return;
-          }
           var x = this.plaetze.filter(x => x.ton).pop();
           if (x) {
             x.aktiv = x.toene.length - 1;
@@ -404,7 +396,8 @@
         this.zug = null;
         this.geloest = false;
         this.pruefung.vergiss();
-        this.vonVorn();
+        this.pruefknopf.hidden = !(this.teile || this.hasAttribute('checken')) || !this.erlaubt.length;
+        this.reduziere(false);
         if (fehler) this.melde(fehler);
         // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
         var vor = [].concat.apply(
@@ -493,12 +486,13 @@
           falsch = this.pruefung.falsch,
           rot = T.some(t => falsch.has(t));
         g.textContent = '';
-        g.classList.toggle('leer', !T.length && !x.vorher);
         neu(
           'rect',
           { 'class': 'flaeche', x: LINKS + this.platz * x.i + 2, y: 2, width: this.platz - 4, height: H - 4 },
           g,
         );
+        if (this.reduziert && x.ton) g.setAttribute('aria-pressed', !!x.marke);
+        else g.removeAttribute('aria-pressed');
         g.setAttribute(
           'aria-label',
           (this.aufgabe === 'akkord' ? 'Akkord ' : 'Ton ') +
@@ -511,10 +505,12 @@
           // Köpfe im Sekundabstand stehen nebeneinander
           t.neben = i && t.s - T[i - 1].s < 2 && !T[i - 1].neben;
           var m = x.mitte + (t.neben ? b * 0.95 : 0),
-            h = neu('g', { 'class': falsch.has(t) ? 'falsch' : '' }, g);
+            art = falsch.has(t) ? 'falsch' : x.marke ? 'eigen' : '',
+            h = neu('g', { 'class': art }, g);
           for (s = 28; s >= t.s; s -= 2) this.linie(m - b, m + b, s, h);
           for (s = 40; s <= t.s; s += 2) this.linie(m - b, m + b, s, h);
           this.zeichen('kopf', m - b / 2, hoehe(t.s), h);
+          if (x.marke) this.ring(m, hoehe(t.s), b, art === 'falsch', h);
           t.g = h;
         });
         // Vorzeichen von oben nach unten, bei wenig Abstand eine Spalte weiter links
@@ -534,45 +530,47 @@
         var n = neu('text', { x: x.mitte, y: H - 8, 'class': T.length ? 'name' : 'nummer' }, g);
         if (!T.length) n.textContent = x.i + 1;
         T.forEach((t, i) => {
-          var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : '' }, n);
+          var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : x.marke ? 'eigen' : '' }, n);
           q.textContent = (i ? '\u00a0' : '') + name(t);
         });
         this.zeigeBearbeitet();
+      }
+      ring(x, y, b, rot, g) {
+        if (rot)
+          neu('rect', { 'class': 'ring rot', x: x - b * 0.85, y: y - b * 0.7, width: b * 1.7, height: b * 1.4 }, g);
+        else neu('ellipse', { 'class': 'ring', cx: x, cy: y, rx: b * 0.85, ry: b * 0.7 }, g);
       }
       // Solange die Auswahl offen ist, bleibt ihr Ton markiert, im Akkord nur dieser eine
       zeigeBearbeitet() {
         var ton = this.wahl && this.wahl.x.ton;
         this.plaetze.forEach(x => x.toene.forEach(t => t.g && t.g.classList.toggle('bearbeitet', t === ton)));
       }
-      // Ein Ton pro Platz, beim Akkord eine Liste von unten nach oben
+      // Ein Ton pro Platz, beim Akkord eine Liste von unten nach oben, beim Reduzieren nur die markierten
       get eingabe() {
         var voll = t => name(t) + Math.floor(t.s / 7);
         return this.plaetze.map(x =>
-          !x.toene.length ? null : this.aufgabe === 'akkord' ? this.sortiert(x).map(voll) : voll(x.toene[0]),
+          !x.toene.length || (this.reduziert && !x.marke)
+            ? null
+            : this.aufgabe === 'akkord'
+              ? this.sortiert(x).map(voll)
+              : voll(x.toene[0]),
         );
       }
       // Je Platz eine Liste der Töne als [Stufe, Vorzeichen]
-      // Bei Unteraufgaben dazu, wie weit die Aufgabe ist: {fertig} oder {vorher}, die eingefrorene Zeile
+      // Beim Reduzieren dazu, welche Plätze markiert sind
       get sicherung() {
-        var l = toene => toene.map(t => [t.s, t.v]),
-          jetzt = this.plaetze.map(x => l(x.toene));
-        if (this.reduziert) return { jetzt: jetzt, vorher: this.plaetze.map(x => l(x.vorher ? [x.vorher] : [])) };
-        if (this.teile && !this.weiterknopf.hidden) return { jetzt: jetzt, fertig: true };
-        return this.plaetze.some(x => x.ton) ? jetzt : null;
+        var l = this.plaetze.map(x => x.toene.map(t => [t.s, t.v]));
+        if (this.reduziert) return { toene: l, marken: this.plaetze.map(x => !!x.marke) };
+        return this.plaetze.some(x => x.ton) ? l : null;
       }
       stelleHer(s) {
-        var setze = l =>
-          this.plaetze.forEach((x, i) => {
-            x.toene = l[i].map(t => ({ s: t[0], v: t[1] }));
-            this.male(x);
-          });
-        setze(s.vorher || s.jetzt || s);
-        if (s.fertig) this.bietWeiterAn(true);
-        if (s.vorher) {
-          this.reduziere(true);
-          setze(s.jetzt);
-          this.entfernt = this.plaetze.filter(x => x.vorher && !x.ton);
-        }
+        var l = s.toene || s;
+        this.reduziere(!!s.marken);
+        this.plaetze.forEach((x, i) => {
+          x.toene = l[i].map(t => ({ s: t[0], v: t[1] }));
+          x.marke = !!s.marken && s.marken[i];
+          this.male(x);
+        });
         this.zeigeHilfe();
         if (this.eigeneKlaviatur) this.markiereEingabe();
       }
@@ -583,10 +581,6 @@
         else this.schliesse();
         this.geloest = false;
         this.pruefung.oeffne();
-        if (this.teile) {
-          if (this.reduziert) this.teile.zeige(1);
-          else this.bietWeiterAn(false);
-        }
         this.male(x);
         this.zeigeHilfe();
         this.markiereEingabe();
@@ -595,74 +589,23 @@
         else this.meldeEingabe();
       }
 
-      // ---------- Unteraufgaben beim Tonvorrat ----------
-      // Auch ohne Unteraufgaben: entscheidet, ob Checken da ist
-      vonVorn() {
-        this.reduziert = false;
-        this.entfernt = [];
-        this.plaetze.forEach(x => (x.vorher = null));
-        if (this.fest) this.fest.remove();
-        this.fest = null;
-        this.eintrag.classList.remove('reduziert');
-        this.letzterknopf.title = 'Letzten Ton löschen';
-        this.letzterknopf.setAttribute('aria-label', this.letzterknopf.title);
-        this.pruefknopf.hidden = !(this.teile || this.hasAttribute('checken')) || !this.erlaubt.length;
-        if (!this.teile) return;
-        this.weiterknopf.hidden = true;
-        this.teile.zeige(0);
+      // ---------- Reduzieren ----------
+      // Die Töne stehen dann fest. Antippen markiert, noch einmal antippen löscht die Markierung, wie in qlef-markieren.
+      reduziere(an) {
+        this.reduziert = an;
+        this.plaetze.forEach(x => (x.marke = false));
+        this.letzterknopf.hidden = an;
+        if (this.teile) this.teile.zeige(an ? 1 : 0);
       }
-      bietWeiterAn(an) {
-        this.weiterknopf.hidden = !an;
-        this.pruefknopf.hidden = an;
-        this.teile.zeige(an || this.reduziert ? 1 : 0);
-      }
-      // Die Zeile friert ein, die Kopie darunter bleibt bearbeitbar
-      reduziere(still) {
-        this.stoppe();
-        this.schliesse();
+      markiereTon(x) {
+        if (!x || !x.ton) return;
+        x.marke = !x.marke;
         this.pruefung.vergiss();
-        var f = (this.fest = document.createElement('div')),
-          bild = this.svg.cloneNode(true);
-        f.className = 'eintrag fest';
-        bild.setAttribute('role', 'img');
-        bild.setAttribute('aria-label', 'Alle Tonhöhen: ' + this.eingabe.filter(Boolean).join(' '));
-        bild
-          .querySelectorAll('[tabindex]')
-          .forEach(g => ['tabindex', 'role', 'aria-label'].forEach(a => g.removeAttribute(a)));
-        bild.querySelectorAll('.klingt').forEach(g => g.classList.remove('klingt'));
-        f.append(bild);
-        this.eingabekopf.before(f);
-        this.reduziert = true;
-        this.eintrag.classList.add('reduziert');
-        this.letzterknopf.title = 'Zuletzt entfernten Ton zurückholen';
-        this.letzterknopf.setAttribute('aria-label', this.letzterknopf.title);
-        this.plaetze.forEach(x => {
-          x.vorher = x.ton && { s: x.ton.s, v: x.ton.v };
-          this.male(x);
-        });
-        this.bietWeiterAn(false);
-        this.melde('Jeder Ton soll nur einmal übrig bleiben. Tippe Töne an, um sie zu entfernen.');
-        if (still) return;
-        var weg = f.getBoundingClientRect().top - this.eintrag.getBoundingClientRect().top;
-        this.svg.animate(
-          QLEF.ruhig()
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [{ transform: 'translateY(' + weg + 'px)' }, { transform: 'none' }],
-          { duration: QLEF.ruhig() ? 250 : 600, easing: 'ease-in-out' },
-        );
-      }
-      entferne(x) {
-        x.ton = null;
-        this.entfernt.push(x);
-        this.schliesse();
-        this.geaendert(x);
-      }
-      holeZurueck(x) {
-        this.entfernt = this.entfernt.filter(y => y !== x);
-        x.ton = { s: x.vorher.s, v: x.vorher.v };
-        this.schliesse();
-        this.geaendert(x);
+        this.teile.zeige(1);
+        this.plaetze.forEach(y => this.male(y));
+        this.markiereEingabe();
         this.anschlagen(x);
+        this.meldeEingabe();
       }
 
       // ---------- Eingabe ----------
@@ -673,8 +616,8 @@
           var p = document.createElement('div');
           p.className = 'vorzeichen' + (this.aufgabe === 'akkord' ? ' seitlich' : '');
           p.setAttribute('role', 'group');
-          p.setAttribute('aria-label', (this.reduziert ? 'Auswahl' : 'Vorzeichen') + ' für Ton ' + (x.i + 1));
-          (this.reduziert ? [] : this.reihe).forEach(v => {
+          p.setAttribute('aria-label', 'Vorzeichen für Ton ' + (x.i + 1));
+          this.reihe.forEach(v => {
             var b = p.appendChild(document.createElement('button'));
             b.type = 'button';
             b.dataset.v = v;
@@ -690,18 +633,15 @@
               this.anschlagen(x);
             });
           });
-          if (this.aufgabe === 'akkord' || this.reduziert) {
+          if (this.aufgabe === 'akkord') {
             var w = p.appendChild(document.createElement('button'));
             w.type = 'button';
             w.textContent = '✕';
             w.setAttribute('aria-label', 'Diesen Ton löschen');
             w.addEventListener('click', () => {
-              if (this.reduziert) this.entferne(x);
-              else {
-                x.ton = null;
-                this.schliesse();
-                this.geaendert(x);
-              }
+              x.ton = null;
+              this.schliesse();
+              this.geaendert(x);
               x.g.focus();
             });
           }
@@ -749,17 +689,10 @@
       taste(e, x) {
         var d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0,
           t = x.ton;
-        // Beim Reduzieren nur entfernen und zurückholen
         if (this.reduziert) {
-          var los = e.key === 'Enter' || e.key === ' ',
-            weg = e.key === 'Delete' || e.key === 'Backspace';
-          if (!x.vorher || !(los || weg)) return;
+          if (e.key !== 'Enter' && e.key !== ' ') return;
           e.preventDefault();
-          if (weg) return t && this.entferne(x);
-          if (!t) return this.holeZurueck(x);
-          this.anschlagen(x);
-          this.oeffne(x);
-          return this.wahl.p.querySelector('button').focus();
+          return this.markiereTon(x);
         }
         if (d) x.ton = { s: t ? grenze(t.s + d) : 30, v: 0 };
         else if (this.aufgabe === 'akkord' && t && e.key === '+' && x.toene.length < MEHR) {
@@ -805,14 +738,7 @@
             x = p.x;
           if (!x || e.button || this.zug || e.target.closest('.schritte')) return;
           e.preventDefault();
-          if (this.reduziert) {
-            if (!x.vorher) return;
-            if (!x.ton) return this.holeZurueck(x);
-            this.jetzt = x;
-            this.markiereEingabe();
-            this.oeffne(x);
-            return this.anschlagen(x);
-          }
+          if (this.reduziert) return this.markiereTon(x);
           svg.setPointerCapture(e.pointerId);
           this.jetzt = x;
           // Im Akkord den Ton unter dem Finger nehmen, sonst einen dazusetzen
@@ -878,7 +804,7 @@
           (this.jetzt || this.plaetze.filter(x => x.ton)[0]);
         var da = {},
           l = [];
-        (allein ? [allein] : this.plaetze).forEach(x =>
+        (allein ? [allein] : this.plaetze.filter(x => !this.reduziert || x.marke)).forEach(x =>
           x.toene.forEach(t => {
             var m = midi(t);
             if (!da[m]) {
@@ -940,11 +866,13 @@
             : this.regelLeiter();
       }
       gecheckt(richtig) {
-        this.plaetze.forEach(x => this.male(x));
+        this.schliesse();
+        // Ist alles richtig, kommt die nächste Unteraufgabe
         if (this.teile && richtig) {
           if (this.reduziert) this.teile.zeige(1, true);
-          else this.bietWeiterAn(true);
+          else this.reduziere(true);
         }
+        this.plaetze.forEach(x => this.male(x));
         if (this.aufgabe === 'tonvorrat') return;
         // Die Zeichen zeigen immer die Eingabe. Die der Lösung verrieten, wo der Fehler sitzt.
         this.geloest = !!this.hilfen.length && richtig;
@@ -984,6 +912,7 @@
               '.',
         );
       }
+      // Beim Reduzieren zählen nur die markierten Töne und ihre Namen.
       // Die Reihenfolge ist egal, jeder Ton gilt einmal. Die Oktave zählt nur bei Tönen mit fester Lage.
       regelVorrat() {
         var k = this.erlaubt[0],
@@ -995,7 +924,7 @@
           var t = x.ton,
             N = t && [nameMitLage({ s: t.s, v: t.v, lage: true }), name(t)].filter(n => soll.indexOf(n) >= 0),
             n = N && N.filter(n => !da.has(n))[0];
-          if (!t) return;
+          if (!t || (this.reduziert && !x.marke)) return;
           if (n) da.add(n);
           else (N.length ? doppelt : f).push(t);
         });
@@ -1010,7 +939,7 @@
         e.falsch = f.concat(doppelt);
         if (this.teile && !this.reduziert) {
           e.weiter = true;
-          e.gut = 'Alles richtig. Jetzt wird reduziert.';
+          e.gut = 'Alles richtig. Markiere jetzt jeden Ton nur einmal, egal in welcher Oktave.';
         }
         return e;
       }

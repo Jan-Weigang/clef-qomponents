@@ -1,4 +1,4 @@
-// Bauteil Unteraufgaben: die Zeile „✓ Alle Tonhöhen  2. Reduzieren“ über einer Aufgabe, die mehrere Schritte nacheinander stellt.
+// Bauteil Unteraufgaben: die Zeile „✓ Alle Tonhöhen  2. Reduzieren …“ über einer Aufgabe, die mehrere Schritte nacheinander stellt.
 //   this.teile = new QLEF.Unteraufgaben(this, ['Alle Tonhöhen', 'Reduzieren'])   einmal in aufbau()
 //   this.teile.zeige(1)          der zweite Schritt ist dran, der erste hat einen Haken
 //   this.teile.zeige(1, true)    alles geschafft

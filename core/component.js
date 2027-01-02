@@ -59,14 +59,13 @@
   // ---------- Leiste unten in jeder Aufgabe ----------
   // Links Checken, direkt daneben die Rückmeldung, rechts Hilfestellung und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
   // Die Knöpfe bleiben dabei, wo sie sind. Ohne Checken stehen die anderen Knöpfe links. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
-  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung, checken oder weiter (steht an der Stelle von Checken, eins von beiden ist dann hidden)
+  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung oder checken
   var ZEICHEN = {
     hilfe:
       'M9 21h6v-1.6H9zM12 2.5a7 7 0 0 0-4 12.7v2.4h8v-2.4a7 7 0 0 0-4-12.7zm2.2 11.4-.2.2v1.6h-4v-1.6l-.2-.2a5 5 0 1 1 4.4 0z',
     loesung:
       'M12 5C6.800 5 3 9.300 1.800 12 3 14.700 6.800 19 12 19s9-4.300 10.200-7C21 9.300 17.200 5 12 5zm0 12c-3.900 0-6.800-2.900-8-5 1.200-2.100 4.100-5 8-5s6.800 2.900 8 5c-1.200 2.100-4.100 5-8 5zm0-8.200a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z',
     checken: 'M9.300 18.600 3 12.300l1.900-1.900 4.400 4.400L19.100 5 21 6.900z',
-    weiter: 'M12 4l-1.400 1.400L16.200 11H4v2h12.200l-5.600 5.600L12 20l8-8z',
     letzter: 'M9 4 3.500 9.500 9 15v-3.800h5a3.400 3.400 0 0 1 0 6.800H8v2h6a5.400 5.400 0 0 0 0-10.800H9z',
   };
   QLEF.zeichen = zeichen;
@@ -82,11 +81,11 @@
     f.knopf = function (art, text, tu) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'fk ' + (art === 'weiter' ? 'checken weiter' : art);
+      b.className = 'fk ' + art;
       b.innerHTML = zeichen(art) + '<span></span>';
       b.lastChild.textContent = text;
       b.addEventListener('click', tu);
-      if (art === 'checken' || art === 'weiter') f.prepend(b);
+      if (art === 'checken') f.prepend(b);
       else hilfen.appendChild(b);
       return b;
     };
