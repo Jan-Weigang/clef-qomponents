@@ -27,6 +27,7 @@
     'core/notenames.js',
     'core/interval-steps.js',
     'core/touch.js',
+    'core/key-hint.js',
     'core/score.js',
     'elements/keyboard.js',
     'elements/sheet.js',

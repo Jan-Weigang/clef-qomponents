@@ -33,6 +33,7 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef
 <label>Klaviatur <select id="klaviatur"><option value="keine">nur die der Seite</option><option value="">eigene über der Aufgabe</option><option value="violine">eigene mit Noten im Violinschlüssel</option><option value="bass">eigene mit Noten im Bassschlüssel</option><option value="violine bass">eigene mit Violin- und Bassschlüssel</option></select></label>
 <label>Umfang der eigenen Klaviatur, etwa C3 C5 (leer: passt sich an) <input id="umfang" type="text"></label>
 <label class="haken"><input id="tonvorrat" type="checkbox"> Klaviatur zeigt den Tonvorrat des Stücks</label>
+<label class="haken"><input id="vorzeichenhilfe" type="checkbox"> Vorzeichen beim Abspielen und Antippen vor der Note zeigen</label>
 <label class="haken"><input id="unten" type="checkbox"> Eigene Klaviatur: gespielte Tasten nur unten markieren</label>
 <label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
 <h2>Lösung</h2>
@@ -71,7 +72,7 @@ QLEF.bereit.then(function(){
     $('felder').querySelectorAll('[data-attr]').forEach(function(n){
       var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked===n.an?null:n.checked?'':'false'):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
     ['info','title','composer'].forEach(function(n){var w=$(n).value.trim();if(w)a[n]=w});
-    if($('tonvorrat').checked)a.tonvorrat='';if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a.loesung='';if($('tempo').value)a.tempo=$('tempo').value;return a}
+    if($('tonvorrat').checked)a.tonvorrat='';if($('vorzeichenhilfe').checked)a['vorzeichen-hilfe']='';if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a.loesung='';if($('tempo').value)a.tempo=$('tempo').value;return a}
   // Eigene Klaviatur mit ihren Einstellungen oder null
   function klaviatur(){
     if($('klaviatur').value==='keine')return null;
