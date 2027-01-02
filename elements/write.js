@@ -788,6 +788,11 @@
         if (this.hilfeknopf) this.hilfeknopf.hidden = false;
         this.merken.stelleHer();
         if (this.vorgabe) this.belege(...this.vorgabe);
+        this.gibFrei();
+      }
+      // Erst wenn die eigene Notenzeile steht, nicht schon mit den Noten des Stücks
+      gibFrei() {
+        if (this.plaetze && this.plaetze.length) super.gibFrei();
       }
       belege(toene, vorzeichen) {
         this.vorgabe = [toene, vorzeichen];
