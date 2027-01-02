@@ -4,7 +4,7 @@
 //   <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>                            ein Platz pro Akkord
 //   <qlef-eintragen abspielen><script type="application/xml">…</script></qlef-eintragen>           mit Stück: gesucht ist seine Tonleiter
 // Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
-// Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton.
+// Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton, mit Umschalttaste versetzen hoch und runter ihn um eine Oktave.
 // Attribute zusätzlich zu denen von <qlef-notenblatt>:
 //   aufgabe   tonleiter (voreingestellt), tonvorrat oder akkord
 //   checken   Knopf „Checken“, von selbst an, ebenso fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen. Mit fehler-markieren="false" meldet Checken nur richtig oder falsch
@@ -46,7 +46,7 @@
     SPRUNG = 'M0 10H100',
     STIL =
       '@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--papier);border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}' +
-      '.vorzeichen.seitlich{transform:translate(0,-50%)}.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}' +
+      '.vorzeichen.seitlich{flex-direction:row;transform:translate(0,-50%)}.vorzeichen div{display:flex;flex-direction:column}.vorzeichen .oktave{border-left:1px solid color-mix(in srgb,currentColor 25%,transparent)}.vorzeichen .oktave button{flex:1 0 38px;height:auto}.vorzeichen .oktave button+button{border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}.vorzeichen.eng{flex-direction:column}.vorzeichen.eng .oktave{border:0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}.vorzeichen.eng button{width:38px}.eintrag .vorzeichen svg{display:inline-block;width:22px;height:22px;margin:0;pointer-events:none}.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:disabled{opacity:.3;cursor:default}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}' +
       '.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
       '.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}' +
       '.eintrag g:focus-visible .flaeche{stroke:var(--akzent);stroke-width:3}' +
@@ -745,8 +745,10 @@
           p.className = 'vorzeichen' + (this.aufgabe === 'akkord' ? ' seitlich' : '');
           p.setAttribute('role', 'group');
           p.setAttribute('aria-label', 'Vorzeichen für Ton ' + (x.i + 1));
+          // Beim Akkord zwei Spalten: Vorzeichen und Löschen, daneben die Oktave
+          var spalte = this.aufgabe === 'akkord' ? p.appendChild(document.createElement('div')) : p;
           this.reihe.forEach(v => {
-            var b = p.appendChild(document.createElement('button'));
+            var b = spalte.appendChild(document.createElement('button'));
             b.type = 'button';
             b.dataset.v = v;
             b.textContent = v ? (v > 0 ? '♯' : '♭').repeat(Math.abs(v)) : '♮';
@@ -762,7 +764,7 @@
             });
           });
           if (this.aufgabe === 'akkord') {
-            var w = p.appendChild(document.createElement('button'));
+            var w = spalte.appendChild(document.createElement('button'));
             w.type = 'button';
             w.textContent = '✕';
             w.setAttribute('aria-label', 'Diesen Ton löschen');
@@ -771,6 +773,17 @@
               this.schliesse();
               this.geaendert(x);
               x.g.focus();
+            });
+            var okt = p.appendChild(document.createElement('div'));
+            okt.className = 'oktave';
+            [1, -1].forEach(d => {
+              var b = okt.appendChild(document.createElement('button'));
+              b.type = 'button';
+              b.dataset.d = d;
+              b.innerHTML = QLEF.zeichen(d > 0 ? 'hoch' : 'runter');
+              b.title = d > 0 ? 'Eine Oktave höher' : 'Eine Oktave tiefer';
+              b.setAttribute('aria-label', b.title);
+              b.addEventListener('click', () => this.oktaviere(x, d));
             });
           }
           p.addEventListener('keydown', e => {
@@ -790,23 +803,45 @@
         this.zeigeBearbeitet();
         var p = this.wahl.p;
         p.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === x.ton.v));
+        p.querySelectorAll('[data-d]').forEach(b => (b.disabled = !this.oktaveFrei(x, +b.dataset.d)));
         // Prozent statt Pixel, damit es auch beim Drehen des iPads über dem Ton bleibt
         var hoch = +this.svg.getAttribute('viewBox').split(' ')[3],
           oben = y => 'calc(10px + (100% - 10px)*' + (y + this.oben) / hoch + ')';
-        // Steht rechts die Hilfestellung, kommt die Auswahl nach links
-        if (this.anbau) {
-          p.style.transform = 'translate(-100%,-50%)';
-          p.style.left = 'max(' + ((x.mitte - A * 2.2) / this.breite) * 100 + '%,48px)';
-          p.style.top = oben(this.system.hoehe(x.ton.s));
-          return;
-        }
+        // Beim Akkord rechts daneben. Steht dort die Hilfestellung oder ist zu wenig Platz, kommt die Auswahl nach links
         if (this.aufgabe === 'akkord') {
-          p.style.left = 'min(' + ((x.mitte + A * 2.2) / this.breite) * 100 + '%,calc(100% - 48px))';
+          var b = this.svg.clientWidth || this.breite,
+            T = this.sortiert(x),
+            rand = x.mitte + A * (T.some((t, i) => i && t.s - T[i - 1].s === 1) ? 2 : 0.7), // Sekunden stehen versetzt
+            // Zwischen engen Plätzen stehen die Pfeile unter den Vorzeichen, damit der Nachbar frei bleibt
+            eng = this.plaetze.length > 1 && (this.platz / this.breite) * b < 125,
+            weit = eng ? 42 : 82,
+            links = !!this.anbau || (rand / this.breite) * b > b - weit;
+          p.classList.toggle('eng', eng);
+          p.style.transform = links ? 'translate(-100%,-50%)' : '';
+          p.style.left = links
+            ? 'max(' + ((x.mitte - A * 2.2) / this.breite) * 100 + '%,' + (weit + 10) + 'px)'
+            : 'min(' + ((x.mitte + A * 2.2) / this.breite) * 100 + '%,calc(100% - ' + weit + 'px))';
           p.style.top = oben(this.system.hoehe(x.ton.s));
           return;
         }
         p.style.left = 'clamp(22px,' + (x.mitte / this.breite) * 100 + '%,calc(100% - 22px))';
         p.style.top = oben(this.system.hoehe(x.ton.s) - A * 1.6);
+      }
+      // Den aktiven Ton um eine Oktave versetzen. Das geht nur im Umfang der Notenzeile und wenn dort noch keiner steht
+      oktaveFrei(x, d) {
+        var s = x.ton.s + 7 * d;
+        return s === this.system.grenze(s) && !x.toene.some(t => t.s === s);
+      }
+      oktaviere(x, d) {
+        if (!this.oktaveFrei(x, d)) return;
+        x.ton = { s: x.ton.s + 7 * d, v: x.ton.v };
+        this.geaendert(x);
+        this.anschlagen(x);
+        this.oeffne(x);
+        // Ein ausgegrauter Knopf verliert den Fokus, dann den anderen nehmen
+        var b = this.wahl.p.querySelector('[data-d="' + d + '"]');
+        if (b.disabled && this.shadowRoot.activeElement !== x.g)
+          this.wahl.p.querySelector('[data-d]:not(:disabled)')?.focus();
       }
       schliesse() {
         if (this.wahl) {
@@ -823,6 +858,10 @@
           if (e.key !== 'Enter' && e.key !== ' ') return;
           e.preventDefault();
           return this.markiereTon(x);
+        }
+        if (d && e.shiftKey && t && this.aufgabe === 'akkord') {
+          e.preventDefault();
+          return this.oktaviere(x, d);
         }
         if (d) x.ton = { s: t ? this.system.grenze(t.s + d) : this.system.start, v: 0 };
         else if (this.aufgabe === 'akkord' && t && e.key === '+' && x.toene.length < MEHR) {
