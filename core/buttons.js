@@ -2,6 +2,7 @@
 //   QLEF.knoepfe.play('Abspielen',tu)         knopf.zeige(true) macht daraus Stopp
 //   QLEF.knoepfe.zurueck('Alles löschen',tu)  ruft tu erst beim zweiten Druck auf und gibt dabei den Knopf mit
 //   QLEF.knoepfe.wische(knopf,tu)             ruft tu auf und wischt dabei den alten Stand weg, der unter der Zeile .kopf des Knopfs steht
+//   QLEF.knoepfe.symbol('muell','Löschen',tu) Knopf nur mit Zeichen aus component.js, der Name steht im Tooltip und für Screenreader
 //   QLEF.knoepfe.letzter('Letzten …',tu)      nimmt nur den letzten Eintrag zurück
 //   QLEF.knoepfe.rund('vor','Weiter',tu)      runder Knopf, wenn sich etwas Schritt für Schritt aufbaut. Zeichen: rueck, vor, anfang, hoeren, halt
 //                                             knopf.zeige('anfang','Zurück zum Anfang') wechselt Zeichen und Namen
@@ -95,10 +96,13 @@
     },
     // Nimmt nur den letzten Eintrag zurück
     letzter(name, tu) {
+      return this.symbol('letzter', name, tu);
+    },
+    symbol(zeichen, name, tu) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'letzter';
-      b.innerHTML = QLEF.zeichen('letzter');
+      b.className = 'symbol ' + zeichen;
+      b.innerHTML = QLEF.zeichen(zeichen);
       b.title = name;
       b.setAttribute('aria-label', name);
       b.addEventListener('click', tu);
@@ -128,6 +132,7 @@
       '.play:not(.an) .halt,.play.an .los{display:none}' +
       '.rund{flex:none;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%}.rund svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
       '.rund:hover:not(:disabled,[aria-disabled=true]){background:color-mix(in srgb,var(--akzent) 15%,transparent)}.rund:is(:disabled,[aria-disabled=true]){opacity:.3;cursor:default}.rund:is([data-zeichen=anfang],[data-zeichen=halt]) path{fill:currentColor}' +
-      '.letzter{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.letzter+.zurueck{margin-left:-6px}.letzter:hover{background:var(--grau-leicht)}.letzter svg{width:22px;height:22px;fill:var(--akzent)}',
+      '.symbol{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.letzter+.zurueck{margin-left:-6px}.symbol:hover:not(:disabled){background:var(--grau-leicht)}.symbol svg{width:22px;height:22px;fill:var(--akzent)}' +
+      '.symbol.ohr svg{fill:none;stroke:var(--akzent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
   };
 })();
