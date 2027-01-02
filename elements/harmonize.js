@@ -13,7 +13,7 @@
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   lage="vierstimmig"         Klaviersatz in zwei Notenzeilen: unten der Basston, darüber drei Stimmen mit kurzen Wegen, siehe core/voice-leading.js
 //                              Bei eigenen Tönen bestimmt lage nur die Notenzeile, auch im Editor: "weit" Bassschlüssel, "vierstimmig" beide wie am Klavier. Wie weit die Töne auseinanderliegen und wie viele es sind, ist frei
-//   hilfestellung="intervalle" Hilfe im Editor für eigene Töne: Zahl der Halbtonschritte neben dem Akkord. Auch "terzen" (in Terzen umgeschichtet) und "klaviatur" (Punkte und Linien auf den Tasten), mehrere gehen.
+//   hilfe="intervalle"         Hilfe im Editor für eigene Töne: Zahl der Halbtonschritte neben dem Akkord. Auch "terzen" (in Terzen umgeschichtet) und "klaviatur" (Punkte und Linien auf den Tasten), mehrere gehen.
 //                              Mit dem Zusatz „button“ erst nach Druck auf die Lampe im Popover. Ohne eins der drei Wörter gilt "intervalle"
 //   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
 //                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
@@ -417,7 +417,7 @@
         if (this.akkordzeilen === 2) e.setAttribute('notenzeile', 'violine bass');
         else if (this.lage === 'weit') e.setAttribute('notenzeile', 'bass');
         var hilfen = this.hilfeworte.filter(h => h !== 'button');
-        if (this.ist('hilfestellung')) e.setAttribute('hilfestellung', hilfen.join(' ') || 'intervalle');
+        if (this.ist('hilfe')) e.setAttribute('hilfe', hilfen.join(' ') || 'intervalle');
         // Nach außen gibt es nur diese eine Aufgabe. Was im Editor klingt, zeigt ihre Klaviatur
         ['load', 'render', 'progress', 'highlight', 'change', 'sound'].forEach(n =>
           p.addEventListener('qlef-' + n, q => {
@@ -429,12 +429,12 @@
           }),
         );
         p.append(e);
-        e.hilfe = this.ist('hilfestellung') && this.hilfeworte.indexOf('button') < 0;
+        e.hilfe = this.ist('hilfe') && this.hilfeworte.indexOf('button') < 0;
       }
       // Lampe im Popover, nur mit dem Zusatz „button“
       legeLampe(leiste) {
         if (!this.editor || this.hilfeworte.indexOf('button') < 0) return;
-        var b = (this.lampe = QLEF.knoepfe.symbol('hilfe', 'Hilfestellung', () => {
+        var b = (this.lampe = QLEF.knoepfe.symbol('hilfe', 'Hilfe', () => {
           this.editor.hilfe = !this.editor.hilfe;
           b.setAttribute('aria-pressed', this.editor.hilfe);
           this.editor.zeigeHilfe();
@@ -1205,8 +1205,8 @@
         ],
       ],
       [
-        'hilfestellung',
-        'Hilfestellung bei eigenen Tönen',
+        'hilfe',
+        'Hilfe bei eigenen Tönen',
         [
           [null, 'keine'],
           ['intervalle', 'Halbtonschritte'],

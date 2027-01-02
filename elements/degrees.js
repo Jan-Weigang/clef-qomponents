@@ -11,7 +11,7 @@
 //   leiterfremd="auslassen"    die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei jedem leiterfremden Akkord als richtig gilt,
 //                              außer gesucht nennt dort eine Stufe. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in gesucht oder stufen vorkommen.
 //                              Voreingestellt ist "bestimmen": Auch leiterfremde Akkorde brauchen ihre genaue Stufe. In gesucht verlangt ein ? genau das Fragezeichen
-//   hilfestellung              in der Auswahl sind die leitereigenen Stufen von Anfang an blau umrandet, mit hilfestellung="button" erst nach Druck auf „Hilfestellung“.
+//   hilfe              in der Auswahl sind die leitereigenen Stufen von Anfang an blau umrandet, mit hilfe="button" erst nach Druck auf „Hilfe“.
 //                              Stehen nur leitereigene zur Wahl, fehlt der Knopf, denn dann hilft das nicht
 //   merken                     das Gerät merkt sich Eingabe und Siegel
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Die Lösung steht auch nicht im HTML.
