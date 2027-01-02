@@ -1,5 +1,5 @@
 // Aufgabentyp Eintragen: Töne in eine leere Notenzeile setzen und prüfen.
-//   <qlef-eintragen gesucht="E-Moll" checken hilfestellung="merksatz klaviatur"></qlef-eintragen>  Tonleiter
+//   <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></qlef-eintragen>  Tonleiter
 //   <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen>           beliebig viele Töne in beliebiger Reihenfolge
 //   <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>                            ein Platz pro Akkord
 //   <qlef-eintragen abspielen><script type="application/xml">…</script></qlef-eintragen>           mit Stück: gesucht ist seine Tonleiter
@@ -7,7 +7,7 @@
 // Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton.
 // Attribute zusätzlich zu denen von <qlef-notenblatt>:
 //   aufgabe   tonleiter (voreingestellt), tonvorrat oder akkord
-//   checken   Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen
+//   checken   Knopf „Checken“, von selbst an, ebenso fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen. Mit fehler-markieren="false" meldet Checken nur richtig oder falsch
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   oktave-lage  Tonvorrat: Gesucht ist jede vorkommende Tonhöhe, C4 und C5 gehören also beide dazu, in der richtigen Lage.
@@ -166,6 +166,9 @@
     'qlef-eintragen',
     'Töne eintragen',
     class extends QLEF.Aufgabe {
+      get standard() {
+        return ['checken', 'fehler-markieren'];
+      }
       get aufgabe() {
         var a = (this.getAttribute('aufgabe') || '').trim().toLowerCase();
         return a === 'tonvorrat' || a === 'akkord' ? a : 'tonleiter';
@@ -190,7 +193,7 @@
       }
       // Wörter aus hilfestellung. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
       get hilfen() {
-        var h = this.getAttribute('hilfestellung');
+        var h = this.wert('hilfestellung');
         if (h === null || this.aufgabe === 'tonvorrat') return [];
         var w = h
           .toLowerCase()
@@ -236,7 +239,7 @@
         var z = (this.eingabekopf = this.kopfzeile());
         z.hidden = true;
         this.eintrag.before(z);
-        if (this.hasAttribute('abspielen')) {
+        if (this.ist('abspielen')) {
           var k = this.playknopf(
             'Eingabe abspielen',
             () => {
@@ -313,14 +316,14 @@
         // Beim Einlesen der Seite ist das XML noch nicht da
         if (document.readyState === 'loading')
           document.addEventListener('DOMContentLoaded', () => {
-            if (this.mitStueck || this.hasAttribute('hochladen')) da();
+            if (this.mitStueck || this.ist('hochladen')) da();
           });
-        else if (this.mitStueck || this.hasAttribute('hochladen')) da();
+        else if (this.mitStueck || this.ist('hochladen')) da();
       }
       hole() {
         if (this.mitStueck) return super.hole();
         // Nur zum Hochladen gedacht: Die Zeile kommt mit dem Stück
-        if (this.hasAttribute('hochladen') && !this.hasAttribute('gesucht')) return;
+        if (this.ist('hochladen') && !this.hasAttribute('gesucht')) return;
         this.merken.beginne();
         this.bereite();
         this.zeigeLoesung();
@@ -356,8 +359,8 @@
       // Zum Aufklappen stehen auch bei einem Namen die Töne da
       get loesung() {
         var l = super.loesung,
-          k = this.getAttribute('gesucht') && !this.getAttribute('loesung') && !this.hochgeladen && this.moegliche()[0];
-        if (this.inSchritten && l.text && !this.getAttribute('loesung')) return this.loesungInSchritten(l);
+          k = this.getAttribute('gesucht') && !this.wert('loesung') && !this.hochgeladen && this.moegliche()[0];
+        if (this.inSchritten && l.text && !this.wert('loesung')) return this.loesungInSchritten(l);
         if (!k || k.fehler) return l;
         return Object.assign({}, l, {
           text: k.akkorde
@@ -396,7 +399,8 @@
         this.zug = null;
         this.geloest = false;
         this.pruefung.vergiss();
-        this.pruefknopf.hidden = !(this.teile || this.hasAttribute('checken')) || !this.erlaubt.length;
+        this.pruefknopf.hidden =
+          !this.ist('pruefung') && (!(this.teile || this.ist('checken')) || !this.erlaubt.length);
         this.reduziere(false);
         if (fehler) this.melde(fehler);
         // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
@@ -431,7 +435,7 @@
         this.platz = (this.breite - LINKS) / zahl;
         this.schliesse();
         this.eintrag.textContent = '';
-        var akkorde = (!this.hasAttribute('gesucht-verdeckt') && this.erlaubt[0] && this.erlaubt[0].akkorde) || [];
+        var akkorde = (!this.ist('gesucht-verdeckt') && this.erlaubt[0] && this.erlaubt[0].akkorde) || [];
         this.oben = akkorde.length ? 26 : 0;
         var svg = (this.svg = neu('svg', { role: 'group', 'aria-label': 'Notenzeile zum Eintragen' }, this.eintrag));
         [30, 32, 34, 36, 38].forEach(s => this.linie(0, this.breite, s, svg));
@@ -916,6 +920,7 @@
 
       // ---------- Prüfen ----------
       regel() {
+        if (!this.erlaubt.length) return { hinweis: 'Hier ist nichts gesucht.' };
         return this.aufgabe === 'tonvorrat'
           ? this.regelVorrat()
           : this.aufgabe === 'akkord'
@@ -1054,7 +1059,7 @@
         if (!this.hilft('merksatz') || !this.erlaubt.length || (this.erlaubt.length > 1 && !this.plaetze[0].ton))
           return [];
         var k = this.gemeint(),
-          eigene = (this.getAttribute('merksatz') || '').split(/\s+/).filter(Boolean);
+          eigene = (this.wert('merksatz') || '').split(/\s+/).filter(Boolean);
         return eigene.length && !this.hochgeladen && k === this.erlaubt[0] ? eigene : QLEF.merksatz(abstaende(k.toene));
       }
       // ---------- Hilfestellung beim Akkord ----------
@@ -1266,7 +1271,8 @@
       }
     },
     [
-      ['checken', 'Knopf „Checken“, meldet nur richtig oder falsch'],
+      ['checken', 'Knopf „Checken“'],
+      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
       ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [

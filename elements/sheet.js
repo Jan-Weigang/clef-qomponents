@@ -1,5 +1,5 @@
 // Notenblatt: Noten zeigen, antippen und abspielen. Alle Attribute der Grundklasse gelten, siehe score.js.
-//   <qlef-notenblatt abspielen tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
+//   <qlef-notenblatt tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
 // Dazu, einzeln oder zusammen:
 //   notenfarben           gleiche Töne haben dieselbe Farbe, egal in welcher Oktave, mit tonnamen auch die Namen darunter. Unter den Noten steht eine Legende der Töne.
 //   notenfarben="button"  erst nach Tippen auf „Gleiche Töne färben“
@@ -20,17 +20,20 @@
     'qlef-notenblatt',
     'Noten zeigen und spielen',
     class extends QLEF.Aufgabe {
+      get standard() {
+        return ['abspielen'];
+      }
       aufbau() {
         this.weitere = [];
         // Vor dem Stil der Grundklasse, damit das Leuchten beim Abspielen die Tonfarbe überdeckt
         var s = document.createElement('style');
         s.textContent = STIL;
         this.shadowRoot.prepend(s);
-        this.farbig = this.hasAttribute('notenfarben');
+        this.farbig = this.ist('notenfarben');
         if (!this.farbig) return;
         // Ganz unten, direkt über der Fußleiste. Weitere Fassungen kommen davor
         this.legende = QLEF.neu('p', { className: 'legende', hidden: true }, this.shadowRoot);
-        if (this.getAttribute('notenfarben') === 'button') {
+        if (this.wert('notenfarben') === 'button') {
           this.farbig = false;
           var k = this.knopf('Gleiche Töne färben', () => {
             this.farbig = !this.farbig;
@@ -161,7 +164,7 @@
         var o = this.osmd,
           K = opensheetmusicdisplay.Notehead,
           neu = false;
-        if (!this.hasAttribute('rap') || this.getAttribute('rap') === 'x') return;
+        if (!this.ist('rap') || this.wert('rap') === 'x') return;
         o.Sheet.SourceMeasures.forEach(m =>
           m.VerticalSourceStaffEntryContainers.forEach(c =>
             c.StaffEntries.forEach((e, system) => {
@@ -181,7 +184,7 @@
       }
       // Wird diese Note geklopft? system ab 0, note ist die Note aus der Datei
       gerappt(system, note) {
-        var r = this.getAttribute('rap');
+        var r = this.wert('rap');
         if (r === null) return false;
         if (r === 'x')
           return !!note && !!note.Notehead && note.Notehead.Shape === opensheetmusicdisplay.NoteHeadShape.X;
@@ -190,15 +193,15 @@
       // Gerappte Noten haben keinen Tonnamen
       benannt(system, note) {
         return (
-          !this.hasAttribute('rap') ||
-          !(this.getAttribute('rap') === 'x'
+          !this.ist('rap') ||
+          !(this.wert('rap') === 'x'
             ? /^\s*(x|cross)/.test((note.querySelector('notehead') || {}).textContent || '')
             : this.gerappt(system))
         );
       }
       lies() {
         super.lies();
-        if (!this.hasAttribute('rap')) return;
+        if (!this.ist('rap')) return;
         var noten = new Map();
         this.osmd.GraphicSheet.MeasureList.forEach(z =>
           z.forEach(m => {

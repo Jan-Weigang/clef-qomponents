@@ -1,13 +1,13 @@
 // Aufgabentyp „Intervalle bestimmen“: Unter je zwei aufeinanderfolgenden Tönen einer Melodie steht ein Feld. Antippen öffnet die Auswahl.
-//   <qlef-bestimmen checken fehler-markieren>…</qlef-bestimmen>              komplett, etwa „kleine Terz“
-//   <qlef-bestimmen aufgabe="stufe hts name" checken>…                       Unteraufgaben nacheinander an denselben Noten
+//   <qlef-bestimmen>…</qlef-bestimmen>              komplett, etwa „kleine Terz“
+//   <qlef-bestimmen aufgabe="stufe hts name">…                       Unteraufgaben nacheinander an denselben Noten
 // Attribute:
 //   aufgabe="hts"      nur Halbtonschritte, 0 bis 12
 //   aufgabe="stufe"    nur grob: Prime bis Oktave
 //   aufgabe="name"     komplett: Größe und Stufe (voreingestellt)
 //                      Mehrere mit Leerzeichen, in dieser Reihenfolge: Ist eine richtig gecheckt, kommt die nächste, das Ergebnis bleibt im Feld stehen
-//   checken            Knopf „Checken“, meldet nur richtig oder falsch. Bei mehreren Unteraufgaben ist er immer da
-//   fehler-markieren   beim Checken werden falsche Felder rot, und es steht da, wie viele fehlen
+//   checken            Knopf „Checken“, von selbst an. Bei mehreren Unteraufgaben ist er immer da
+//   fehler-markieren   von selbst an: Beim Checken werden falsche Felder rot, und es steht da, wie viele fehlen. Mit "false" meldet es nur richtig oder falsch
 //   hilfestellung      Hilfe zum Intervall, dessen Feld offen ist oder unter der Maus liegt, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“:
 //             stufen     zählt in den Noten die Stammtöne vom unteren zum oberen Ton, darunter I. II. III.
 //             klaviatur  zählt auf der Klaviatur die Halbtonschritte als Punkte und Linien
@@ -28,7 +28,7 @@
       name: { wort: 'Genaues Intervall', frage: 'Welches Intervall genau?', zeilen: 2 },
     },
     STIL =
-      ':host{margin-top:60px}.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
+      '.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
       '.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:1px}' +
       QLEF.stammtoene.stil +
       '.feld.falsch{border-color:var(--falsch);border-style:dashed}.feld.falsch .neu{color:var(--falsch)}' +
@@ -46,6 +46,9 @@
     'qlef-bestimmen',
     'Intervalle bestimmen',
     class extends QLEF.Aufgabe {
+      get standard() {
+        return ['checken', 'fehler-markieren'];
+      }
       aufbau() {
         var w = this.shadowRoot,
           alle = (this.getAttribute('aufgabe') || '')
@@ -71,7 +74,7 @@
           () => this.regel(),
           richtig => this.gecheckt(richtig),
         );
-        if (this.hasAttribute('checken') || this.teile) this.pruefung.legeKnopf();
+        if (this.pruefung.gewollt || this.teile) this.pruefung.legeKnopf();
         // Ohne offenes Feld wäre nach dem Druck nichts zu sehen, deshalb geht eins auf: das letzte oder das erste leere
         this.hilfeknopf = this.legeHilfe(this.hilfeworte, () => {
           if (this.hilfe && this.offen < 0 && this.paare.length) {
@@ -147,7 +150,7 @@
 
       hilft(wort) {
         var l = this.hilfeworte.filter(w => w !== 'button');
-        return this.hasAttribute('hilfestellung') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l));
+        return this.ist('hilfestellung') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l));
       }
 
       gezeichnet() {
@@ -260,7 +263,7 @@
           // Erledigtes bleibt stehen. Zum genauen Intervall gehört die schon bestimmte Stufe, sie rückt neben die Größe
           var fest = this.fertige,
             stufe = fest.indexOf('stufe') >= 0 ? A.STUFEN[this.eingaben.stufe[i]] : '',
-            da = fest.indexOf('name') >= 0 ? this.eingaben.name[i] : null;
+            da = fest.indexOf('name') >= 0 && this.voll(this.eingaben.name[i], 'name') ? this.eingaben.name[i] : null;
           var leer = e === undefined || (name && !(e.art !== undefined || (e.st !== undefined && !stufe)));
           if (da) {
             zeile(da.art, 'fest');
@@ -278,8 +281,9 @@
           } else if (stufe && !da) zeile(stufe, 'fest');
           if (stufe) sagt.push(stufe);
           if (fest.indexOf('hts') >= 0) {
-            zeile(hts(this.eingaben.hts[i]), 'fest');
-            sagt.push(hts(this.eingaben.hts[i], true));
+            var h = this.eingaben.hts[i]; // bei pruefung geht es auch mit leeren Feldern weiter
+            zeile(h === undefined ? '–' : hts(h), 'fest');
+            sagt.push(h === undefined ? 'keine Angabe' : hts(h, true));
           }
           if (!name) {
             if (leer) zeile('+', 'plus');
@@ -515,7 +519,8 @@
           ['stufen klaviatur button', 'dasselbe erst per Button'],
         ],
       ],
-      ['checken', 'Knopf „Checken“, meldet nur richtig oder falsch'],
+      ['checken', 'Knopf „Checken“'],
+      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
     ],
   );

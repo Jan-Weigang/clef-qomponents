@@ -155,7 +155,7 @@
       zeichne() {
         if (!this.osmd || !this.feld.clientWidth) return;
         var R = this.osmd.EngravingRules,
-          da = n => this.hasAttribute(n),
+          da = n => this.ist(n),
           M = k => this.marken.some(m => m.t[k]),
           oben = da('namen') ? 4.2 + (M('schein') ? 1.6 : 0) : 1,
           unten =
@@ -246,7 +246,7 @@
               if (farben) x.el.style.setProperty('--tonfarbe', farbe);
             });
           if (namen[i]) setze(namen[i], 21, r.o - 16);
-          if (this.hasAttribute('tonnamen')) schreib(s[0].name, 18, 26);
+          if (this.ist('tonnamen')) schreib(s[0].name, 18, 26);
           if (stufen.length) schreib(stufen[i], 20, 28);
           if (wert('text')) schreib(wert('text'), 18, 22, wert('textfarbe'));
           else if (text.length) schreib(text[i], 18, 24);
@@ -285,8 +285,8 @@
       }
       // null = keine eigenen Farben. Ohne Wert bekommt jeder neue Ton die nächste Nummer.
       farbnummern(S) {
-        if (!this.hasAttribute('farben')) return null;
-        var l = nummern(this.getAttribute('farben')),
+        if (!this.ist('farben')) return null;
+        var l = nummern(this.wert('farben')),
           da = [];
         return S.map((s, i) => {
           if (l.length) return l[i] || 0;
@@ -297,12 +297,12 @@
       }
       // Zwischen den Tönen. Am Zeilenumbruch fehlt der Platz, dort entfällt das Zeichen.
       maleSchritte(S, X, reihe, rand, vorn) {
-        if (this.akkorde || (!this.hasAttribute('merksatz') && !this.hasAttribute('schritte'))) return;
+        if (this.akkorde || (!this.ist('merksatz') && !this.ist('schritte'))) return;
         var H = S.slice(1).map((s, i) => s[0].m - S[i][0].m),
-          satz = (this.getAttribute('merksatz') || '').trim(),
-          W = !this.hasAttribute('merksatz') ? [] : satz ? worte(satz) : QLEF.merksatz(H),
+          satz = (this.wert('merksatz') || '').trim(),
+          W = !this.ist('merksatz') ? [] : satz ? worte(satz) : QLEF.merksatz(H),
           tief =
-            (this.hasAttribute('tonnamen') ? 26 : 0) +
+            (this.ist('tonnamen') ? 26 : 0) +
             (this.hasAttribute('stufen') ? 28 : 0) +
             (this.hasAttribute('text') ? 24 : 0) +
             10,

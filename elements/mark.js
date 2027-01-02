@@ -8,7 +8,7 @@
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
 //   hilfestellung="stufen klaviatur button"               nur wenn in gesucht ein Intervall steht: Hilfe zu den beiden markierten Tönen, mit „button“ erst nach Druck auf „Hilfestellung“.
 //                                                          stufen zählt in den Noten die Stammtöne dazwischen (I. II. III.), klaviatur auf den Tasten die Halbtonschritte, ohne beide Wörter gibt es beides
-// checken: Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: Falsches wird rot, und es steht da, was fehlt.
+// checken: Knopf „Checken“, von selbst an, ebenso fehler-markieren: Falsches wird rot, und es steht da, was fehlt. Mit fehler-markieren="false" meldet Checken nur richtig oder falsch.
 // graue-takte="1": Diese Takte sind nur zum Hören da. Mehrere mit Leerzeichen: graue-takte="1 3". Gezählt wird ab 1, ein Auftakt zählt mit.
 //
 // Steht in gesucht ein Intervall, wird das Intervall selbst geprüft, sonst gegen den Text in gesucht, ohne Text gegen den Vorschlag. Verstanden wird:
@@ -60,6 +60,9 @@
     'qlef-markieren',
     'Töne oder Stimmen markieren',
     class extends QLEF.Aufgabe {
+      get standard() {
+        return ['checken', 'fehler-markieren'];
+      }
       aufbau() {
         var st = this.getAttribute('stimmen');
         this.ziel = QLEF.analyse.intervall(this.getAttribute('gesucht')); // anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
@@ -108,9 +111,7 @@
       }
       hilft(wort) {
         var l = this.hilfeworte.filter(w => w !== 'button');
-        return (
-          !!this.ziel && this.hasAttribute('hilfestellung') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l))
-        );
+        return !!this.ziel && this.ist('hilfestellung') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l));
       }
       // Platz für die römischen Zahlen
       vorLaden(text, o) {
@@ -163,10 +164,11 @@
           for (var s in oben) oben[s] = new DOMPoint(0, oben[s]).matrixTransform(ins).y;
           this.platz = oben;
         }
-        // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen
-        this.pruefknopf.hidden = !this.hasAttribute('checken') || (!!this.anzahl && !this.ziel && !this.gesucht.text);
+        // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen, absenden geht trotzdem
+        this.pruefknopf.hidden =
+          !this.pruefung.gewollt || (!this.ist('pruefung') && !!this.anzahl && !this.ziel && !this.gesucht.text);
         // Platz für alle Knöpfe, die intervalle noch bringen kann, damit darunter beim Markieren nichts springt
-        if (this.anzahl && this.hasAttribute('intervalle')) {
+        if (this.anzahl && this.ist('intervalle')) {
           this.paare.style.minHeight = '';
           this.paare.innerHTML = '<button>F♯ – F♯</button>'.repeat(this.anzahl * Math.max(0, this.momente.length - 1));
           this.paare.style.minHeight = this.paare.offsetHeight + 'px';
@@ -278,7 +280,7 @@
       }
       // abstaende gilt für Noten und Klaviatur, mit Wert nur für einen der beiden Orte
       zahlenIn(ort) {
-        var a = this.getAttribute('abstaende');
+        var a = this.wert('abstaende');
         return a !== null && (a === ort || !/^(noten|klaviatur)$/.test(a));
       }
       // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder die Wege aller Stimmen in deren Farben
@@ -465,7 +467,7 @@
       // ---------- Intervalle anhören ----------
       zeigePaare() {
         this.paare.replaceChildren();
-        if (!this.anzahl || !this.hasAttribute('intervalle') || !this.einsatz) return;
+        if (!this.anzahl || !this.ist('intervalle') || !this.einsatz) return;
         var v = this.wege[this.aktiv];
         v.slice(1).forEach((b, i) => {
           var a = v[i];
@@ -632,7 +634,8 @@
           zahl = z.st === undefined && !z.tritonus,
           kein = z.tritonus ? 'kein ' : zahl ? 'nicht ' : 'keine ';
         if (!this.treffer().length) return { hinweis: 'Gesucht: ' + z.name + '. Das kommt in diesem Stück nicht vor.' };
-        if (v.length < 2) return { hinweis: v.length ? 'Markiere noch einen zweiten Ton.' : 'Markiere zwei Töne.' };
+        if (v.length < 2)
+          return { hinweis: v.length ? 'Markiere noch einen zweiten Ton.' : 'Markiere zwei Töne.', leer: true };
         var l = this.abstand(v[0], v[1]);
         if (this.trifft(l))
           return {
@@ -789,7 +792,8 @@
       }
     },
     [
-      ['checken', 'Knopf „Checken“, meldet nur richtig oder falsch'],
+      ['checken', 'Knopf „Checken“'],
+      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
       ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [

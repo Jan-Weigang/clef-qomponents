@@ -14,7 +14,7 @@ Der Ordner `tests/` ist nur für die Entwicklung und kann im Projekt fehlen, sie
     <script src="clef-qomponents/qlef-components.js"></script>
 
     <qlef-klaviatur klebt notenzeile="violine"></qlef-klaviatur>
-    <qlef-notenblatt abspielen loesung tempo="80">
+    <qlef-notenblatt loesung tempo="80">
       <script type="application/xml"> … MusicXML … </script>
     </qlef-notenblatt>
 
@@ -59,10 +59,12 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 
 ## `<qlef-notenblatt>` und alle Aufgabentypen
 
+Ein Schalter wie `klaviatur` ist an, wenn er dasteht. `klaviatur="true"` bedeutet dasselbe, `klaviatur="false"` schaltet ihn aus. Von selbst an sind `abspielen` bei `<qlef-notenblatt>` sowie `checken` und `fehler-markieren` bei `<qlef-eintragen>`, `<qlef-markieren>`, `<qlef-bestimmen>` und `<qlef-stufen>`. Alles andere ist ohne Attribut aus. Attribute, die Schalter und Text zugleich sind, etwa `loesung`, verstehen `true` und `false` nie als Text.
+
 | Attribut | Bedeutung |
 |---|---|
 | `src` | Adresse einer MusicXML-Datei (`.musicxml`, `.xml`, `.mxl`), braucht einen Server |
-| `abspielen` | Play-Knopf rechts über den Noten. Beim Abspielen läuft ein Strich mit, Farbe `--qlef-zeiger` (`transparent` blendet ihn aus) |
+| `abspielen` | Play-Knopf rechts über den Noten, bei `<qlef-notenblatt>` von selbst da. Beim Abspielen läuft ein Strich mit, Farbe `--qlef-zeiger` (`transparent` blendet ihn aus) |
 | `info`, `title`, `composer` | Text in der Zeile über den Noten: `info` links für kurze Hinweise, `title` mittig, `composer` rechts neben den Knöpfen. Geht auch am `<script>` mit dem MusicXML und gilt dort vor dem am Element. Bei hochgeladenen Stücken fehlen sie |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `zoom` | Größe der Noten, sonst 1 |
@@ -74,8 +76,9 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `loesung-name` | anderer Name für „Lösung“ auf dem Knopf und darunter, etwa `loesung-name="Original"`, wenn auch andere Antworten passen |
 | `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Ein Name (Tonleiter, Akkord, Intervall) steht beim Eintragen und Markieren von selbst da: Akkorde über ihrem Platz, alles andere als „Gesucht: E-Moll“ links über den Noten. Tonlisten, Stimmen, Stufen und Harmonien wären schon die Lösung und sind nur mit `loesung` zu sehen. Dafür kann `info` sagen, was zu tun ist |
 | `gesucht-verdeckt` | zeigt auch den Namen nicht an, etwa für Höraufgaben. Die Rückmeldung nach „Checken“ kann ihn trotzdem nennen |
-| `checken` | Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Ohne `checken` gibt es keinen Knopf, auch nicht mit `gesucht` |
-| `fehler-markieren` | zusammen mit `checken`: Fehler werden rot, und es steht da, wie viel noch fehlt |
+| `checken` | Knopf „Checken“ beim Eintragen, Markieren, Bestimmen und bei den Stufen, dort von selbst an. Mit `checken="false"` fehlt er, ebenso, wenn es nichts zu prüfen gibt |
+| `fehler-markieren` | beim Checken werden Fehler rot, und es steht da, wie viel noch fehlt. Von selbst an. Mit `fehler-markieren="false"` meldet „Checken“ nur „Alles richtig.“ oder „Noch nicht richtig.“ |
+| `pruefung` | für Tests: „Absenden“ statt „Checken“, ohne Rückmeldung, ob etwas stimmt. `checken`, `fehler-markieren` und `loesung` wirken dann nicht, eine Hilfestellung gibt es nur, wenn `hilfestellung` dasteht. Jedes Absenden meldet `qlef-submit`, siehe [Ereignisse](#ereignisse), speichern muss die Seite. Auch nach einer falschen Antwort kommt die nächste Unteraufgabe. `gesucht` bleibt im Quelltext lesbar |
 
 Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt, was in diesem Moment liegt. Ziehen spielt Moment für Moment.
 
@@ -101,7 +104,7 @@ Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben g
 
 Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Knopf:
 
-    <qlef-notenblatt abspielen tempo="90" notenfarben="button" loesung>
+    <qlef-notenblatt tempo="90" notenfarben="button" loesung>
       <script type="application/xml" info="Version 1"> … MusicXML … </script>
       <script type="application/xml" info="Version 2" src="/static/stuecke/version-2.musicxml"></script>
     </qlef-notenblatt>
@@ -160,7 +163,7 @@ Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Ak
 
 ## `<qlef-markieren>`
 
-Lernende tippen Töne an und prüfen mit `checken` ihr Ergebnis. Noch einmal antippen löscht die Markierung.
+Lernende tippen Töne an und prüfen mit „Checken“ ihr Ergebnis. Noch einmal antippen löscht die Markierung.
 
 | Attribut | Bedeutung |
 |---|---|
@@ -178,13 +181,13 @@ Steht in `gesucht` ein Intervall, prüft „Checken“ das Intervall selbst. Mit
 
 Mit `hilfestellung` ist zu den beiden markierten Tönen dasselbe zu sehen wie bei `<qlef-bestimmen>`: `stufen` zeigt in den Noten die Stammtöne dazwischen mit I. II. III., `klaviatur` auf der Klaviatur die Halbtonschritte als Punkte und Linien. Die übrigen Noten werden solange grau. Klingen beide Töne zugleich, steht die Reihe rechts neben dem Akkord. Ohne eins der beiden Wörter gibt es beides, mit dem Zusatz `button` erst nach Druck auf „Hilfestellung“.
 
-Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“, wie viel, nur mit `fehler-markieren`.
+Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“, wie viel, nur solange `fehler-markieren` an ist.
 
 „Checken“ vergleicht mit dem Gesuchten. In `gesucht` steht deshalb eine Tonart oder eine Folge von Tönen:
 
-    <qlef-markieren gesucht="E-Dorisch: E F♯ G A H C♯ D" checken fehler-markieren>
-    <qlef-markieren stimmen="bass" gesucht="E C F♯ E" checken fehler-markieren>
-    <qlef-markieren stimmen="3" gesucht="E D♯ E / G F♯ G / H H H" checken fehler-markieren>
+    <qlef-markieren gesucht="E-Dorisch: E F♯ G A H C♯ D">
+    <qlef-markieren stimmen="bass" gesucht="E C F♯ E">
+    <qlef-markieren stimmen="3" gesucht="E D♯ E / G F♯ G / H H H">
 
 Ohne eigenen Text in `gesucht` schlägt die Engine vor: die passende Tonart, den tiefsten Ton der untersten Notenzeile oder die kürzesten Wege aller Stimmen. Gleich kurze Wege gelten alle als richtig. Wege schlägt sie nur vor, wenn immer genau so viele Töne klingen wie Stimmen verlangt sind, sonst fehlt der Knopf „Checken“. Bei zerlegten Akkorden im Bass passt der Vorschlag oft nicht, dort die Basstöne selbst angeben.
 
@@ -194,7 +197,7 @@ Farben: `--qlef-eigen`, `--qlef-falsch`, `--qlef-stimme-1` bis `--qlef-stimme-4`
 
 Unter je zwei aufeinanderfolgenden Tönen einer Melodie steht ein Feld mit „+“. Antippen öffnet die Auswahl, dort geben die Lernenden das Intervall selbst an.
 
-    <qlef-bestimmen checken fehler-markieren>
+    <qlef-bestimmen>
       <script type="application/xml"> … MusicXML … </script>
     </qlef-bestimmen>
 
@@ -269,15 +272,15 @@ Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf
 
 ## `<qlef-eintragen>`: Töne eintragen
 
-Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.
+Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.
 
-    <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur" checken fehler-markieren></qlef-eintragen>
+    <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></qlef-eintragen>
 
-    <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" checken fehler-markieren></qlef-eintragen>
+    <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen>
 
-    <qlef-eintragen aufgabe="akkord" gesucht="Em C H" checken fehler-markieren></qlef-eintragen>
+    <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>
 
-    <qlef-eintragen abspielen loesung hilfestellung="schritte" checken fehler-markieren>
+    <qlef-eintragen abspielen loesung hilfestellung="schritte">
       <script type="application/xml"> … MusicXML … </script>
     </qlef-eintragen>
 
@@ -383,14 +386,14 @@ Eigene Markierungen legt das Projekt direkt nach `qlef-components.js` fest, die 
 
 Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover die Stufe wählen. Ein Plus heißt: Hier fehlt noch etwas.
 
-    <qlef-stufen tonart="E-Moll" akkorde="Em Am H C" checken fehler-markieren></qlef-stufen>
+    <qlef-stufen tonart="E-Moll" akkorde="Em Am H C"></qlef-stufen>
 
 | Attribut | Bedeutung |
 |---|---|
 | `akkorde` | Akkordnamen: Dur ohne Zusatz, `m`, `°`, `+`. Bei Zusätzen wie `maj7`, `7`, `add9` oder `/G` zählt nur der Dreiklang |
 | `tonart`, `leiter` | wie bei `<qlef-harmonie>`, eins von beiden ist nötig |
-| `checken` | Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen Farben und eigene Markierungen. Ohne `checken` wird nichts geprüft oder verraten |
-| `fehler-markieren` | zusammen mit `checken`: falsche Stufen werden rot, richtige bekommen ihre Farben sofort |
+| `checken` | Knopf „Checken“, von selbst da. Stimmt alles, erscheinen Farben und eigene Markierungen. Mit `checken="false"` wird nichts geprüft oder verraten |
+| `fehler-markieren` | von selbst an: Beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben sofort. Mit `fehler-markieren="false"` meldet „Checken“ nur richtig oder falsch |
 | `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll. Genau dieser Eintrag ist dann richtig, `?` heißt nicht leitereigen. Alles daraus steht immer zur Wahl |
 | `stufen` | nur diese Stufen und die aus `gesucht` anbieten, sonst alle üblichen |
 | `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: Die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei leiterfremden Akkorden richtig ist. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in `gesucht` oder `stufen` vorkommen. |
@@ -422,6 +425,7 @@ Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen, den Tag außerdem oben in `css/colors.css`, sonst fehlen die Farben:
 
     QLEF.typ('qlef-beispiel','Titel in der Werkstatt',class extends QLEF.Aufgabe{
+      get standard(){return ['checken','fehler-markieren']} // diese Schalter sind von selbst an. Fragen immer mit this.ist('checken'), nie mit hasAttribute
       aufbau(){(this.pruefung=new QLEF.Pruefung(this,()=>this.regel())).legeKnopf()}   // einmal am Anfang
       get eingabe(){return ['E4',null]}                     // steht als answer in den Ereignissen
       get sicherung(){return this.eingabe}                  // für merken: was zum Wiederherstellen nötig ist, null heißt leer
@@ -450,6 +454,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 |---|---|---|
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
+| `qlef-submit` | nach „Absenden“ bei Aufgaben mit `pruefung`. `correct` ist `null`, wenn sich die Eingabe nicht prüfen lässt, bei `<qlef-harmonie>` immer | `correct`, `done`, `answer`, `task` |
 | `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
 | `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `started`, `helped`, `solved` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |

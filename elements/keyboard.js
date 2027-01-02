@@ -15,7 +15,7 @@
     FREI = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'H'],
     STIL =
       ':host{font:17px/1.45 var(--schrift);padding:8px 12px;user-select:none;-webkit-user-select:none}' +
-      ':host([klebt]){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}' +
+      ':host([klebt]:not([klebt=false i])){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]:not([klebt=false i])){position:static}}:host([klebt]:not([klebt=false i])) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}' +
       // Die Klaviatur ist über Variablen gestaltbar, Werte in css/styles.css
       '.tasten{position:relative;height:var(--qlef-klaviatur-hoehe,98px);touch-action:none;background:var(--qlef-klaviatur-grund,none);border:var(--qlef-klaviatur-rahmen,0 solid);border-top:var(--qlef-klaviatur-leiste,var(--qlef-klaviatur-rahmen,0 solid));border-radius:var(--qlef-klaviatur-ecken,0)}' +
       'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--qlef-tasten-rand,1px solid #333);border-radius:var(--qlef-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--qlef-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}' +
@@ -64,7 +64,7 @@
           new ResizeObserver(() => this.linien()).observe(this);
           new ResizeObserver(() => {
             this.male();
-            if (this.hasAttribute('klebt') && this.isConnected)
+            if (this.ist('klebt') && this.isConnected)
               document.documentElement.style.setProperty('--qlef-klaviatur-platz', this.offsetHeight + 'px');
           }).observe(this);
         }
@@ -122,7 +122,7 @@
         if (u !== null)
           console.warn('qlef-klaviatur: umfang="' + u + '" ist nicht lesbar, erwartet wird etwa umfang="C3 C5".');
         this.fest = false;
-        var tief = this.getAttribute('notenzeile') === 'bass';
+        var tief = this.wert('notenzeile') === 'bass';
         this.von = tief ? 36 : 53;
         this.bis = tief ? 64 : 84;
       }
@@ -131,9 +131,9 @@
         var w = this.shadowRoot,
           z = w.querySelector('.zeile');
         if (z) z.remove();
-        if (!this.hasAttribute('notenzeile')) return;
+        if (!this.ist('notenzeile')) return;
         z = w.appendChild(document.createElement('div'));
-        var l = this.getAttribute('notenzeile')
+        var l = this.wert('notenzeile')
             .split(/[\s,]+/)
             .filter(Boolean),
           bass = l.indexOf('bass') >= 0;

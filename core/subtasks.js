@@ -7,7 +7,11 @@
   QLEF.Unteraufgaben = class {
     constructor(element, worte) {
       this.worte = worte;
-      QLEF.neu('style', { textContent: STIL }, element.shadowRoot);
+      QLEF.neu(
+        'style',
+        { textContent: STIL + (element.ist('pruefung') ? '' : ':host{margin-top:60px}') },
+        element.shadowRoot,
+      );
       this.liste = QLEF.neu('ol', { className: 'teile' });
       element.kopf.before(this.liste);
       this.zeige(0);
@@ -25,7 +29,7 @@
       });
     }
   };
-  // Mit Unteraufgaben ist Checken auch ohne das Attribut da, deshalb immer Platz für das Siegel
+  // Mit Unteraufgaben ist Checken auch ohne das Attribut da, deshalb immer Platz für das Siegel. Nur bei pruefung gibt es keins
   var STIL =
-    ':host{margin-top:60px}.teile{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;padding:0;list-style:none}.teile li{opacity:.6}.teile [aria-current]{opacity:1;font-weight:700;box-shadow:0 3px var(--akzent)}.teile .fertig{opacity:1}@media print{.teile{display:none}}';
+    '.teile{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;padding:0;list-style:none}.teile li{opacity:.6}.teile [aria-current]{opacity:1;font-weight:700;box-shadow:0 3px var(--akzent)}.teile .fertig{opacity:1}@media print{.teile{display:none}}';
 })();

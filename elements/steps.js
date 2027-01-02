@@ -129,7 +129,7 @@
         this.herkunft = document.createElement('p');
         this.herkunft.className = 'herkunft';
         this.feld.after(this.ablauf.texte, this.herkunft, this.ablauf.leiste);
-        if (this.hasAttribute('vorlage')) {
+        if (this.ist('vorlage')) {
           this.html = document.createElement('details');
           this.html.hidden = true;
           this.html.innerHTML =
@@ -437,8 +437,8 @@
       // Ein Wort pro Schritt der Tonleiter: worte[j] gehört zum Schritt vor Spalte leiter[j].
       // Eigene Wörter gehören zu dem Ton, bei dem der Schritt beginnt, und wandern mit ihm.
       merkworte() {
-        if (!this.hasAttribute('merksatz')) return [];
-        var w = this.hochgeladen ? '' : this.getAttribute('merksatz').trim(),
+        if (!this.ist('merksatz')) return [];
+        var w = this.hochgeladen ? '' : this.wert('merksatz').trim(),
           L = this.leiter.map(i => this.spalten[i - 1][0]);
         if (!w) return [''].concat(QLEF.merksatz(L.slice(1).map((x, i) => x.m - L[i].m)));
         w = w.split(/\s+/);
@@ -563,7 +563,7 @@
           return h > 10 && h < 50 ? h + 40 : h; // kein Orange, so leuchtet das Abspielen
         };
         if (!this.farbtoene || this.farbtoene.von !== this.bilder[0]) {
-          var E = this.hochgeladen ? [] : zahlen(this.getAttribute('farben')),
+          var E = this.hochgeladen ? [] : zahlen(this.wert('farben')),
             gross = Math.max.apply(null, E.concat(1)),
             T = (this.farbtoene = { von: this.bilder[0], anzahl: 0 });
           this.bilder[0].toene.forEach((s, i) =>

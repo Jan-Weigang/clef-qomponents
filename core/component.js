@@ -3,8 +3,11 @@
 //   this.legeAn(stil,html)          Shadow DOM mit dem eigenen CSS anlegen oder neu füllen, gibt es zurück
 //   this.wennGelesen(tu)            sobald der Browser die Seite und damit den Inhalt des Elements gelesen hat
 //   this.legeFuss()                 Leiste unten anlegen, danach gehen:
-//   this.fussknopf(art,text,tu)     Knopf darin: art checken (links), hilfe oder loesung (rechts)
+//   this.fussknopf(art,text,tu)     Knopf darin: art checken oder absenden (links), hilfe oder loesung (rechts)
 //   this.legeHilfe(worte,tu)        liest die Wörter aus hilfestellung: this.hilfe sagt, ob die Hilfe gerade zu sehen ist. Mit „button“ kommt der Knopf, tu() läuft nach jedem Druck
+//   this.ist(name)                  Ist ein Schalter an? Er geht ohne Wert, mit "true" und "false". Immer so fragen, nie mit hasAttribute
+//   this.wert(name)                 für Attribute, die Schalter und Text zugleich sind: null heißt aus, '' heißt an ohne Text
+//   get standard()                  Namen der Schalter, die auch ohne Attribut an sind. Aus gehen sie mit ="false"
 //   this.melde(text)                Rückmeldung in der Leiste. Ob etwas richtig ist, weiß nur das Bauteil Checken (check.js)
 //   this.eingabe                    was gerade eingetragen ist, für die Ereignisse: Liste, null für einen leeren Platz. Jede Aufgabe mit Eingabe überschreibt es
 //   this.meldeEingabe()             nach jeder Änderung durch die Person: Ereignis qlef-change mit detail {answer, task}. Nicht beim Laden von Gemerktem
@@ -63,12 +66,13 @@
   // ---------- Leiste unten in jeder Aufgabe ----------
   // Links Checken, direkt daneben die Rückmeldung, rechts Hilfestellung und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
   // Die Knöpfe bleiben dabei, wo sie sind. Das gilt auch ohne Checken. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
-  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung oder checken
+  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung, checken oder absenden
   var ZEICHEN = {
     hilfe:
       'M9 21h6v-1.6H9zM12 2.5a7 7 0 0 0-4 12.7v2.4h8v-2.4a7 7 0 0 0-4-12.7zm2.2 11.4-.2.2v1.6h-4v-1.6l-.2-.2a5 5 0 1 1 4.4 0z',
     loesung:
       'M12 5C6.800 5 3 9.300 1.800 12 3 14.700 6.800 19 12 19s9-4.300 10.200-7C21 9.300 17.200 5 12 5zm0 12c-3.900 0-6.800-2.900-8-5 1.200-2.100 4.100-5 8-5s6.800 2.900 8 5c-1.200 2.100-4.100 5-8 5zm0-8.200a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400z',
+    absenden: 'M3 20.5 21.500 12 3 3.500v6.600L15 12 3 13.900z',
     checken: 'M9.300 18.600 3 12.300l1.900-1.900 4.400 4.400L19.100 5 21 6.900z',
     ohr: 'M5 9.5a7 7 0 0 1 14 0c0 4-3 5-4.2 7.4-.9 1.9-1.2 5.1-4.6 5.1a3.6 3.6 0 0 1-3.6-3.6M8.8 10a3.2 3.2 0 0 1 6.4 0c0 2.1-2.6 2.3-2.6 4.6',
     muell: 'M9 2.5h6l1 2h4.5v2h-17v-2H8zM5 8h14l-1 13.5H6zM9 10.5V19h1.8v-8.5zM13.2 10.5V19H15v-8.5z',
@@ -90,11 +94,12 @@
     f.knopf = function (art, text, tu) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'fk ' + art;
+      var links = art === 'checken' || art === 'absenden';
+      b.className = 'fk ' + art + (art === 'absenden' ? ' checken' : '');
       b.innerHTML = zeichen(art) + '<span></span>';
       b.lastChild.textContent = text;
       b.addEventListener('click', tu);
-      if (art === 'checken') f.prepend(b);
+      if (links) f.prepend(b);
       else hilfen.appendChild(b);
       return b;
     };
@@ -114,11 +119,26 @@
     '@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss .fk,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}' +
     '@media print{.fuss{margin:0;padding:0;background:none}.fuss .fk{display:none}}';
 
+  // Diese Schalter gelten nicht, solange pruefung an ist, auch wenn sie dastehen
+  var VERRAT = ['checken', 'fehler-markieren', 'loesung'];
+
   QLEF.Baustein = class extends HTMLElement {
     legeAn(stil, html) {
       var w = this.shadowRoot || this.attachShadow({ mode: 'open' });
       w.innerHTML = '<style>' + GRUNDSTIL + stil + '</style>' + html;
       return w;
+    }
+    get standard() {
+      return [];
+    }
+    ist(name) {
+      return this.wert(name) !== null && !(VERRAT.indexOf(name) >= 0 && this.wert('pruefung') !== null);
+    }
+    wert(name) {
+      var w = this.getAttribute(name);
+      if (w === null) return this.standard.indexOf(name) >= 0 ? '' : null;
+      var wort = w.trim().toLowerCase();
+      return wort === 'false' ? null : wort === 'true' ? '' : w;
     }
     wennGelesen(tu) {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tu, { once: true });
@@ -130,7 +150,7 @@
     }
     fussknopf(art, text, tu) {
       return this.fuss.knopf(art, text, () => {
-        if (art !== 'checken') this.merken.mitHilfe(art);
+        if (art === 'hilfe' || art === 'loesung') this.merken.mitHilfe(art);
         tu();
       });
     }
@@ -147,9 +167,9 @@
       k.setAttribute('aria-pressed', 'false');
       return k;
     }
-    // Wörter aus dem Attribut hilfestellung, kleingeschrieben. Steht es ohne Wert da, gilt alles
+    // Wörter aus dem Attribut hilfestellung, kleingeschrieben. Steht es ohne Wert oder mit „true“ da, gilt alles
     get hilfeworte() {
-      var h = this.getAttribute('hilfestellung');
+      var h = this.wert('hilfestellung');
       if (h === null) return [];
       var l = h
         .toLowerCase()
@@ -169,7 +189,19 @@
     get unteraufgabe() {
       return undefined;
     }
+    // Knopf „Absenden“ bei pruefung. tu() gibt zurück, was qlef-submit zusätzlich meldet, oder nichts, wenn es nichts abzusenden gibt
+    absendeknopf(tu) {
+      return this.fussknopf('absenden', 'Absenden', () => {
+        var stand = this.ereignisdaten, // vor tu(), danach ist vielleicht schon die nächste Unteraufgabe dran
+          e = tu();
+        if (!e) return;
+        this.melde(e.done ? 'Abgesendet.' : 'Abgesendet. Weiter mit der nächsten Unteraufgabe.');
+        QLEF.sende(this, 'qlef-submit', Object.assign(e, stand));
+        this.merken.halteFest();
+      });
+    }
     meldeEingabe() {
+      if (this.ist('pruefung')) this.melde(''); // „Abgesendet.“ gilt nur für die Eingabe von eben
       QLEF.sende(this, 'qlef-change', this.ereignisdaten);
       this.merken.halteFest();
     }
