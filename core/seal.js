@@ -56,33 +56,38 @@
   function svg(inhalt) {
     return '<svg viewBox="0 0 64 64" overflow="visible" aria-hidden="true">' + inhalt + '</svg>';
   }
-  // Holz: Baumscheibe mit Rinde, Jahresringen und einem Riss
+  // Holz: Baumscheibe mit Rinde, Jahresringen und einem Riss, dazu die Bänder der Rosette
   function baumscheibe() {
     var holz = 'var(--siegel-holz)',
       tief = 'var(--siegel-holz-tief)',
       hell = 'var(--siegel-holz-hell)',
-      rinde = '';
-    for (var i = 0; i < 36; i++)
-      rinde +=
-        (i ? 'L' : 'M') +
-        punkt(23 + [0, 0.9, 0.2, 1.1, -0.3, 0.6][i % 6] + 0.5 * Math.sin(i * 1.7), (Math.PI * i) / 18, 32);
-    rinde += 'z';
-    function ring(x, r, breite) {
-      return `<circle cx="${x}" cy="32.3" r="${r}" fill="none"${linie(holz, breite)}/>`;
+      y = 24,
+      band = y + 14,
+      kante = 2.5; // so viel ist unten von der Dicke der Scheibe zu sehen
+    // Ungleichmäßiger Umriss, bei jedem Aufruf derselbe
+    function rinde(y) {
+      for (var d = '', i = 0; i < 30; i++)
+        d +=
+          (i ? 'L' : 'M') +
+          punkt(19 + [0, 0.8, 0.1, 0.9, -0.3][i % 5] + 0.4 * Math.sin(i * 1.7), (Math.PI * i) / 15, y);
+      return d + 'z';
+    }
+    function ring(x, r) {
+      return `<circle cx="${x}" cy="${y + 0.2}" r="${r}" fill="none"${linie(holz, 1.5)}/>`;
     }
     return svg(
-      pfad(rinde, 'var(--siegel-rand)', RAND) +
-        pfad(rinde, tief, linie(tief, 1)) +
-        `<circle cx="32" cy="32" r="20.2" fill="${hell}"/>` +
-        ring(31.6, 17.3, 1.5) +
-        ring(31.2, 14.2, 1.1) +
-        ring(31.4, 11.2, 1.4) +
-        ring(31.7, 8, 1) +
-        ring(32, 4.6, 1) +
-        pfad('M50.8 24.5 43 28.3l8.9-1z', tief) +
+      pfad(rinde(y) + rinde(y + kante) + baender(band), 'var(--siegel-rand)', RAND) +
+        pfad(baender(band), tief) +
+        pfad(streifen(band), 'none', linie(holz, 2.6)) +
+        pfad(rinde(y + kante), tief, linie(tief, 1.6)) +
+        pfad(rinde(y), holz, linie(tief, 1.4)) +
+        `<circle cx="32" cy="${y}" r="16.4" fill="${hell}"/>` +
+        ring(31.6, 14) +
+        ring(31.8, 10.4) +
+        pfad('M' + punkt(19.4, 1.02, y) + 'L' + punkt(12.5, 1.2, y) + 'L' + punkt(19.4, 1.3, y) + 'z', tief) +
         // Heller Saum, damit der Haken auf den Ringen lesbar bleibt
-        haken(32, 1.17, hell, linie(hell, 3.4)) +
-        haken(32, 1.17, 'var(--siegel-dunkel)'),
+        haken(y, 1.02, hell, linie(hell, 3.2)) +
+        haken(y, 1.02, 'var(--siegel-dunkel)'),
     );
   }
   QLEF.siegel = function (stufe) {
