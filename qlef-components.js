@@ -29,6 +29,7 @@
     'core/touch.js',
     'core/key-hint.js',
     'core/score.js',
+    'core/explore.js',
     'elements/keyboard.js',
     'elements/sheet.js',
     'elements/mark.js',
@@ -38,7 +39,8 @@
     'elements/degrees.js',
     'elements/chart.js',
     'elements/steps.js',
-    'elements/explore.js',
+    'elements/interval.js',
+    'elements/modes.js',
   ];
   var basis = document.currentScript.src.replace(/[^/]*$/, '');
   window.QLEF = { basis: basis, typen: {} };

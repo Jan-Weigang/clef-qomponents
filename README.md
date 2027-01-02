@@ -55,6 +55,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |
 | `core/key-hint.js` | Vorzeichen-Hilfe: graues Zeichen vor der klingenden Note, rotes am Zeilenanfang |
 | `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
+| `core/explore.js` | Grundklasse `QLEF.Erkunden` für die Bausteine ohne Stück: `<qlef-intervall>` und `<qlef-modi>` |
 | `elements/keyboard.js` | `<qlef-klaviatur>` |
 | `elements/` | alles mit eigenem Tag: ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
 | `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert) und Klavieraufnahmen |
@@ -114,7 +115,7 @@ Mehrere Fassungen stehen untereinander, mit `abspielen` jede mit eigenem Play-Kn
 
 `info` ist zugleich der Name der Fassung, sonst `title`, sonst zählt die Engine durch. Der Lösungsvorschlag nennt dann die Takte, in denen sich die Fassungen im Klang unterscheiden. Welche davon im Song steht, kann er nicht wissen, das gehört in `loesung`. Ein hochgeladenes Stück ersetzt alle Fassungen. `--qlef-tonhell` regelt die Helligkeit der Tonfarben (sonst 36%, auf dunklem Grund etwa 72%).
 
-## Erkunden (`elements/explore.js`)
+## Erkunden (`elements/interval.js`, `elements/modes.js`)
 
 Zwei Bausteine ohne MusicXML, auch per Doppelklick:
 
