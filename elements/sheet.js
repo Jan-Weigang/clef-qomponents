@@ -1,7 +1,7 @@
 // Notenblatt: Noten zeigen, antippen und abspielen. Alle Attribute der Grundklasse gelten, siehe score.js.
 //   <qlef-notenblatt abspielen tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
 // Dazu, einzeln oder zusammen:
-//   notenfarben           gleiche Töne haben dieselbe Farbe, egal in welcher Oktave, mit tonnamen auch die Namen darunter. Darüber steht, welche Töne vorkommen.
+//   notenfarben           gleiche Töne haben dieselbe Farbe, egal in welcher Oktave, mit tonnamen auch die Namen darunter. Unter den Noten steht eine Legende der Töne.
 //   notenfarben="button"  erst nach Tippen auf „Gleiche Töne färben“
 //   rap                   alles klopft im Rhythmus, ohne Tonhöhe, mit Kreuzen als Notenköpfen
 //   rap="1"               nur Notenzeile 1 (von oben), der Rest klingt normal. Mehrere: rap="1 3"
@@ -12,7 +12,8 @@
 (function () {
   var STIL =
     'qlef-notenblatt{padding:0;margin-top:18px}' +
-    '.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.ton{--tonfarbe:var(--farbe)}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
+    QLEF.legende.stil +
+    '.ton{--tonfarbe:var(--farbe)}.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
     'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
   QLEF.typ(
@@ -27,9 +28,8 @@
         this.shadowRoot.prepend(s);
         this.farbig = this.hasAttribute('notenfarben');
         if (!this.farbig) return;
-        this.legende = document.createElement('p');
-        this.legende.className = 'farben';
-        this.neben.appendChild(this.legende);
+        // Ganz unten, direkt über der Fußleiste. Weitere Fassungen kommen davor
+        this.legende = QLEF.neu('p', { className: 'legende', hidden: true }, this.shadowRoot);
         if (this.getAttribute('notenfarben') === 'button') {
           this.farbig = false;
           var k = this.knopf('Gleiche Töne färben', () => {
@@ -55,18 +55,10 @@
         this.angaben.info = this.infos[0] || this.angaben.info;
         this.zeigeAngaben();
       }
-      // Zwischen title und composer wäre die Legende zu schmal, dann steht sie unter der Zeile
-      zeigeAngaben() {
-        super.zeigeAngaben();
-        if (this.legende) {
-          if (this.kopf.querySelector('.q-title,.q-composer')) this.kopf.after(this.legende);
-          else this.neben.appendChild(this.legende);
-        }
-      }
       // Die erste Fassung zeichnet dieses Element selbst, jede weitere ein eigenes darunter
       hole() {
         var alle = [].slice.call(this.querySelectorAll('script[type="application/xml"]')),
-          ende = this.fuss;
+          ende = this.legende || this.fuss;
         if (alle.length > 1) {
           var K = this.verteile(alle);
           alle.slice(1).forEach((s, i) => {
@@ -276,12 +268,10 @@
             });
         });
         this.legende.hidden = !pc.length;
-        this.legende.textContent = 'Gleiche Farbe, gleicher Ton:';
-        pc.forEach(p => {
-          var b = this.legende.appendChild(document.createElement('b'));
-          b.textContent = namen[p];
-          b.style.setProperty('--farbe', farbe(p));
-        });
+        QLEF.legende.zeige(
+          this.legende,
+          pc.map(p => ({ text: namen[p], farbe: farbe(p) })),
+        );
       }
 
       // ---------- Antippen ----------
