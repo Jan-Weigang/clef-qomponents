@@ -61,7 +61,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/explore.js` | Grundklasse `QLEF.Erkunden` für die Bausteine ohne Stück: `<qlef-intervall>` und `<qlef-modi>` |
 | `elements/keyboard.js` | `<qlef-klaviatur>` |
 | `elements/` | alles mit eigenem Tag: ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
-| `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert) und Klavieraufnahmen |
+| `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert), Klavieraufnahmen und die Lizenzen aller fremden Teile |
 
 ## `<qlef-notenblatt>` und alle Aufgabentypen
 
@@ -554,4 +554,4 @@ Genaueres steht in [additional-terms.md](additional-terms.md).
 
 **Beiträge:** Wer Code beiträgt, stellt ihn unter die AGPL und erlaubt Jan Weigang, ihn auch unter anderen Lizenzen zu verwenden, etwa in einer Bezahl-App.
 
-**Fremde Teile behalten ihre eigenen Lizenzen.** OpenSheetMusicDisplay: BSD-3-Clause, enthält VexFlow (MIT) und JSZip (MIT), Texte in `lib/`. Klavieraufnahmen: „Acoustic Grand Piano“ aus Musyng Kite, CC BY-SA 3.0, bearbeitet. Schriften in `css/fonts.css`: Atkinson Hyperlegible und Space Grotesk (SIL Open Font License 1.1), Notenzeichen aus DejaVu Sans. Wer die Engine weitergibt, muss alle nennen.
+**Fremde Teile behalten ihre eigenen Lizenzen.** Dazu gehören OpenSheetMusicDisplay, die Klavieraufnahmen, die Schriften und das Symbol zum Zurücksetzen. Urheber, Quellen und Lizenztexte stehen in [lib/README.md](lib/README.md). Wer die Library weitergibt, muss alle nennen.

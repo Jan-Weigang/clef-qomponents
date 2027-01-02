@@ -63,6 +63,7 @@
       b.addEventListener('click', tu);
       return b;
     },
+    // Refresh-Symbol: Material Icons von Google, Apache 2.0, Pfad vereinfacht, siehe lib/README.md
     // Zurücksetzen mit Refresh-Symbol. Der erste Druck zeigt nur ein rotes Fragezeichen, erst der zweite löscht.
     // Dafür bleiben 2 Sekunden, so lange läuft im Knopf die Uhr leer (Dauer auch im Stil .uhr). Tippen woandershin bricht ab.
     zurueck(name, tu) {
