@@ -7,6 +7,7 @@
 //   QLEF.analyse.ton('fis') ton('Eb4')       {name:'F♯',l:3,v:1,oktave:null} (l = Platz in CDEFGAH, v = Vorzeichen)
 //   QLEF.analyse.toene('E Fis G')            Liste solcher Töne. Auch '1. Stimme: E – F♯ – G (Ende)', null, wenn ein Wort kein Ton ist
 //   QLEF.analyse.findeLeiter('Es ist G-Dur') {name,toene} aus einem ganzen Satz. Vier oder mehr Töne in Folge gehen vor, sonst der erste Name
+//   QLEF.analyse.leiterName('E-Moll: E F♯ G A') 'E-Moll', '' wenn nur Töne dastehen
 //   QLEF.analyse.dreiklang('Fism7/E')        {grund:'F♯',art:'moll',bass:'E'}, auch zu Zeichen, die akkord() nicht kennt. art: dur, moll, vermindert, uebermaessig
 //   QLEF.analyse.intervall('kleine Terz')    {name,h:3,st:2,art:'kleine'} (h Halbtonschritte, st Stufe ab 0). Was offen ist, fehlt: 'Terz' ohne h, '3' ohne st
 //   QLEF.analyse.bestimme(['E','G','C'])     umgekehrt aus Tönen: {grund:'C',zusatz:'',satz:'Dur',toene:['C','E','G'],schritte:[4,3]}. Nur Akkorde, die sich in Terzen schichten lassen, sonst null
@@ -207,6 +208,11 @@ QLEF.analyse = (function () {
       if (!q[0]) name_.lastIndex++;
     }
     return e;
+  }
+  function leiterName(text) {
+    var l = findeLeiter(text || '');
+    if (l && !l.name) l = leiter(text.split(':')[0]);
+    return l ? l.name : '';
   }
   function akkord(text) {
     var q = /^([A-Ha-h](?:is|es|s(?!us)|♯|#|♭|b)?)(-?)(.*)$/.exec(text.trim());
@@ -457,6 +463,7 @@ QLEF.analyse = (function () {
     ton: ton,
     toene: toene,
     findeLeiter: findeLeiter,
+    leiterName: leiterName,
     dreiklang: dreiklang,
     intervall: intervall,
     FAMILIEN: FAMILIEN,

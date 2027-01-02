@@ -62,3 +62,14 @@ describe('intervall: Namen und Halbtonschritte', () => {
     ['3', { name: '3 Halbtonschritte', h: 3 }], ['1 HTS', { name: '1 Halbtonschritt', h: 1 }]]
     .forEach(([text, expected]) => test(`„${text}“`, () => assert.deepEqual(A.intervall(text), expected)));
 });
+
+describe('leiterName: was als „Gesucht: …“ dasteht', () => {
+  [
+    ['e-moll', 'E-Moll'],
+    ['A harmonisch Moll', 'A-harmonisch Moll'],
+    ['E-Dorisch: E F♯ G A H C♯ D', 'E-Dorisch'],
+    ['E F♯ G A H', ''],
+    ['Tritonus', ''],
+    [null, ''],
+  ].forEach(([text, name]) => test(`„${text}“`, () => assert.equal(A.leiterName(text), name)));
+});

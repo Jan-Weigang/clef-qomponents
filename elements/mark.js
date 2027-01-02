@@ -45,8 +45,8 @@
         );
       }).join('') +
       '.marke.zahl{fill:var(--papier);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--tinte);stroke:none;font-weight:700;font-family:var(--schrift)}' +
-      '@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}' +
-      '.wahl button[aria-pressed=true]{border-color:var(--klang);box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--aktiv);color:var(--aktiv-schrift)}';
+      '@media print{.wahl,.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}' +
+      '.wahl button[aria-pressed=true]{border-color:var(--klang);box-shadow:none;font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
   function gleich(a, b) {
     return QLEF.analyse.hoehe(a) === QLEF.analyse.hoehe(b);
@@ -71,10 +71,7 @@
         this.paare = document.createElement('div');
         this.paare.className = 'paare';
         this.leiste.before(this.wahl, this.paare);
-        if (this.ziel) {
-          this.wahl.textContent = 'Gesucht: ' + this.ziel.name;
-          this.wahl.classList.add('ziel');
-        } else
+        if (!this.ziel)
           for (let i = 0; i < this.anzahl; i++) {
             var b = this.wahl.appendChild(document.createElement('button'));
             b.type = 'button';
@@ -97,6 +94,12 @@
           this.meldeEingabe();
         });
         this.leere();
+      }
+      // Stimmen und Basstöne in gesucht wären schon die Lösung
+      get auftrag() {
+        if (this.ziel) return this.ziel.name;
+        var l = !this.anzahl && QLEF.analyse.leiterName(this.getAttribute('gesucht'));
+        return l ? 'Töne aus ' + l : '';
       }
       titel(s) {
         return this.bass ? 'Basstöne' : 'Stimme ' + (s + 1);
@@ -708,6 +711,7 @@
     },
     [
       ['checken', 'Knopf „Checken“, meldet nur richtig oder falsch'],
+      ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [
         'stimmen',
