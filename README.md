@@ -49,6 +49,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/motion.js` | Uhr für Bewegungen in den Noten |
 | `core/glyphs.js` | Schlüssel, Notenkopf und Vorzeichen für eigene Notenzeilen |
 | `core/buttons.js` | Knöpfe mit Symbol: Abspielen, Zurücksetzen, letzten Eintrag löschen, runde Knöpfe für schrittweise Abläufe |
+| `core/export.js` | Stück als MusicXML-Datei speichern, mit Tempo und Akkordsymbolen |
 | `core/notenames.js` | Tonnamen unter den Noten |
 | `core/interval-steps.js` | Stufen zwischen zwei Tönen als Hilfestellung in den Noten |
 | `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |
@@ -99,7 +100,7 @@ Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben g
 | Attribut | Bedeutung |
 |---|---|
 | `notenfarben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu unter den Noten eine Legende mit den Tonnamen. Mit `tonnamen` färben sich auch die Namen unter den Noten |
-| `notenfarben="button"` | Farben erst nach Tippen auf „Gleiche Töne färben“ |
+| `notenfarben="button"` | Farben erst nach Tippen auf die Malerpalette über den Noten |
 | `rap` | alles ohne Tonhöhe: Kreuze als Notenköpfe, Klopfen statt Klavier |
 | `rap="1"` | nur Notenzeile 1 von oben, der Rest klingt normal. Mehrere: `rap="1 3"` |
 | `rap="x"` | nur Noten, die in der Datei schon Kreuze haben |
@@ -372,6 +373,7 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 | `aufgabe` | `stufe` (gilt ohne das Attribut): Stufe wählen, die Noten kommen von selbst. `akkord`: Töne selbst eintragen, die Stufe kommt von selbst. `stufe akkord`: beides nacheinander, siehe unten |
 | `lage="weit"` | Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel, mit Umkehrungen |
 | `merken` | das Gerät merkt sich die Akkorde, siehe [Merken](#merken) |
+| `export` | Knopf über den Noten: speichert Melodie und eigene Akkorde als MusicXML-Datei, mit Tempo und Akkordsymbolen. Bei `aufgabe="stufe akkord"` stehen die Akkorde erst im zweiten Schritt darin |
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
 
