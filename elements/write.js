@@ -19,6 +19,7 @@
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //             merksatz   dazu die Wörter der gesuchten Tonleiter
+//             merksatz+  dazu rot hinterlegt, was nicht zu seinem Wort passt. Nicht bei kontext="leisten", dort bleibt es beim Merksatz
 //             klaviatur  die Zeichen auch auf den Tasten
 //             Akkord:
 //             intervalle Zahl der Halbtonschritte zwischen den eingetragenen Tönen, etwa (4)
@@ -237,6 +238,7 @@
           .toLowerCase()
           .split(/[\s,]+/)
           .filter(Boolean);
+        if (w.indexOf('merksatz+') >= 0) w.push('merksatz');
         return this.aufgabe === 'tonleiter'
           ? w.concat('schritte')
           : w.indexOf('terzen') < 0 || w.indexOf('bauplan') >= 0
@@ -1338,8 +1340,8 @@
             v = s.v,
             S = s.S;
           if (!S && !spruenge) return; // Tonwiederholungen und Sprünge der Lösung bekommen kein Zeichen
-          // Die Zeichen folgen den eingetragenen Tönen, die Wörter der gesuchten Tonleiter. Geht beides auseinander, wird der Schritt rot hinterlegt
-          var passt = !worte[i] || this.passtZumWort(a, b, i),
+          // Die Zeichen folgen den eingetragenen Tönen, die Wörter der gesuchten Tonleiter. Geht beides auseinander, hinterlegt merksatz+ den Schritt rot
+          var passt = !worte[i] || !this.hilft('merksatz+') || this.leistet || this.passtZumWort(a, b, i),
             x0 = this.plaetze[i].mitte + 5,
             x1 = this.plaetze[i + 1].mitte - 5,
             m = (x0 + x1) / 2,
@@ -1453,6 +1455,7 @@
           ['schritte', 'Tonleiter: Halb- und Ganztonschritte'],
           ['schritte klaviatur', 'Tonleiter: Schritte, auch auf der Klaviatur'],
           ['merksatz', 'Tonleiter: Schritte und Merksatz'],
+          ['merksatz+', 'Tonleiter: Schritte und Merksatz, Unpassendes rot'],
           ['merksatz klaviatur', 'Tonleiter: Schritte und Merksatz, auch auf der Klaviatur'],
         ].reduce((l, w) => l.concat([w], w[0] ? [[w[0] + ' button', w[1] + ', erst per Button']] : []), []),
       ],
