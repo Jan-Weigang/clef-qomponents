@@ -18,3 +18,8 @@ test('Akkordsymbol: Basston nach dem Schrägstrich', () => {
   assert.deepEqual(symbol('E♭/B♭').bass, ['B', -1]);
 });
 test('Akkordsymbol: ohne Namen kein Symbol', () => assert.equal(symbol(''), null));
+test('Akkordsymbol: Septakkorde und Sus-Akkorde', () =>
+  [
+    ['A7/C♯', 'dominant'], ['Dmaj7', 'major-seventh'], ['Em7', 'minor-seventh'], ['Am(maj7)', 'major-minor'],
+    ['Hm7♭5', 'half-diminished'], ['A7sus4', 'suspended-fourth'], ['G♯°7', 'diminished-seventh'], ['Esus4', 'suspended-fourth'], ['Gsus2', 'suspended-second'],
+  ].forEach(([name, kind]) => assert.equal(symbol(name).kind, kind, name)));

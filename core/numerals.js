@@ -1,7 +1,9 @@
 // Stufen lesen und färben, für <qlef-harmonie> und <qlef-stufen>.
-//   QLEF.stufen.akkord('♭VI',leiter,weit)   {stufe,angabe,name,grund,art,dur,eigen,toene:[{name,p,m,l,v}],dreiklang,bass}, unbekannt: null. weit: weite Lage im Bassschlüssel
+//   QLEF.stufen.akkord('♭VI',leiter,weit)   {stufe,angabe,name,grund,art,zusatz:'',dur,eigen,toene:[{name,p,m,l,v}],dreiklang,bass}, unbekannt: null. weit: weite Lage im Bassschlüssel
 //                                           Slash-Akkord „V/D♯“: nach dem Schrägstrich steht der Basston. stufe bleibt „V“, angabe ist „V/D♯“, name „H/D♯“
-//   QLEF.stufen.ausToenen(['G','H','E'],leiter)  umgekehrt: eingetragene Tonnamen von unten nach oben, Ergebnis wie bei akkord(). null, wenn es kein Dreiklang ist.
+//   QLEF.stufen.ausToenen(['G','H','E'],leiter)  umgekehrt: eingetragene Tonnamen von unten nach oben, {stufe,angabe,name,grund,art,zusatz,dur,eigen,bass}. null, wenn es kein Akkord ist.
+//                                           Erkannt werden Dreiklänge, Septakkorde („V7“, „ii7“, „vii7♭5“) und Sus-Akkorde, deren Stufe immer groß steht („IIsus“, „V7sus“, der Name darunter sagt sus2 oder sus4).
+//                                           art ist der Dreiklang darin, bei Sus-Akkorden ''. zusatz ist bei Dreiklängen '', sonst das Zeichen aus AKKORDE: 7, m7, maj7, m7♭5, sus4, 7sus4 …
 //                                           Lage und Verdopplungen sind frei, die Schreibweise zählt: F – G♯ – C ist kein f-Moll. name ist, was dasteht, mit Basston also „Em/G“
 //   QLEF.stufen.trenne('i/V/D♯')            zwei Akkorde in einem Takt: ['i','V/D♯']. Tonnamen nach dem Schrägstrich gehören zum Akkord davor
 //   QLEF.stufen.eigene(leiter)              leitereigene Dreiklänge: auf jedem Ton zwei Terzen aus der Leiter geschichtet, [{stufe,grund,art}, …]
@@ -27,26 +29,39 @@
     return ((x % 7) + 7) % 7;
   }
 
+  // Akkorde erkennen, die in Terzen geschichtet sind, und Sus-Akkorde
+  function erkenne(namen) {
+    return QLEF.analyse.bestimme(namen) || QLEF.analyse.bestimmeSus(namen);
+  }
+  // Auf jedem Ton der Leiter denselben Bau aus leitereigenen Tönen: [0,2,4] Dreiklänge, [0,2,4,6] Septakkorde, [0,3,4] Sus-Akkorde
+  function geschichtet(leiter, bau) {
+    var A = QLEF.analyse,
+      L = leiter.filter((n, i) => leiter.indexOf(n) === i);
+    return L.flatMap(g =>
+      bau.reduce(
+        (l, st) => l.flatMap(t => L.filter(x => mod7(A.platz(x) - A.platz(g)) === st).map(x => t.concat(x))),
+        [[]],
+      ),
+    )
+      .map(erkenne)
+      .filter(Boolean);
+  }
   // Terzen zählen nach Tonnamen, nicht nach Klang: F – G♯ – C ist in A-harmonisch Moll kein f-Moll.
   // Fehlt der Leiter ein Ton dafür (Pentatonik), entsteht auf dieser Stufe kein Dreiklang
   function eigene(leiter) {
-    var A = QLEF.analyse,
-      L = leiter.filter((n, i) => leiter.indexOf(n) === i),
-      terz = n => L.filter(x => mod7(A.platz(x) - A.platz(n)) === 2);
-    return L.flatMap(g => terz(g).flatMap(t => terz(t).map(q => A.bestimme([g, t, q]))))
-      .filter(Boolean)
-      .map(d => {
-        var art = Object.keys(ARTEN).find(a => ARTEN[a] === d.zusatz),
-          n = mod7(A.platz(d.grund) - A.platz(L[0])),
-          grund = A.hoehe(d.grund),
-          v = mod(grund - A.hoehe(L[0]) - HALB[n] + 6) - 6,
-          zahl = art === 'dur' || art === 'uebermaessig' ? ZAHL[n] : ZAHL[n].toLowerCase();
-        return {
-          stufe: (v < 0 ? '♭' : '♯').repeat(Math.abs(v)) + zahl + d.zusatz.replace('m', ''),
-          grund: grund,
-          art: art,
-        };
-      });
+    var A = QLEF.analyse;
+    return geschichtet(leiter, [0, 2, 4]).map(d => {
+      var art = Object.keys(ARTEN).find(a => ARTEN[a] === d.zusatz),
+        n = mod7(A.platz(d.grund) - A.platz(leiter[0])),
+        grund = A.hoehe(d.grund),
+        v = mod(grund - A.hoehe(leiter[0]) - HALB[n] + 6) - 6,
+        zahl = art === 'dur' || art === 'uebermaessig' ? ZAHL[n] : ZAHL[n].toLowerCase();
+      return {
+        stufe: (v < 0 ? '♭' : '♯').repeat(Math.abs(v)) + zahl + d.zusatz.replace('m', ''),
+        grund: grund,
+        art: art,
+      };
+    });
   }
 
   // Stufe: Zahl wie über einer Dur-Tonleiter (♭III = kleine Terz), groß = Dur, klein = Moll, ° vermindert, + übermäßig
@@ -86,6 +101,7 @@
       name: name + slash,
       grund: grund,
       art: art,
+      zusatz: '',
       dur: art === 'dur',
       toene: unten ? mitBass(toene, unten, weit) : toene,
       dreiklang: toene,
@@ -99,19 +115,31 @@
   var UEBLICH = ['I', '♭II', 'II', '♭III', 'III', 'IV', '', 'V', '♭VI', 'VI', '♭VII', 'VII'];
   function ausToenen(namen, leiter) {
     var A = QLEF.analyse,
-      d = A.bestimme(namen),
-      art = d && Object.keys(ARTEN).find(a => ARTEN[a] === d.zusatz);
-    if (!art) return null;
-    var weit = mod(A.hoehe(d.grund) - A.hoehe(leiter[0])),
+      d = erkenne(namen);
+    if (!d) return null;
+    var sus = /sus/.test(d.zusatz),
+      art = sus ? '' : A.dreiklang(d.grund + d.zusatz).art,
+      grund = A.hoehe(d.grund),
+      weit = mod(grund - A.hoehe(leiter[0])),
       zahl = UEBLICH[weit] || (mod7(A.platz(d.grund) - A.platz(leiter[0])) === 3 ? '♯IV' : '♭V'),
-      x = akkord(
-        (art === 'dur' || art === 'uebermaessig' ? zahl : zahl.toLowerCase()) + d.zusatz.replace('m', ''),
-        leiter,
-      );
-    return Object.assign(x, {
+      // Das kleine m steckt schon in der kleinen Zahl
+      stufe =
+        (art === 'moll' || art === 'vermindert' ? zahl.toLowerCase() : zahl) +
+        (sus ? d.zusatz.replace(/\d$/, '') : d.zusatz.replace(/^m(?!aj)/, ''));
+    return {
+      stufe: stufe,
+      angabe: stufe,
       name: d.grund + d.zusatz + (namen[0] === d.grund ? '' : '/' + namen[0]),
+      grund: grund,
+      art: art,
+      zusatz: d.toene.length > 3 || sus ? d.zusatz : '',
+      dur: art === 'dur',
       bass: basston(namen[0]),
-    });
+      eigen: geschichtet(
+        leiter,
+        d.toene.map(n => mod7(A.platz(n) - A.platz(d.grund))),
+      ).some(e => A.hoehe(e.grund) === grund && e.zusatz === d.zusatz),
+    };
   }
   function basston(text) {
     var t = /^[A-H]/.test(text) && QLEF.analyse.ton(text);

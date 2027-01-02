@@ -10,8 +10,8 @@ const skip = T ? false : 'Tonal fehlt, in tests/ einmal „npm install“ ausfü
 
 // Unser Zeichen für die Akkordart und der Name bei Tonal
 const CHORDS = {
-  '–': '', m: 'm', '°': 'dim', '+': 'aug', 7: '7', maj7: 'maj7', m7: 'm7', 'm(maj7)': 'mMaj7', 'ø': 'm7b5', '°7': 'dim7',
-  sus2: 'sus2', sus4: 'sus4', 6: '6', m6: 'm6' };
+  '–': '', m: 'm', '°': 'dim', '+': 'aug', 7: '7', maj7: 'maj7', m7: 'm7', 'm(maj7)': 'mMaj7', 'm7♭5': 'm7b5', '°7': 'dim7',
+  '+7': '7#5', '+maj7': 'maj7#5', sus2: 'sus2', sus4: 'sus4', '7sus4': '7sus4', 6: '6', m6: 'm6' };
 
 const SCALES = {
   Dur: 'major', Moll: 'minor', 'harmonisch Moll': 'harmonic minor', 'melodisch Moll': 'melodic minor',

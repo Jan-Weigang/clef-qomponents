@@ -83,11 +83,6 @@
   function klasse(x) {
     return ((QLEF.ziele.hoehe(x) % 12) + 12) % 12;
   }
-  // Halbvermindert heißt hier m7♭5 wie in den Akkordsymbolen der Datei, sonst überall ø
-  function akkord(namen) {
-    var a = A.bestimme(namen);
-    return a && a.zusatz === 'ø' ? Object.assign(a, { zusatz: 'm7♭5' }) : a;
-  }
   // Stufe bezogen auf die Durtonleiter über demselben Grundton: In Moll heißt es also i, ♭III, ♭VI
   function stufe(a, grundton) {
     var i = (QLEF.analyse.platz(a.grund) - QLEF.analyse.platz(grundton) + 7) % 7,
@@ -398,7 +393,7 @@
         this.tonart = g
           ? { name: g.name, grund: g.toene[0] }
           : K && { name: K.name, grund: K.leiter[0], leiter: K.leiter, fremd: K.fremd };
-        this.akkorde = this.spalten.map(s => akkord(s.filter(x => x.name).map(x => x.name)));
+        this.akkorde = this.spalten.map(s => A.bestimme(s.filter(x => x.name).map(x => x.name)));
         // Ein einzelner Akkord verrät keine Tonart: Er gilt dann selbst als Grundakkord
         var E = this.akkorde.filter(Boolean),
           e = E[0];
@@ -544,7 +539,7 @@
         toene.forEach((s, i) => {
           var N = l => l.map(x => x.n),
             gleich = N(s).sort().join() === N(vor.toene[i]).sort().join(),
-            a = akkord(N(s).filter(Boolean));
+            a = A.bestimme(N(s).filter(Boolean));
           if (!gleich) {
             b.namen[i] = a ? a.grund + a.zusatz : '';
             b.stufen[i] = a && this.tonart ? stufe(a, this.tonart.grund) : '';
