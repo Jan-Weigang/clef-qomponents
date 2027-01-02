@@ -37,29 +37,23 @@
     return s;
   }
 
-  function el(wo, name, text) {
-    var d = wo.ownerDocument,
-      n = d.createElementNS(d.documentElement.namespaceURI, name);
-    if (text !== undefined) n.textContent = text;
-    return wo.appendChild(n);
-  }
   function schreibSymbol(dokument, name) {
     var s = symbol(name);
     if (!s) return null;
     var h = dokument.createElementNS(dokument.documentElement.namespaceURI, 'harmony');
     function teil(art, t) {
-      var e = el(h, art);
-      el(e, art + '-step', t[0]);
-      if (t[1]) el(e, art + '-alter', t[1]);
+      var e = QLEF.neuXml(art, h);
+      QLEF.neuXml(art + '-step', e, t[0]);
+      if (t[1]) QLEF.neuXml(art + '-alter', e, t[1]);
     }
     teil('root', s.root);
-    el(h, 'kind', s.kind);
+    QLEF.neuXml('kind', h, s.kind);
     if (s.bass) teil('bass', s.bass);
     if (s.stufe) {
-      var q = el(h, 'degree');
-      el(q, 'degree-value', s.stufe[0]);
-      el(q, 'degree-alter', s.stufe[1]);
-      el(q, 'degree-type', s.stufe[2]);
+      var q = QLEF.neuXml('degree', h);
+      QLEF.neuXml('degree-value', q, s.stufe[0]);
+      QLEF.neuXml('degree-alter', q, s.stufe[1]);
+      QLEF.neuXml('degree-type', q, s.stufe[2]);
     }
     return h;
   }
@@ -73,18 +67,18 @@
       w.querySelectorAll('sound[tempo]').forEach(s => s.removeAttribute('tempo'));
     }
     if (o.tempo && takt && !w.querySelector('metronome,sound[tempo]')) {
-      var r = el(takt, 'direction'),
-        m = el(el(r, 'direction-type'), 'metronome');
+      var r = QLEF.neuXml('direction', takt),
+        m = QLEF.neuXml('metronome', QLEF.neuXml('direction-type', r));
       r.setAttribute('placement', 'above');
-      el(m, 'beat-unit', 'quarter');
-      el(m, 'per-minute', o.tempo);
-      el(r, 'sound').setAttribute('tempo', o.tempo);
+      QLEF.neuXml('beat-unit', m, 'quarter');
+      QLEF.neuXml('per-minute', m, o.tempo);
+      QLEF.neuXml('sound', r).setAttribute('tempo', o.tempo);
       // Vor die erste Note, aber hinter Takt- und Tonart
       takt.insertBefore(r, takt.querySelector('note'));
     }
     if (o.title && !w.querySelector('work-title,movement-title')) {
-      var werk = w.querySelector('work') || w.insertBefore(el(w, 'work'), w.firstChild);
-      el(werk, 'work-title', o.title);
+      var werk = w.querySelector('work') || w.insertBefore(QLEF.neuXml('work', w), w.firstChild);
+      QLEF.neuXml('work-title', werk, o.title);
     }
     var text = QLEF.schreibXml(d);
     return /^<\?xml/.test(text) ? text : '<?xml version="1.0" encoding="UTF-8"?>\n' + text;
