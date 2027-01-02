@@ -515,6 +515,19 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-markieren></script>
 </article>
+<article data-option="hilfestellung" data-stueck="bass" data-vor="intervall 1 2">
+<h3><code>hilfestellung</code></h3>
+<p>Hilft beim Suchen eines Intervalls, sobald zwei Töne markiert sind. <code>stufen</code> zählt in den Noten die Stammtöne vom unteren Ton an (I. II. III.), <code>klaviatur</code> auf den Tasten die Halbtonschritte. Mit dem Zusatz <code>button</code> erscheint beides erst nach Druck auf „Hilfestellung“. Braucht ein Intervall in <code>gesucht</code>.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-markieren gesucht="Tritonus" klaviatur hilfestellung="stufen klaviatur button" loesung checken fehler-markieren>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="sofort"><qlef-markieren gesucht="Tritonus" klaviatur hilfestellung="stufen klaviatur" loesung checken fehler-markieren>
+  [Noten]
+</qlef-markieren></script>
+<script type="text/plain" data-name="nur Stufen"><qlef-markieren gesucht="Terz" hilfestellung="stufen button" loesung checken fehler-markieren>
+  [Noten]
+</qlef-markieren></script>
+</article>
 <article data-option="gesuchte Töne" data-stueck="akkorde" data-vor="stimmen">
 <h3><code>gesucht</code> bei Stimmen und Basstönen</h3>
 <p>Die Töne jeder Stimme der Reihe nach, <code>/</code> trennt die Stimmen. Die Reihenfolge der Stimmen ist egal. So gilt auch ein Weg, den die Engine nicht vorschlagen würde.</p>
@@ -1206,6 +1219,9 @@ QLEF.bereit.then(function(){
       n.wege=n.wege.map(function(w,s){return n.momente.map(function(t){
         var l=n.frei.filter(function(a){return Math.abs(n.toene[a].t-t)<1e-6}).sort(function(a,b){return n.toene[b].m-n.toene[a].m});return n.bass?l[l.length-1]:l[s]}).filter(function(a){return a!==undefined})});
       n.male();n.markiere()},
+    intervall:function(n,l){
+      if(!n.frei||!n.frei.length)return false;
+      l.forEach(function(i){n.getippt(n.toene[n.frei[i]])})},
     toene:function(n,l){
       if(!n.plaetze||!n.plaetze.length)return false;
       l.forEach(function(w,i){var x=n.plaetze[i];if(!x)return;w.split('+').forEach(function(t,j){x.aktiv=j;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0}});n.male(x)});

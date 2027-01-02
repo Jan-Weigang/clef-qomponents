@@ -6,6 +6,8 @@
 //   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 //   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
+//   hilfestellung="stufen klaviatur button"               nur wenn in gesucht ein Intervall steht: Hilfe zu den beiden markierten Tönen, mit „button“ erst nach Druck auf „Hilfestellung“.
+//                                                          stufen zählt in den Noten die Stammtöne dazwischen (I. II. III.), klaviatur auf den Tasten die Halbtonschritte, ohne beide Wörter gibt es beides
 // checken: Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: Falsches wird rot, und es steht da, was fehlt.
 // graue-takte="1": Diese Takte sind nur zum Hören da. Mehrere mit Leerzeichen: graue-takte="1 3". Gezählt wird ab 1, ein Auftakt zählt mit.
 //
@@ -17,6 +19,7 @@
 (function () {
   var STRICH = ['', '6 4', '.1 4', '10 3 2 3'],
     STIL =
+      QLEF.stammtoene.stil +
       '.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--eigen)!important;stroke:var(--eigen)!important}.marke.ring{stroke:var(--eigen)}' +
       '.falsch,.falsch path{fill:var(--falsch)!important;stroke:var(--falsch)!important}.marke.ring.rot{stroke:var(--falsch);stroke-width:2.2}' +
       '.klingt.klingt,.klingt.klingt path{stroke:var(--klang)!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}' +
@@ -87,6 +90,14 @@
         this.pruefung = new QLEF.Pruefung(this, () => (this.ziel ? this.regelZiel() : this.regel()));
         this.pruefknopf = this.pruefung.legeKnopf();
         this.pruefknopf.hidden = true;
+        if (this.ziel)
+          this.legeHilfe(this.hilfeworte, () => {
+            this.melde('');
+            this.male();
+            this.markiere();
+            if (this.hilfe && this.wege[0].length < 2) this.melde('Markiere zwei Töne, dann siehst du die Hilfe dazu.');
+            else this.meldeWeite();
+          });
         this.zurueckknopf('Markierungen löschen', () => {
           this.leere();
           this.male();
@@ -94,6 +105,31 @@
           this.meldeEingabe();
         });
         this.leere();
+      }
+      hilft(wort) {
+        var l = this.hilfeworte.filter(w => w !== 'button');
+        return (
+          !!this.ziel && this.hasAttribute('hilfestellung') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l))
+        );
+      }
+      // Platz für die römischen Zahlen
+      vorLaden(text, o) {
+        text = super.vorLaden(text, o);
+        if (!this.hilft('stufen')) return text;
+        var p = QLEF.stammtoene.reserviere(text, o, { wort: 'Sekunde', zeilen: 1 });
+        this.platzvers = p.vers;
+        return p.xml;
+      }
+      // Die beiden markierten Töne, solange die Hilfe zu sehen ist. Über eine Oktave hinaus gibt es keine
+      get hilfspaar() {
+        var v = this.ziel && this.hilfe ? this.wege[0] : [];
+        if (v.length < 2) return null;
+        var l = this.abstand(v[0], v[1]);
+        return l.st < 8 && Math.abs(l.h) <= 12 ? { a: v[0], b: v[1], h: Math.abs(l.h) } : null;
+      }
+      meldeWeite() {
+        if (this.ziel && this.hilfe && this.wege[0].length > 1 && !this.hilfspaar)
+          this.melde('Diese Töne liegen mehr als eine Oktave auseinander.');
       }
       // Stimmen und Basstöne in gesucht wären schon die Lösung
       get auftrag() {
@@ -121,6 +157,12 @@
           this.leere();
         }
         this.ordne();
+        if (this.hilft('stufen')) {
+          var oben = QLEF.stammtoene.platz(this, this.platzvers),
+            ins = this.feld.querySelector('svg').getScreenCTM().inverse();
+          for (var s in oben) oben[s] = new DOMPoint(0, oben[s]).matrixTransform(ins).y;
+          this.platz = oben;
+        }
         // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen
         this.pruefknopf.hidden = !this.hasAttribute('checken') || (!!this.anzahl && !this.ziel && !this.gesucht.text);
         // Platz für alle Knöpfe, die intervalle noch bringen kann, damit darunter beim Markieren nichts springt
@@ -201,6 +243,7 @@
         }
         this.male();
         this.markiere();
+        this.meldeWeite();
         this.meldeEingabe();
       }
       // Gesuchtes Intervall: zwei Töne, auch gleichzeitig klingende. Ein dritter beginnt ein neues Paar.
@@ -269,7 +312,13 @@
                 })),
               }))
             : null;
-        QLEF.sende(this, 'qlef-highlight', { notes: l, paths: wege });
+        // Die gezählten Halbtonschritte treten an die Stelle der Linie
+        var h = this.hilft('klaviatur') && this.hilfspaar;
+        QLEF.sende(this, 'qlef-highlight', {
+          notes: l,
+          paths: h ? [] : wege,
+          count: h ? { von: Math.min(T[h.a].m, T[h.b].m), zahl: h.h } : null,
+        });
       }
 
       // ---------- Zeichnen ----------
@@ -279,6 +328,8 @@
         this.zeigePaare();
         if (!svg || !this.einsatz) return;
         svg.querySelectorAll('.marke').forEach(e => e.remove());
+        var h = this.hilft('stufen') && this.hilfspaar;
+        QLEF.stammtoene.male(this, h && this.toene[this.letzterKopf(h.a)], h && this.toene[h.b], this.platz);
         this.toene.forEach((x, i) => {
           var a = this.einsatz[i];
           if (a === undefined) return;
@@ -304,6 +355,8 @@
         });
         // Verbunden wird, was markiert ist, auch über ausgelassene Akkorde hinweg: Ob etwas fehlt, sagt erst „Checken“.
         // Erst alle Linien, dann die Zahlen; je Stimme in einem eigenen Abschnitt der Strecke, damit sie sich nicht berühren
+        // Sind die Stufen dazwischen zu sehen, fällt die Linie weg, außer sie trägt eine Zahl
+        if (h && !this.zahlenIn('noten')) return;
         var zahlen = [];
         this.wege.forEach((v, s) =>
           v.slice(1).forEach((b, i) => {
