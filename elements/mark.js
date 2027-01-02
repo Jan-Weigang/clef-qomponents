@@ -402,12 +402,14 @@
               zahlen.push([re + aus * 0.75, (p.y + q.y) / 2, p.h, n, kl]);
               return;
             }
-            if (this.zeile(this.toene[this.letzterKopf(a)]) !== this.zeile(this.toene[b])) {
-              // Zeilenumbruch: kurz ansetzen und in der nächsten Zeile weiterführen, dort steht die Zahl
-              var lang = q.h * 1.5 * this.anzahl;
-              this.svg(svg, 'path', { d: 'M' + x1 + ' ' + p.y + 'h' + p.h }, kl);
-              this.svg(svg, 'path', { d: 'M' + x2 + ' ' + q.y + 'h' + -lang }, kl);
-              zahlen.push([x2 - lang * (1 - an), q.y, q.h, n, kl]);
+            var von = this.zeile(this.toene[this.letzterKopf(a)]),
+              bis = this.zeile(this.toene[b]);
+            if (von !== bis) {
+              // Zeilenumbruch: bis zum Zeilenende und ab dem Zeilenanfang weiter, die Zahl steht am längsten Stück
+              var l = this.umbruch(svg, von, bis, [x1, p.y], [x2, q.y], q.h * 1.5),
+                z = l.reduce((m, t) => (t[2] - t[0] > m[2] - m[0] + 1 ? t : m));
+              l.forEach(t => this.svg(svg, 'path', { d: 'M' + t[0] + ' ' + t[1] + 'L' + t[2] + ' ' + t[3] }, kl));
+              zahlen.push([z[0] + (z[2] - z[0]) * an, z[1] + (z[3] - z[1]) * an, q.h, n, kl]);
               return;
             }
             this.svg(svg, 'path', { d: 'M' + x1 + ' ' + p.y + 'L' + x2 + ' ' + q.y }, kl);
@@ -424,6 +426,35 @@
               'font-size': z[2] * 1.02,
             }).textContent = z[3];
           });
+      }
+      // Strecke von p nach q über Druckzeilen hinweg, als stünden sie nebeneinander: ein Stück [x1, y1, x2, y2] je Zeile.
+      // Das letzte ist mindestens so lang wie kurz, auch wenn die Zeile mit dem Ton q beginnt
+      umbruch(svg, von, bis, p, q, kurz) {
+        var ins = svg.getScreenCTM().inverse(),
+          stuecke = [],
+          da = {};
+        this.osmd.GraphicSheet.MeasureList.forEach(m => {
+          var id = m[0] && m[0].ParentMusicSystem.Id;
+          if (!m[0] || id < von || id > bis || da[id]) return;
+          da[id] = true;
+          var stave = m[0].getVFStave(),
+            anfang = stave.getNoteStartX() + 4, // hinter Schlüssel und Vorzeichen
+            ende = new DOMPoint(this.beruehrung.zeilenrand(id).rechts, 0).matrixTransform(ins).x;
+          stuecke.push({
+            oben: stave.getYForLine(0),
+            x1: id === von ? p[0] : id === bis ? Math.min(anfang, q[0] - kurz) : anfang,
+            x2: id === bis ? q[0] : ende,
+          });
+        });
+        // Höhe gegenüber der obersten Notenlinie der Zeile, gleichmäßig über die ganze Strecke
+        var ganz = stuecke.reduce((n, t) => n + t.x2 - t.x1, 0),
+          y = p[1] - stuecke[0].oben,
+          steigung = (q[1] - stuecke[stuecke.length - 1].oben - y) / ganz;
+        return stuecke.map(t => {
+          var y1 = y;
+          y += steigung * (t.x2 - t.x1);
+          return [t.x1, t.oben + y1, t.x2, t.oben + y];
+        });
       }
       // Mit Hilfestellung bleiben nur die beiden markierten Töne kräftig, alles andere wird grau
       blende(svg) {
