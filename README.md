@@ -476,6 +476,7 @@ Mit dem Attribut `merken` sind Eingabe und Siegel nach dem Neuladen wieder da: b
 - Den Namen im Speicher berechnet die Aufgabe aus ihrem Tag und einem Hash über ihre Attribute und Noten. Eine `id` ist nicht nötig.
 - Ändert sich die Aufgabe, beginnt sie neu. Attribute, die nur Aussehen oder Abspielen betreffen, zählen nicht mit. Die Liste steht oben in `core/remember.js`.
 - Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.
+- Zurücksetzen (runder Pfeil oben rechts) ist bei jeder Aufgabe mit Eingabe da, ohne Attribut, und löscht auch die gespeicherte Eingabe.
 - Einmal gelöst bleibt gelöst, auch wenn danach etwas geändert oder gelöscht wird. Das bessere Siegel zählt.
 - Hilfestellung und Lösung zählen auch nach dem Neuladen als genutzt.
 
