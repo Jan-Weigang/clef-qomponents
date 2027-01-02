@@ -11,7 +11,8 @@
 //   started   es steht gerade etwas da
 //   helped    Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war
 //   solved    gelöst. Ohne helped ist es ohne Hilfe gelöst
-// Für das Siegel merkt es sich dazu die beste Stufe: gold ohne Hilfe, silber mit Hilfestellung, holz mit offener Lösung.
+// Für das Siegel merkt es sich dazu die beste Stufe: diamant auf Anhieb, gold ohne Hilfe, silber mit Hilfestellung, holz mit offener Lösung.
+// Auf Anhieb heißt: ohne Hilfe und ohne ein falsches Checken. Aufgaben ohne Knopf für die Hilfestellung gelten als ohne Hilfe gelöst.
 // Einmal gelöst bleibt gelöst. Hochgeladene Stücke merkt es sich nicht. Ist der Speicher des Browsers gesperrt, geht nur das Merken nicht.
 (function () {
   // Zählt nicht zur Aufgabe. Was hier fehlt, lässt sie nach einer Änderung höchstens unnötig neu beginnen.
@@ -37,7 +38,7 @@
   }
 
   // Siegel von schlecht nach gut. Leer heißt: noch nicht gelöst
-  var STUFEN = ['', 'holz', 'silber', 'gold'];
+  var STUFEN = ['', 'holz', 'silber', 'gold', 'diamant'];
   function bessere(a, b) {
     return STUFEN.indexOf(b) > STUFEN.indexOf(a) ? b : a;
   }
@@ -52,6 +53,7 @@
       this.eingabe = null;
       this.hilfe = false; // Hilfestellung war schon einmal offen
       this.loesung = false; // Lösung war schon einmal offen
+      this.fehler = false; // Checken hat schon einmal „nicht richtig“ gesagt
       this.stufe = ''; // bestes Siegel bisher
       this.richtig = false; // auch die Eingabe, die gerade dasteht, ist fertig und richtig
       this.gemeldet = '';
@@ -76,7 +78,7 @@
       var g = this.lies();
       if (g) {
         this.eingabe = g.eingabe === undefined ? null : g.eingabe;
-        ['hilfe', 'loesung', 'richtig'].forEach(k => (this[k] = !!g[k]));
+        ['hilfe', 'loesung', 'fehler', 'richtig'].forEach(k => (this[k] = !!g[k]));
         this.stufe = bessere('', g.stufe);
       }
       this.melde();
@@ -100,7 +102,10 @@
       this.halteFest();
     }
     schaffe() {
-      this.stufe = bessere(this.stufe, this.loesung ? 'holz' : this.hilfe ? 'silber' : 'gold');
+      this.stufe = bessere(
+        this.stufe,
+        this.loesung ? 'holz' : this.hilfe ? 'silber' : this.fehler ? 'gold' : 'diamant',
+      );
     }
     halteFest() {
       if (!this.aktiv || this.holt) return;
@@ -108,7 +113,7 @@
       this.richtig = !!this.element.pruefung && this.element.pruefung.geloest; // Harmonisieren hat kein Checken
       // Dieselbe Aufgabe kann noch einmal offen sein. Was dort schon gelöst ist, geht hier nicht verloren
       var g = this.lies() || {};
-      ['hilfe', 'loesung'].forEach(k => (this[k] = this[k] || !!g[k]));
+      ['hilfe', 'loesung', 'fehler'].forEach(k => (this[k] = this[k] || !!g[k]));
       this.stufe = bessere(this.stufe, g.stufe);
       this.schreib();
       this.melde();
@@ -116,7 +121,7 @@
     get fortschritt() {
       return {
         started: this.eingabe !== null,
-        helped: (this.hilfe || this.loesung) && this.stufe !== 'gold', // wer zuerst ohne Hilfe gelöst hat, darf danach nachsehen
+        helped: (this.hilfe || this.loesung) && bessere('gold', this.stufe) !== this.stufe, // wer zuerst ohne Hilfe gelöst hat, darf danach nachsehen
         solved: !!this.stufe,
       };
     }
@@ -139,7 +144,7 @@
     schreib() {
       if (!this.name) return;
       var g = {};
-      ['eingabe', 'hilfe', 'loesung', 'stufe', 'richtig'].forEach(k => {
+      ['eingabe', 'hilfe', 'loesung', 'fehler', 'stufe', 'richtig'].forEach(k => {
         if (this[k] !== null && this[k] !== false && this[k] !== '') g[k] = this[k];
       });
       try {

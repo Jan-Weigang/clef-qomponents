@@ -58,9 +58,17 @@ describe('Fortschritt', () => {
     const e = task(A); e.enter([1]); e.solve(); e.merken.mitHilfe('hilfe');
     assert.deepEqual(progress(e), { started: true, helped: false, solved: true });
   });
-  test('Siegel: gold ohne Hilfe, silber mit Hilfestellung, holz mit Lösung', () => {
-    const level = (...help) => { const e = task({ gesucht: 'E' }); help.forEach(a => e.merken.mitHilfe(a)); e.enter([1]); e.solve(); return e.merken.stufe; };
-    assert.deepEqual([level(), level('hilfe'), level('loesung'), level('hilfe', 'loesung')], ['gold', 'silber', 'holz', 'holz']);
+  test('Siegel: diamant auf Anhieb, gold nach falschem Checken, silber mit Hilfestellung, holz mit Lösung', () => {
+    const level = (...help) => { const e = task({ gesucht: 'E' }); help.forEach(a => a === 'fehler' ? (e.merken.fehler = true) : e.merken.mitHilfe(a)); e.enter([1]); e.solve(); return e.merken.stufe; };
+    assert.deepEqual([level(), level('fehler'), level('hilfe'), level('fehler', 'hilfe'), level('loesung'), level('hilfe', 'loesung')], ['diamant', 'gold', 'silber', 'silber', 'holz', 'holz']);
+  });
+  test('falsches Checken zählt auch nach dem Neuladen, nach dem Lösen aber nicht mehr', () => {
+    const e = task(A); e.merken.fehler = true; e.enter([1]);
+    const f = task(A); f.solve();
+    assert.equal(f.merken.stufe, 'gold');
+    const g = task({ merken: '', gesucht: 'F' }); g.enter([1]); g.solve(); g.merken.fehler = true; g.solve();
+    assert.equal(g.merken.stufe, 'diamant');
+    assert.equal(progress(g).helped, false);
   });
   test('Lösung erst nach dem Lösen angesehen: das Siegel bleibt, auch nach dem Neuladen', () => {
     const e = task(A); e.merken.mitHilfe('hilfe'); e.enter([1]); e.solve(); e.merken.mitHilfe('loesung'); e.solve();
