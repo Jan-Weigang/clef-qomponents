@@ -15,6 +15,7 @@
     'core/sequence.js',
     'core/analysis.js',
     'core/numerals.js',
+    'core/voice-leading.js',
     'core/mnemonic.js',
     'core/targets.js',
     'core/versions.js',

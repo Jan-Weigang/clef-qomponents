@@ -637,11 +637,21 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="lage" data-stueck="lied" data-vor="akkorde I V I I IV V I">
 <h3><code>lage</code></h3>
-<p>Mit <code>lage="weit"</code> stehen die Akkorde im Bassschlüssel: Grundton unten, darüber Quinte und Dezime.</p>
+<p><code>vierstimmig</code> schreibt einen Klaviersatz: unten der Basston, darüber drei Stimmen. Die Umkehrung wird so gewählt, dass diese Stimmen möglichst kleine Schritte machen. Nach jeder Änderung wird neu gerechnet, die Akkorde davor bleiben liegen. <code>weit</code> setzt die Akkorde in den Bassschlüssel: Grundton unten, darüber Quinte und Dezime.</p>
+<script type="text/plain" data-name="vierstimmig mit Stimmführung"><qlef-harmonie lage="vierstimmig" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
 <script type="text/plain" data-name="weit im Bassschlüssel"><qlef-harmonie lage="weit" tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 <script type="text/plain" data-name="eng im Violinschlüssel"><qlef-harmonie tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-option="Basston" data-stueck="lied" data-vor="akkorde I V/C♯ I I/F♯ IV V I">
+<h3>Eigener Basston</h3>
+<p>Nach einem Schrägstrich steht der Basston: <code>V/C♯</code> ist der Slash-Akkord A/C♯. Das geht in <code>stufen</code> und in <code>gesucht</code>, in jeder Lage.</p>
+<script type="text/plain"><qlef-harmonie lage="vierstimmig" tonart="D-Dur" stufen="I I/F♯ IV V V/C♯" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>
