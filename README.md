@@ -56,6 +56,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/interval-steps.js` | Stufen zwischen zwei Tönen als Hilfe in den Noten |
 | `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |
 | `core/key-hint.js` | Vorzeichen-Hilfe: graues Zeichen vor der klingenden Note, rotes am Zeilenanfang |
+| `core/write-help.js` | Bauteil `QLEF.Eintragehilfe`: Hilfe beim Eintragen, Schrittzeichen, Halbtonschritte, Terzen und Bauplan, auch auf der Klaviatur |
 | `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
 | `core/explore.js` | Grundklasse `QLEF.Erkunden` für die Bausteine ohne Stück: `<qlef-intervall>` und `<qlef-modi>` |
 | `elements/keyboard.js` | `<qlef-klaviatur>` |

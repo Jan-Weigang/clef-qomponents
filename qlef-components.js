@@ -30,6 +30,7 @@
     'core/interval-steps.js',
     'core/touch.js',
     'core/key-hint.js',
+    'core/write-help.js',
     'core/score.js',
     'core/explore.js',
     'elements/keyboard.js',
