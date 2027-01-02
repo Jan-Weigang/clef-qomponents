@@ -6,12 +6,17 @@
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   stufen="i II iv V/D♯"      nur diese Stufen anbieten, Schreibweise siehe core/numerals.js. Nach dem Schrägstrich steht der Basston
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
+//   aufgabe="akkord"           Statt einer Stufe trägt man die Töne selbst ein, in einem Popover mit <qlef-eintragen>. Steht ein Dreiklang da, zeigt der Kasten seine Stufe, sonst „?“.
+//   aufgabe="stufe akkord"     Zwei Unteraufgaben: erst nur die Stufen wählen, ohne Noten und Akkordnamen, dann stehen sie fest und werden in Noten umgesetzt.
+//                              Nur der zweite Schritt lässt sich checken: Er vergleicht die Töne mit der gewählten Stufe. Die Lage ist frei, bei Slash-Stufen zählt der Basston.
+//                              Ohne das Attribut gilt "stufe": Stufe wählen, die Noten kommen von selbst
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   lage="vierstimmig"         Klaviersatz in zwei Notenzeilen: unten der Basston, darüber drei Stimmen mit kurzen Wegen, siehe core/voice-leading.js
+//                              lage gilt nur, wenn die Engine die Noten schreibt, also nicht mit aufgabe="akkord" und "stufe akkord"
 //   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
 //                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
 //   merken                     das Gerät merkt sich die Akkorde
-//   pruefung                   Knopf „Absenden“, keine Lösung. Gecheckt wird hier nichts, qlef-submit meldet correct: null
+//   pruefung                   Knopf „Absenden“, keine Lösung. qlef-submit meldet correct: null, nur bei aufgabe="stufe akkord" steht dort, ob die Töne zu den Stufen passen
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
 // Eigene Markierungen legt das Projekt fest, direkt nach qlef-components.js. Die Engine selbst bringt keine mit:
@@ -32,7 +37,7 @@
     STIL =
       ':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}' +
       '.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}' +
-      '.takt:hover{background:var(--grau-leicht)}.takt[aria-expanded=true]{background:var(--grau-aktiv);box-shadow:inset 0 0 0 2px var(--klang)}' +
+      '.takt:hover:not(:disabled){background:var(--grau-leicht)}.takt[aria-expanded=true]{background:var(--grau-aktiv);box-shadow:inset 0 0 0 2px var(--klang)}' +
       '.k{box-sizing:border-box;display:block;min-width:46px;height:' +
       HOCH +
       'px;padding:4px 7px;border:2px solid var(--eigen);border-radius:4px;background:var(--papier);color:var(--tinte);font-weight:400;line-height:1.25;text-align:center;white-space:nowrap}' +
@@ -50,9 +55,13 @@
       '.auswahl p{margin:0 0 10px;padding-right:36px;font-weight:700}.auswahl .zu{position:absolute;right:2px;top:2px;border:0}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
       '.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
       'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung{display:grid;grid-template-columns:auto 1fr;align-items:center}.loesung>*{grid-column:2}.loesung .play{grid-area:1/1/3/2;margin-right:12px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
+      '.k.ohne-name strong{line-height:42px}.k.unklar{border-color:currentColor}.k.falsch{border-color:var(--falsch);border-style:dashed}.k.falsch strong{color:var(--falsch)}' +
+      // Der Editor für eigene Töne. Was hier steht, gewinnt gegen :host im Inneren
+      '.editor{width:300px;max-width:100%;margin:0 auto;padding:0}' +
       '@media print{.k.leer{visibility:hidden}}';
   // Ansage vor dem Akkord, wenn die Lösung darüberliegt
   var WORTE = { '': '', stimmt: 'stimmt, ', anders: 'Lösung ', ergaenzt: 'Lösung ' };
+  var AUFGABEN = { stufe: 'Stufen wählen', akkord: 'In Noten umsetzen' };
   var neu = QLEF.neu;
   function mod(x) {
     return ((x % 12) + 12) % 12;
@@ -263,9 +272,40 @@
     'qlef-harmonie',
     'Harmonisieren',
     class extends QLEF.Aufgabe {
+      get standard() {
+        return this.aufgaben.length > 1 ? ['checken', 'fehler-markieren'] : [];
+      }
+      // Was zu tun ist, der Reihe nach: stufe, akkord oder beides
+      get aufgaben() {
+        var l = liste((this.getAttribute('aufgabe') || '').toLowerCase());
+        l = Object.keys(AUFGABEN).filter(a => l.indexOf(a) >= 0);
+        return l.length ? l : ['stufe'];
+      }
+      get jetzt() {
+        return this.aufgaben[this.schritt];
+      }
+      get unteraufgabe() {
+        return this.hasAttribute('aufgabe') ? this.jetzt : undefined;
+      }
+      // Werden die Töne irgendwann selbst eingetragen?
+      get selbst() {
+        return this.aufgaben.indexOf('akkord') >= 0;
+      }
+      // Namen, Noten und Tasten verrieten den zweiten Schritt. Die offene Lösung darf sie zeigen
+      get verdeckt() {
+        return !!this.teile && !this.loesungOffen;
+      }
       aufbau() {
         var w = this.shadowRoot;
         neu('style', { textContent: STIL }, w);
+        this.schritt = 0;
+        // Eigene Töne je Platz beim zweiten Schritt. Mit aufgabe="akkord" allein stehen sie gleich in this.akkorde
+        this.noten = [];
+        this.richtige = new Set(); // Plätze, deren Töne beim Checken gestimmt haben
+        if (this.selbst && this.hasAttribute('lage'))
+          console.warn(
+            'qlef-harmonie: lage gilt nur mit aufgabe="stufe", sonst bestimmen die eingetragenen Töne die Lage.',
+          );
         // Zwei Plätze pro Takt: Platz j gehört zu Takt j>>1, ungerade j sind der zweite Akkord
         this.akkorde = [];
         this.felder = [];
@@ -302,26 +342,34 @@
         });
         this.zurueckknopf('Alle Akkorde löschen', () => {
           this.schliesse();
-          this.akkorde.fill(null);
+          this.noten.fill(null);
+          if (!this.schritt) this.akkorde.fill(null);
+          this.vergiss();
+          this.zeigeKnoepfe();
           this.schreibe();
           this.meldeEingabe();
         });
 
+        if (this.aufgaben.length > 1) this.legeSchritte();
         // Ob die Akkorde passen, entscheidet die Seite
-        if (this.ist('pruefung')) this.absendeknopf(() => ({ correct: null, done: true }));
+        else if (this.ist('pruefung')) this.absendeknopf(() => ({ correct: null, done: true }));
 
         // Auswahl unter dem angetippten Takt
         var p = (this.auswahl = neu('div', {}, w));
-        this.box = QLEF.auswahl(p);
+        this.box = QLEF.auswahl(p, this.selbst); // Beim Eintragen soll der Takt darüber zu sehen bleiben
         p.setAttribute('role', 'group');
         this.kopfzeile = neu('p', {}, p);
         this.reihe = neu('div', { className: 'stufen' }, p);
+        if (this.selbst) this.legeEditor(p);
         var u = neu('div', { className: 'unten' }, p),
           k = (zeichen, name, tu) => u.appendChild(QLEF.knoepfe.symbol(zeichen, name, tu));
         k('ohr', 'Takt anhören', () => this.hoerTakt(this.offen));
-        k('muell', 'Akkord löschen', () => this.setze(this.offen, null));
-        this.davor = k('voriger', 'Vorheriger Takt', () => this.oeffne((this.offen | 1) - 3));
-        this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne((this.offen | 1) + 1));
+        k('muell', 'Akkord löschen', () => {
+          this.setze(this.offen, null);
+          if (this.jetzt === 'akkord') this.belege(this.offen);
+        });
+        this.davor = k('voriger', 'Vorheriger Takt', () => this.oeffne(this.naechster(-1)));
+        this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne(this.naechster(1)));
         p.appendChild(QLEF.knoepfe.symbol('zu', 'Schließen', () => this.schliesse(true)));
         w.addEventListener('keydown', e => {
           if (e.key === 'Escape') this.schliesse(true);
@@ -346,6 +394,122 @@
         this.schliesse();
       }
 
+      // ---------- Eigene Töne ----------
+      legeEditor(p) {
+        var e = (this.editor = document.createElement('qlef-eintragen'));
+        e.schmal = true;
+        e.className = 'editor';
+        ['aufgabe akkord', 'plaetze 1', 'checken false'].forEach(a => e.setAttribute(...a.split(' ')));
+        // Nach außen gibt es nur diese eine Aufgabe. Was im Editor klingt, zeigt ihre Klaviatur
+        ['load', 'render', 'progress', 'highlight', 'change', 'sound'].forEach(n =>
+          p.addEventListener('qlef-' + n, q => {
+            if (q.target !== e) return;
+            q.stopPropagation();
+            if (n === 'sound') QLEF.sende(this, 'qlef-sound', q.detail);
+            if (n === 'change' && this.offen >= 0) this.setze(this.offen, this.deute((e.sicherung || [[]])[0]));
+          }),
+        );
+        p.append(e);
+      }
+      // Töne [[Stufe, Vorzeichen], …] als Akkord, wie S.akkord ihn liefert. Ohne Dreiklang steht „?“ da, ohne Töne null
+      deute(eigene) {
+        if (!eigene || !eigene.length) return null;
+        var A = QLEF.analyse,
+          toene = eigene
+            .map(t => {
+              var n = A.name(STAMM[t[0] % 7], t[1]);
+              return { name: n, p: A.hoehe(n), m: A.midi(t[0], t[1]), l: t[0] % 7, v: t[1] };
+            })
+            .sort((a, b) => a.m - b.m)
+            .filter((t, i, T) => !i || t.m !== T[i - 1].m),
+          x = S.ausToenen(
+            toene.map(t => t.name),
+            this.leiter,
+          ) || { stufe: '?', angabe: '?', name: '', grund: -1, art: '', dur: false, eigen: false, unklar: true };
+        return Object.assign(x, { toene: toene, eigene: eigene });
+      }
+
+      // ---------- Zwei Schritte ----------
+      legeSchritte() {
+        this.teile = new QLEF.Unteraufgaben(
+          this,
+          this.aufgaben.map(a => AUFGABEN[a]),
+        );
+        this.pruefung = new QLEF.Pruefung(
+          this,
+          () => this.regel(),
+          richtig => {
+            this.schliesse();
+            this.teile.zeige(1, richtig);
+            this.richtige = new Set(
+              this.pruefung.sichtbar ? this.orte.filter(j => this.noten[j] && !this.pruefung.falsch.has(j)) : [],
+            );
+            this.gezeichnet();
+          },
+        );
+        this.pruefknopf = this.pruefung.legeKnopf();
+        this.los = this.fussknopf('naechster', 'Weiter zu den Noten', () => this.gehZu(1));
+        this.zurueck = this.fussknopf('voriger', 'Stufen ändern', () => this.gehZu(0));
+        this.zeigeKnoepfe();
+      }
+      gehZu(schritt) {
+        this.schliesse();
+        this.vergiss();
+        this.schritt = schritt;
+        this.teile.zeige(schritt);
+        this.zeigeKnoepfe();
+        if (this.merken.holt) return;
+        this.schreibe();
+        this.merken.halteFest();
+      }
+      // Ein neues Stück beginnt wieder mit den Stufen
+      gehZuAnfang() {
+        this.vergiss();
+        this.schritt = 0;
+        this.teile.zeige(0);
+        this.zeigeKnoepfe();
+      }
+      zeigeKnoepfe() {
+        if (!this.teile) return;
+        this.los.hidden = !!this.schritt;
+        this.los.disabled = !this.orte.length;
+        this.pruefknopf.hidden = this.zurueck.hidden = !this.schritt;
+      }
+      // Was nach dem Checken zu sehen war, gilt nach jeder Änderung nicht mehr. Mit j nur für diesen Platz
+      vergiss(j) {
+        if (!this.teile) return;
+        if (j === undefined) {
+          this.richtige.clear();
+          this.pruefung.vergiss();
+        } else {
+          this.richtige.delete(j);
+          this.pruefung.falsch.delete(j);
+          this.pruefung.oeffne();
+        }
+        if (this.schritt) this.teile.zeige(1);
+      }
+      // Plätze mit gewählter Stufe
+      get orte() {
+        return [...this.akkorde.keys()].filter(j => this.akkorde[j]);
+      }
+      stimmt(j) {
+        var x = this.akkorde[j],
+          n = this.noten[j];
+        return !!n && n.grund === x.grund && n.art === x.art && (x.angabe === x.stufe || n.toene[0].p === x.bass.p);
+      }
+      regel() {
+        var leer = this.orte.filter(j => !this.noten[j]).length,
+          falsch = this.orte.filter(j => this.noten[j] && !this.stimmt(j));
+        return {
+          falsch: falsch,
+          maengel: [
+            falsch.length &&
+              QLEF.menge(falsch.length, 'Ein Akkord passt', 'Akkorde passen') + ' noch nicht zur Stufe, rot markiert.',
+            leer && QLEF.menge(leer, 'Ein Akkord fehlt', 'Akkorde fehlen') + ' noch.',
+          ],
+        };
+      }
+
       // ---------- Stück und Tonart ----------
       lade(xml, hochgeladen) {
         return super.lade(xml, hochgeladen).then(ok => {
@@ -353,6 +517,8 @@
           this.schliesse();
           this.leiter = null;
           this.akkorde = [];
+          this.noten = [];
+          if (this.teile) this.gehZuAnfang();
           // Platz für die Akkordkästen; leere Takte einzeln lassen statt zu Mehrtaktpausen zusammenzuziehen
           this.osmd.EngravingRules.AutoGenerateMultipleRestMeasuresFromRestMeasures = false;
           return this.schreibe();
@@ -362,7 +528,7 @@
       schreibe() {
         var o = this.osmd,
           teilung = [],
-          xml = erweitere(this.xml, this.gesetzt(this.akkorde), teilung, this.lage);
+          xml = erweitere(this.xml, this.geschrieben(), teilung, this.lage);
         if (!xml) {
           this.melde('Dieses Stück lässt sich nicht harmonisieren.');
           return Promise.resolve(false);
@@ -398,6 +564,7 @@
       }
       // Leiter und Angebot festlegen: aus den Attributen, der Auswahl oder der Melodie
       richte(tonart) {
+        this.vergiss(); // vor den Meldungen unten, denn es leert die Zeile
         var eigene = !this.hochgeladen,
           a = n => (eigene && this.getAttribute(n)) || '',
           K = [];
@@ -422,7 +589,9 @@
           else falsch.push(s);
         });
         if (falsch.length) this.melde('Unbekannte Stufen: ' + falsch.join(' '));
-        this.akkorde = this.akkorde.map(x => x && this.finde(x.angabe));
+        this.akkorde = this.akkorde.map(x => x && (x.eigene ? this.deute(x.eigene) : this.finde(x.angabe)));
+        this.noten = this.noten.map((n, j) => n && this.akkorde[j] && this.deute(n.eigene));
+        this.zeigeKnoepfe();
         this.tonartwahl.hidden = eigene;
         if (!eigene && K.length) {
           var s = this.tonartwahl.querySelector('select');
@@ -442,7 +611,7 @@
         });
       }
       get lage() {
-        return this.getAttribute('lage');
+        return this.selbst ? null : this.getAttribute('lage');
       }
       // Notenzeilen, die für die Akkorde dazukommen
       get akkordzeilen() {
@@ -461,6 +630,12 @@
         return l.map((x, i) => x && Object.assign({}, x, { toene: satz[i] }));
       }
 
+      // Was in der Akkordzeile steht: eigene Töne, sonst die der gewählten Stufen. Im ersten von zwei Schritten noch nichts
+      geschrieben() {
+        if (this.teile) return this.schritt ? this.noten : this.akkorde.map(() => null);
+        return this.selbst ? this.akkorde : this.gesetzt(this.akkorde);
+      }
+
       // ---------- Akkordkästen ----------
       gezeichnet() {
         if (this.osmd !== this.zweizeilig) return; // nur die Melodie, die Akkordzeile kommt gleich
@@ -468,6 +643,7 @@
         if (!this.leiter) {
           this.takte = masse.length;
           this.akkorde = Array(2 * this.takte).fill(null);
+          this.noten = Array(2 * this.takte).fill(null);
           this.richte();
           this.felder = [];
           this.schicht.textContent = '';
@@ -505,10 +681,12 @@
               b.setAttribute('aria-expanded', 'false');
               b.addEventListener('click', () => (this.offen === j ? this.schliesse() : this.oeffne(j)));
             }
-            b.hidden = h && !(M ? y : t && (x || y));
+            // Im zweiten Schritt stehen die Stufen fest: kein Plus für einen weiteren Akkord, Takte ohne Stufe bleiben leer
+            b.hidden = h && !(M ? y : t && (this.schritt ? y : x || y));
+            b.disabled = !M && !!this.schritt && !z;
             b.className =
               'takt' +
-              (M ? ' ' + M[j].art : h && !z ? ' mehr' : !h && x && !y && t ? ' dazu' : '') +
+              (M ? ' ' + M[j].art : h && !z ? ' mehr' : !h && x && !y && t && !this.schritt ? ' dazu' : '') +
               (w < 54 ? ' eng' : '');
             b.style.left = links + (h ? grenze : 0) + 'px';
             b.style.top = (oben - 0.5) * px + 'px';
@@ -547,8 +725,9 @@
             if (z) this.kasten(k, z, vor, nach);
             else {
               k.className = 'k leer';
-              neu('strong', { textContent: M ? '–' : '+' }, k);
+              neu('strong', { textContent: M || this.schritt ? '–' : '+' }, k);
             }
+            if (!M && this.schritt && z) this.zeigeStand(b, k, j);
             if (M && M[j].art === 'stimmt') neu('i', { className: 'haken', innerHTML: QLEF.zeichen('checken') }, k);
             // Das kleine Plus steht direkt neben dem Kasten des ersten Akkords
             if (!M && h && !z && x) {
@@ -559,6 +738,26 @@
         });
         this.lege();
       }
+      // Im zweiten Schritt steht unter der Stufe ein Plus, bis Töne eingetragen sind, und nach dem Checken der Name, wenn sie stimmen
+      zeigeStand(b, k, j) {
+        var falsch = this.pruefung.falsch.has(j),
+          fertig = this.richtige.has(j),
+          text = fertig ? this.noten[j].name : this.noten[j] ? '' : '+';
+        k.classList.toggle('falsch', falsch);
+        k.classList.toggle('ohne-name', !text);
+        if (text) neu('span', { textContent: text }, k);
+        b.setAttribute(
+          'aria-label',
+          b.getAttribute('aria-label') +
+            (falsch
+              ? ', stimmt noch nicht'
+              : fertig
+                ? ', richtig: ' + text
+                : this.noten[j]
+                  ? ', Töne: ' + this.noten[j].toene.map(t => t.name).join(' ')
+                  : ', noch keine Töne'),
+        );
+      }
       // Akkord davor oder danach; ein leerer zweiter Platz zählt nicht als Lücke
       nachbar(j, d, A) {
         var k = j + d;
@@ -568,19 +767,23 @@
         return this.taktname(j >> 1) + (j & 1 ? ', ab Zählzeit ' + this.teilung[j >> 1].schlag : '');
       }
       marken(x, vor, nach) {
-        return S.marken(x, vor, nach);
+        if (x.unklar) return [];
+        return S.marken(x, vor && !vor.unklar ? vor : null, nach && !nach.unklar ? nach : null);
       }
       kasten(k, x, vor, nach) {
-        k.className = 'k ' + (x.eigen ? 'eigen' : 'fremd');
+        var name = this.verdeckt ? '' : x.name;
+        k.className = 'k ' + (x.unklar ? 'unklar' : x.eigen ? 'eigen' : 'fremd') + (name ? '' : ' ohne-name');
         k.textContent = '';
-        neu('strong', { textContent: x.stufe }, k);
-        neu('span', { textContent: x.name }, k);
+        neu('strong', { textContent: this.verdeckt ? x.angabe : x.stufe }, k);
+        if (name) neu('span', { textContent: name }, k);
         k.style.cssText = this.marken(x, vor, nach)
           .map(m => m[1] || '')
           .join(';');
       }
       sprich(x, vor, nach) {
-        return [x.stufe, x.name, x.eigen ? 'leitereigen' : 'leiterfremd']
+        if (x.unklar) return 'kein Dreiklang, Töne: ' + x.toene.map(t => t.name).join(' ');
+        return (this.verdeckt ? [x.angabe] : [x.stufe, x.name])
+          .concat(x.eigen ? 'leitereigen' : 'leiterfremd')
           .concat(
             this.marken(x, vor, nach)
               .map(m => m[0].name)
@@ -606,13 +809,39 @@
         else document.addEventListener('click', this.daneben);
         this.offen = i;
         this.felder[i].setAttribute('aria-expanded', 'true');
-        this.kopfzeile.textContent = 'Akkord für ' + (this.auftakt(i >> 1) ? 'den Auftakt' : this.platzname(i));
+        var ort = this.auftakt(i >> 1) ? 'den Auftakt' : this.platzname(i),
+          noten = this.jetzt === 'akkord';
+        this.kopfzeile.textContent = this.schritt
+          ? this.akkorde[i].angabe + ' in Noten, ' + ort.replace('den ', '')
+          : 'Akkord für ' + ort;
         this.auswahl.setAttribute('aria-label', this.kopfzeile.textContent);
-        if (this.angebot.some(x => !x.eigen)) neu('small', { textContent: 'eingefärbt = leiterfremd' }, this.kopfzeile);
-        this.davor.disabled = i >> 1 === 0;
-        this.weiter.disabled = i >> 1 === this.takte - 1;
+        this.reihe.hidden = noten;
+        if (this.editor) {
+          this.editor.hidden = !noten;
+          if (noten) this.belege(i);
+        }
+        if (!noten && this.angebot.some(x => !x.eigen))
+          neu('small', { textContent: 'eingefärbt = leiterfremd' }, this.kopfzeile);
+        this.davor.disabled = this.naechster(-1) === null;
+        this.weiter.disabled = this.naechster(1) === null;
         this.lege();
         this.box.zeige(this.felder[i]);
+      }
+      // Nächster oder voriger Takt. Im zweiten Schritt geht es von Stufe zu Stufe, auch innerhalb eines Takts
+      naechster(d) {
+        if (this.schritt) {
+          var O = this.orte,
+            n = O[O.indexOf(this.offen) + d];
+          return n === undefined ? null : n;
+        }
+        var t = (this.offen >> 1) + d;
+        return t < 0 || t >= this.takte ? null : 2 * t;
+      }
+      // Eigene Töne dieses Platzes in den Editor legen. Doppelte Vorzeichen stehen zur Wahl, wenn die Tonart sie irgendwo braucht
+      belege(j) {
+        var x = this.schritt ? this.noten[j] : this.akkorde[j],
+          noetig = this.angebot.flatMap(a => a.toene.map(t => t.v)).concat(x ? x.toene.map(t => t.v) : []);
+        this.editor.belege(x ? x.eigene : [], noetig);
       }
       schliesse(zurueck) {
         if (this.offen < 0) return;
@@ -635,31 +864,73 @@
         this.box.lege();
       }
       setze(i, x) {
-        this.akkorde[i] = x;
+        if (this.schritt) {
+          this.noten[i] = x;
+          this.vergiss(i);
+        } else {
+          // Zu einer anderen Stufe passen die alten Töne nicht mehr
+          if (!x || !this.akkorde[i] || x.angabe !== this.akkorde[i].angabe) this.noten[i] = null;
+          this.akkorde[i] = x;
+          this.zeigeKnoepfe();
+        }
         this.meldeEingabe();
         return this.schreibe();
       }
       hoerTakt(j) {
         this.markiere();
-        this.spiele(this.toene.filter(x => x.takt === j >> 1));
+        this.spiele((this.nurHoeren ? this.mitAkkorden(this.akkorde) : this.toene).filter(x => x.takt === j >> 1));
+      }
+      // Im ersten von zwei Schritten klingen die Akkorde, ohne dass ihre Noten dastehen
+      get nurHoeren() {
+        return !!this.teile && !this.schritt;
+      }
+      klangfolge(l) {
+        return super.klangfolge(l || (this.nurHoeren ? this.mitAkkorden(this.akkorde) : null));
+      }
+      // Auch die Klaviatur verrät sie dann nicht
+      klingt(l) {
+        super.klingt(this.nurHoeren && this.verdeckt ? l.filter(x => x.system >= 0) : l);
       }
 
       // ---------- Merken ----------
-      // Stufen je Takt, bei zweien „i/iv“
+      // Stufen je Takt, bei zweien „i/iv“. Bei eigenen Tönen je Takt eine Liste {degree, notes}, degree null bei „?“
       get eingabe() {
+        if (this.jetzt === 'stufe') return this.stufenText;
+        var L = this.schritt ? this.noten : this.akkorde,
+          eins = x =>
+            x && {
+              degree: x.unklar ? null : x.stufe,
+              notes: x.eigene
+                .slice()
+                .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+                .map(t => QLEF.analyse.name(STAMM[t[0] % 7], t[1]) + Math.floor(t[0] / 7)),
+            };
+        return this.jeTakt(L).map(p => (p[1] ? p.map(eins) : p[0] && [eins(p[0])]));
+      }
+      get stufenText() {
         return this.jeTakt(this.akkorde).map(p =>
           p[1] ? (p[0] ? p[0].angabe : '') + '/' + p[1].angabe : p[0] && p[0].angabe,
         );
       }
       get sicherung() {
-        return this.akkorde.some(Boolean) ? this.eingabe : null;
+        if (!this.akkorde.some(Boolean)) return null;
+        var toene = l => l.map(x => x && x.eigene);
+        if (this.teile) return { stufen: this.stufenText, noten: toene(this.noten), schritt: this.schritt };
+        return this.selbst ? { noten: toene(this.akkorde) } : this.stufenText;
       }
-      stelleHer(l) {
+      stelleHer(s) {
+        var l = s.stufen || (s.noten ? [] : s),
+          noten = (s.noten || []).map(t => this.deute(t));
+        if (this.teile) {
+          this.noten = this.noten.map((_, j) => noten[j] || null);
+          this.gehZu(s.schritt);
+        } else if (this.selbst) this.akkorde = this.akkorde.map((_, j) => noten[j] || null);
         l.slice(0, this.takte).forEach((s, i) =>
           S.trenne(s || '').forEach((t, h) => {
             this.akkorde[2 * i + h] = this.finde(t);
           }),
         );
+        this.zeigeKnoepfe();
         this.schreibe();
       }
 
@@ -819,7 +1090,9 @@
         return M.map((x, j) => {
           var m = gilt(M, j),
             a = gilt(A, j),
-            gleich = m && a ? m.angabe === a.angabe : m === a;
+            // Bei eigenen Tönen ist die Lage frei, also zählt nur die Stufe
+            wort = this.selbst && !this.teile ? 'stufe' : 'angabe',
+            gleich = m && a ? m[wort] === a[wort] : m === a;
           if (j & 1 && !x && (!A[j] || gleich)) return { x: null, art: '' };
           return gleich ? { x: m, art: m ? 'stimmt' : '' } : { x: m, art: a ? 'anders' : 'ergaenzt', wahl: a };
         });
@@ -853,6 +1126,15 @@
       }
     },
     [
+      [
+        'aufgabe',
+        'Eingetragen werden',
+        [
+          [null, 'Stufen, die Noten kommen von selbst'],
+          ['akkord', 'eigene Töne, die Stufe kommt von selbst'],
+          ['stufe akkord', 'erst Stufen, dann eigene Töne dazu'],
+        ],
+      ],
       ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
       ['tonart', 'Tonart, zum Beispiel E-Moll (leer = automatisch)', 'text'],
       ['stufen', 'Stufen zur Auswahl, zum Beispiel i II iv V (leer = alle)', 'text'],

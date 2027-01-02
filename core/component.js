@@ -3,7 +3,7 @@
 //   this.legeAn(stil,html)          Shadow DOM mit dem eigenen CSS anlegen oder neu füllen, gibt es zurück
 //   this.wennGelesen(tu)            sobald der Browser die Seite und damit den Inhalt des Elements gelesen hat
 //   this.legeFuss()                 Leiste unten anlegen, danach gehen:
-//   this.fussknopf(art,text,tu)     Knopf darin: art checken oder absenden (links), hilfe oder loesung (rechts)
+//   this.fussknopf(art,text,tu)     Knopf darin: art checken, absenden oder naechster (links), hilfe, loesung oder voriger (rechts)
 //   this.legeHilfe(worte,tu)        liest die Wörter aus hilfestellung: this.hilfe sagt, ob die Hilfe gerade zu sehen ist. Mit „button“ kommt der Knopf, tu() läuft nach jedem Druck
 //   this.ist(name)                  Ist ein Schalter an? Er geht ohne Wert, mit "true" und "false". Immer so fragen, nie mit hasAttribute
 //   this.wert(name)                 für Attribute, die Schalter und Text zugleich sind: null heißt aus, '' heißt an ohne Text
@@ -66,7 +66,7 @@
   // ---------- Leiste unten in jeder Aufgabe ----------
   // Links Checken, direkt daneben die Rückmeldung, rechts Hilfestellung und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
   // Die Knöpfe bleiben dabei, wo sie sind. Das gilt auch ohne Checken. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
-  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: hilfe, loesung, checken oder absenden
+  // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: links checken, absenden oder naechster, rechts hilfe, loesung oder voriger
   var ZEICHEN = {
     hilfe:
       'M9 21h6v-1.6H9zM12 2.5a7 7 0 0 0-4 12.7v2.4h8v-2.4a7 7 0 0 0-4-12.7zm2.2 11.4-.2.2v1.6h-4v-1.6l-.2-.2a5 5 0 1 1 4.4 0z',
@@ -94,8 +94,8 @@
     f.knopf = function (art, text, tu) {
       var b = document.createElement('button');
       b.type = 'button';
-      var links = art === 'checken' || art === 'absenden';
-      b.className = 'fk ' + art + (art === 'absenden' ? ' checken' : '');
+      var links = art === 'checken' || art === 'absenden' || art === 'naechster';
+      b.className = 'fk ' + art + (links && art !== 'checken' ? ' checken' : '');
       b.innerHTML = zeichen(art) + '<span></span>';
       b.lastChild.textContent = text;
       b.addEventListener('click', tu);
