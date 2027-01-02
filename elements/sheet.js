@@ -66,7 +66,7 @@
           var K = this.verteile(alle);
           alle.slice(1).forEach((s, i) => {
             var b = document.createElement('qlef-notenblatt');
-            ['abspielen', 'tempo', 'zoom', 'rap', 'tonnamen', 'tonvorrat'].forEach(a => {
+            ['abspielen', 'tempo', 'zoom', 'rap', 'tonnamen', 'tonvorrat', 'vorzeichen-hilfe'].forEach(a => {
               if (this.hasAttribute(a)) b.setAttribute(a, this.getAttribute(a));
             });
             ['title', 'composer'].forEach(a => {

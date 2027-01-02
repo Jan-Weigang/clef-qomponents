@@ -6,6 +6,7 @@
 // Attribute: abspielen (Play-Knopf rechts über den Noten), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text), loesung-name="Original" (heißt dann auf dem Knopf und darunter so statt „Lösung“),
+//   vorzeichen-hilfe (klingt eine Note mit einem Vorzeichen vom Zeilenanfang, steht es grau vor ihr und leuchtet am Zeilenanfang rot, siehe key-hint.js),
 //   info, title, composer (Text in der Zeile über den Noten: links, mittig, rechts neben den Knöpfen), am Element oder am <script> mit dem MusicXML,
 //   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Ein Name darin steht als „Gesucht: E-Moll“ links über den Noten, Akkorde stehen beim Eintragen über ihrem Platz.
 //   kontext="leisten" (für Tests, sonst gilt "lernen": „Absenden“ statt „Checken“, keine Rückmeldung, keine Lösung, siehe check.js),
@@ -25,7 +26,7 @@
 //
 // this.toene: ein Eintrag pro Notenkopf oder Pause, nach Einsatz geordnet:
 //   m Tonhöhe (MIDI, klingend), name (H, B♭), oktave, t Einsatz und d Dauer in ganzen Noten, takt (ab 0), system (Notenzeile im Takt, ab 0),
-//   stimme, kopf (SVG des Notenkopfs), schild (mit tonnamen: SVG des Namens darunter), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens)
+//   stimme, kopf (SVG des Notenkopfs), schild (mit tonnamen: SVG des Namens darunter), el (SVG der ganzen Note), pause, schlag (ohne Tonhöhe), vorschlagsnote, haelt (Fortsetzung eines Haltebogens), versetzt (vor der Note steht ein Versetzungszeichen)
 (function () {
   var STIL =
     ':host{font:17px/1.45 var(--schrift);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
@@ -41,6 +42,7 @@
     '.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--klang));opacity:.7;pointer-events:none;z-index:2}' +
     '.leiste{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.leiste:empty{display:none}' +
     QLEF.fussleiste.stil +
+    QLEF.vorzeichenhilfe.stil +
     'button,.datei{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);background:none;color:inherit;cursor:pointer}' +
     'button:focus-visible,.datei:focus-within,summary:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
     '.datei input{position:absolute;opacity:0;width:1px;height:1px}.fuss>.loesung{flex:1 0 100%;min-width:0}.loesung p{margin:2px 0 0}summary{cursor:pointer;margin-top:10px;font-weight:700}' +
@@ -388,6 +390,7 @@
                 var koepfe = g.getNoteheadSVGs() || [];
                 x.kopf = koepfe[g.vfnoteIndex] || koepfe[0] || x.el;
                 x.note = n;
+                x.versetzt = g.DrawnAccidental !== opensheetmusicdisplay.AccidentalEnum.NONE;
                 if (p && !pause) {
                   x.m = n.halfTone + 12 + (n.ParentStaff.ParentInstrument.PlaybackTranspose || 0);
                   x.name = QLEF.analyse.name(QLEF.analyse.stammton(p.FundamentalNote), p.AccidentalHalfTones);
@@ -502,6 +505,7 @@
         x.kopf.classList.add('klingt');
         if (x.schild) x.schild.classList.add('klingt');
       });
+      if (this.ist('vorzeichen-hilfe')) QLEF.vorzeichenhilfe.zeige(this, liste);
     }
     // Notenköpfe leuchten lassen und der Klaviatur Bescheid geben
     klingt(liste) {
