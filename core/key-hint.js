@@ -1,8 +1,22 @@
 // Vorzeichen-Hilfe: Klingt eine Note, die ihr ♯ oder ♭ nur vom Zeilenanfang hat, steht es grau vor ihr und leuchtet am Zeilenanfang rot.
 //   QLEF.vorzeichenhilfe.zeige(element, toene)   toene aus element.toene, [] nimmt alles wieder weg. Läuft in leuchte(), siehe score.js
+// Nach einem Wechsel der Tonart gilt dasselbe für die Auflösungszeichen der neuen Vorzeichnung, bis zum Ende der Druckzeile.
 // Steht das Zeichen schon da, auch früher im selben Takt, kommt es von dort. Dann zeigt die Hilfe nichts.
 (function () {
-  var KREUZE = 'FCGDAEB',
+  // Stammton der obersten Notenlinie je Schlüssel, Namen wie in VexFlow
+  var OBEN = {
+      treble: 'F',
+      french: 'A',
+      soprano: 'D',
+      'mezzo-soprano': 'B',
+      alto: 'G',
+      tenor: 'E',
+      'baritone-c': 'C',
+      'baritone-f': 'C',
+      bass: 'A',
+      subbass: 'F',
+    },
+    STAMM = 'CDEFGAB',
     BEGINN = 5, // Platz einer Vorzeichnung am Anfang des Takts, 6 wäre die Ankündigung am Zeilenende (VexFlow in OSMD 3.0.0)
     LUFT = 2;
 
@@ -36,14 +50,9 @@
     var stamm = { H: 'B', B: 'B' }[x.name[0]] || x.name[0],
       v = vorzeichnung(E.osmd, x);
     if (!v) return null;
-    // Auflöser bei einem Wechsel der Tonart stehen in derselben Liste
-    var nr = 0,
-      i = v.liste.findIndex(a => {
-        if (a.type === 'n') return false;
-        var s = a.type === '#' ? KREUZE[nr] : KREUZE[6 - nr];
-        nr++;
-        return s === stamm;
-      });
+    // Eine Linie tiefer sind zwei Stammtöne weniger. So zählen auch die Auflösungszeichen, die in derselben Liste stehen
+    var oben = STAMM.indexOf(OBEN[v.linien.clef]),
+      i = v.liste.findIndex(a => STAMM[(oben - 2 * a.line + 70) % 7] === stamm);
     if (i < 0) return null;
     var g = gruppe(svg, v);
     return g && g.children[i] ? { pfad: g.children[i], y: v.linien.getYForLine(v.liste[i].line) } : null;

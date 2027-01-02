@@ -72,7 +72,7 @@ Ein Schalter wie `klaviatur` ist an, wenn er dasteht. `klaviatur="true"` bedeute
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<qlef-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
 | `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>`. Ein Name färbt sich mit seinem Notenkopf |
-| `vorzeichen-hilfe` | klingt eine Note, die ihr ♯ oder ♭ nur vom Zeilenanfang hat, steht es grau vor ihr und leuchtet am Zeilenanfang rot. Für alle Typen mit einem Stück, ohne Wirkung bei eigenen Notenzeilen ohne Vorzeichnung. Bei `<qlef-schritte>` nur, solange Noten leuchten |
+| `vorzeichen-hilfe` | klingt eine Note, die ihr ♯ oder ♭ nur vom Zeilenanfang hat, steht es grau vor ihr und leuchtet am Zeilenanfang rot, nach einem Tonartwechsel auch ♮. Für alle Typen mit einem Stück, ohne Wirkung bei eigenen Notenzeilen ohne Vorzeichnung. Bei `<qlef-schritte>` nur, solange Noten leuchten |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `loesung` | Knopf „Lösung“ in der Leiste unten, klappt sie auf und zu. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
 | `loesung-name` | anderer Name für „Lösung“ auf dem Knopf und darunter, etwa `loesung-name="Original"`, wenn auch andere Antworten passen |
