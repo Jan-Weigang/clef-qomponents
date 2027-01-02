@@ -1,4 +1,4 @@
-// Stufen zwischen zwei Tönen: blasse Notenköpfe für die Stammtöne dazwischen, darunter I. II. III., gezählt vom unteren Ton an.
+// Stufen zwischen zwei Tönen: Notenköpfe in der Farbe der Stufen für die Stammtöne dazwischen, darunter I. II. III., gezählt vom unteren Ton an.
 // Genutzt von <qlef-bestimmen> und <qlef-markieren gesucht="Terz">.
 //   QLEF.stammtoene.reserviere(xml,o,{wort,zeilen,nurOben})  {xml, vers}: unsichtbarer Liedtext, damit OSMD unter den Noten Platz lässt und sie auseinanderrückt.
 //                                                            nurOben: nur unter der obersten Notenzeile
@@ -9,7 +9,7 @@
   var A = QLEF.analyse,
     ROEM = ['I.', 'II.', 'III.', 'IV.', 'V.', 'VI.', 'VII.', 'VIII.'],
     STIL =
-      '.stammtoene{pointer-events:none}.stammtoene .zwischen{opacity:.55}.stammtoene path{fill:currentColor}.stammtoene line{stroke:currentColor}.stammtoene text{fill:var(--stufe);font-weight:700;font-family:var(--schrift);text-anchor:middle}';
+      '.stammtoene{pointer-events:none}.stammtoene ellipse{fill:var(--stufe)}.stammtoene line{stroke:currentColor}.stammtoene text{fill:var(--stufe);font-weight:700;font-family:var(--schrift);text-anchor:middle}';
 
   function reserviere(text, o, wie) {
     var d = QLEF.liesXml(text);
@@ -138,7 +138,7 @@
         ),
       kopf = (x, n) => {
         var y = a.y + n * schritt * (abwaerts ? 1 : -1),
-          k = QLEF.neuSvg('g', { 'class': 'zwischen' }, g),
+          k = QLEF.neuSvg('g', {}, g),
           hilfslinie = y => QLEF.neuSvg('line', { x1: x - 2 * schritt, x2: x + 2 * schritt, y1: y, y2: y }, k);
         // Hilfslinien über und unter den fünf Linien
         for (var h = hoch[0] - 2 * schritt; h > y - 1; h -= 2 * schritt) hilfslinie(h);
@@ -150,7 +150,6 @@
             cy: y,
             rx: schritt * 1.25,
             ry: schritt * 0.85,
-            fill: 'currentColor',
             transform: `rotate(-20 ${x} ${y})`,
           },
           k,

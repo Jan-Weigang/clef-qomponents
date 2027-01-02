@@ -175,7 +175,7 @@ Lernende tippen Töne an und prüfen mit `checken` ihr Ergebnis. Noch einmal ant
 
 Steht in `gesucht` ein Intervall, prüft „Checken“ das Intervall selbst. Mit `loesung` stehen passende Stellen zum Aufklappen da, mit `loesung="…"` dein eigener Text. Bei Namen wie `kleine Terz` zählt auch die Schreibweise (D – E♯ ist keine), beim Tritonus und bei Zahlen nur der Klang. Intervalle über eine Oktave hinaus gelten nicht.
 
-Mit `hilfestellung` ist zu den beiden markierten Tönen dasselbe zu sehen wie bei `<qlef-bestimmen>`: `stufen` zeigt in den Noten die Stammtöne dazwischen mit I. II. III., `klaviatur` auf der Klaviatur die Halbtonschritte als Punkte und Linien. Klingen beide Töne zugleich, steht die Reihe rechts neben dem Akkord. Ohne eins der beiden Wörter gibt es beides, mit dem Zusatz `button` erst nach Druck auf „Hilfestellung“.
+Mit `hilfestellung` ist zu den beiden markierten Tönen dasselbe zu sehen wie bei `<qlef-bestimmen>`: `stufen` zeigt in den Noten die Stammtöne dazwischen mit I. II. III., `klaviatur` auf der Klaviatur die Halbtonschritte als Punkte und Linien. Die übrigen Noten werden solange grau. Klingen beide Töne zugleich, steht die Reihe rechts neben dem Akkord. Ohne eins der beiden Wörter gibt es beides, mit dem Zusatz `button` erst nach Druck auf „Hilfestellung“.
 
 Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“, wie viel, nur mit `fehler-markieren`.
 

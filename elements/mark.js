@@ -22,7 +22,7 @@
       QLEF.stammtoene.stil +
       '.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--eigen)!important;stroke:var(--eigen)!important}.marke.ring{stroke:var(--eigen)}' +
       '.falsch,.falsch path{fill:var(--falsch)!important;stroke:var(--falsch)!important}.marke.ring.rot{stroke:var(--falsch);stroke-width:2.2}' +
-      '.klingt.klingt,.klingt.klingt path{stroke:var(--klang)!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}' +
+      '.klingt.klingt,.klingt.klingt path{stroke:var(--klang)!important;stroke-width:3px}.grau,.ruht{opacity:.35}.ruht .grau{opacity:1}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}' +
       STRICH.map(function (_, s) {
         var v = 'var(--stimme-' + (s + 1) + ')';
         return (
@@ -329,6 +329,7 @@
         if (!svg || !this.einsatz) return;
         svg.querySelectorAll('.marke').forEach(e => e.remove());
         var h = this.hilft('stufen') && this.hilfspaar;
+        this.blende(svg);
         QLEF.stammtoene.male(this, h && this.toene[this.letzterKopf(h.a)], h && this.toene[h.b], this.platz);
         this.toene.forEach((x, i) => {
           var a = this.einsatz[i];
@@ -421,6 +422,31 @@
               'font-size': z[2] * 1.02,
             }).textContent = z[3];
           });
+      }
+      // Mit Hilfestellung bleiben nur die beiden markierten Töne kräftig, alles andere wird grau
+      blende(svg) {
+        var h = this.hilfspaar,
+          T = this.toene,
+          kraeftig = T.filter((x, i) => h && (this.einsatz[i] === h.a || this.einsatz[i] === h.b)),
+          kaesten = kraeftig.map(x => x.el.getBoundingClientRect()),
+          beruehrt = e => {
+            var r = e.getBoundingClientRect();
+            return kaesten.some(
+              k => r.left < k.right + 2 && r.right > k.left - 2 && r.top < k.bottom + 9 && r.bottom > k.top - 9,
+            );
+          };
+        svg.querySelectorAll('.ruht').forEach(e => e.classList.remove('ruht'));
+        if (!h) return;
+        T.forEach(x => {
+          if (kraeftig.indexOf(x) >= 0) return;
+          // In einem Akkord mit einem markierten Ton wird nur der Notenkopf grau
+          (kraeftig.some(y => y.el === x.el) ? x.kopf : x.el).classList.add('ruht');
+          if (x.schild) x.schild.classList.add('ruht');
+        });
+        // Hilfslinien, Balken, Bögen und die Hälse unter Balken hängen nicht an den Noten
+        svg.querySelectorAll('.vf-ledgers path,.vf-beam,.vf-stavetie path,.vf-stem').forEach(e => {
+          if (!e.closest('.vf-stavenote') && (e.matches('.vf-beam') || !beruehrt(e))) e.classList.add('ruht');
+        });
       }
       svg(in_, t, o, kl) {
         return QLEF.neuSvg(t, Object.assign({}, o, { 'class': 'marke ' + (kl || '') }), in_);
