@@ -22,15 +22,13 @@
       name: { wort: 'Genaues Intervall', frage: 'Welches Intervall genau?', zeilen: 2 },
     },
     STIL =
-      // Checken ist hier auch ohne das Attribut da, sobald es Unteraufgaben gibt. Platz für das Siegel deshalb immer
       ':host{margin-top:60px}.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
       '.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:1px}' +
       '.feld.falsch{border-color:var(--falsch);border-style:dashed}.feld.falsch .neu{color:var(--falsch)}' +
-      '.teile{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px;padding:0;list-style:none}.teile li{opacity:.6}.teile [aria-current]{opacity:1;font-weight:700;box-shadow:0 3px var(--akzent)}.teile .fertig{opacity:1}' +
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,1fr));gap:6px;margin-bottom:12px}.wahl button{min-width:44px;height:44px;padding:0 8px;border:1px solid currentColor;background:none}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{min-width:0;padding:0 3px;font-size:15px}' +
       '.wahl button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}.auswahl .weg:disabled{opacity:.4;cursor:default}' +
-      '@media print{.feld .plus{visibility:hidden}.teile{display:none}}';
+      '@media print{.feld .plus{visibility:hidden}}';
   var neu = QLEF.neu;
   var menge = QLEF.menge;
   function hts(h, lang) {
@@ -53,10 +51,11 @@
         });
         if (!this.aufgaben.length) this.aufgaben = ['name'];
         neu('style', { textContent: STIL }, w);
-        if (this.aufgaben.length > 1) {
-          this.teile = neu('ol', { className: 'teile' });
-          this.kopf.before(this.teile);
-        }
+        if (this.aufgaben.length > 1)
+          this.teile = new QLEF.Unteraufgaben(
+            this,
+            this.aufgaben.map(a => AUFGABEN[a].wort),
+          );
         this.auswahl = neu('div', { className: 'auswahl' }, w);
         this.auswahl.setAttribute('role', 'group');
         this.box = QLEF.auswahl(this.auswahl);
@@ -295,18 +294,7 @@
             ['Intervall ' + (i + 1)].concat(sagt, leer ? 'noch offen' : [], rot ? 'stimmt noch nicht' : []).join(', '),
           );
         });
-        if (this.teile) {
-          this.teile.textContent = '';
-          this.aufgaben.forEach((a, i) => {
-            var fertig = i < this.schritt || this.geschafft,
-              li = neu(
-                'li',
-                { textContent: (fertig ? '✓ ' : i + 1 + '. ') + AUFGABEN[a].wort, className: fertig ? 'fertig' : '' },
-                this.teile,
-              );
-            if (i === this.schritt && !fertig) li.setAttribute('aria-current', 'step');
-          });
-        }
+        if (this.teile) this.teile.zeige(this.schritt, this.geschafft);
       }
       // Als Text wie in den Feldern, Halbtonschritte als Zahl
       get eingabe() {

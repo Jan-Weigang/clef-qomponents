@@ -568,7 +568,7 @@ document.addEventListener('qlef-progress', e => {
 <p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, daneben stehen ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.</p>
 <article data-option="aufgabe">
 <h3><code>aufgabe</code></h3>
-<p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> sind Reihenfolge und Oktave egal. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
+<p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> ist die Reihenfolge egal, über die Oktave entscheidet <a href="#qlef-eintragen/oktave-lage"><code>oktave-lage</code></a>. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
 <script type="text/plain" data-name="Tonleiter"><qlef-eintragen aufgabe="tonleiter" gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Akkord"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" checken fehler-markieren></qlef-eintragen></script>
@@ -611,6 +611,21 @@ document.addEventListener('qlef-progress', e => {
 <h3><code>merksatz</code></h3>
 <p>Eigene Wörter für <code>hilfestellung="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
 <script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen" checken fehler-markieren></qlef-eintragen></script>
+</article>
+<article data-option="oktave-lage" data-stueck="melodie">
+<h3><code>oktave-lage</code></h3>
+<p>Beim Tonvorrat sind sonst alle vorkommenden Tonhöhen gesucht: Bei E4 und E5 gehören beide in die Notenzeile, in der richtigen Lage. Mit <code>reduziert</code> steht jeder Ton nur einmal da, die Oktave ist egal. Das gilt für die Töne eines Stücks und für <code>gesucht</code> mit Oktavzahl. Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Die Notenzeile reicht von A3 bis C6, bei tieferen oder höheren Stücken geht nur <code>reduziert</code>.</p>
+<p>Mit <code>alle reduziert</code> werden daraus zwei Unteraufgaben. Sind alle Tonhöhen richtig gecheckt, stehen sie fest. Dann markierst du in derselben Zeile jeden Ton nur einmal, in welcher Oktave, ist egal. Das geht wie beim <a href="#qlef-markieren">Markieren</a>: Antippen markiert, noch einmal antippen löscht. Stimmt auch das, bleibt nur der reduzierte Tonvorrat in der Notenzeile stehen, nach Höhe geordnet. Der Knopf „Checken“ ist hier auch ohne <code>checken</code> da.</p>
+<script type="text/plain" data-name="alle Tonhöhen"><qlef-eintragen aufgabe="tonvorrat" abspielen loesung checken fehler-markieren>
+  [Noten]
+</qlef-eintragen></script>
+<script type="text/plain" data-name="reduziert"><qlef-eintragen aufgabe="tonvorrat" oktave-lage="reduziert" abspielen loesung checken fehler-markieren>
+  [Noten]
+</qlef-eintragen></script>
+<script type="text/plain" data-name="nacheinander"><qlef-eintragen aufgabe="tonvorrat" oktave-lage="alle reduziert" abspielen loesung fehler-markieren>
+  [Noten]
+</qlef-eintragen></script>
+<script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" loesung checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
