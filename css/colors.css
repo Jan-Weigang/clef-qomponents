@@ -53,6 +53,7 @@
   --schwarz:var(--qlef-schwarz);
   --marke:var(--qlef-marke);
   --marke-dunkel:var(--qlef-marke-dunkel);
+  --marke-schrift:var(--qlef-marke-schrift);
 
   /* Helligkeit der Tonfarben (jeder Ton eine Farbe) */
   --tonhell:var(--qlef-tonhell);

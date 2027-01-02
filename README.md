@@ -47,7 +47,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/versions.js` | dasselbe Stück mit anderen Tönen auf einem gemeinsamen Raster zeichnen |
 | `core/motion.js` | Uhr für Bewegungen in den Noten |
 | `core/glyphs.js` | Schlüssel, Notenkopf und Vorzeichen für eigene Notenzeilen |
-| `core/buttons.js` | Knöpfe über den Noten: Abspielen, Zurücksetzen, letzten Eintrag löschen |
+| `core/buttons.js` | Knöpfe mit Symbol: Abspielen, Zurücksetzen, letzten Eintrag löschen, runde Knöpfe für schrittweise Abläufe |
 | `core/notenames.js` | Tonnamen unter den Noten |
 | `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |
 | `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
@@ -111,7 +111,7 @@ Zwei Bausteine ohne MusicXML, auch per Doppelklick:
     <qlef-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></qlef-intervall>
     <qlef-modi skala="kirche" modus="Dorisch"></qlef-modi>
 
-`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton gewählt.
+`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton angetippt. Fahnen über den Tasten zeigen sie. Hat ein Ton zwei Schreibweisen, etwa A♯ und B♭, steht dort ein Umschalter zum Schieben oder Antippen. Der runde Pfeil neben dem Ergebnis startet die Herleitung. Steht ein Intervall nicht in der Tabelle, etwa H♯ – F, endet sie bei „???“, und ein Popover rechnet aus, wie es wohl heißt (doppelt verminderte Quinte).
 
 | Attribut | Bedeutung |
 |---|---|
