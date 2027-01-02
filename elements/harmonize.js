@@ -302,15 +302,11 @@
         this.kopfzeile = neu('p', {}, p);
         this.reihe = neu('div', { className: 'stufen' }, p);
         var u = neu('div', { className: 'unten' }, p),
-          k = (text, tu) => {
-            var b = neu('button', { type: 'button', textContent: text }, u);
-            b.addEventListener('click', tu);
-            return b;
-          };
-        k('Takt anhören', () => this.hoerTakt(this.offen));
-        k('Akkord löschen', () => this.setze(this.offen, null));
-        this.weiter = k('Nächster Takt', () => this.oeffne((this.offen | 1) + 1));
-        k('Fertig', () => this.schliesse(true));
+          k = (zeichen, name, tu) => u.appendChild(QLEF.knoepfe.symbol(zeichen, name, tu));
+        k('ohr', 'Takt anhören', () => this.hoerTakt(this.offen));
+        k('muell', 'Akkord löschen', () => this.setze(this.offen, null));
+        this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne((this.offen | 1) + 1));
+        k('checken', 'Fertig', () => this.schliesse(true));
         w.addEventListener('keydown', e => {
           if (e.key === 'Escape') this.schliesse(true);
         });
