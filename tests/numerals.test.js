@@ -48,3 +48,34 @@ test('Merksatz beginnt dort, wo die Tonleiter im Satz liegt', () => {
   assert.equal(Q.merksatz([2, 1, 2, 2, 1, 2, 2]).join(' '), 'gelocktes Haar Gustav Gans hat ganz goldenes');
   assert.equal(Q.merksatz([1, 1, 1, 1, 1, 1, 1]).length, 0);
 });
+
+// Eingetragene Töne erkennen, von unten nach oben
+const recognize = (notes, key) => {
+  const a = Q.stufen.ausToenen(notes.split(' '), Q.stufen.leiter(key));
+  return a && [a.stufe, a.name, a.eigen];
+};
+[
+  ['E G H', 'E-Moll', ['i', 'Em', true]],
+  ['C E A', 'E-Moll', ['iv', 'Am/C', true]],
+  ['H D♯ F♯ H', 'E-Moll', ['V', 'H', false]],
+  ['D♯ F♯ H', 'E-Moll', ['V', 'H/D♯', false]],
+  ['F♯ A C', 'E-Moll', ['ii°', 'F♯°', true]],
+  ['H D♯ F♯', 'B♭-Moll', ['♭II', 'H', false]],
+  ['C E G♯', 'C-Dur', ['I+', 'C+', false]],
+  ['F♯ A♯ C♯', 'C-Dur', ['♯IV', 'F♯', false]],
+  ['G♭ B♭ D♭', 'C-Dur', ['♭V', 'G♭', false]],
+].forEach(([notes, key, expected]) =>
+  test(`${notes} in ${key}`, () => assert.deepEqual(recognize(notes, key), expected)));
+
+test('jede leitereigene Stufe hin und zurück, in jeder Umkehrung', () =>
+  ['C-Dur', 'E♭-Dur', 'E-Moll', 'G♯-Moll', 'A-harmonisch Moll', 'D-Dorisch', 'F-Lydisch', 'H-Lokrisch'].forEach(key => {
+    const scale = Q.stufen.leiter(key);
+    Q.stufen.eigene(scale).forEach(({ stufe }) => {
+      const [a, b, c] = Q.stufen.akkord(stufe, scale).toene.map(t => t.name);
+      [[a, b, c], [b, c, a], [c, a, b]].forEach(notes =>
+        assert.equal(Q.stufen.ausToenen(notes, scale).stufe, stufe, `${notes} in ${key}`));
+    });
+  }));
+
+test('kein Dreiklang: zu wenige Töne, falsch geschrieben, Septakkord', () =>
+  ['E G', 'F G♯ C', 'H D♯ F♯ A'].forEach(notes => assert.equal(recognize(notes, 'E-Moll'), null)));
