@@ -2,11 +2,13 @@
 //   <qlef-notenblatt src="stueck.musicxml" tempo="90"></qlef-notenblatt>          braucht einen Server
 //   <qlef-notenblatt><script type="application/xml">…</script></qlef-notenblatt>  läuft auch per Doppelklick
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
+// Schalter gehen ohne Wert, mit "true" und "false", siehe ist() in component.js. Von selbst an sind abspielen beim Notenblatt, checken und fehler-markieren in den Aufgaben, die prüfen.
 // Attribute: abspielen (Play-Knopf rechts über den Noten), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text), loesung-name="Original" (heißt dann auf dem Knopf und darunter so statt „Lösung“),
 //   info, title, composer (Text in der Zeile über den Noten: links, mittig, rechts neben den Knöpfen), am Element oder am <script> mit dem MusicXML,
 //   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Ein Name darin steht als „Gesucht: E-Moll“ links über den Noten, Akkorde stehen beim Eintragen über ihrem Platz.
+//   pruefung (für Tests: „Absenden“ statt „Checken“, keine Rückmeldung, keine Lösung, siehe check.js),
 //   gesucht-verdeckt (zeigt ihn nicht, etwa für Höraufgaben). Tonlisten verraten die Lösung und sind nur mit loesung zu sehen. Beide Texte gelten nicht für hochgeladene Stücke.
 // Eigene Klaviatur mit Einstellungen: <qlef-klaviatur …> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //
@@ -84,10 +86,10 @@
       this.feld.before(this.kopf);
       this.leiste = w.querySelector('.leiste');
       this.beruehrung = new QLEF.Beruehrung(this);
-      if (this.hasAttribute('hochladen')) this.dateiknopf();
-      if (this.hasAttribute('abspielen')) this.spielknopf();
+      if (this.ist('hochladen')) this.dateiknopf();
+      if (this.ist('abspielen')) this.spielknopf();
       this.aufbau();
-      if (this.hasAttribute('loesung')) {
+      if (this.ist('loesung')) {
         this.loesungsknopf = this.fussknopf('loesung', this.loesungsname || 'Lösung', () =>
           this.oeffneLoesung(!this.loesungOffen),
         );
@@ -122,14 +124,14 @@
     get eigeneKlaviatur() {
       return this.klaviaturen !== undefined
         ? !!this.klaviaturen
-        : this.hasAttribute('klaviatur') || this.geschriebene.length > 0;
+        : this.ist('klaviatur') || this.geschriebene.length > 0;
     }
     // this.klaviaturen: alle, die dieses Beispiel zeigen. Jede kennt umgekehrt ihre beispiele, das erste davon zeigt sie am Anfang.
     ordneKlaviaturen() {
       this.querySelectorAll('qlef-klaviatur').forEach(QLEF.auspacken);
       var K = this.geschriebene;
-      if (!K.length && this.hasAttribute('klaviatur')) {
-        if (this.getAttribute('klaviatur'))
+      if (!K.length && this.ist('klaviatur')) {
+        if (this.wert('klaviatur'))
           console.warn('klaviatur hat keinen Wert mehr. Einstellungen gehören an ein <qlef-klaviatur> in der Aufgabe.');
         var k = document.createElement('qlef-klaviatur');
         k.className = 'eigene';
@@ -208,7 +210,7 @@
       z.querySelectorAll('.angabe').forEach(e => e.remove());
       z.classList.toggle('mittig', !!a.title && !this.hochgeladen);
       if (this.hochgeladen) return;
-      if (this.auftrag && !this.hasAttribute('gesucht-verdeckt')) {
+      if (this.auftrag && !this.ist('gesucht-verdeckt')) {
         var g = p('gesucht');
         g.append('Gesucht: ', QLEF.neu('b', { textContent: this.auftrag }));
         z.querySelector('.neben').prepend(g);
@@ -224,7 +226,7 @@
         src = this.getAttribute('src');
       if (s) return this.lade(s.textContent.trim());
       if (!src) {
-        if (!this.hasAttribute('hochladen')) this.melde('Hier fehlt das MusicXML.');
+        if (!this.ist('hochladen')) this.melde('Hier fehlt das MusicXML.');
         return;
       }
       if (location.protocol === 'file:')
@@ -310,7 +312,7 @@
     }
     // Zum Überschreiben: MusicXML ändern, bevor OSMD es liest. Was in o.namen steht, misst OSMD als fetten Text
     vorLaden(text, o) {
-      if (!this.hasAttribute('tonnamen')) return text;
+      if (!this.ist('tonnamen')) return text;
       var N = QLEF.tonnamen.schreibe(text, (system, note) => this.benannt(system, note));
       this.namenvers = N.vers;
       o.namen = N.texte;
@@ -480,7 +482,7 @@
     }
     // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen. Markiert werden sie nur mit dem Attribut tonvorrat, Platz haben sie immer.
     get zeigtTonvorrat() {
-      return this.hasAttribute('tonvorrat');
+      return this.ist('tonvorrat');
     }
     markiere(toene = this.toene) {
       var l = [],
@@ -521,14 +523,14 @@
     }
     // loesung: Das steht zum Aufklappen da, ohne eigenen Text dasselbe wie gesucht
     get loesung() {
-      var l = this.getAttribute('loesung');
+      var l = this.wert('loesung');
       return l && !this.hochgeladen ? { text: l, art: 'lehrkraft', titel: 'Lösung' } : this.gesucht;
     }
     get loesungsname() {
       return this.getAttribute('loesung-name');
     }
     zeigeLoesung() {
-      if (!this.hasAttribute('loesung')) return;
+      if (!this.ist('loesung')) return;
       var d = this.shadowRoot.querySelector('div.loesung'),
         l = this.loesung;
       this.loesungsknopf.hidden = !l.text;

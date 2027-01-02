@@ -1,11 +1,11 @@
 // Aufgabentyp „Stufen eintragen“: Akkordkästen ohne Noten. Auf einen Kasten tippen, im Popover die Stufe wählen.
-//   <qlef-stufen tonart="E-Moll" akkorde="Em Am H C" checken fehler-markieren></qlef-stufen>
+//   <qlef-stufen tonart="E-Moll" akkorde="Em Am H C"></qlef-stufen>
 // Attribute:
 //   akkorde="Em Am H C"        Akkordnamen: Dur ohne Zusatz, m, ° oder dim, + . Bei „maj7“, „7“ und „m7“ zählt nur der Dreiklang
 //   tonart="E-Moll"            auch „fis-moll“, „E-Dorisch“ oder „A-harmonisch Moll“
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
-//   checken                    Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen die Farben und QLEF.marken wie beim Harmonisieren
-//   fehler-markieren           beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben auch dann, wenn noch nicht alles stimmt
+//   checken                    Knopf „Checken“, von selbst an. Stimmt alles, erscheinen die Farben und QLEF.marken wie beim Harmonisieren
+//   fehler-markieren           von selbst an: Beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben auch dann, wenn noch nicht alles stimmt. Mit "false" meldet es nur richtig oder falsch
 //   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete. Alles daraus steht immer zur Wahl, auch das ?
 //   stufen="i ii° II iv V"     nur diese Stufen anbieten, sonst alle üblichen
 //   leiterfremd="auslassen"    die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei jedem leiterfremden Akkord als richtig gilt,
@@ -14,7 +14,7 @@
 //   hilfestellung              in der Auswahl sind die leitereigenen Stufen von Anfang an blau umrandet, mit hilfestellung="button" erst nach Druck auf „Hilfestellung“.
 //                              Stehen nur leitereigene zur Wahl, fehlt der Knopf, denn dann hilft das nicht
 //   merken                     das Gerät merkt sich Eingabe und Siegel
-// Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
+// Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Die Lösung steht auch nicht im HTML.
 // Verglichen wird der Klang: H in B♭-Moll gilt als ♭II, auch wenn die Stufe streng genommen C♭ heißt.
 // In den Ereignissen qlef-change und qlef-check steht „?“ für nicht leitereigen.
 (function () {
@@ -66,6 +66,9 @@
   customElements.define(
     'qlef-stufen',
     class extends QLEF.Baustein {
+      get standard() {
+        return ['checken', 'fehler-markieren'];
+      }
       connectedCallback() {
         if (this.shadowRoot) return;
         var S = QLEF.stufen,
@@ -73,7 +76,7 @@
             STIL,
             '<div class="oben"><div class="kopf"></div><div class="kaesten" role="group" aria-label="Akkorde"></div></div><div class="auswahl" role="group"></div>',
           );
-        this.legende = neu('p', { className: 'legende', hidden: !this.hasAttribute('checken') }, w);
+        this.legende = neu('p', { className: 'legende', hidden: !this.ist('checken') }, w);
         this.legeFuss();
         this.auswahl = w.querySelector('.auswahl');
         this.box = QLEF.auswahl(this.auswahl);
@@ -110,7 +113,7 @@
           b.addEventListener('click', () => (this.offen === i ? this.schliesse() : this.oeffne(i)));
           return b;
         });
-        if (this.hasAttribute('checken')) this.pruefung.legeKnopf();
+        if (this.pruefung.gewollt) this.pruefung.legeKnopf();
         var zurueck = QLEF.knoepfe.zurueck('Alle Stufen löschen', () =>
           QLEF.knoepfe.wische(zurueck, () => this.leere()),
         );

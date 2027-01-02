@@ -16,6 +16,7 @@
 // Einmal gelöst bleibt gelöst. Hochgeladene Stücke merkt es sich nicht. Ist der Speicher des Browsers gesperrt, geht nur das Merken nicht.
 (function () {
   // Zählt nicht zur Aufgabe. Was hier fehlt, lässt sie nach einer Änderung höchstens unnötig neu beginnen.
+  // Ob ein Schalter dasteht, „true“ heißt oder von selbst an ist, macht keinen Unterschied
   // src fehlt mit Absicht im Hash, denn die Noten selbst zählen
   var EGAL =
     /^(id|class|style|slot|hidden|lang|dir|role|tabindex|(data|aria)-.*|merken|src|abspielen|tempo|zoom|info|title|composer|klaviatur|tonvorrat|tonnamen|notenfarben|hochladen|loesung|loesung-name|fehler-markieren)$/;
@@ -66,17 +67,16 @@
     }
     get schluessel() {
       var e = this.element,
-        teile = e
-          .getAttributeNames()
-          .filter(n => !EGAL.test(n))
+        teile = [...new Set(e.getAttributeNames().concat(e.standard))]
+          .filter(n => !EGAL.test(n) && e.ist(n))
           .sort()
-          .map(n => [n, glatt(e.getAttribute(n))]);
+          .map(n => [n, glatt(e.wert(n))]);
       return e.localName + ':' + hash(JSON.stringify([teile, glatt(e.quelltext)]));
     }
     beginne() {
       this.leere();
       if (!this.aktiv) return;
-      if (this.element.hasAttribute('merken')) this.name = this.schluessel;
+      if (this.element.ist('merken')) this.name = this.schluessel;
       var g = this.lies();
       if (g) {
         this.eingabe = g.eingabe === undefined ? null : g.eingabe;

@@ -1,15 +1,17 @@
 // Merken: Unter welchem Namen liegt eine Aufgabe, und was bleibt davon über das Neuladen hinweg?
 const { beforeEach, describe, test } = require('node:test');
 const assert = require('node:assert/strict');
-const QLEF = require('./load')('core/remember.js');
+globalThis.HTMLElement = class {};
+const QLEF = require('./load')('core/component.js', 'core/remember.js');
 QLEF.sende = () => {};
 
 // Aufgabe ohne Browser: nur was QLEF.Merken von ihr braucht
-function task(attributes, notes, tag = 'qlef-markieren') {
+function task(attributes, notes, tag = 'qlef-markieren', standard = []) {
   const e = {
+    standard, ist: QLEF.Baustein.prototype.ist, wert: QLEF.Baustein.prototype.wert,
     localName: tag, quelltext: notes, sicherung: null, pruefung: { geloest: false, checke() {} }, restored: null,
     getAttributeNames: () => Object.keys(attributes),
-    getAttribute: n => attributes[n],
+    getAttribute: n => attributes[n] ?? null,
     hasAttribute: n => n in attributes,
     stelleHer(s) { e.restored = s; },
   };
@@ -37,6 +39,30 @@ describe('Name im Speicher', () => {
   [['Attribut geändert', { stimmen: '2' }, '<a> <b/> </a>'], ['Attribut dazu', { stimmen: '3', gesucht: 'E' }, '<a> <b/> </a>'],
     ['Noten geändert', { stimmen: '3' }, '<a> <c/> </a>'], ['anderer Tag', { stimmen: '3' }, '<a> <b/> </a>', 'qlef-eintragen']]
     .forEach(([name, ...a]) => test('anders: ' + name, () => assert.notEqual(key(...a), base)));
+});
+
+describe('Schalter und ihre Schreibweise', () => {
+  const on = (attributes, standard) => n => task(attributes, '', 'qlef-markieren', standard).ist(n);
+  test('ohne Wert, „true“ und jeder andere Text schalten ein', () =>
+    ['', 'true', ' TRUE ', 'button'].forEach(w => assert.equal(on({ klebt: w })('klebt'), true, w)));
+  test('„false“ schaltet aus, auch großgeschrieben', () =>
+    ['false', 'False', ' FALSE '].forEach(w => assert.equal(on({ klebt: w })('klebt'), false, w)));
+  test('ohne Attribut gilt der Standard des Bausteins', () => {
+    assert.equal(on({})('checken'), false);
+    assert.equal(on({}, ['checken'])('checken'), true);
+    assert.equal(on({ checken: 'false' }, ['checken'])('checken'), false);
+  });
+  test('true und false sind nie der Text', () => {
+    const value = w => task({ loesung: w }, '').wert('loesung');
+    assert.deepEqual([value('true'), value(''), value('false'), value('E-Moll')], ['', '', null, 'E-Moll']);
+  });
+  const S = ['checken', 'fehler-markieren'], name = a => key(a, '<a/>', 'qlef-markieren', S);
+  test('der Name im Speicher hängt nicht an der Schreibweise', () => {
+    assert.equal(name({ checken: '' }), name({}));
+    assert.equal(name({ checken: 'true', 'fehler-markieren': 'false' }), name({}));
+    assert.equal(name({ checken: '' }), key({ checken: '' }, '<a/>')); // wie vor dem Standard
+    assert.notEqual(name({ checken: 'false' }), name({}));
+  });
 });
 
 describe('Fortschritt', () => {

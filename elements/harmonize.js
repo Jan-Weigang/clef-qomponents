@@ -11,6 +11,7 @@
 //   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
 //                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
 //   merken                     das Gerät merkt sich die Akkorde
+//   pruefung                   Knopf „Absenden“, keine Lösung. Gecheckt wird hier nichts, qlef-submit meldet correct: null
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
 // Eigene Markierungen legt das Projekt fest, direkt nach qlef-components.js. Die Engine selbst bringt keine mit:
@@ -306,6 +307,9 @@
           this.meldeEingabe();
         });
 
+        // Ob die Akkorde passen, entscheidet die Seite
+        if (this.ist('pruefung')) this.absendeknopf(() => ({ correct: null, done: true }));
+
         // Auswahl unter dem angetippten Takt
         var p = (this.auswahl = neu('div', {}, w));
         this.box = QLEF.auswahl(p);
@@ -384,7 +388,7 @@
         var z = +this.getAttribute('zoom') || 1,
           R = this.osmd.EngravingRules,
           // Mit loesung immer Platz für einen zweiten Kasten, damit beim Öffnen nichts springt
-          platz = (ABSTAND + HOCH + 18 + (this.hasAttribute('loesung') ? VERSATZ : 0)) / 10 / z;
+          platz = (ABSTAND + HOCH + 18 + (this.ist('loesung') ? VERSATZ : 0)) / 10 / z;
         R.MinimumDistanceBetweenSystems = R.PageBottomMargin = platz;
         if (this.akkordzeilen === 2) R.PageLeftMargin = 2; // Platz für die geschweifte Klammer
         // Während des Zeichnens ist das Feld kurz leer: Höhe halten, damit die Seite nicht springt
@@ -779,7 +783,7 @@
         // Die Akkorde stehen schon in den Kästen, hier genügt, was die Farben bedeuten
         var da = art => M.some(q => q.art === art);
         this.shadowRoot.querySelector('div.loesung p').textContent = [
-          this.getAttribute('loesung') && l.text,
+          this.wert('loesung') && l.text,
           da('ergaenzt') || da('anders')
             ? 'Durchgezogen: ' +
               (this.loesungsname || l.titel) +
@@ -849,6 +853,7 @@
       }
     },
     [
+      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
       ['tonart', 'Tonart, zum Beispiel E-Moll (leer = automatisch)', 'text'],
       ['stufen', 'Stufen zur Auswahl, zum Beispiel i II iv V (leer = alle)', 'text'],
       [
