@@ -28,6 +28,10 @@
 //             Mit „button“ erscheint dasselbe auch von selbst, sobald beim Checken alles stimmt. Antippen spielt einen Schritt und zeigt ihn auf der Klaviatur.
 //             Jeder Druck auf den Knopf meldet qlef-help mit detail {open}. Erscheint die Hilfe von selbst, gibt es kein Ereignis.
 //   merksatz  eigene Wörter für hilfestellung="merksatz", sonst wählt die Engine den passenden Satz
+// Als Editor für einen einzelnen Akkord in einer anderen Aufgabe, etwa im Popover von <qlef-harmonie>:
+//   element.schmal = true             vor dem Einfügen: schmale Notenzeile ohne eigene Knöpfe, dazu aufgabe="akkord" slots="1" checken="false"
+//   element.belege([[30,0],…],[0,2])  Töne des Akkords als [Stufe, Vorzeichen] zeigen, ohne Ereignis. Der zweite Wert nennt, welche doppelten Vorzeichen zur Wahl stehen
+//   element.sicherung                 liest sie wieder aus
 (function () {
   // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
   var H = 262,
@@ -430,7 +434,9 @@
         );
       }
       baue(zahl) {
-        this.breite = Math.max(760, LINKS + zahl * (this.aufgabe === 'akkord' ? 130 + this.anbau : 70));
+        this.breite = this.schmal
+          ? LINKS + 200
+          : Math.max(760, LINKS + zahl * (this.aufgabe === 'akkord' ? 130 + this.anbau : 70));
         this.platz = (this.breite - LINKS) / zahl;
         this.schliesse();
         this.eintrag.textContent = '';
@@ -467,9 +473,21 @@
         });
         this.zeigeHilfe();
         this.ziehen(svg);
-        this.eingabekopf.hidden = false;
+        this.eingabekopf.hidden = !!this.schmal;
         if (this.hilfeknopf) this.hilfeknopf.hidden = false;
         this.merken.stelleHer();
+        if (this.vorgabe) this.belege(...this.vorgabe);
+      }
+      belege(toene, vorzeichen) {
+        this.vorgabe = [toene, vorzeichen];
+        if (!this.plaetze || !this.plaetze.length) return; // baue() holt es nach
+        var x = this.plaetze[0];
+        this.schliesse();
+        this.reihe = [2, 1, 0, -1, -2].filter(v => Math.abs(v) < 2 || vorzeichen.indexOf(v) >= 0);
+        this.zug = this.jetzt = null;
+        x.aktiv = 0;
+        x.toene = toene.map(t => ({ s: t[0], v: t[1] }));
+        this.male(x);
       }
       mitte(i) {
         return LINKS + this.platz * (i + 0.5) - this.anbau / 2;
@@ -546,7 +564,7 @@
             }
           });
         var n = neu('text', { x: x.mitte, y: H - 8, 'class': T.length ? 'name' : 'nummer' }, g);
-        if (!T.length) n.textContent = x.i + 1;
+        if (!T.length && !this.schmal) n.textContent = x.i + 1;
         T.forEach((t, i) => {
           var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : marke ? 'eigen' : '' }, n);
           q.textContent = (i ? '\u00a0' : '') + name(t);
@@ -701,6 +719,7 @@
           }
           p.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
+              e.stopPropagation(); // schließt nur die Vorzeichen, nicht auch ein Popover darum
               this.schliesse();
               x.g.focus();
             }

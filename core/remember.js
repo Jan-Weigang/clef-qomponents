@@ -119,7 +119,7 @@
     halteFest() {
       if (!this.aktiv || this.holt) return;
       this.eingabe = this.element.sicherung;
-      this.richtig = !!this.element.pruefung && this.element.pruefung.geloest; // Harmonisieren hat kein Checken
+      this.richtig = !!this.element.pruefung && this.element.pruefung.geloest; // Harmonisieren checkt nur eigene Töne
       // Dieselbe Aufgabe kann noch einmal offen sein. Was dort schon gelöst ist, geht hier nicht verloren
       var g = this.lies() || {};
       ['hilfe', 'loesung', 'allein'].forEach(k => (this[k] = this[k] || !!g[k]));

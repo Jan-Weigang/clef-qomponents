@@ -1,6 +1,8 @@
 // Stufen lesen und färben, für <qlef-harmonie> und <qlef-stufen>.
 //   QLEF.stufen.akkord('♭VI',leiter,weit)   {stufe,angabe,name,grund,art,dur,eigen,toene:[{name,p,m,l,v}],dreiklang,bass}, unbekannt: null. weit: weite Lage im Bassschlüssel
 //                                           Slash-Akkord „V/D♯“: nach dem Schrägstrich steht der Basston. stufe bleibt „V“, angabe ist „V/D♯“, name „H/D♯“
+//   QLEF.stufen.ausToenen(['G','H','E'],leiter)  umgekehrt: eingetragene Tonnamen von unten nach oben, Ergebnis wie bei akkord(). null, wenn es kein Dreiklang ist.
+//                                           Lage und Verdopplungen sind frei, die Schreibweise zählt: F – G♯ – C ist kein f-Moll. name ist, was dasteht, mit Basston also „Em/G“
 //   QLEF.stufen.trenne('i/V/D♯')            zwei Akkorde in einem Takt: ['i','V/D♯']. Tonnamen nach dem Schrägstrich gehören zum Akkord davor
 //   QLEF.stufen.eigene(leiter)              leitereigene Dreiklänge: auf jedem Ton zwei Terzen aus der Leiter geschichtet, [{stufe,grund,art}, …]
 //   QLEF.stufen.leiter('E-Moll')            ['E','F♯',…], unbekannt: null
@@ -93,6 +95,24 @@
         (!unten || leiter.some(n => A.hoehe(n) === unten.p)),
     };
   }
+  // Übliche Stufen nach Halbtönen über dem Grundton, auch wenn jemand H statt C♭ schreibt. Beim Tritonus entscheidet die Schreibweise: ♯IV oder ♭V
+  var UEBLICH = ['I', '♭II', 'II', '♭III', 'III', 'IV', '', 'V', '♭VI', 'VI', '♭VII', 'VII'];
+  function ausToenen(namen, leiter) {
+    var A = QLEF.analyse,
+      d = A.bestimme(namen),
+      art = d && Object.keys(ARTEN).find(a => ARTEN[a] === d.zusatz);
+    if (!art) return null;
+    var weit = mod(A.hoehe(d.grund) - A.hoehe(leiter[0])),
+      zahl = UEBLICH[weit] || (mod7(A.platz(d.grund) - A.platz(leiter[0])) === 3 ? '♯IV' : '♭V'),
+      x = akkord(
+        (art === 'dur' || art === 'uebermaessig' ? zahl : zahl.toLowerCase()) + d.zusatz.replace('m', ''),
+        leiter,
+      );
+    return Object.assign(x, {
+      name: d.grund + d.zusatz + (namen[0] === d.grund ? '' : '/' + namen[0]),
+      bass: basston(namen[0]),
+    });
+  }
   function basston(text) {
     var t = /^[A-H]/.test(text) && QLEF.analyse.ton(text);
     return t ? { name: t.name, p: QLEF.analyse.hoehe(t.name), l: t.l, v: t.v } : null;
@@ -146,6 +166,7 @@
   }
   QLEF.stufen = {
     akkord: akkord,
+    ausToenen: ausToenen,
     trenne: trenne,
     eigene: eigene,
     leiter: leiterAus,

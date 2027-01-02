@@ -713,6 +713,18 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-harmonie></script>
 </article>
+<article data-option="aufgabe" data-stueck="lied">
+<h3><code>aufgabe</code></h3>
+<p>Was die Lernenden tun. Ohne das Attribut wählen sie eine Stufe, und die Noten erscheinen von selbst.</p>
+<p>Mit <code>akkord</code> geht beim Tippen auf einen Takt eine kleine Notenzeile auf. Steht dort ein Dreiklang, erkennt die Engine seine Stufe, auch in Umkehrungen. Sonst zeigt der Kasten ein <code>?</code>.</p>
+<p>Mit <code>stufe akkord</code> sind es zwei Schritte: erst nur die Stufen wählen, dann stehen sie fest und werden in Noten umgesetzt. „Checken“ vergleicht die Töne mit der gewählten Stufe. Die Lage ist frei.</p>
+<script type="text/plain" data-name="Akkord selbst eintragen"><qlef-harmonie aufgabe="akkord" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+<script type="text/plain" data-name="erst Stufen, dann Noten"><qlef-harmonie aufgabe="stufe akkord" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+</article>
 <article data-option="lage" data-stueck="lied" data-vor="akkorde I V I I IV V I">
 <h3><code>lage</code></h3>
 <p><code>vierstimmig</code> schreibt einen Klaviersatz: unten der Basston, darüber drei Stimmen. Die Umkehrung wird so gewählt, dass diese Stimmen möglichst kleine Schritte machen. Nach jeder Änderung wird neu gerechnet, die Akkorde davor bleiben liegen. <code>weit</code> setzt die Akkorde in den Bassschlüssel: Grundton unten, darüber Quinte und Dezime.</p>

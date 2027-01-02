@@ -41,7 +41,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
 | `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, darunter Pfeile und Punkte wie bei Folien |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
-| `core/numerals.js` | Stufen wie `♭VI` lesen, leitereigene Dreiklänge aus der Leiter bilden, Farben für leitereigen und leiterfremd |
+| `core/numerals.js` | Stufen wie `♭VI` lesen, eingetragene Töne einer Stufe zuordnen, leitereigene Dreiklänge aus der Leiter bilden, Farben für leitereigen und leiterfremd |
 | `core/voice-leading.js` | vierstimmiger Klaviersatz aus Akkorden: Basston unten, darüber Umkehrungen mit kurzen Wegen |
 | `core/mnemonic.js` | Merksätze zu den Schritten einer Tonleiter |
 | `core/targets.js` | Ziele wie `1:Em` lesen: Welcher Ton wandert wohin? |
@@ -365,10 +365,17 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 | `leiter` | eigene Leiter statt `tonart`, Grundton zuerst: `E F♯ G A H C D` |
 | `stufen` | nur diese Stufen anbieten, sonst die üblichen der Tonart |
 | `gesucht` | ein Akkord pro Takt, `–` für einen leeren, `I/V` für zwei Akkorde im Takt. Anderer Text erscheint unverändert, hat dann aber keinen Knopf zum Anhören |
+| `aufgabe` | `stufe` (gilt ohne das Attribut): Stufe wählen, die Noten kommen von selbst. `akkord`: Töne selbst eintragen, die Stufe kommt von selbst. `stufe akkord`: beides nacheinander, siehe unten |
 | `lage="weit"` | Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel, mit Umkehrungen |
 | `merken` | das Gerät merkt sich die Akkorde, siehe [Merken](#merken) |
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
+
+Mit `aufgabe="akkord"` öffnet ein Takt statt der Stufen eine kleine Notenzeile. Was dort steht, erscheint auch im Stück. Bei einem Dreiklang zeigt der Kasten Stufe und Namen, in jeder Umkehrung, sonst ein `?`. Die Schreibweise zählt: F – G♯ – C ist kein f-Moll. Septakkorde haben noch keine Stufe. Gecheckt wird nichts, weil es mehrere gute Lösungen gibt.
+
+Mit `aufgabe="stufe akkord"` wählt man zuerst nur die Stufen. Die Akkorde sind zu hören, aber Noten, Namen und Tasten bleiben verborgen. Nach „Weiter zu den Noten“ stehen die Stufen fest und werden selbst in Noten umgesetzt. „Checken“ vergleicht die Töne mit der gewählten Stufe, auch ohne `gesucht`. Die Lage ist frei, nur bei Slash-Stufen wie `V/D♯` zählt der Basston. „Stufen ändern“ führt zurück, Töne bleiben stehen, wo sich die Stufe nicht ändert. `fehler-markieren` ist hier von selbst an.
+
+`lage` gilt nur ohne eigene Töne.
 
 Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind leicht eingefärbt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
@@ -454,7 +461,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 |---|---|---|
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
-| `qlef-submit` | nach „Absenden“ bei Aufgaben mit `kontext="leisten"`. `correct` ist `null`, wenn sich die Eingabe nicht prüfen lässt, bei `<qlef-harmonie>` immer | `correct`, `done`, `answer`, `task` |
+| `qlef-submit` | nach „Absenden“ bei Aufgaben mit `kontext="leisten"`. `correct` ist `null`, wenn sich die Eingabe nicht prüfen lässt, bei `<qlef-harmonie>` immer, außer im zweiten Schritt von `aufgabe="stufe akkord"` | `correct`, `done`, `answer`, `task` |
 | `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
 | `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `started`, `helped`, `solved` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
@@ -470,7 +477,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 | `<qlef-bestimmen>` | `["kleine Terz", null]`, bei Halbtonschritten `[3, null]` |
 | `<qlef-eintragen>` | `["E4", "F♯4", null]`, bei Akkorden `[["E4", "G4", "H4"], null]` |
 | `<qlef-markieren>` | `["E4", "G4"]`, mit `stimmen="3"` eine Liste je Stimme |
-| `<qlef-harmonie>` | `["i", "iv/V", null]`, ein Eintrag pro Takt, kein `qlef-check` |
+| `<qlef-harmonie>` | `["i", "iv/V", null]`, ein Eintrag pro Takt, kein `qlef-check`. Bei eigenen Tönen je Takt eine Liste der Akkorde: `[[{"degree": "iv", "notes": ["A4", "C5", "E5"]}], null]`, `degree` ist `null`, wenn kein Dreiklang dasteht. `qlef-check` gibt es nur bei `aufgabe="stufe akkord"` |
 
     document.addEventListener('qlef-check', e => {
       if (e.detail.done) console.log(e.target.id + ' ist geschafft');
@@ -507,7 +514,7 @@ Ein Lernpfad liest den Fortschritt an `element.fortschritt` oder hört auf `qlef
 | `helped` | Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war |
 | `solved` | gelöst, auch wenn danach geändert oder gelöscht wurde. Ohne `helped` heißt es: ohne Hilfe gelöst |
 
-Das Ereignis kommt auch ohne `merken` und auch für Aufgaben, die gerade nicht zu sehen sind. `<qlef-harmonie>` hat kein „Checken“ und wird deshalb nie `solved`.
+Das Ereignis kommt auch ohne `merken` und auch für Aufgaben, die gerade nicht zu sehen sind. `<qlef-harmonie>` hat nur mit `aufgabe="stufe akkord"` ein „Checken“ und wird sonst nie `solved`.
 
     document.addEventListener('qlef-progress', e => {
       if (e.detail.solved) console.log(e.detail.helped ? 'mit Hilfe gelöst' : 'ohne Hilfe gelöst');
