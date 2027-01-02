@@ -202,7 +202,9 @@
         this.k = document.createElement('qlef-klaviatur');
         this.k.setAttribute('fuer', this.id);
         $('.klavier').appendChild(this.k);
-        this.los = QLEF.knoepfe.play('Herleiten', () => (this.spieler.laeuft ? this.stoppe() : this.herleiten()));
+        this.los = QLEF.knoepfe.rund('vor', 'Herleiten', () =>
+          this.spieler.laeuft ? this.stoppe() : this.herleiten(),
+        );
         $('.ergebnis').append(this.los);
         this.erklaere();
         (this.getAttribute('beispiele') || '').split(',').forEach(b => {
@@ -371,7 +373,9 @@
           art = l && l.art;
         this.beschrifte();
         this.los.disabled = !art;
-        this.los.zeige(this.spieler.laeuft);
+        if (this.spieler.laeuft) this.los.zeige('halt', 'Stopp');
+        else if (z.fertig) this.los.zeige('anfang', 'Noch einmal herleiten');
+        else this.los.zeige('vor', 'Herleiten');
         // Solange Stammtöne gezählt werden, fehlen auch in den Noten die Vorzeichen
         $('.erst').classList.toggle('stammtoene', z.ort === 'noten');
         // Zwischentöne erscheinen erst beim Zählen, vorher lassen sie sich auch nicht antippen
