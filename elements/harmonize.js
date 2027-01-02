@@ -39,7 +39,7 @@
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 10px;font-weight:700}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
       '.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
-      'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
+      'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung{display:grid;grid-template-columns:auto 1fr;align-items:center}.loesung>*{grid-column:2}.loesung .play{grid-area:1/1/3/2;margin-right:12px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
       '@media print{.k.leer{visibility:hidden}}';
   var neu = QLEF.neu;
   function mod(x) {
@@ -320,18 +320,14 @@
             this.schliesse();
         };
 
-        var l = (this.hoerLoesung = neu(
-          'button',
-          { type: 'button', textContent: 'Lösung anhören', hidden: true },
-          w.querySelector('div.loesung'),
-        ));
-        l.addEventListener('click', () => {
+        // Play-Knopf links neben dem Text der aufgeklappten Lösung
+        var l = (this.hoerLoesung = QLEF.knoepfe.play('Lösung anhören', () => {
           if (this.spieler.laeuft) return this.stoppe();
-          this.spiele(this.mitAkkorden(this.musterakkorde()), () => {
-            l.textContent = 'Lösung anhören';
-          });
-          if (this.spieler.laeuft) l.textContent = 'Stopp';
-        });
+          this.spiele(this.mitAkkorden(this.musterakkorde()), () => l.zeige(false));
+          l.zeige(this.spieler.laeuft);
+        }));
+        l.hidden = true;
+        w.querySelector('div.loesung').prepend(l);
       }
       disconnectedCallback() {
         super.disconnectedCallback();
