@@ -269,13 +269,13 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` 
 | `aufgabe` | So wird gecheckt |
 |---|---|
 | `tonleiter` (voreingestellt) | vom Grundton bis zur Oktave der Reihe nach, auf Wunsch eine Oktave höher |
-| `tonvorrat` | beliebig viele Töne, Reihenfolge und Oktave sind egal, jeder Ton einmal. Mit `mit-oktaven` zählt auch die Oktave |
+| `tonvorrat` | beliebig viele Töne, die Reihenfolge ist egal. Gesucht ist jede vorkommende Tonhöhe, mit `oktave-lage="reduziert"` jeder Ton nur einmal |
 | `akkord` | ein Platz pro Akkord, die Töne stehen übereinander. Umkehrungen und Verdopplungen gelten auch. ✕ neben dem Ton löscht ihn |
 
 | Attribut | Bedeutung |
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
-| `mit-oktaven` | Tonvorrat: Jede Oktave zählt als eigener Ton. Kommen C4 und C5 vor, müssen beide dastehen, in der richtigen Lage. Gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf in jeder Lage stehen |
+| `oktave-lage="reduziert"` | Tonvorrat: Jeder Ton nur einmal, die Oktave ist egal. Ohne das Attribut müssen alle vorkommenden Tonhöhen dastehen, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Reicht ein Stück über A3 bis C6 hinaus, geht nur `reduziert` |
 | `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |
@@ -302,7 +302,7 @@ Mit `button` erscheint die Hilfestellung auch von selbst, sobald beim Checken al
 
 **Töne für `gesucht`:** `E F♯ G A`. Bei der Tonleiter liegt jeder über dem vorigen, mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage.
 
-**Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Töne gesucht, die im Stück vorkommen. Akkorde schlägt sie nicht vor.
+**Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Tonhöhen gesucht, die im Stück vorkommen, mit `oktave-lage="reduziert"` jeder Ton nur einmal. Akkorde schlägt sie nicht vor.
 
 Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--qlef-falsch` ist die Farbe falscher Töne.
 

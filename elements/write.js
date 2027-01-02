@@ -10,8 +10,8 @@
 //   checken   Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
-//   mit-oktaven  Tonvorrat: Jede Oktave zählt als eigener Ton, C4 und C5 gehören also beide dazu, in der richtigen Lage.
-//             Gilt für die Töne eines Stücks und für Töne mit Oktavzahl in gesucht. Ohne Oktavzahl bleibt die Lage eines Tons frei.
+//   oktave-lage  Tonvorrat: Gesucht ist jede vorkommende Tonhöhe, C4 und C5 gehören also beide dazu, in der richtigen Lage.
+//             Mit „reduziert“ genügt jeder Ton einmal, die Oktave ist egal. Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei.
 //   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
@@ -69,7 +69,7 @@
   function name(x) {
     return QLEF.analyse.name(BUCHSTABEN[x.s % 7], x.v);
   }
-  // Im Tonvorrat mit Oktaven hat ein Ton eine feste Lage und heißt dann „C5“
+  // Im Tonvorrat mit allen Tonhöhen hat ein Ton eine feste Lage und heißt dann „C5“
   function nameMitLage(x) {
     return name(x) + (x.lage ? Math.floor(x.s / 7) : '');
   }
@@ -79,8 +79,8 @@
 
   // Gesuchtes lesen. Ergebnis {name,fest,toene}, beim Akkord dazu akkorde [{name,toene}], oder {fehler}.
   // Töne gehen als Name („E-Moll“), als Liste („E F♯ G“) oder beides wie aus der Werkstatt („E-Moll: E F♯ G A H C D, gleiche Töne wie G-Dur“).
-  // Mit oktaven behalten Töne des Tonvorrats ihre Oktavzahl.
-  function lies(text, aufgabe, oktaven) {
+  // Mit alleLagen behalten Töne des Tonvorrats ihre Oktavzahl.
+  function lies(text, aufgabe, alleLagen) {
     if (aufgabe === 'akkord') {
       var A = text.split(/[\s,]+/).filter(Boolean),
         fremd = '',
@@ -126,7 +126,7 @@
       toene = [];
     liste.forEach(function (t) {
       if (aufgabe === 'tonvorrat') {
-        var lage = !!oktaven && t.oktave !== null,
+        var lage = !!alleLagen && t.oktave !== null,
           x = { s: t.l + (lage ? 7 * t.oktave : 0), v: t.v, lage: lage },
           n = nameMitLage(x);
         if (!da[n]) toene.push(x);
@@ -164,8 +164,9 @@
         var a = (this.getAttribute('aufgabe') || '').trim().toLowerCase();
         return a === 'tonvorrat' || a === 'akkord' ? a : 'tonleiter';
       }
-      get mitOktaven() {
-        return this.aufgabe === 'tonvorrat' && this.hasAttribute('mit-oktaven');
+      get alleLagen() {
+        var w = (this.getAttribute('oktave-lage') || '').trim().toLowerCase();
+        return this.aufgabe === 'tonvorrat' && w !== 'reduziert';
       }
       // Wörter aus hilfestellung. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
       get hilfen() {
@@ -321,8 +322,8 @@
         if (this.aufgabe === 'tonvorrat')
           return this.toene
             .filter(x => !x.pause && !x.schlag)
-            .sort((a, b) => (this.mitOktaven ? a.m - b.m : QLEF.analyse.hoehe(a.name) - QLEF.analyse.hoehe(b.name)))
-            .map(x => x.name + (this.mitOktaven ? x.oktave : ''))
+            .sort((a, b) => (this.alleLagen ? a.m - b.m : QLEF.analyse.hoehe(a.name) - QLEF.analyse.hoehe(b.name)))
+            .map(x => x.name + (this.alleLagen ? x.oktave : ''))
             .filter((n, i, A) => A.indexOf(n) === i)
             .join(' ');
         var k = QLEF.analyse.tonarten(this.toene, this.vorzeichen)[0];
@@ -344,8 +345,8 @@
       // Erlaubte Lösungen, die beste zuerst. Beim automatischen Vorschlag gilt auch die Tonart mit denselben Tönen (G-Dur und E-Moll).
       moegliche() {
         var l = this.gesucht;
-        if (l.art === 'lehrkraft') return [lies(l.text, this.aufgabe, this.mitOktaven)];
-        if (this.aufgabe !== 'tonleiter') return l.text ? [lies(l.text, this.aufgabe, this.mitOktaven)] : [];
+        if (l.art === 'lehrkraft') return [lies(l.text, this.aufgabe, this.alleLagen)];
+        if (this.aufgabe !== 'tonleiter') return l.text ? [lies(l.text, this.aufgabe, this.alleLagen)] : [];
         var K = QLEF.analyse.tonarten(this.toene, this.vorzeichen);
         if (!K.length) return [];
         function menge(k) {
@@ -1130,7 +1131,14 @@
           ['akkord', 'Akkorde'],
         ],
       ],
-      ['mit-oktaven', 'Tonvorrat: Jede Oktave zählt als eigener Ton'],
+      [
+        'oktave-lage',
+        'Oktaven beim Tonvorrat',
+        [
+          [null, 'jede vorkommende Tonhöhe'],
+          ['reduziert', 'jeder Ton nur einmal, Oktave egal'],
+        ],
+      ],
       [
         'hilfestellung',
         'Hilfestellung',
