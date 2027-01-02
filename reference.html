@@ -144,7 +144,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="loesung" data-stueck="lied">
 <h3><code>loesung</code></h3>
-<p>Fügt in der Leiste unten den Knopf „Lösung“ hinzu, der sie auf- und zuklappt. Ohne eigenen Text steht dort das Gesuchte.</p>
+<p>Fügt in der Leiste unten den Knopf „Lösung“ hinzu, der sie auf- und zuklappt. Ohne eigenen Text steht dort das Gesuchte. <code>loesung-name</code> nennt sie anders, etwa „Original“, wenn auch andere Antworten passen.</p>
 <script type="text/plain" data-name="ohne Text"><qlef-notenblatt loesung>
   [Noten]
 </qlef-notenblatt></script>
@@ -712,11 +712,14 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="gesucht" data-stueck="lied">
 <h3><code>gesucht</code></h3>
-<p>Ein Akkord pro Takt, <code>–</code> für einen leeren Takt, <code>IV/V</code> für zwei Akkorde im Takt. „Lösung“ legt die gesuchten Akkorde über die eigenen: Haken, wo es stimmt, rot, wo ein anderer gesucht ist. Die eigenen bleiben erhalten. Ohne <code>gesucht</code> macht die Engine einen Vorschlag, dann ist Abweichendes nicht rot.</p>
+<p>Ein Akkord pro Takt, <code>–</code> für einen leeren Takt, <code>IV/V</code> für zwei Akkorde im Takt. „Lösung“ legt die gesuchten Akkorde über die eigenen: Haken, wo es stimmt, rot, wo ein anderer gesucht ist, mit der eigenen Wahl klein darüber. Die eigenen bleiben erhalten. Ohne <code>gesucht</code> macht die Engine einen Vorschlag, dann ist Abweichendes nicht rot.</p>
 <script type="text/plain" data-name="ein Akkord pro Takt"><qlef-harmonie tonart="D-Dur" loesung gesucht="I V I I IV V I" tempo="80">
   [Noten]
 </qlef-harmonie></script>
 <script type="text/plain" data-name="zwei im Takt, einer leer"><qlef-harmonie tonart="D-Dur" loesung gesucht="I/V – I I IV V I" tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+<script type="text/plain" data-name="Original statt Lösung"><qlef-harmonie tonart="D-Dur" loesung loesung-name="Original" gesucht="I V I I IV V I" tempo="80">
   [Noten]
 </qlef-harmonie></script>
 <script type="text/plain" data-name="Vorschlag der Engine"><qlef-harmonie tonart="D-Dur" loesung tempo="80">
