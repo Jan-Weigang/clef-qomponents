@@ -2,7 +2,7 @@
 //   <qlef-notenblatt tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
 // Dazu, einzeln oder zusammen:
 //   notenfarben           gleiche Töne haben dieselbe Farbe, egal in welcher Oktave, mit tonnamen auch die Namen darunter. Unter den Noten steht eine Legende der Töne.
-//   notenfarben="button"  erst nach Tippen auf „Gleiche Töne färben“
+//   notenfarben="button"  erst nach Tippen auf die Malerpalette über den Noten
 //   rap                   alles klopft im Rhythmus, ohne Tonhöhe, mit Kreuzen als Notenköpfen
 //   rap="1"               nur Notenzeile 1 (von oben), der Rest klingt normal. Mehrere: rap="1 3"
 //   rap="x"               nur Noten, die schon in der Datei Kreuze als Köpfe haben
@@ -13,8 +13,7 @@
   var STIL =
     'qlef-notenblatt{padding:0;margin-top:18px}' +
     QLEF.legende.stil +
-    '.ton{--tonfarbe:var(--farbe)}.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
-    'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
+    '.ton{--tonfarbe:var(--farbe)}.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}';
 
   QLEF.typ(
     'qlef-notenblatt',
@@ -35,12 +34,13 @@
         this.legende = QLEF.neu('p', { className: 'legende', hidden: true }, this.shadowRoot);
         if (this.wert('notenfarben') === 'button') {
           this.farbig = false;
-          var k = this.knopf('Gleiche Töne färben', () => {
+          var k = QLEF.knoepfe.symbol('palette', 'Gleiche Töne färben', () => {
             this.farbig = !this.farbig;
             k.setAttribute('aria-pressed', this.farbig);
             this.faerbe();
           });
           k.setAttribute('aria-pressed', false);
+          this.kopf.querySelector('.rechts').prepend(k);
         }
       }
 
