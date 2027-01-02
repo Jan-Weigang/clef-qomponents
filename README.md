@@ -37,7 +37,8 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/subtasks.js` | Bauteil `QLEF.Unteraufgaben`: Zeile mit den Schritten einer Aufgabe, erledigte mit Haken |
 | `core/seal.js` | Siegel „alles richtig“ als SVG |
 | `core/remember.js` | Bauteil `QLEF.Merken`: Eingabe und Fortschritt, mit `merken` auch nach dem Neuladen |
-| `core/sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
+| `core/sound.js` | Klänge Klavier, Flöte und Rhodes, einzelne Töne und Folgen im Rhythmus |
+| `core/instruments.js` | Bauteil `QLEF.Instrumente`: welcher Ton womit und wie laut klingt (`klang`), Reglerknopf für Lernende (`klang-wahl`) |
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
 | `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, darunter Pfeile und Punkte wie bei Folien |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
@@ -61,7 +62,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/explore.js` | Grundklasse `QLEF.Erkunden` für die Bausteine ohne Stück: `<qlef-intervall>` und `<qlef-modi>` |
 | `elements/keyboard.js` | `<qlef-klaviatur>` |
 | `elements/` | alles mit eigenem Tag: ein Skript pro Aufgabentyp, `<qlef-notenblatt>` in `sheet.js` |
-| `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert), Klavieraufnahmen und die Lizenzen aller fremden Teile |
+| `lib/` | OpenSheetMusicDisplay 3.0.0 (unverändert), Aufnahmen von Klavier, Flöte und Rhodes und die Lizenzen aller fremden Teile |
 
 ## `<qlef-notenblatt>` und alle Aufgabentypen
 
@@ -73,6 +74,9 @@ Ein Schalter wie `klaviatur` ist an, wenn er dasteht. `klaviatur="true"` bedeute
 | `abspielen` | Play-Knopf rechts über den Noten, bei `<qlef-notenblatt>` von selbst da. Beim Abspielen läuft ein Strich mit, Farbe `--qlef-zeiger` (`transparent` blendet ihn aus) |
 | `info`, `title`, `composer` | Text in der Zeile über den Noten: `info` links für kurze Hinweise, `title` mittig, `composer` rechts neben den Knöpfen. Geht auch am `<script>` mit dem MusicXML und gilt dort vor dem am Element. Bei hochgeladenen Stücken fehlen sie |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
+| `klang="flöte"` | womit alles klingt: `klavier`, `flöte` oder `rhodes`. Sonst Klavier. Gilt fürs Abspielen, Antippen und die Klaviatur in der Aufgabe |
+| `klang="flöte, rhodes 60"` | oberste Notenzeile, dann alle darunter. Die Zahl ist die Lautstärke in Prozent, sonst 100. Bei `<qlef-harmonie>` sind es Melodie und Akkorde, von selbst `flöte, rhodes 60` |
+| `klang-wahl` | Reglerknopf links neben dem Abspielen: Lernende stellen Klang und Lautstärke selbst ein, bis sie die Seite neu laden |
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<qlef-klaviatur …>` in der Aufgabe, siehe unten |
 | `tonvorrat` | die Klaviatur markiert die Töne des Beispiels. Ohne das Attribut leuchten nur die klingenden, so verrät sie keine gesuchte Tonleiter |
@@ -166,6 +170,7 @@ Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Ak
 | `notenzeile="violine"` | Noten unter den Tasten, auch `"bass"` oder `"violine bass"` |
 | `tastenlicht="unten"` | klingende Tasten nur unten markiert, die Farbe der markierten Töne bleibt sichtbar |
 | `klebt` | bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--qlef-klaviatur-breite` |
+| `klang="flöte"` | eigener Klang, auch mit Lautstärke wie `rhodes 60`. Sonst klingt sie wie ihre Aufgabe, ohne Aufgabe wie ein Klavier |
 | `zu-id="…"` | bindet eine Klaviatur außerhalb an das Beispiel mit dieser `id` |
 
 ## `<qlef-markieren>`
@@ -554,4 +559,4 @@ Genaueres steht in [additional-terms.md](additional-terms.md).
 
 **Beiträge:** Wer Code beiträgt, stellt ihn unter die AGPL und erlaubt Jan Weigang, ihn auch unter anderen Lizenzen zu verwenden, etwa in einer Bezahl-App.
 
-**Fremde Teile behalten ihre eigenen Lizenzen.** Dazu gehören OpenSheetMusicDisplay, die Klavieraufnahmen, die Schriften und das Symbol zum Zurücksetzen. Urheber, Quellen und Lizenztexte stehen in [lib/README.md](lib/README.md). Wer die Library weitergibt, muss alle nennen.
+**Fremde Teile behalten ihre eigenen Lizenzen.** Dazu gehören OpenSheetMusicDisplay, die Aufnahmen von Klavier, Flöte und Rhodes, die Schriften und das Symbol zum Zurücksetzen. Urheber, Quellen und Lizenztexte stehen in [lib/README.md](lib/README.md). Wer die Library weitergibt, muss alle nennen.

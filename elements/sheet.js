@@ -66,12 +66,13 @@
           var K = this.verteile(alle);
           alle.slice(1).forEach((s, i) => {
             var b = document.createElement('qlef-notenblatt');
-            ['abspielen', 'tempo', 'zoom', 'rap', 'tonnamen', 'tonvorrat', 'vorzeichen-hilfe'].forEach(a => {
+            ['abspielen', 'tempo', 'zoom', 'rap', 'tonnamen', 'tonvorrat', 'vorzeichen-hilfe', 'klang'].forEach(a => {
               if (this.hasAttribute(a)) b.setAttribute(a, this.getAttribute(a));
             });
             ['title', 'composer'].forEach(a => {
               if (s.hasAttribute(a)) b.setAttribute(a, s.getAttribute(a));
             });
+            b.instrumente.teile = this.instrumente.teile; // ein Knopf für alle Fassungen
             if (this.infos[i + 1]) b.setAttribute('info', this.infos[i + 1]);
             if (s.getAttribute('src')) b.setAttribute('src', s.getAttribute('src'));
             else b.appendChild(s.cloneNode(true));
@@ -286,12 +287,14 @@
         this.stoppe();
         this.spieler.bleib();
         QLEF.klang.folge(
-          l
-            .filter(x => {
-              var k = x.schlag ? 'schlag' : x.m;
-              return da[k] ? false : (da[k] = true);
-            })
-            .map(x => ({ m: x.m, schlag: x.schlag, t: 0, d: 700 })),
+          this.instrumente.belege(
+            l
+              .filter(x => {
+                var k = x.schlag ? 'schlag' : x.m;
+                return da[k] ? false : (da[k] = true);
+              })
+              .map(x => ({ m: x.m, schlag: x.schlag, t: 0, d: 700, noten: [x] })),
+          ),
           { zeig: a => this.klingt(a.length ? l : this.beruehrung.unterMaus()) },
         );
       }

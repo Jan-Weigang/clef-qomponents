@@ -150,6 +150,11 @@
             e => console.error('Notenzeile:', e),
           );
       }
+      // Ohne eigenes klang klingt sie wie die erste Aufgabe, zu der sie gehört
+      get instrument() {
+        var b = this.wert('klang') === null && this.beispiele && this.beispiele[0];
+        return (b && b.instrumente) || (this.instrumente = this.instrumente || new QLEF.Instrumente(this));
+      }
       baue() {
         var von = this.von,
           bis = this.bis,
@@ -179,7 +184,7 @@
         this.notenzeile();
         var spiel = m => {
           this.zeig([m]);
-          QLEF.klang.ton(m);
+          this.instrument.ton(m);
           QLEF.sende(this, 'qlef-key', { midi: m });
         };
         // Drücken und mit gehaltener Taste über die Klaviatur wischen

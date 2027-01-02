@@ -30,6 +30,8 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef
 <label>Titel, mittig <input id="title" type="text"></label>
 <label>Komponist, rechts <input id="composer" type="text"></label>
 <label>Viertel pro Minute <input id="tempo" type="number" min="20" max="300"></label>
+<label>Klang, etwa flöte oder je Notenzeile flöte, rhodes 60 (leer: von selbst) <input id="klang" type="text"></label>
+<label class="haken"><input id="klangwahl" type="checkbox"> Lernende dürfen den Klang einstellen</label>
 <label>Klaviatur <select id="klaviatur"><option value="keine">nur die der Seite</option><option value="">eigene über der Aufgabe</option><option value="violine">eigene mit Noten im Violinschlüssel</option><option value="bass">eigene mit Noten im Bassschlüssel</option><option value="violine bass">eigene mit Violin- und Bassschlüssel</option></select></label>
 <label>Umfang der eigenen Klaviatur, etwa C3 C5 (leer: passt sich an) <input id="umfang" type="text"></label>
 <label class="haken"><input id="tonvorrat" type="checkbox"> Klaviatur zeigt den Tonvorrat des Stücks</label>
@@ -71,7 +73,8 @@ QLEF.bereit.then(function(){
     var a=standard('abspielen')?{}:{abspielen:''};
     $('felder').querySelectorAll('[data-attr]').forEach(function(n){
       var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked===n.an?null:n.checked?'':'false'):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
-    ['info','title','composer'].forEach(function(n){var w=$(n).value.trim();if(w)a[n]=w});
+    ['info','title','composer','klang'].forEach(function(n){var w=$(n).value.trim();if(w)a[n]=w});
+    if($('klangwahl').checked)a['klang-wahl']='';
     if($('tonvorrat').checked)a.tonvorrat='';if($('vorzeichenhilfe').checked)a['vorzeichen-hilfe']='';if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a.loesung='';if($('tempo').value)a.tempo=$('tempo').value;return a}
   // Eigene Klaviatur mit ihren Einstellungen oder null
   function klaviatur(){

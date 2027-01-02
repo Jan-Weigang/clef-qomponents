@@ -19,7 +19,7 @@
   // Ob ein Schalter dasteht, „true“ heißt oder von selbst an ist, macht keinen Unterschied
   // src fehlt mit Absicht im Hash, denn die Noten selbst zählen
   var EGAL =
-    /^(id|class|style|slot|hidden|lang|dir|role|tabindex|(data|aria)-.*|merken|src|abspielen|tempo|zoom|info|title|composer|klaviatur|tonvorrat|tonnamen|notenfarben|hochladen|loesung|loesung-name|fehler-markieren|export)$/;
+    /^(id|class|style|slot|hidden|lang|dir|role|tabindex|(data|aria)-.*|merken|src|abspielen|tempo|zoom|info|title|composer|klaviatur|tonvorrat|tonnamen|notenfarben|hochladen|loesung|loesung-name|fehler-markieren|export|klang|klang-wahl)$/;
 
   // 53 Bit, Verfahren cyrb53 von bryc (gemeinfrei). Nur zum Unterscheiden, nicht zum Sichern
   function hash(text) {

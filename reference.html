@@ -111,6 +111,23 @@ article{margin-top:44px;scroll-margin-top:16px}
   [Noten]
 </qlef-notenblatt></script>
 </article>
+<article data-option="klang" data-stueck="zweistimmig">
+<h3><code>klang</code></h3>
+<p>Womit die Töne klingen: <code>klavier</code>, <code>flöte</code> oder <code>rhodes</code>. Ohne Angabe ist es das Klavier. Mit Komma getrennt gilt die erste Angabe für die oberste Notenzeile, die zweite für alle darunter. Die Zahl dahinter ist die Lautstärke in Prozent. Beim <a href="#qlef-harmonie">Harmonisieren</a> sind es Melodie und Akkorde, dort gilt von selbst <code>flöte, rhodes 60</code>.</p>
+<script type="text/plain" data-name="alles Rhodes"><qlef-notenblatt klang="rhodes">
+  [Noten]
+</qlef-notenblatt></script>
+<script type="text/plain" data-name="je Notenzeile"><qlef-notenblatt klang="flöte, rhodes 60">
+  [Noten]
+</qlef-notenblatt></script>
+</article>
+<article data-option="klang-wahl" data-stueck="zweistimmig">
+<h3><code>klang-wahl</code></h3>
+<p>Links neben dem Abspielen steht ein Knopf mit drei Reglern. Dort stellen Lernende Klang und Lautstärke selbst ein, auch während das Stück läuft. „Wie vorgegeben“ holt deine Einstellung zurück. Nach dem Neuladen gilt sie ebenfalls wieder.</p>
+<script type="text/plain"><qlef-notenblatt klang="flöte, rhodes 60" klang-wahl>
+  [Noten]
+</qlef-notenblatt></script>
+</article>
 <article data-option="zoom" data-stueck="lied">
 <h3><code>zoom</code></h3>
 <p>Größe der Noten, 1 ist normal.</p>
@@ -1236,6 +1253,12 @@ document.addEventListener('qlef-progress', e => {
 <script type="application/xml" id="stueck-zweizeilig">
 <score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Gesang</part-name></score-part><score-part id="P2"><part-name>Bass</part-name></score-part></part-list>
 <part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type><notehead>x</notehead></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type><notehead>x</notehead></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure></part>
+<part id="P2"><measure number="1"><attributes><divisions>2</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>E</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note><note><pitch><step>B</step><octave>2</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note><note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure></part>
+</score-partwise>
+</script>
+<script type="application/xml" id="stueck-zweistimmig">
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Gesang</part-name></score-part><score-part id="P2"><part-name>Bass</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>2</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>eighth</type></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note></measure><measure number="2"><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><voice>1</voice><type>quarter</type></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure></part>
 <part id="P2"><measure number="1"><attributes><divisions>2</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>E</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note><note><pitch><step>B</step><octave>2</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure><measure number="2"><note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note><note><pitch><step>D</step><octave>3</octave></pitch><duration>4</duration><voice>1</voice><type>half</type></note></measure></part>
 </score-partwise>
 </script>

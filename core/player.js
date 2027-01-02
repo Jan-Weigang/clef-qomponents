@@ -24,7 +24,7 @@
     spiele(folge, o) {
       this.bleib();
       this.halt = QLEF.klang.folge(
-        folge,
+        this.element.instrumente.belege(folge),
         Object.assign({}, o, {
           ende: () => {
             this.halt = null;

@@ -452,7 +452,7 @@
       }
       async zusammen(l) {
         this.tasten([l.u.m, l.o.m]);
-        QLEF.klang.ton([l.u.m, l.o.m], 1500);
+        this.instrumente.ton([l.u.m, l.o.m], 1500);
         await this.warte(1500);
         this.stoppe();
       }
@@ -586,7 +586,7 @@
         for (i = 0; i <= l.st; i++) {
           z.stufe = i;
           this.male();
-          QLEF.klang.ton(ton(l.u.s + i, 0).m, STUFE_MS); // nur Stammtöne, auch Start und Ziel ohne Vorzeichen
+          this.instrumente.ton(ton(l.u.s + i, 0).m, STUFE_MS); // nur Stammtöne, auch Start und Ziel ohne Vorzeichen
           await this.warte(STUFE_MS);
         }
         z.name = true;
@@ -601,7 +601,7 @@
           z.hts = i;
           this.male();
           this.tasten([l.u.m + i]);
-          QLEF.klang.ton(l.u.m + i, HTS_MS);
+          this.instrumente.ton(l.u.m + i, HTS_MS);
           await this.warte(HTS_MS);
         }
         this.tasten([]);
