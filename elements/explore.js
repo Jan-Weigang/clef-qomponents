@@ -156,9 +156,9 @@
     // Die Klaviatur darin erbt die Rollen von hier, colors.css erreicht sie im Shadow DOM nicht
     '.ruht{opacity:.35}.zaehlt.erst{border-color:var(--stufe);background:color-mix(in srgb,var(--stufe) 14%,transparent)}.zaehlt.klavier{--klang:var(--hts);--aktiv:var(--hts);--aktiv-schrift:var(--papier)}.zaehlt:is(.dann,.klavier){border-color:var(--hts);background:color-mix(in srgb,var(--hts) 12%,transparent)}' +
     QLEF.auswahl.stil +
-    '.zwischen{opacity:.55}.versteckt{opacity:0}.unter{display:block}.unter text{fill:var(--stufe);font-weight:700;font-size:16px;text-anchor:middle}' +
+    '.vf-modifiers{transition:opacity .4s}.stammtoene .vf-modifiers{opacity:0}.zwischen{opacity:.55}.versteckt{opacity:0}.unter{display:block}.unter text{fill:var(--stufe);font-weight:700;font-size:16px;text-anchor:middle}' +
     '.ergebnis{display:flex;align-items:flex-start;gap:14px;padding:10px 12px;border-color:var(--grau-linie);min-height:4.4em}.ergebnis.fertig{border-color:currentColor}.frage{cursor:help;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px}.frage:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}.erklaerung{max-width:330px}.erklaerung b{display:block}.ergebnis p,.flug{font-weight:800;font-size:26px;line-height:1.25}.ergebnis p{display:flex;flex-wrap:wrap;gap:4px 10px}' +
-    '.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis span:not(:empty){min-width:0}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}' +
+    '.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis span:not(:empty){min-width:0}.ergebnis>div{flex:1;min-width:0}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}' +
     '.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--papier),0 0 3px var(--papier)}' +
     'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.25;text-align:center}th,td{padding:3px 1px;border:1px solid var(--grau-linie);transition:background .25s}tr:first-child th,tr:last-child th{font-size:12px}th:first-child{width:8%}' +
     'td{font-style:italic;opacity:.75}td.haupt{background:var(--grau-leicht);font-style:normal;font-weight:700;opacity:1}.spalte{background:color-mix(in srgb,var(--stufe) 28%,transparent)!important}.reihe{background:color-mix(in srgb,var(--hts) 20%,transparent)!important}' +
@@ -203,7 +203,7 @@
         this.k.setAttribute('fuer', this.id);
         $('.klavier').appendChild(this.k);
         this.los = QLEF.knoepfe.play('Herleiten', () => (this.spieler.laeuft ? this.stoppe() : this.herleiten()));
-        $('.ergebnis').prepend(this.los);
+        $('.ergebnis').append(this.los);
         this.erklaere();
         (this.getAttribute('beispiele') || '').split(',').forEach(b => {
           var p = b.trim().split(/\s+/),
@@ -372,6 +372,8 @@
         this.beschrifte();
         this.los.disabled = !art;
         this.los.zeige(this.spieler.laeuft);
+        // Solange Stammtöne gezählt werden, fehlen auch in den Noten die Vorzeichen
+        $('.erst').classList.toggle('stammtoene', z.ort === 'noten');
         // Zwischentöne erscheinen erst beim Zählen, vorher lassen sie sich auch nicht antippen
         var da = i => !i || i === N.length - 1 || i <= z.stufe;
         this.toene = N.filter((x, i) => da(i));
@@ -614,7 +616,7 @@
         for (i = 0; i <= l.st; i++) {
           z.stufe = i;
           this.male();
-          QLEF.klang.ton(this.alle[i].m, STUFE_MS);
+          QLEF.klang.ton(ton(l.u.s + i, 0).m, STUFE_MS); // nur Stammtöne, auch Start und Ziel ohne Vorzeichen
           await this.warte(STUFE_MS);
         }
         z.name = true;
