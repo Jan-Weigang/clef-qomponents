@@ -8,7 +8,7 @@
 //                      Mehrere mit Leerzeichen, in dieser Reihenfolge: Ist eine richtig gecheckt, kommt die nächste, das Ergebnis bleibt im Feld stehen
 //   checken            Knopf „Checken“, von selbst an. Bei mehreren Unteraufgaben ist er immer da
 //   fehler-markieren   von selbst an: Beim Checken werden falsche Felder rot, und es steht da, wie viele fehlen. Mit "false" meldet es nur richtig oder falsch
-//   hilfestellung      Hilfe zum Intervall, dessen Feld offen ist oder unter der Maus liegt, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“:
+//   hilfe              Hilfe zum Intervall, dessen Feld offen ist oder unter der Maus liegt, mit dem Zusatz „button“ erst nach Druck auf „Hilfe“:
 //             stufen     zählt in den Noten die Stammtöne vom unteren zum oberen Ton, darunter I. II. III.
 //             klaviatur  zählt auf der Klaviatur die Halbtonschritte als Punkte und Linien
 //             Ohne eins der beiden Wörter gibt es beides
@@ -19,7 +19,7 @@
 (function () {
   var A = QLEF.analyse,
     GROESSEN = ['kleine', 'große', 'reine', 'verm.', 'überm.'],
-    STUFENPLATZ = 24, // Zeile für die römischen Zahlen, nur mit hilfestellung
+    STUFENPLATZ = 24, // Zeile für die römischen Zahlen, nur mit hilfe
     LANG = { 'verm.': 'verminderte', 'überm.': 'übermäßige' },
     // wort: Überschrift der Unteraufgabe, zeilen: Platz im Feld
     AUFGABEN = {
@@ -150,7 +150,7 @@
 
       hilft(wort) {
         var l = this.hilfeworte.filter(w => w !== 'button');
-        return this.ist('hilfestellung') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l));
+        return this.ist('hilfe') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l));
       }
 
       gezeichnet() {
@@ -406,7 +406,7 @@
         this.box.lege();
       }
 
-      // ---------- Die beiden Töne und die Hilfestellung ----------
+      // ---------- Die beiden Töne und die Hilfe ----------
       // Das Paar des offenen Felds, sonst das unter der Maus
       get paar() {
         return this.paare[this.offen >= 0 ? this.offen : this.ueber];
@@ -511,8 +511,8 @@
         ],
       ],
       [
-        'hilfestellung',
-        'Hilfestellung',
+        'hilfe',
+        'Hilfe',
         [
           [null, 'keine'],
           ['stufen klaviatur', 'Stufen in den Noten, Halbtonschritte auf der Klaviatur'],

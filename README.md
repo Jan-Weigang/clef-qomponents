@@ -51,7 +51,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/buttons.js` | Knöpfe mit Symbol: Abspielen, Zurücksetzen, letzten Eintrag löschen, runde Knöpfe für schrittweise Abläufe |
 | `core/export.js` | Stück als MusicXML-Datei speichern, mit Tempo und Akkordsymbolen |
 | `core/notenames.js` | Tonnamen unter den Noten |
-| `core/interval-steps.js` | Stufen zwischen zwei Tönen als Hilfestellung in den Noten |
+| `core/interval-steps.js` | Stufen zwischen zwei Tönen als Hilfe in den Noten |
 | `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |
 | `core/key-hint.js` | Vorzeichen-Hilfe: graues Zeichen vor der klingenden Note, rotes am Zeilenanfang |
 | `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
@@ -81,13 +81,13 @@ Ein Schalter wie `klaviatur` ist an, wenn er dasteht. `klaviatur="true"` bedeute
 | `gesucht-verdeckt` | zeigt auch den Namen nicht an, etwa für Höraufgaben. Die Rückmeldung nach „Checken“ kann ihn trotzdem nennen |
 | `checken` | Knopf „Checken“ beim Eintragen, Markieren, Bestimmen und bei den Stufen, dort von selbst an. Mit `checken="false"` fehlt er, ebenso, wenn es nichts zu prüfen gibt |
 | `fehler-markieren` | beim Checken werden Fehler rot, und es steht da, wie viel noch fehlt. Von selbst an. Mit `fehler-markieren="false"` meldet „Checken“ nur „Alles richtig.“ oder „Noch nicht richtig.“ |
-| `kontext="leisten"` | für Tests: „Absenden“ statt „Checken“, ohne Rückmeldung, ob etwas stimmt. `checken`, `fehler-markieren` und `loesung` wirken dann nicht, eine Hilfestellung gibt es nur, wenn `hilfestellung` dasteht. Jedes Absenden meldet `qlef-submit`, siehe [Ereignisse](#ereignisse), speichern muss die Seite. Auch nach einer falschen Antwort kommt die nächste Unteraufgabe. `gesucht` bleibt im Quelltext lesbar. Ohne das Attribut gilt `kontext="lernen"` |
+| `kontext="leisten"` | für Tests: „Absenden“ statt „Checken“, ohne Rückmeldung, ob etwas stimmt. `checken`, `fehler-markieren` und `loesung` wirken dann nicht, eine Hilfe gibt es nur, wenn `hilfe` dasteht. Jedes Absenden meldet `qlef-submit`, siehe [Ereignisse](#ereignisse), speichern muss die Seite. Auch nach einer falschen Antwort kommt die nächste Unteraufgabe. `gesucht` bleibt im Quelltext lesbar. Ohne das Attribut gilt `kontext="lernen"` |
 
 Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt, was in diesem Moment liegt. Ziehen spielt Moment für Moment.
 
 Beim Markieren, Eintragen und Harmonisieren setzt der Knopf mit dem Refresh-Symbol rechts über den Noten alles zurück. Er löscht erst beim zweiten Druck.
 
-Unten schließt eine farbige Leiste jede Aufgabe ab: links „Checken“, direkt daneben die Rückmeldung, rechts „Hilfestellung“ und „Lösung“. Ist die Leiste zu schmal, steht die Rückmeldung unter den Knöpfen. Die aufgeklappte Lösung steht immer darunter. Die Knöpfe verschieben sich dabei nicht. Stimmt beim Checken alles und ist keine Unteraufgabe mehr offen, sitzt oben rechts auf dem Rand der Aufgabe ein Siegel, bis sich die Eingabe ändert: eine goldene Rosette mit Krone für „auf Anhieb gelöst“, also ohne Hilfe und ohne ein falsches Checken, Gold nach einem falschen Checken, Silber nach mehreren oder wenn vorher die Hilfestellung offen war, Holz, wenn vorher die Lösung offen war. Das gilt für jede Aufgabe mit `checken`. Hat sie keinen Knopf „Hilfestellung“, zählt sie als ohne Hilfe gelöst. Eine Hilfestellung, die von Anfang an dasteht, zählt nicht als Hilfe. Wer erst nach dem Lösen nachsieht, behält sein Siegel. Dafür hält jede Aufgabe mit `checken` oben 60px Abstand. Wer `margin` selbst setzt, sollte diesen Platz lassen. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
+Unten schließt eine farbige Leiste jede Aufgabe ab: links „Checken“, direkt daneben die Rückmeldung, rechts „Hilfe“ und „Lösung“. Ist die Leiste zu schmal, steht die Rückmeldung unter den Knöpfen. Die aufgeklappte Lösung steht immer darunter. Die Knöpfe verschieben sich dabei nicht. Stimmt beim Checken alles und ist keine Unteraufgabe mehr offen, sitzt oben rechts auf dem Rand der Aufgabe ein Siegel, bis sich die Eingabe ändert: eine goldene Rosette mit Krone für „auf Anhieb gelöst“, also ohne Hilfe und ohne ein falsches Checken, Gold nach einem falschen Checken, Silber nach mehreren oder wenn vorher die Hilfe offen war, Holz, wenn vorher die Lösung offen war. Das gilt für jede Aufgabe mit `checken`. Hat sie keinen Knopf „Hilfe“, zählt sie als ohne Hilfe gelöst. Steht die Hilfe von Anfang an da, zählt sie nicht mit. Wer erst nach dem Lösen nachsieht, behält sein Siegel. Dafür hält jede Aufgabe mit `checken` oben 60px Abstand. Wer `margin` selbst setzt, sollte diesen Platz lassen. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
@@ -177,12 +177,12 @@ Lernende tippen Töne an und prüfen mit „Checken“ ihr Ergebnis. Noch einmal
 | `hts="klaviatur"` | nur auf der Klaviatur, mit `hts="noten"` nur in den Noten |
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
 | `gesucht="Tritonus"` | zwei Töne antippen, die dieses Intervall ergeben, nacheinander oder im selben Akkord. Auch `kleine Terz`, `Terz` (jede Größe) oder `5` (Halbtonschritte). `stimmen` gilt dann nicht |
-| `hilfestellung="stufen klaviatur button"` | nur wenn in `gesucht` ein Intervall steht, siehe unten |
+| `hilfe="stufen klaviatur button"` | nur wenn in `gesucht` ein Intervall steht, siehe unten |
 | `graue-takte="1"` | diese Takte sind nur zum Hören da, mehrere mit Leerzeichen: `graue-takte="1 3"`. Gezählt wird ab 1, ein Auftakt zählt mit |
 
 Steht in `gesucht` ein Intervall, prüft „Checken“ das Intervall selbst. Mit `loesung` stehen passende Stellen zum Aufklappen da, mit `loesung="…"` dein eigener Text. Bei Namen wie `kleine Terz` zählt auch die Schreibweise (D – E♯ ist keine), beim Tritonus und bei Zahlen nur der Klang. Intervalle über eine Oktave hinaus gelten nicht.
 
-Mit `hilfestellung` ist zu den beiden markierten Tönen dasselbe zu sehen wie bei `<qlef-bestimmen>`: `stufen` zeigt in den Noten die Stammtöne dazwischen mit I. II. III., `klaviatur` auf der Klaviatur die Halbtonschritte als Punkte und Linien. Die übrigen Noten werden solange grau. Klingen beide Töne zugleich, steht die Reihe rechts neben dem Akkord. Ohne eins der beiden Wörter gibt es beides, mit dem Zusatz `button` erst nach Druck auf „Hilfestellung“.
+Mit `hilfe` ist zu den beiden markierten Tönen dasselbe zu sehen wie bei `<qlef-bestimmen>`: `stufen` zeigt in den Noten die Stammtöne dazwischen mit I. II. III., `klaviatur` auf der Klaviatur die Halbtonschritte als Punkte und Linien. Die übrigen Noten werden solange grau. Klingen beide Töne zugleich, steht die Reihe rechts neben dem Akkord. Ohne eins der beiden Wörter gibt es beides, mit dem Zusatz `button` erst nach Druck auf „Hilfe“.
 
 Linien verbinden, was markiert ist, auch über ausgelassene Akkorde hinweg. Ob etwas fehlt, sagt erst „Checken“, wie viel, nur solange `fehler-markieren` an ist.
 
@@ -215,12 +215,12 @@ Unter je zwei aufeinanderfolgenden Tönen einer Melodie steht ein Feld mit „+�
 
 Gelesen wird die oberste Notenzeile, bei mehreren Tönen zugleich der höchste. Haltebögen zählen als ein Ton, Pausen trennen nicht. Intervalle über eine Oktave hinaus bekommen kein Feld, die Konsole meldet das. Bei `hts` zählt der Klang, bei `stufe` und `name` die Schreibweise. Solange ein Feld offen ist oder die Maus darauf steht, leuchten seine beiden Töne in den Noten und auf der Klaviatur. Die Auswahl öffnet sich immer unter dem Feld.
 
-| `hilfestellung` | Das ist zum Intervall des Felds zu sehen |
+| `hilfe` | Das ist zum Intervall des Felds zu sehen |
 |---|---|
 | `stufen` | in den Noten die Stammtöne vom unteren zum oberen Ton, darunter I. II. III. |
 | `klaviatur` | auf der Klaviatur die Halbtonschritte als Punkte und Linien |
 
-Ohne eins der beiden Wörter gibt es beides. Mit dem Zusatz `button` erscheint die Hilfe erst nach Druck auf „Hilfestellung“, etwa `hilfestellung="stufen klaviatur button"`. Ist dann kein Feld offen, geht eins auf.
+Ohne eins der beiden Wörter gibt es beides. Mit dem Zusatz `button` erscheint die Hilfe erst nach Druck auf „Hilfe“, etwa `hilfe="stufen klaviatur button"`. Ist dann kein Feld offen, geht eins auf.
 
 Auf Papier bleiben leere Felder zum Ausfüllen stehen.
 
@@ -277,13 +277,13 @@ Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf
 
 Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.
 
-    <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></qlef-eintragen>
+    <qlef-eintragen gesucht="E-Moll" hilfe="merksatz klaviatur"></qlef-eintragen>
 
     <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen>
 
     <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>
 
-    <qlef-eintragen abspielen loesung hilfestellung="schritte">
+    <qlef-eintragen abspielen loesung hilfe="schritte">
       <script type="application/xml"> … MusicXML … </script>
     </qlef-eintragen>
 
@@ -300,27 +300,27 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Anti
 | `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. „Checken“ ist hier auch ohne `checken` da |
 | `notenzeile` | Schlüssel: `violine` (voreingestellt, A3 bis C6), `bass` (C2 bis E4) oder `violine bass` für beide Zeilen wie am Klavier (E2 bis C6). Dort steht alles ab C4 oben |
 | `slots` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
-| `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
-| `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |
-| `hilfestellung="schritte"` | Tonleiter: Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
-| `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten. |
-| `hilfestellung="merksatz+"` | wie `merksatz`, und was nicht zu seinem Wort passt, ist sofort rot hinterlegt. Die stärkste Hilfe, fast wie ein mitlaufendes Checken. Bei `kontext="leisten"` bleibt das Rot aus |
-| `hilfestellung="schritte klaviatur"` | die Zeichen auch auf den Tasten, geht genauso mit `merksatz klaviatur` |
-| `merksatz="…"` | eigene Wörter für `hilfestellung="merksatz"`, sonst wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
+| `hilfe="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
+| `hilfe="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfe“, etwa `merksatz klaviatur button` |
+| `hilfe="schritte"` | Tonleiter: Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
+| `hilfe="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten. |
+| `hilfe="merksatz+"` | wie `merksatz`, und was nicht zu seinem Wort passt, ist sofort rot hinterlegt. Die stärkste Hilfe, fast wie ein mitlaufendes Checken. Bei `kontext="leisten"` bleibt das Rot aus |
+| `hilfe="schritte klaviatur"` | die Zeichen auch auf den Tasten, geht genauso mit `merksatz klaviatur` |
+| `merksatz="…"` | eigene Wörter für `hilfe="merksatz"`, sonst wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
 | `abspielen` | Play-Knopf auch über der Eingabe |
 
 Beim Akkord:
 
-| `hilfestellung` | Das ist zu sehen |
+| `hilfe` | Das ist zu sehen |
 |---|---|
 | `intervalle` | Zahl der Halbtonschritte zwischen den eingetragenen Tönen, etwa (4), auch wenn sie falsch sind |
 | `bauplan` | dazu der Aufbau des gesuchten Akkords unter dem Platz, der Grundton unten. Namen stehen in `AKKORDE` in `core/analysis.js` |
 | `terzen` | die eingetragenen Töne klein daneben, in Terzen umgeschichtet. Der unterste ist der Grundton. Geht das nicht auf, steht dort „keine Terzen“ |
 | `klaviatur` | Punkte und Linien mit der Zahl der Halbtonschritte auf den Tasten, nur vom zuletzt bearbeiteten Akkord |
 
-Alles zusammen: `hilfestellung="bauplan terzen klaviatur"`. Auf Handys wird die Schrift dabei klein.
+Alles zusammen: `hilfe="bauplan terzen klaviatur"`. Auf Handys wird die Schrift dabei klein.
 
-Mit `button` erscheint die Hilfestellung auch von selbst, sobald beim Checken alles stimmt. Bei der nächsten Änderung verschwindet sie dann wieder, außer der Button ist gedrückt. Einen Schritt oder ein Intervall antippen spielt beide Töne und zeigt sie auf der Klaviatur. Beim Tonvorrat gibt es keine Hilfestellung.
+Mit `button` erscheint die Hilfe auch von selbst, sobald beim Checken alles stimmt. Bei der nächsten Änderung verschwindet sie dann wieder, außer der Button ist gedrückt. Einen Schritt oder ein Intervall antippen spielt beide Töne und zeigt sie auf der Klaviatur. Beim Tonvorrat gibt es keine Hilfe.
 
 **Namen für `gesucht`:** Eine Tonleiter wie `E-Moll` oder Akkorde wie `Em C H`, siehe [Namen](#namen).
 
@@ -383,7 +383,7 @@ Mit `aufgabe="stufe akkord"` wählt man zuerst nur die Stufen. Die Akkorde sind 
 
 Bei eigenen Tönen bestimmt `lage` nur die Notenzeile, im Stück und im Editor: ohne das Attribut Violinschlüssel, mit `weit` Bassschlüssel, mit `vierstimmig` beide wie am Klavier. Wie weit die Töne auseinanderliegen und wie viele es sind, ist frei. Im Klaviersatz steht alles ab C4 oben.
 
-`hilfestellung` hilft beim Eintragen: `intervalle` zeigt neben dem Akkord die Zahl der Halbtonschritte, `terzen` die Töne in Terzen umgeschichtet, `klaviatur` Punkte und Linien auf den Tasten. Mehrere Wörter gehen. Mit dem Zusatz `button` erscheint die Hilfe erst nach Druck auf die Lampe im Popover.
+`hilfe` hilft beim Eintragen: `intervalle` zeigt neben dem Akkord die Zahl der Halbtonschritte, `terzen` die Töne in Terzen umgeschichtet, `klaviatur` Punkte und Linien auf den Tasten. Mehrere Wörter gehen. Mit dem Zusatz `button` erscheint die Hilfe erst nach Druck auf die Lampe im Popover.
 
 Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind leicht eingefärbt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.
@@ -412,7 +412,7 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll. Genau dieser Eintrag ist dann richtig, `?` heißt nicht leitereigen. Alles daraus steht immer zur Wahl |
 | `stufen` | nur diese Stufen und die aus `gesucht` anbieten, sonst alle üblichen |
 | `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: Die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei leiterfremden Akkorden richtig ist. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in `gesucht` oder `stufen` vorkommen. |
-| `hilfestellung` | in der Auswahl sind die leitereigenen Stufen blau umrandet, mit `hilfestellung="button"` erst nach Druck auf „Hilfestellung“. Stehen nur leitereigene zur Wahl, fehlt der Knopf |
+| `hilfe` | in der Auswahl sind die leitereigenen Stufen blau umrandet, mit `hilfe="button"` erst nach Druck auf „Hilfe“. Stehen nur leitereigene zur Wahl, fehlt der Knopf |
 | `merken` | das Gerät merkt sich Eingabe und Siegel, siehe [Merken](#merken) |
 
 Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Leitereigen sind die Dreiklänge, die entstehen, wenn man auf jedem Ton der Leiter zwei Terzen schichtet. Dabei zählt die Schreibweise: In A-harmonisch Moll ist F – G♯ – C kein f-Moll. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende unter den Kästen die Farben, ihr Platz ist von Anfang an frei. In der Werkstatt fehlt es, weil es kein Stück braucht.
@@ -470,7 +470,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
 | `qlef-submit` | nach „Absenden“ bei Aufgaben mit `kontext="leisten"`. `correct` ist `null`, wenn sich die Eingabe nicht prüfen lässt, bei `<qlef-harmonie>` immer, außer im zweiten Schritt von `aufgabe="stufe akkord"` | `correct`, `done`, `answer`, `task` |
-| `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
+| `qlef-help` | der Button „Hilfe“ wurde gedrückt (`hilfe="… button"`) | `open` |
 | `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `started`, `helped`, `solved` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |
 | `qlef-render` | die Noten sind neu gezeichnet, auch beim Drehen des iPads | |
@@ -512,14 +512,14 @@ Mit dem Attribut `merken` sind Eingabe und Siegel nach dem Neuladen wieder da: b
 - Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.
 - Zurücksetzen (runder Pfeil oben rechts) ist bei jeder Aufgabe mit Eingabe da, ohne Attribut, und löscht auch die gespeicherte Eingabe.
 - Einmal gelöst bleibt gelöst, auch wenn danach etwas geändert oder gelöscht wird. Das bessere Siegel zählt.
-- Hilfestellung und Lösung zählen auch nach dem Neuladen als genutzt.
+- Hilfe und Lösung zählen auch nach dem Neuladen als genutzt.
 
 Ein Lernpfad liest den Fortschritt an `element.fortschritt` oder hört auf `qlef-progress`. Beide nennen drei Felder, jedes `true` oder `false`:
 
 | Feld | Bedeutung |
 |---|---|
 | `started` | gerade ist etwas eingetragen |
-| `helped` | Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war |
+| `helped` | Hilfe oder Lösung war offen, bevor die Aufgabe gelöst war |
 | `solved` | gelöst, auch wenn danach geändert oder gelöscht wurde. Ohne `helped` heißt es: ohne Hilfe gelöst |
 
 Das Ereignis kommt auch ohne `merken` und auch für Aufgaben, die gerade nicht zu sehen sind. `<qlef-harmonie>` hat nur mit `aufgabe="stufe akkord"` ein „Checken“ und wird sonst nie `solved`.

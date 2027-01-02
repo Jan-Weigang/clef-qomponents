@@ -4,7 +4,7 @@
 //   this.wennGelesen(tu)            sobald der Browser die Seite und damit den Inhalt des Elements gelesen hat
 //   this.legeFuss()                 Leiste unten anlegen, danach gehen:
 //   this.fussknopf(art,text,tu)     Knopf darin: art checken, absenden oder naechster (links), hilfe, loesung oder voriger (rechts)
-//   this.legeHilfe(worte,tu)        liest die Wörter aus hilfestellung: this.hilfe sagt, ob die Hilfe gerade zu sehen ist. Mit „button“ kommt der Knopf, tu() läuft nach jedem Druck
+//   this.legeHilfe(worte,tu)        liest die Wörter aus hilfe: this.hilfe sagt, ob die Hilfe gerade zu sehen ist. Mit „button“ kommt der Knopf, tu() läuft nach jedem Druck
 //   this.ist(name)                  Ist ein Schalter an? Er geht ohne Wert, mit "true" und "false". Immer so fragen, nie mit hasAttribute
 //   this.wert(name)                 für Attribute, die Schalter und Text zugleich sind: null heißt aus, '' heißt an ohne Text
 //   get standard()                  Namen der Schalter, die auch ohne Attribut an sind. Aus gehen sie mit ="false"
@@ -64,7 +64,7 @@
     '.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
 
   // ---------- Leiste unten in jeder Aufgabe ----------
-  // Links Checken, direkt daneben die Rückmeldung, rechts Hilfestellung und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
+  // Links Checken, direkt daneben die Rückmeldung, rechts Hilfe und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
   // Die Knöpfe bleiben dabei, wo sie sind. Das gilt auch ohne Checken. Ohne Knöpfe bleibt nur die Rückmeldung, ohne Leiste.
   // QLEF.fussleiste() gibt das Element zurück: .meldung ist die Zeile, .knopf(art,text,tu) legt einen Knopf an. art: links checken, absenden oder naechster, rechts hilfe, loesung oder voriger
   var ZEICHEN = {
@@ -123,7 +123,7 @@
     '.fuss .fk:is([aria-pressed=true],[aria-expanded=true]){color:inherit;background:color-mix(in srgb,var(--akzent) 24%,var(--papier));border-color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}' +
     '.fuss .checken{padding-right:18px;font-weight:700;color:var(--papier);background:var(--akzent);border-color:var(--akzent)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--akzent);filter:brightness(1.12)}' +
     '.fuss .fk:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
-    // Reihenfolge Checken, Rückmeldung, Hilfestellung und Lösung, sobald alles nebeneinander passt. Sonst steht die Rückmeldung darunter
+    // Reihenfolge Checken, Rückmeldung, Hilfe und Lösung, sobald alles nebeneinander passt. Sonst steht die Rückmeldung darunter
     '@container(min-width:42em){.fuss .checken{order:-2;margin-right:6px}.fuss .meldung{order:-1;flex:1 1 0;min-width:0;align-self:center}}' +
     '@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss .fk,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}' +
     '@media print{.fuss{margin:0;padding:0;background:none}.fuss .fk{display:none}}';
@@ -173,7 +173,7 @@
       var mitKnopf = worte.indexOf('button') >= 0;
       this.hilfe = !!worte.length && !mitKnopf;
       if (!mitKnopf) return null;
-      var k = this.fussknopf('hilfe', 'Hilfestellung', () => {
+      var k = this.fussknopf('hilfe', 'Hilfe', () => {
         this.hilfe = !this.hilfe;
         k.setAttribute('aria-pressed', this.hilfe);
         tu();
@@ -182,9 +182,9 @@
       k.setAttribute('aria-pressed', 'false');
       return k;
     }
-    // Wörter aus dem Attribut hilfestellung, kleingeschrieben. Steht es ohne Wert oder mit „true“ da, gilt alles
+    // Wörter aus dem Attribut hilfe, kleingeschrieben. Steht es ohne Wert oder mit „true“ da, gilt alles
     get hilfeworte() {
-      var h = this.wert('hilfestellung');
+      var h = this.wert('hilfe');
       if (h === null) return [];
       var l = h
         .toLowerCase()

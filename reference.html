@@ -6,7 +6,7 @@
 <title>Referenz: Components für Musikaufgaben</title>
 <link rel="stylesheet" href="reference.css">
 <!-- Neue Option ergänzen: <article> in den passenden Abschnitt schreiben. Jedes <script type="text/plain"> ist eine Fassung des Beispiels, data-name beschriftet ihren Knopf.
-     [Noten] steht für das MusicXML, data-stueck nennt die Stücke unten auf der Seite der Reihe nach. data-vor trägt vorab etwas ein (siehe VORAB im Skript), nur wenn die Option sonst nicht zu sehen wäre. Lösung und Hilfestellung öffnet die Seite nie per Skript, eingetragen wird nur, was Lernende selbst eintragen könnten, und auf demselben Weg. data-nur-code zeigt nur den Code. -->
+     [Noten] steht für das MusicXML, data-stueck nennt die Stücke unten auf der Seite der Reihe nach. data-vor trägt vorab etwas ein (siehe VORAB im Skript), nur wenn die Option sonst nicht zu sehen wäre. Lösung und Hilfe öffnet die Seite nie per Skript, eingetragen wird nur, was Lernende selbst eintragen könnten, und auf demselben Weg. data-nur-code zeigt nur den Code. -->
 <style>
 body{--code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .seite{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1240px;margin:0 auto}
@@ -192,7 +192,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="checken" data-vor="toene E4 F4 G4 A4 H4 C5 D5 E5">
 <h3><code>checken</code> und <code>fehler-markieren</code></h3>
-<p>Beides ist beim Eintragen, Markieren, Bestimmen und bei den Stufen von selbst an: Der Knopf „Checken“ ist da, Fehler werden rot, und es steht da, wie viel noch fehlt. Mit <code>fehler-markieren="false"</code> meldet er nur „Alles richtig.“ oder „Noch nicht richtig.“ Mit <code>checken="false"</code> fehlt der Knopf, ebenso, wenn es nichts zu prüfen gibt. Stimmt alles, sitzt oben rechts auf dem Rand ein Siegel, bis sich die Eingabe ändert: eine goldene Rosette mit Krone, wenn es auf Anhieb und ohne Hilfe stimmt, Gold nach einem falschen Checken, Silber nach mehreren oder mit Hilfestellung, Holz, wenn vorher die Lösung offen war. Eine Hilfestellung, die von Anfang an dasteht, zählt nicht als Hilfe. Dafür lässt die Aufgabe über sich 60px frei. Hier ist ein Fehler eingetragen.</p>
+<p>Beides ist beim Eintragen, Markieren, Bestimmen und bei den Stufen von selbst an: Der Knopf „Checken“ ist da, Fehler werden rot, und es steht da, wie viel noch fehlt. Mit <code>fehler-markieren="false"</code> meldet er nur „Alles richtig.“ oder „Noch nicht richtig.“ Mit <code>checken="false"</code> fehlt der Knopf, ebenso, wenn es nichts zu prüfen gibt. Stimmt alles, sitzt oben rechts auf dem Rand ein Siegel, bis sich die Eingabe ändert: eine goldene Rosette mit Krone, wenn es auf Anhieb und ohne Hilfe stimmt, Gold nach einem falschen Checken, Silber nach mehreren oder mit Hilfe, Holz, wenn vorher die Lösung offen war. Steht die Hilfe von Anfang an da, zählt sie nicht mit. Dafür lässt die Aufgabe über sich 60px frei. Hier ist ein Fehler eingetragen.</p>
 <script type="text/plain" data-name="von selbst"><qlef-eintragen gesucht="E-Moll"></qlef-eintragen></script>
 <script type="text/plain" data-name="nur richtig oder falsch"><qlef-eintragen gesucht="E-Moll" fehler-markieren="false"></qlef-eintragen></script>
 <script type="text/plain" data-name="ohne Checken"><qlef-eintragen gesucht="E-Moll" checken="false"></qlef-eintragen></script>
@@ -204,9 +204,9 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="kontext" data-stueck="lied">
 <h3><code>kontext</code></h3>
-<p>Ohne Angabe gilt <code>lernen</code>. <code>kontext="leisten"</code> ist für Tests. Statt „Checken“ steht da „Absenden“, und die Aufgabe verrät nicht, ob etwas stimmt. <code>checken</code>, <code>fehler-markieren</code> und <code>loesung</code> wirken nicht, auch wenn sie dastehen. Eine Hilfestellung gibt es nur, wenn du <code>hilfestellung</code> selbst dazuschreibst. Jeder Druck auf „Absenden“ meldet <a href="#ereignisse"><code>qlef-submit</code></a> mit der Eingabe und ob sie stimmt. Speichern oder verschicken muss das deine Seite. Ändern und noch einmal absenden geht. Bei mehreren Unteraufgaben kommt nach jedem Absenden die nächste, auch nach einer falschen Antwort. Im Quelltext der Seite bleibt <code>gesucht</code> lesbar.</p>
+<p>Ohne Angabe gilt <code>lernen</code>. <code>kontext="leisten"</code> ist für Tests. Statt „Checken“ steht da „Absenden“, und die Aufgabe verrät nicht, ob etwas stimmt. <code>checken</code>, <code>fehler-markieren</code> und <code>loesung</code> wirken nicht, auch wenn sie dastehen. Eine Hilfe gibt es nur, wenn du <code>hilfe</code> selbst dazuschreibst. Jeder Druck auf „Absenden“ meldet <a href="#ereignisse"><code>qlef-submit</code></a> mit der Eingabe und ob sie stimmt. Speichern oder verschicken muss das deine Seite. Ändern und noch einmal absenden geht. Bei mehreren Unteraufgaben kommt nach jedem Absenden die nächste, auch nach einer falschen Antwort. Im Quelltext der Seite bleibt <code>gesucht</code> lesbar.</p>
 <script type="text/plain" data-name="Eintragen"><qlef-eintragen kontext="leisten" gesucht="E-Moll"></qlef-eintragen></script>
-<script type="text/plain" data-name="mit Hilfestellung"><qlef-eintragen kontext="leisten" gesucht="E-Moll" hilfestellung="schritte button"></qlef-eintragen></script>
+<script type="text/plain" data-name="mit Hilfe"><qlef-eintragen kontext="leisten" gesucht="E-Moll" hilfe="schritte button"></qlef-eintragen></script>
 <script type="text/plain" data-name="Stufen"><qlef-stufen kontext="leisten" tonart="E-Moll" akkorde="Em Am F♯ H"></qlef-stufen></script>
 <script type="text/plain" data-name="Unteraufgaben"><qlef-bestimmen kontext="leisten" aufgabe="stufe hts name">
   [Noten]
@@ -262,8 +262,8 @@ document.addEventListener('qlef-submit', e => {
 });</script>
 </article>
 <article data-nur-code>
-<h3>Wurde die Hilfestellung genutzt?</h3>
-<p><code>qlef-help</code> kommt bei jedem Druck auf „Hilfestellung“, <code>open</code> sagt, ob sie auf- oder zugeht. Ist die Hilfe ohne <code>button</code> immer zu sehen oder erscheint sie nach richtigem „Checken“ von selbst, kommt kein Ereignis.</p>
+<h3>Wurde die Hilfe genutzt?</h3>
+<p><code>qlef-help</code> kommt bei jedem Druck auf „Hilfe“, <code>open</code> sagt, ob sie auf- oder zugeht. Ist die Hilfe ohne <code>button</code> immer zu sehen oder erscheint sie nach richtigem „Checken“ von selbst, kommt kein Ereignis.</p>
 <script type="text/plain">const mitHilfe = new Set();
 document.addEventListener('qlef-help', e => {
   if (e.detail.open) mitHilfe.add(e.target);
@@ -275,11 +275,11 @@ document.addEventListener('qlef-check', e => {
 <article data-stueck="lied">
 <h3>In der Console mitverfolgen</h3>
 <p>Öffne die Console deines Browsers (F12, am Mac ⌥⌘J in Chrome und ⌥⌘K in Firefox) und bearbeite die Aufgabe. Jedes Ereignis aus diesem Abschnitt steht dort mit Name, <code>event.detail</code> und der Aufgabe, von der es kommt.</p>
-<p>Die erste Aufgabe meldet fast alles: Tasten, Eingaben, Hilfestellung, „Checken“ und Fortschritt. <code>qlef-step</code> siehst du bei „Schritte“, <code>qlef-load</code> bei allen Beispielen mit Noten.</p>
+<p>Die erste Aufgabe meldet fast alles: Tasten, Eingaben, Hilfe, „Checken“ und Fortschritt. <code>qlef-step</code> siehst du bei „Schritte“, <code>qlef-load</code> bei allen Beispielen mit Noten.</p>
 <p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
-<p>Die letzte Eingabe, Hilfestellung oder Prüfung steht auch hier:</p>
+<p>Die letzte Eingabe, Hilfe oder Prüfung steht auch hier:</p>
 <div class="kasten meldung"><div class="leiste"><span>Letzte Meldung</span></div><div class="code"><pre id="gemeldet" aria-live="polite">noch nichts</pre></div></div>
-<script type="text/plain" data-name="Eintragen mit Klaviatur"><qlef-eintragen id="leiter" gesucht="E-Moll" klaviatur hilfestellung="merksatz button"></qlef-eintragen></script>
+<script type="text/plain" data-name="Eintragen mit Klaviatur"><qlef-eintragen id="leiter" gesucht="E-Moll" klaviatur hilfe="merksatz button"></qlef-eintragen></script>
 <script type="text/plain" data-name="Stufen"><qlef-stufen id="stufen" tonart="E-Moll" akkorde="Em Am H"></qlef-stufen></script>
 <script type="text/plain" data-name="Intervalle"><qlef-bestimmen id="intervalle" aufgabe="stufe hts name">
   [Noten]
@@ -322,10 +322,10 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 <p>Mit <code>merken</code> sind Eingabe und Siegel nach dem Neuladen wieder da. Das geht bei allen Aufgaben mit Eingabe und braucht keine <code>id</code>. Ändert sich die Aufgabe, beginnt sie neu. Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.</p>
 <article data-stueck="lied">
 <h3>Ausprobieren</h3>
-<p>Trage etwas ein und lade die Seite neu. Der runde Pfeil oben rechts löscht die Eingabe wieder. Was gelöst ist, bleibt im Fortschritt gelöst, und Hilfestellung oder Lösung zählen weiter als genutzt.</p>
+<p>Trage etwas ein und lade die Seite neu. Der runde Pfeil oben rechts löscht die Eingabe wieder. Was gelöst ist, bleibt im Fortschritt gelöst, und Hilfe oder Lösung zählen weiter als genutzt.</p>
 <div class="kasten meldung"><div class="leiste"><span>Fortschritt dieser Aufgabe</span></div><div class="code"><pre id="fortschritt" aria-live="polite">noch nichts</pre></div></div>
 <script type="text/plain" data-name="Stufen"><qlef-stufen tonart="E-Moll" akkorde="Em Am H" merken></qlef-stufen></script>
-<script type="text/plain" data-name="Eintragen"><qlef-eintragen aufgabe="akkord" gesucht="Em C" hilfestellung="intervalle button" merken></qlef-eintragen></script>
+<script type="text/plain" data-name="Eintragen"><qlef-eintragen aufgabe="akkord" gesucht="Em C" hilfe="intervalle button" merken></qlef-eintragen></script>
 <script type="text/plain" data-name="Markieren"><qlef-markieren gesucht="kleine Terz" loesung merken>
   [Noten]
 </qlef-markieren></script>
@@ -338,7 +338,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 </article>
 <article data-nur-code>
 <h3>Fortschritt im Lernpfad zeigen</h3>
-<p><code>qlef-progress</code> kommt am Anfang und wenn sich etwas ändert, auch für Aufgaben, die gerade nicht zu sehen sind. <code>started</code> heißt: Gerade ist etwas eingetragen. <code>helped</code>: Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war. <code>solved</code>: gelöst. Dasselbe steht jederzeit in <code>element.fortschritt</code>. Einmal gelöst bleibt gelöst. Harmonisieren hat kein „Checken“ und wird deshalb nie <code>solved</code>.</p>
+<p><code>qlef-progress</code> kommt am Anfang und wenn sich etwas ändert, auch für Aufgaben, die gerade nicht zu sehen sind. <code>started</code> heißt: Gerade ist etwas eingetragen. <code>helped</code>: Hilfe oder Lösung war offen, bevor die Aufgabe gelöst war. <code>solved</code>: gelöst. Dasselbe steht jederzeit in <code>element.fortschritt</code>. Einmal gelöst bleibt gelöst. Harmonisieren hat kein „Checken“ und wird deshalb nie <code>solved</code>.</p>
 <script type="text/plain">const stand = new Map();
 document.addEventListener('qlef-progress', e => {
   stand.set(e.target, e.detail);
@@ -559,16 +559,16 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-markieren></script>
 </article>
-<article data-option="hilfestellung" data-stueck="bass" data-vor="intervall 1 2">
-<h3><code>hilfestellung</code></h3>
-<p>Hilft beim Suchen eines Intervalls, sobald zwei Töne markiert sind. <code>stufen</code> zählt in den Noten die Stammtöne vom unteren Ton an (I. II. III.), <code>klaviatur</code> auf den Tasten die Halbtonschritte. Die übrigen Noten werden solange grau. Mit dem Zusatz <code>button</code> erscheint beides erst nach Druck auf „Hilfestellung“. Braucht ein Intervall in <code>gesucht</code>.</p>
-<script type="text/plain" data-name="erst per Button"><qlef-markieren gesucht="Tritonus" klaviatur hilfestellung="stufen klaviatur button" loesung>
+<article data-option="hilfe" data-stueck="bass" data-vor="intervall 1 2">
+<h3><code>hilfe</code></h3>
+<p>Hilft beim Suchen eines Intervalls, sobald zwei Töne markiert sind. <code>stufen</code> zählt in den Noten die Stammtöne vom unteren Ton an (I. II. III.), <code>klaviatur</code> auf den Tasten die Halbtonschritte. Die übrigen Noten werden solange grau. Mit dem Zusatz <code>button</code> erscheint beides erst nach Druck auf „Hilfe“. Braucht ein Intervall in <code>gesucht</code>.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-markieren gesucht="Tritonus" klaviatur hilfe="stufen klaviatur button" loesung>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="sofort"><qlef-markieren gesucht="Tritonus" klaviatur hilfestellung="stufen klaviatur" loesung>
+<script type="text/plain" data-name="sofort"><qlef-markieren gesucht="Tritonus" klaviatur hilfe="stufen klaviatur" loesung>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="nur Stufen"><qlef-markieren gesucht="Terz" hilfestellung="stufen button" loesung>
+<script type="text/plain" data-name="nur Stufen"><qlef-markieren gesucht="Terz" hilfe="stufen button" loesung>
   [Noten]
 </qlef-markieren></script>
 </article>
@@ -620,16 +620,16 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-bestimmen></script>
 </article>
-<article data-option="hilfestellung" data-stueck="intervalle">
-<h3><code>hilfestellung</code></h3>
-<p>Hilft bei dem Intervall, dessen Feld offen ist oder unter der Maus liegt. <code>stufen</code> zählt in den Noten die Stammtöne vom unteren Ton an (I. II. III.), <code>klaviatur</code> auf den Tasten die Halbtonschritte. Mit dem Zusatz <code>button</code> erscheint beides erst nach Druck auf „Hilfestellung“.</p>
-<script type="text/plain" data-name="erst per Button"><qlef-bestimmen klaviatur hilfestellung="stufen klaviatur button" loesung>
+<article data-option="hilfe" data-stueck="intervalle">
+<h3><code>hilfe</code></h3>
+<p>Hilft bei dem Intervall, dessen Feld offen ist oder unter der Maus liegt. <code>stufen</code> zählt in den Noten die Stammtöne vom unteren Ton an (I. II. III.), <code>klaviatur</code> auf den Tasten die Halbtonschritte. Mit dem Zusatz <code>button</code> erscheint beides erst nach Druck auf „Hilfe“.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-bestimmen klaviatur hilfe="stufen klaviatur button" loesung>
   [Noten]
 </qlef-bestimmen></script>
-<script type="text/plain" data-name="sofort"><qlef-bestimmen klaviatur hilfestellung="stufen klaviatur" loesung>
+<script type="text/plain" data-name="sofort"><qlef-bestimmen klaviatur hilfe="stufen klaviatur" loesung>
   [Noten]
 </qlef-bestimmen></script>
-<script type="text/plain" data-name="nur Stufen"><qlef-bestimmen aufgabe="stufe" hilfestellung="stufen button" loesung>
+<script type="text/plain" data-name="nur Stufen"><qlef-bestimmen aufgabe="stufe" hilfe="stufen button" loesung>
   [Noten]
 </qlef-bestimmen></script>
 </article>
@@ -662,28 +662,28 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-eintragen></script>
 </article>
-<article data-option="hilfestellung" data-vor="toene E4 F♯4 G4 A4 H4 C5 D5 E5">
-<h3><code>hilfestellung</code></h3>
-<p>Hilft bei der Tonleiter von Anfang an, auch bei falschen Tönen. Mit dem Zusatz <code>button</code> erscheint die Hilfe erst nach Druck auf „Hilfestellung“ oder wenn beim Checken alles stimmt. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>merksatz+</code> hinterlegt außerdem rot, was nicht zu seinem Wort passt (nicht bei <code>kontext="leisten"</code>), <code>klaviatur</code> die Zeichen auch auf den Tasten.</p>
-<script type="text/plain" data-name="Merksatz, Unpassendes rot"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz+"></qlef-eintragen></script>
-<script type="text/plain" data-name="Merksatz und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur"></qlef-eintragen></script>
-<script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfestellung="schritte"></qlef-eintragen></script>
-<script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur"></qlef-eintragen></script>
-<script type="text/plain" data-name="erst per Button"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur button"></qlef-eintragen></script>
+<article data-option="hilfe" data-vor="toene E4 F♯4 G4 A4 H4 C5 D5 E5">
+<h3><code>hilfe</code></h3>
+<p>Hilft bei der Tonleiter von Anfang an, auch bei falschen Tönen. Mit dem Zusatz <code>button</code> erscheint die Hilfe erst nach Druck auf „Hilfe“ oder wenn beim Checken alles stimmt. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>merksatz+</code> hinterlegt außerdem rot, was nicht zu seinem Wort passt (nicht bei <code>kontext="leisten"</code>), <code>klaviatur</code> die Zeichen auch auf den Tasten.</p>
+<script type="text/plain" data-name="Merksatz, Unpassendes rot"><qlef-eintragen gesucht="G-Dur" hilfe="merksatz+"></qlef-eintragen></script>
+<script type="text/plain" data-name="Merksatz und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfe="merksatz klaviatur"></qlef-eintragen></script>
+<script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfe="schritte"></qlef-eintragen></script>
+<script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfe="schritte klaviatur"></qlef-eintragen></script>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen gesucht="E-Moll" klaviatur hilfe="merksatz klaviatur button"></qlef-eintragen></script>
 </article>
-<article data-option="hilfestellung beim Akkord" data-vor="toene G4+H4+E5 G4+C5+E5 F♯4+H4+D♯5">
-<h3><code>hilfestellung</code> beim Akkord</h3>
+<article data-option="hilfe beim Akkord" data-vor="toene G4+H4+E5 G4+C5+E5 F♯4+H4+D♯5">
+<h3><code>hilfe</code> beim Akkord</h3>
 <p>Auch hier sofort zu sehen, mit dem Zusatz <code>button</code> erst per Button. <code>intervalle</code> zeigt neben dem Akkord die Zahl der Halbtonschritte zwischen den eingetragenen Tönen, <code>bauplan</code> dazu den Aufbau des gesuchten Akkords. <code>terzen</code> schichtet die eingetragenen Töne um, dann steht der Grundton unten. <code>klaviatur</code> zeigt den Akkord, den du gerade bearbeitest, mit Punkten, Linien und Halbtonschritten auf den Tasten.</p>
-<script type="text/plain" data-name="Halbtonschritte"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="intervalle"></qlef-eintragen></script>
-<script type="text/plain" data-name="Bauplan und Klaviatur"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan klaviatur"></qlef-eintragen></script>
-<script type="text/plain" data-name="Terzen"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfestellung="terzen"></qlef-eintragen></script>
-<script type="text/plain" data-name="alles"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur"></qlef-eintragen></script>
-<script type="text/plain" data-name="erst per Button"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfestellung="bauplan terzen klaviatur button"></qlef-eintragen></script>
+<script type="text/plain" data-name="Halbtonschritte"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfe="intervalle"></qlef-eintragen></script>
+<script type="text/plain" data-name="Bauplan und Klaviatur"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfe="bauplan klaviatur"></qlef-eintragen></script>
+<script type="text/plain" data-name="Terzen"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" hilfe="terzen"></qlef-eintragen></script>
+<script type="text/plain" data-name="alles"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfe="bauplan terzen klaviatur"></qlef-eintragen></script>
+<script type="text/plain" data-name="erst per Button"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" klaviatur hilfe="bauplan terzen klaviatur button"></qlef-eintragen></script>
 </article>
 <article data-option="merksatz" data-vor="toene G4 A4 H4 C5 D5 E5 F♯5 G5">
 <h3><code>merksatz</code></h3>
-<p>Eigene Wörter für <code>hilfestellung="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
-<script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen"></qlef-eintragen></script>
+<p>Eigene Wörter für <code>hilfe="merksatz"</code>. Ohne das Attribut wählt die Engine den passenden Satz.</p>
+<script type="text/plain"><qlef-eintragen gesucht="G-Dur" hilfe="merksatz" merksatz="Ganz gute Hunde graben gern große Höhlen"></qlef-eintragen></script>
 </article>
 <article data-option="oktave-lage" data-stueck="melodie">
 <h3><code>oktave-lage</code></h3>
@@ -746,13 +746,13 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-harmonie></script>
 </article>
-<article data-option="lage und hilfestellung" data-stueck="lied">
-<h3><code>lage</code> und <code>hilfestellung</code> bei eigenen Tönen</h3>
-<p>Mit eigenen Tönen bestimmt <code>lage</code> nur die Notenzeile, auch im Popover: <code>weit</code> Bassschlüssel, <code>vierstimmig</code> beide Schlüssel wie am Klavier. Die Lage der Töne ist frei. <code>hilfestellung</code> zeigt im Popover die Halbtonschritte, mit <code>terzen</code> die Töne in Terzen umgeschichtet, mit <code>klaviatur</code> den Akkord auf den Tasten. Mit dem Zusatz <code>button</code> erst nach Druck auf die Lampe.</p>
-<script type="text/plain" data-name="Klaviersatz, Hilfe per Button"><qlef-harmonie aufgabe="akkord" lage="vierstimmig" hilfestellung="intervalle button" tonart="D-Dur" abspielen tempo="80">
+<article data-option="lage und hilfe" data-stueck="lied">
+<h3><code>lage</code> und <code>hilfe</code> bei eigenen Tönen</h3>
+<p>Mit eigenen Tönen bestimmt <code>lage</code> nur die Notenzeile, auch im Popover: <code>weit</code> Bassschlüssel, <code>vierstimmig</code> beide Schlüssel wie am Klavier. Die Lage der Töne ist frei. <code>hilfe</code> zeigt im Popover die Halbtonschritte, mit <code>terzen</code> die Töne in Terzen umgeschichtet, mit <code>klaviatur</code> den Akkord auf den Tasten. Mit dem Zusatz <code>button</code> erst nach Druck auf die Lampe.</p>
+<script type="text/plain" data-name="Klaviersatz, Hilfe per Button"><qlef-harmonie aufgabe="akkord" lage="vierstimmig" hilfe="intervalle button" tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
-<script type="text/plain" data-name="Bassschlüssel"><qlef-harmonie aufgabe="akkord" lage="weit" hilfestellung="intervalle" tonart="D-Dur" abspielen tempo="80">
+<script type="text/plain" data-name="Bassschlüssel"><qlef-harmonie aufgabe="akkord" lage="weit" hilfe="intervalle" tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>
@@ -837,11 +837,11 @@ document.addEventListener('qlef-progress', e => {
 <script type="text/plain" data-name="von selbst"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H"></qlef-stufen></script>
 <script type="text/plain" data-name="nur richtig oder falsch"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" fehler-markieren="false"></qlef-stufen></script>
 </article>
-<article data-option="hilfestellung">
-<h3><code>hilfestellung</code></h3>
-<p>In der Auswahl sind die leitereigenen Stufen blau umrandet. Mit <code>button</code> erst nach Druck auf „Hilfestellung“. Stehen ohnehin nur leitereigene Stufen zur Wahl, fehlt der Knopf.</p>
-<script type="text/plain" data-name="erst per Button"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfestellung="button"></qlef-stufen></script>
-<script type="text/plain" data-name="sofort"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfestellung></qlef-stufen></script>
+<article data-option="hilfe">
+<h3><code>hilfe</code></h3>
+<p>In der Auswahl sind die leitereigenen Stufen blau umrandet. Mit <code>button</code> erst nach Druck auf „Hilfe“. Stehen ohnehin nur leitereigene Stufen zur Wahl, fehlt der Knopf.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfe="button"></qlef-stufen></script>
+<script type="text/plain" data-name="sofort"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfe></qlef-stufen></script>
 </article>
 <article data-option="stufen">
 <h3><code>stufen</code></h3>
@@ -1307,7 +1307,7 @@ QLEF.bereit.then(function(){
     toene:function(n,l){
       if(!n.plaetze||!n.plaetze.length)return false;
       l.forEach(function(w,i){var x=n.plaetze[i];if(!x)return;w.split('+').forEach(function(t,j){x.aktiv=j;x.ton={s:7*t.slice(-1)+'CDEFGAH'.indexOf(t[0]),v:t[1]==='♯'?1:t[1]==='♭'?-1:0};n.geaendert(x)})});
-      // Mit Hilfestellung nicht checken: stimmt alles, käme die Hilfe auch ohne Druck auf den Button
+      // Mit Hilfe nicht checken: stimmt alles, käme die Hilfe auch ohne Druck auf den Button
       if(n.ist('checken')&&n.erlaubt.length&&!n.hilfen.length)n.pruefung.checke()},
     akkorde:function(n,l){
       if(!n.leiter||n.osmd!==n.zweizeilig)return false;
