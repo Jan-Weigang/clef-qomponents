@@ -23,6 +23,7 @@
     'core/motion.js',
     'core/glyphs.js',
     'core/buttons.js',
+    'core/export.js',
     'core/notenames.js',
     'core/interval-steps.js',
     'core/touch.js',
