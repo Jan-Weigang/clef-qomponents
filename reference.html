@@ -372,6 +372,7 @@ document.addEventListener('qlef-progress', e => {
 <tr><td><i style="background:var(--qlef-weiss)"></i><i style="background:var(--qlef-schwarz)"></i></td><td><code>--qlef-weiss</code> <code>--qlef-schwarz</code></td><td>weiße und schwarze Tasten</td></tr>
 <tr><td><i style="background:var(--qlef-weiss-schrift)"></i></td><td><code>--qlef-weiss-schrift</code></td><td>Tonnamen auf weißen Tasten</td></tr>
 <tr><td><i style="background:var(--qlef-marke)"></i><i style="background:var(--qlef-marke-dunkel)"></i></td><td><code>--qlef-marke</code> <code>--qlef-marke-dunkel</code></td><td>markierte weiße und schwarze Tasten</td></tr>
+<tr><td><i style="background:var(--qlef-marke-schrift)"></i></td><td><code>--qlef-marke-schrift</code></td><td>Schrift auf den Fahnen in „Intervall herleiten“, ihre Fläche ist <code>--qlef-marke</code></td></tr>
 </table>
 <table class="werte">
 <tr><td><code>--qlef-klaviatur-hoehe</code></td><td>Höhe der Tasten, etwa <code>130px</code></td></tr>
@@ -903,7 +904,7 @@ document.addEventListener('qlef-progress', e => {
 
 <section id="qlef-intervall" data-titel="Intervall herleiten" data-gruppe="Erkunden">
 <h1>Intervall herleiten <code>&lt;qlef-intervall&gt;</code></h1>
-<p>Lernende wählen zwei Töne auf der Klaviatur. „Herleiten“ zählt erst die Stammtöne in den Noten, dann die Halbtonschritte auf der Klaviatur. Braucht kein MusicXML.</p>
+<p>Lernende tippen zwei Tasten an, Fahnen zeigen Start und Ziel. Hat ein Ton zwei Schreibweisen, etwa A♯ und B♭, schalten sie auf der Fahne um. Der runde Pfeil neben dem Ergebnis zählt erst die Stammtöne in den Noten, dann die Halbtonschritte auf der Klaviatur. Braucht kein MusicXML.</p>
 <article data-option="start">
 <h3><code>start</code> und <code>ziel</code></h3>
 <p>Die beiden Töne am Anfang. Fehlt <code>ziel</code>, wählen Lernende den zweiten Ton selbst.</p>

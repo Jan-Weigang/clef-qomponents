@@ -142,21 +142,30 @@
   var STIL_INTERVALL =
     'p{margin:0}' +
     '.klavier,.erst,.dann,.ergebnis{border:2px solid transparent;border-radius:8px;transition:opacity .4s}.klavier{padding:4px 0}.klavier qlef-klaviatur{padding:4px 8px}' +
-    '.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 24px;align-items:start;margin-top:10px}.links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.links .leiste{margin:0}' +
-    '.wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wahl button{width:100%}.wahl .ton{font-weight:400;border-color:currentColor}.wahl .ton[aria-pressed=true]{border-color:var(--aktiv);box-shadow:inset 0 0 0 2px var(--aktiv)}' +
-    '.wahl .anders{border:0;padding:8px 4px;font-weight:400;font-size:15px;text-decoration:underline}button:disabled{opacity:.4;cursor:default}' +
-    '.erst,.dann{padding:8px 12px;border-color:var(--grau-linie)}.erst{border-left:6px solid var(--stufe)}.dann{border-left:6px solid var(--hts)}.erst>p,.dann>p{display:flex;justify-content:space-between;gap:8px;min-height:1.45em}' +
+    '.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 24px;align-items:start;margin-top:10px}.links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}' +
+    '.oben{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}.tipp{display:flex;align-items:center;gap:8px}.tipp svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--akzent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
+    '.proben{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}.proben:not(:has(button)){display:none}.proben button{font-weight:400;min-height:36px;padding:3px 12px;border:0;border-radius:99px;background:var(--grau-leicht)}.proben button:hover{background:color-mix(in srgb,var(--akzent) 22%,var(--papier))}' +
+    'button:disabled{opacity:.4;cursor:default;filter:none}' +
+    // Fahnen: Lage aus stelleFahnen(). Im Umschalter liegt das helle Feld unter den beiden Namen
+    '.fahnen{position:relative;height:78px;margin:4px 8px -4px;user-select:none;-webkit-user-select:none}.fahnen>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:currentColor;stroke-width:2;pointer-events:none}.faden{stroke-width:1.5;stroke-dasharray:3 5;opacity:.55}' +
+    '.fahne{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;width:90px;height:56px;padding:5px;border-radius:var(--qlef-knopf-ecken,8px);background:var(--marke);color:var(--marke-schrift);font-size:12px;line-height:1.2;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.fahne.offen{background:var(--papier);color:inherit;box-shadow:inset 0 0 0 2px var(--akzent)}' +
+    '.fahne strong,.schalter span{font-size:19px;line-height:30px}.schalter{position:relative;display:flex;width:80px;height:30px;padding:0;border:0;border-radius:5px;font-weight:400;background:color-mix(in srgb,var(--marke-schrift) 17%,transparent);touch-action:pan-y;user-select:none;-webkit-user-select:none}.schalter[hidden],.fahne strong[hidden]{display:none}' +
+    '.schalter span{position:relative;flex:1;opacity:.75}.schalter .gilt{font-weight:700;opacity:1}.schalter i{position:absolute;top:2px;bottom:2px;left:2px;width:38px;border-radius:4px;background:color-mix(in srgb,var(--weiss),white 70%);box-shadow:0 1px 2px rgba(0,0,0,.35);transform:translateX(calc(var(--weg)*38px));transition:transform .18s ease-out;cursor:grab}.schalter.zieht,.schalter.zieht i{cursor:grabbing}.schalter.zieht i{transition:none}' +
+    '.klavier qlef-klaviatur{--hover-weiss:brightness(.9);--hover-schwarz:brightness(1.4)}.erst,.dann{padding:8px 12px;border-color:var(--grau-linie)}.erst{border-left:6px solid var(--stufe)}.dann{border-left:6px solid var(--hts)}.erst>p,.dann>p{display:flex;justify-content:space-between;gap:8px;min-height:1.45em}' +
     '.erst b,.erst output{color:var(--stufe)}.dann b,.dann output{color:var(--hts)}output{font-weight:700;white-space:nowrap}' +
     // Die Klaviatur darin erbt die Rollen von hier, colors.css erreicht sie im Shadow DOM nicht
     '.ruht{opacity:.35}.zaehlt.erst{border-color:var(--stufe);background:color-mix(in srgb,var(--stufe) 14%,transparent)}.zaehlt.klavier{--klang:var(--hts);--aktiv:var(--hts);--aktiv-schrift:var(--papier)}.zaehlt:is(.dann,.klavier){border-color:var(--hts);background:color-mix(in srgb,var(--hts) 12%,transparent)}' +
-    '.zwischen{opacity:.55}.versteckt{opacity:0}.unter{display:block}.unter text{fill:var(--stufe);font-weight:700;font-size:16px;text-anchor:middle}' +
-    '.ergebnis{padding:10px 12px;border-color:var(--grau-linie);min-height:4.4em}.ergebnis.fertig{border-color:currentColor}.ergebnis p,.flug{font-weight:800;font-size:26px;line-height:1.25}.ergebnis p{display:flex;flex-wrap:wrap;gap:4px 10px}' +
-    '.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}' +
+    QLEF.auswahl.stil +
+    '.vf-modifiers{transition:opacity .4s}.stammtoene .vf-modifiers{opacity:0}.zwischen{opacity:.55}.versteckt{opacity:0}.unter{display:block}.unter text{fill:var(--stufe);font-weight:700;font-size:16px;text-anchor:middle}' +
+    '.ergebnis{display:flex;align-items:flex-start;gap:14px;padding:10px 12px;border-color:var(--grau-linie);min-height:4.4em}.ergebnis.fertig{border-color:currentColor}.frage{cursor:help;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px}.frage:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}.erklaerung{max-width:330px}.erklaerung b{display:block}.ergebnis p,.flug{font-weight:800;font-size:26px;line-height:1.25}.ergebnis p{display:flex;flex-wrap:wrap;gap:4px 10px}' +
+    '.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis span:not(:empty){min-width:0}.ergebnis>div{flex:1;min-width:0}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}' +
     '.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--papier),0 0 3px var(--papier)}' +
     'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.25;text-align:center}th,td{padding:3px 1px;border:1px solid var(--grau-linie);transition:background .25s}tr:first-child th,tr:last-child th{font-size:12px}th:first-child{width:8%}' +
     'td{font-style:italic;opacity:.75}td.haupt{background:var(--grau-leicht);font-style:normal;font-weight:700;opacity:1}.spalte{background:color-mix(in srgb,var(--stufe) 28%,transparent)!important}.reihe{background:color-mix(in srgb,var(--hts) 20%,transparent)!important}' +
     'th.spalte{background:var(--qlef-stufe-flaeche,var(--stufe))!important;color:var(--qlef-stufe-schrift,var(--papier))}th.reihe{background:var(--hts)!important;color:var(--papier)}td.treffer{background:var(--hts)!important;color:var(--papier);font-style:normal;font-weight:700;opacity:1}' +
     '.kurz{font-size:14px;margin-top:6px}@media(max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}table{font-size:12px}tr:first-child th,tr:last-child th{font-size:9.5px}}@media(max-width:480px){table{font-size:10px}tr:first-child th,tr:last-child th{font-size:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
+  var HAND =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 14V6.500a1.500 1.500 0 0 1 3 0V12l4.700 1a2 2 0 0 1 1.500 2.300L18 19a3 3 0 0 1-3 2.500h-2.500a4 4 0 0 1-3.100-1.500L5.800 15.600a1.400 1.400 0 0 1 2-1.900zM6.800 8.800a5 5 0 1 1 8.400 0"/></svg>';
   var nummer = 0;
 
   customElements.define(
@@ -169,38 +178,40 @@
         kasten.innerHTML =
           '<style>' +
           STIL_INTERVALL +
-          '</style><p class="tipp">Tippe auf der Klaviatur zwei Töne an.</p><div class="klavier"></div>' +
-          '<div class="zwei"><div class="links"><div class="wahl">' +
-          ['Startton', 'Zielton']
+          '</style><div class="oben"><p class="tipp">' +
+          HAND +
+          '<span></span></p><div class="proben">Beispiele:</div></div>' +
+          '<div class="fahnen"><svg aria-hidden="true"><line class="faden"/><line/><line/></svg>' +
+          ['Start', 'Ziel']
             .map(
               t =>
-                '<div><button type="button" class="ton">' +
+                '<div class="fahne">' +
                 t +
-                ' <strong></strong></button><button type="button" class="anders"></button></div>',
+                '<strong></strong><button type="button" class="schalter"><i></i><span></span><span></span></button></div>',
             )
             .join('') +
-          '</div>' +
+          '</div><div class="klavier"></div><div class="zwei"><div class="links">' +
           '<div class="erst"><p><span><b>Erst</b> Stammtöne <b>in den Noten</b></span><output></output></p></div>' +
           '<div class="dann"><p><span><b>Dann</b> HTS <b>auf der Klaviatur</b></span><output></output></p></div>' +
-          '<div class="ergebnis"><p><span class="art"></span> <span class="name"></span></p><small role="status"></small></div></div><div class="tafel">' +
+          '<div class="ergebnis"><div><p><span class="art"></span> <span class="name"></span></p><small role="status"></small></div></div></div><div class="tafel">' +
           tabelle() +
           '</div></div>';
         w.insertBefore(kasten, this.kopf);
         var $ = (this.$ = q => kasten.querySelector(q));
         $('.erst').append(this.kopf, this.feld);
-        $('.wahl').after(this.leiste);
         this.k = document.createElement('qlef-klaviatur');
         this.k.setAttribute('fuer', this.id);
         $('.klavier').appendChild(this.k);
-        this.los = this.knopf('Herleiten', () =>
-          this.spieler.laeuft && !this.hoert ? this.stoppe() : this.herleiten(),
+        this.los = QLEF.knoepfe.rund('vor', 'Herleiten', () =>
+          this.spieler.laeuft ? this.stoppe() : this.herleiten(),
         );
-        this.hoer = this.playknopf('Abspielen', () => (this.hoert ? this.stoppe() : this.anhoeren()));
+        $('.ergebnis').append(this.los);
+        this.erklaere();
         (this.getAttribute('beispiele') || '').split(',').forEach(b => {
           var p = b.trim().split(/\s+/),
             t = p.map(lies);
           if (t.length === 2 && t[0] && t[1])
-            this.knopf(t[0].n + ' – ' + t[1].n + ' herleiten', () => this.leiteHer(p[0], p[1]));
+            $('.proben').append(this.knopf(t[0].n + ' – ' + t[1].n, () => this.leiteHer(p[0], p[1])));
           else if (b.trim()) this.unklar = '„' + b.trim() + '“ bei beispiele sind keine zwei Töne, zum Beispiel F4 H4.';
         });
         this.zeilen = [].slice.call($('table').rows);
@@ -228,19 +239,48 @@
             this.waehle(schreibweisen(e.detail.midi)[0]);
           }
         });
-        kasten.querySelectorAll('.ton').forEach((f, i) =>
-          f.addEventListener('click', () => {
-            this.dran = this.T[1] ? i : i && 1;
-            this.stoppe();
-            this.male();
+        this.fahnen = [].slice.call(kasten.querySelectorAll('.fahne'));
+        this.fahnen.forEach((f, i) => this.schiebbar(f.querySelector('.schalter'), i));
+        new ResizeObserver(() => this.stelleFahnen()).observe($('.fahnen'));
+      }
+      // Umschalter zwischen zwei Schreibweisen: das helle Feld hinüberschieben oder einfach antippen
+      schiebbar(s, i) {
+        var feld = s.querySelector('i'),
+          ab = null, // Zeiger am Anfang, solange gedrückt ist
+          weg = 0,
+          gezogen = false;
+        var seite = () => +s.style.getPropertyValue('--weg');
+        var tausche = () => {
+          this.T[i] = this.andere(this.T[i]);
+          this.zeig();
+        };
+        s.addEventListener('pointerdown', e => {
+          if (e.button) return;
+          ab = e.clientX;
+          gezogen = false;
+          s.setPointerCapture(e.pointerId);
+        });
+        s.addEventListener('pointermove', e => {
+          if (ab === null || (!gezogen && Math.abs(e.clientX - ab) < 4)) return;
+          gezogen = true;
+          s.classList.add('zieht');
+          weg = Math.max(0, Math.min(1, seite() + (e.clientX - ab) / feld.offsetWidth));
+          feld.style.setProperty('--weg', weg);
+        });
+        ['pointerup', 'pointercancel'].forEach(n =>
+          s.addEventListener(n, () => {
+            if (ab === null) return;
+            ab = null;
+            s.classList.remove('zieht');
+            feld.style.removeProperty('--weg');
+            if (n === 'pointerup' && gezogen && Math.round(weg) !== seite()) tausche();
           }),
         );
-        kasten.querySelectorAll('.anders').forEach((a, i) =>
-          a.addEventListener('click', () => {
-            this.T[i] = this.andere(this.T[i]);
-            this.zeig();
-          }),
-        );
+        // Nach dem Ziehen schickt der Browser noch einen Klick, der zählt nicht
+        s.addEventListener('click', e => {
+          if (!gezogen || !e.detail) tausche();
+          gezogen = false;
+        });
       }
       // Die Klaviatur gehört hier zum Baustein. Eine hineingeschriebene legt nur deren Einstellungen fest.
       ordneKlaviaturen() {
@@ -270,7 +310,7 @@
               ' – ' +
               l.o.n +
               ': ' +
-              (LANG[l.art] || l.art) +
+              (l.wohl ? l.wohl.name : LANG[l.art] || l.art) +
               ' ' +
               STUFEN[l.st] +
               ' (' +
@@ -286,7 +326,10 @@
         var p = this.T.slice().sort((a, b) => a.s - b.s || a.m - b.m),
           st = p[1].s - p[0].s,
           h = p[1].m - p[0].m;
-        return { u: p[0], o: p[1], st: st, h: h, art: st < 8 && h >= 0 && h < 13 ? groesse(st, h) : '' };
+        // Steht es nicht in der Tabelle, endet die Herleitung auf einem leeren Feld. wohl sagt, wie es dann heißt
+        var da = st < 8 && h >= 0 && h < 13,
+          wohl = da && QLEF.analyse.mehrfach(st, h);
+        return { u: p[0], o: p[1], st: st, h: h, art: da ? groesse(st, h) || (wohl ? '???' : '') : '', wohl: wohl };
       }
       leer() {
         this.z = { stufe: -1, hts: -1, ort: null, name: false, art: false, treffer: false, fertig: false };
@@ -328,19 +371,13 @@
           $ = this.$,
           N = this.alle || [],
           art = l && l.art;
-        this.shadowRoot.querySelectorAll('.ton').forEach((f, i) => {
-          f.querySelector('strong').textContent = this.T[i] ? this.T[i].n : '?';
-          f.setAttribute('aria-pressed', i === this.dran);
-        });
-        this.shadowRoot.querySelectorAll('.anders').forEach((a, i) => {
-          var x = this.andere(this.T[i]);
-          a.hidden = !x;
-          a.textContent = x ? 'als ' + x.n + ' schreiben' : '';
-        });
+        this.beschrifte();
         this.los.disabled = !art;
-        this.los.textContent = this.spieler.laeuft && !this.hoert ? 'Stopp' : 'Herleiten';
-        this.hoer.zeige(!!this.hoert);
-        this.hoer.disabled = !this.T[1];
+        if (this.spieler.laeuft) this.los.zeige('halt', 'Stopp');
+        else if (z.fertig) this.los.zeige('anfang', 'Noch einmal herleiten');
+        else this.los.zeige('vor', 'Herleiten');
+        // Solange Stammtöne gezählt werden, fehlen auch in den Noten die Vorzeichen
+        $('.erst').classList.toggle('stammtoene', z.ort === 'noten');
         // Zwischentöne erscheinen erst beim Zählen, vorher lassen sie sich auch nicht antippen
         var da = i => !i || i === N.length - 1 || i <= z.stufe;
         this.toene = N.filter((x, i) => da(i));
@@ -365,6 +402,11 @@
             c.classList.toggle('spalte', sp);
             c.classList.toggle('reihe', re);
             c.classList.toggle('treffer', z.treffer && sp && re);
+            if (j && j < 14 && i && !groesse(i - 1, 13 - j)) {
+              var offen = z.treffer && sp && re;
+              c.textContent = offen ? l.art : '';
+              this.fraglich(c, offen);
+            }
           }),
         );
         $('.erst output').textContent = z.stufe < 0 ? '' : z.name ? STUFEN[l.st] : ROEM[z.stufe];
@@ -374,6 +416,8 @@
         $('.art').textContent = laeuft ? LANG[l.art] || l.art : '';
         $('.name').textContent = laeuft ? STUFEN[l.st] : '';
         $('.art').classList.toggle('da', z.art);
+        this.fraglich($('.art'), z.art && !!l.wohl);
+        if (!z.treffer) this.hinweis.weg();
         $('.name').classList.toggle('da', z.name && z.flug !== 'name');
         $('.ergebnis').classList.toggle('fertig', z.fertig);
         ['art', 'name'].forEach(n => $('.' + n).setAttribute('aria-hidden', !$('.' + n).classList.contains('da')));
@@ -381,11 +425,143 @@
           l && !art
             ? l.h > 12 || l.st > 7
               ? 'Das ist mehr als eine Oktave. Wähle einen näheren Zielton.'
-              : 'So geschrieben steht das Intervall nicht in der Tabelle. Schreibe einen der Töne anders.'
-            : z.fertig && l.h === 6
-              ? 'auch Tritonus genannt'
-              : '';
+              : 'So geschrieben klingt ' + l.o.n + ' tiefer als ' + l.u.n + '. Schreibe einen der Töne anders.'
+            : !z.fertig
+              ? ''
+              : l.wohl
+                ? 'Tippe auf ??? für die Erklärung.'
+                : l.h === 6
+                  ? 'auch Tritonus genannt'
+                  : '';
         this.zahlen();
+      }
+      // Namen auf den Fahnen. Gibt es zwei Schreibweisen, stehen beide im Umschalter, der tiefere Stammton links
+      beschrifte() {
+        this.$('.tipp span').textContent = this.T[1]
+          ? 'Tippe zwei Tasten an: erst Start, dann Ziel.'
+          : 'Tippe jetzt die Taste für das Ziel an.';
+        this.fahnen.forEach((f, i) => {
+          var t = this.T[i],
+            a = this.andere(t),
+            s = f.querySelector('.schalter'),
+            fest = f.querySelector('strong');
+          f.classList.toggle('offen', !t);
+          fest.hidden = !!a;
+          s.hidden = !a;
+          fest.textContent = t ? t.n : '?';
+          if (!a) return;
+          var paar = [t, a].sort((x, y) => x.s - y.s);
+          s.style.setProperty('--weg', paar.indexOf(t));
+          s.querySelectorAll('span').forEach((x, j) => {
+            x.textContent = paar[j].n;
+            x.classList.toggle('gilt', paar[j] === t);
+          });
+          s.title = 'Als ' + a.n + ' schreiben';
+          s.setAttribute('aria-label', (i ? 'Ziel ' : 'Start ') + t.n + ', als ' + a.n + ' schreiben');
+        });
+        this.stelleFahnen();
+      }
+      // Jede Fahne steht über ihrer Taste. Liegen die Tasten eng, rücken die Fahnen auseinander und die Striche laufen schräg.
+      stelleFahnen() {
+        var ort = this.$('.fahnen'),
+          r = ort.getBoundingClientRect(),
+          B = this.fahnen[0].offsetWidth,
+          H = this.fahnen[0].offsetHeight,
+          L = 10, // Lücke zwischen den Fahnen
+          linien = ort.querySelectorAll('line');
+        if (!r.width) return;
+        var x = this.T.map(t => {
+          var k = t && this.k.tasten && this.k.tasten[t.m],
+            q = k && k.getBoundingClientRect();
+          return q ? q.left + q.width / 2 - r.left : null;
+        });
+        if (x[0] === null) return;
+        // Das offene Ziel wartet neben dem Start
+        var mitte = x[1] !== null ? x : [x[0], x[0] + (x[0] + 2 * B + 40 > r.width ? -1 : 1) * (B + 40)],
+          li = mitte[1] < mitte[0] ? 1 : 0,
+          re = 1 - li,
+          p = mitte.map(m => m - B / 2),
+          eng = Math.max(0, p[li] + B + L - p[re]) / 2;
+        p[li] = Math.max(0, Math.min(r.width - 2 * B - L, p[li] - eng));
+        p[re] = Math.min(r.width - B, Math.max(p[li] + B + L, p[re] + eng));
+        var linie = (l, a) => ['x1', 'y1', 'x2', 'y2'].forEach((n, i) => l.setAttribute(n, a[i]));
+        this.fahnen.forEach((f, i) => {
+          f.style.left = p[i] + 'px';
+          linien[i + 1].style.display = x[i] === null ? 'none' : '';
+          if (x[i] !== null)
+            linie(linien[i + 1], [Math.max(p[i] + 6, Math.min(p[i] + B - 6, x[i])), H - 1, x[i], r.height + 4]);
+        });
+        linie(linien[0], [p[li] + B, H / 2, p[re], H / 2]);
+      }
+      // „???“ in Tabelle und Ergebnis erklärt sich beim Darüberfahren, Antippen oder mit Enter
+      fraglich(x, an) {
+        x.classList.toggle('frage', an);
+        if (an) {
+          x.tabIndex = 0;
+          x.setAttribute('role', 'button');
+          x.setAttribute('aria-label', 'Unbekannte Größe, Erklärung zeigen');
+        } else ['tabindex', 'role', 'aria-label'].forEach(n => x.removeAttribute(n));
+      }
+      erklaere() {
+        var w = this.shadowRoot,
+          p = document.createElement('div'),
+          frage = e => e.target.closest && e.target.closest('.frage'),
+          fest = false; // angetippt: bleibt offen, bis man woanders hintippt
+        p.innerHTML = '<div class="erklaerung" role="status"></div>';
+        w.append(p);
+        this.hinweis = QLEF.auswahl(p);
+        var zeige = x => {
+          var l = this.lage,
+            g = l.wohl,
+            n = Math.abs(l.h - g.h),
+            b = document.createElement('b');
+          b.textContent = 'Wohl eine ' + g.name + ' ' + STUFEN[l.st];
+          p.firstChild.replaceChildren(
+            b,
+            'Bei der ' +
+              STUFEN[l.st] +
+              ' ist das nächste beschriftete Feld „' +
+              g.nah +
+              '“ mit ' +
+              g.h +
+              ' HTS. ' +
+              'Hier ' +
+              (n > 1 ? 'sind' : 'ist') +
+              ' es ' +
+              n +
+              ' HTS ' +
+              (l.h < g.h ? 'weniger' : 'mehr') +
+              ', also ' +
+              g.name.replace(/e$/, '') +
+              '.',
+          );
+          this.hinweis.zeige(x);
+        };
+        var weg = () => {
+          fest = false;
+          this.hinweis.weg();
+        };
+        w.addEventListener('pointerover', e => {
+          if (e.pointerType === 'mouse' && frage(e)) zeige(frage(e));
+        });
+        w.addEventListener('pointerout', e => {
+          if (e.pointerType === 'mouse' && frage(e) && !fest) weg();
+        });
+        w.addEventListener('click', e => {
+          if (!frage(e)) return;
+          fest = true;
+          zeige(frage(e));
+        });
+        w.addEventListener('keydown', e => {
+          if (e.key === 'Escape') weg();
+          if (!frage(e) || (e.key !== 'Enter' && e.key !== ' ')) return;
+          e.preventDefault();
+          fest = true;
+          zeige(frage(e));
+        });
+        document.addEventListener('pointerdown', e => {
+          if (!e.composedPath().some(x => x === p || (x.classList && x.classList.contains('frage')))) weg();
+        });
       }
       // Gezählte HTS auf der Klaviatur, vom unteren Ton an
       zahlen() {
@@ -444,7 +620,7 @@
         for (i = 0; i <= l.st; i++) {
           z.stufe = i;
           this.male();
-          QLEF.klang.ton(this.alle[i].m, STUFE_MS);
+          QLEF.klang.ton(ton(l.u.s + i, 0).m, STUFE_MS); // nur Stammtöne, auch Start und Ziel ohne Vorzeichen
           await this.warte(STUFE_MS);
         }
         z.name = true;
@@ -506,26 +682,6 @@
             ja();
           };
         });
-      }
-      // Nacheinander, dann zusammen
-      async anhoeren() {
-        if (!this.T[1]) return;
-        this.beginne(() => {
-          this.hoert = false;
-        });
-        this.hoert = true;
-        this.male();
-        for (var s of [
-          [[0], 650],
-          [[1], 650],
-          [[0, 1], 1400],
-        ]) {
-          var t = s[0].map(i => this.T[i].m);
-          this.tasten(t);
-          QLEF.klang.ton(t, s[1]);
-          await this.warte(s[1]);
-        }
-        this.stoppe();
       }
     },
   );
