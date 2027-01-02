@@ -89,7 +89,7 @@ describe('Fortschritt', () => {
     const e = task(A); e.enter([1]); e.solve(); e.merken.mitHilfe('hilfe');
     assert.deepEqual(progress(e), { started: true, helped: false, solved: true });
   });
-  test('Siegel: meister auf Anhieb, gold nach falschem Checken, silber mit Hilfestellung, holz mit Lösung', () => {
+  test('Siegel: meister auf Anhieb, gold nach falschem Checken, silber mit Hilfe, holz mit Lösung', () => {
     const level = (...help) => { const e = task({ gesucht: 'E' }); help.forEach(a => a.startsWith('fehler') ? (e.sicherung = [a], e.merken.verfehle()) : e.merken.mitHilfe(a)); e.enter([1]); e.solve(); return e.merken.stufe; };
     assert.deepEqual([level(), level('fehler'), level('fehler', 'fehler'), level('fehler 1', 'fehler 2'), level('hilfe'), level('fehler', 'hilfe'), level('loesung'), level('hilfe', 'loesung')], ['meister', 'gold', 'gold', 'silber', 'silber', 'silber', 'holz', 'holz']);
   });
