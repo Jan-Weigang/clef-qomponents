@@ -16,17 +16,17 @@
 (function () {
   // Steht eine Auswahlbox am Ende der Seite, macht sie die Seite länger. Ohne sie wäre die Seite wieder kürzer, und der Browser spränge nach oben.
   // Deshalb behält die Seite nach dem Schließen so viel Platz, wie gerade zu sehen ist. Beim Hochscrollen verschwindet er wieder
-  var SEITE = document.documentElement;
   function behaltePlatz() {
-    SEITE.style.minHeight = Math.ceil(scrollY + innerHeight) + 'px';
+    document.documentElement.style.minHeight = Math.ceil(scrollY + innerHeight) + 'px';
     addEventListener('scroll', gibPlatzFrei);
   }
   function gibPlatzFrei() {
-    var platz = Math.min(parseFloat(SEITE.style.minHeight) || 0, Math.ceil(scrollY + innerHeight));
-    SEITE.style.minHeight = platz + 'px';
+    var D = document.documentElement,
+      platz = Math.min(parseFloat(D.style.minHeight) || 0, Math.ceil(scrollY + innerHeight));
+    D.style.minHeight = platz + 'px';
     // Ist die Seite von selbst so lang, braucht es den Platz nicht mehr
-    if (SEITE.offsetHeight <= platz + 1) return;
-    SEITE.style.minHeight = '';
+    if (D.offsetHeight <= platz + 1) return;
+    D.style.minHeight = '';
     removeEventListener('scroll', gibPlatzFrei);
   }
 
