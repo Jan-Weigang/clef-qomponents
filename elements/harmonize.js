@@ -8,7 +8,7 @@
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   lage="vierstimmig"         Klaviersatz in zwei Notenzeilen: unten der Basston, darüber drei Stimmen mit kurzen Wegen, siehe core/voice-leading.js
-//   loesung                    „Lösung“ zeigt die gesuchten Akkorde gestrichelt, solange sie offen ist: unter dem eigenen, wenn er abweicht, sonst am leeren Platz. Ein Haken heißt gleich.
+//   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
 //                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
 //   merken                     das Gerät merkt sich die Akkorde
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
@@ -27,6 +27,7 @@
     ANGEBOT = { dur: 'I ii iii IV V vi vii°', moll: 'i ii° ♭III iv v V ♭VI ♭VII' },
     ABSTAND = 37,
     HOCH = 56, // Abstand des Akkordkastens zur Notenzeile und seine Höhe in px
+    VERSATZ = 28, // So viel schaut die eigene Wahl oben hinter der Lösung hervor, in px
     STIL =
       ':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}' +
       '.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}' +
@@ -40,7 +41,10 @@
       '.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}' +
       // Lösung über den eigenen Akkorden
       '.takt.stimmt .k{position:relative}.haken{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--akzent)}.haken svg{width:14px;height:14px;fill:var(--papier)}' +
-      '.takt:is(.ergaenzt,.anders) .k:not(.meins){border-style:dashed}.paar{position:relative;display:block}.paar .k:not(.meins){position:absolute;left:0;right:0;top:calc(100% + 5px);opacity:1}' +
+      '.paar{position:relative;display:block}.paar .k:not(.meins){position:absolute;left:7px;right:-7px;top:' +
+      VERSATZ +
+      'px;border-style:solid;opacity:1}' +
+      '.meins{border-style:dashed;color:color-mix(in srgb,var(--tinte) 55%,var(--papier))}.meins.weiter{border-color:color-mix(in srgb,var(--tinte) 35%,var(--papier));background:var(--papier)}' +
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 10px;padding-right:36px;font-weight:700}.auswahl .zu{position:absolute;right:2px;top:2px;border:0}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
       '.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
@@ -380,7 +384,7 @@
         var z = +this.getAttribute('zoom') || 1,
           R = this.osmd.EngravingRules,
           // Mit loesung immer Platz für einen zweiten Kasten, damit beim Öffnen nichts springt
-          platz = (ABSTAND + HOCH + 18 + (this.hasAttribute('loesung') ? HOCH + 5 : 0)) / 10 / z;
+          platz = (ABSTAND + HOCH + 18 + (this.hasAttribute('loesung') ? VERSATZ : 0)) / 10 / z;
         R.MinimumDistanceBetweenSystems = R.PageBottomMargin = platz;
         if (this.akkordzeilen === 2) R.PageLeftMargin = 2; // Platz für die geschweifte Klammer
         // Während des Zeichnens ist das Feld kurz leer: Höhe halten, damit die Seite nicht springt
@@ -529,6 +533,11 @@
               var mein = neu('span', {}, in_);
               this.kasten(mein, wahl, this.nachbar(j, -1, this.akkorde), this.nachbar(j, 1, this.akkorde));
               mein.classList.add('meins');
+              // Hier steht gar kein eigener Akkord, der vorige gilt nur weiter
+              if (!this.akkorde[j]) {
+                mein.classList.add('weiter');
+                mein.style.cssText = '';
+              }
             }
             var k = neu('span', {}, in_);
             if (z) this.kasten(k, z, vor, nach);
@@ -772,7 +781,13 @@
         this.shadowRoot.querySelector('div.loesung p').textContent = [
           this.getAttribute('loesung') && l.text,
           da('ergaenzt') || da('anders')
-            ? 'Gestrichelt: ' + (this.loesungsname || l.titel) + '. Dein Akkord hat einen durchgezogenen Rand.'
+            ? 'Durchgezogen: ' +
+              (this.loesungsname || l.titel) +
+              '.' +
+              (da('anders') ? ' Gestrichelt dahinter: deine Wahl.' : '') +
+              (M.some((q, j) => q.art === 'anders' && !this.akkorde[j])
+                ? ' Ganz grau: Dein Akkord gilt hier weiter.'
+                : '')
             : 'Alle Akkorde stimmen überein.',
           l.art === 'moeglich' && 'Automatisch bestimmt, andere Deutungen sind möglich.',
         ]
