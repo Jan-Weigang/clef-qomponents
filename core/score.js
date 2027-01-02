@@ -18,6 +18,7 @@
 // Neuer Aufgabentyp: von QLEF.Aufgabe erben und überschreiben, was gebraucht wird. Anleitung in der README.
 //   aufbau()       einmal am Anfang: Knöpfe anlegen mit this.knopf(text,tu), „Checken“ und „Hilfe“ in der Leiste unten mit this.fussknopf(art,text,tu), Play-Knöpfe mit this.playknopf(name,tu), Zurücksetzen mit this.zurueckknopf(name,tu)
 //   gezeichnet()   nach jedem Zeichnen: this.toene ist neu, Markierungen wieder anbringen
+//   gibFrei()      nach dem ersten Zeichnen: Die Knöpfe aus aufbau() sind bis dahin gesperrt
 //   getippt(ton)   ein Notenkopf wurde angetippt
 //   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
 //   vorschlag()    Lösung aus this.toene als Text
@@ -102,6 +103,9 @@
       }
       this.fuss.append(w.querySelector('div.loesung'));
       w.append(this.fuss); // auch unter allem, was aufbau() angehängt hat
+      // Ohne Noten haben die Knöpfe nichts, womit sie arbeiten können: gesperrt, bis gibFrei() kommt. Eine Datei öffnen geht immer.
+      this.wartend = [...w.querySelectorAll('button,select,input:not([type=file])')];
+      this.wartend.forEach(k => (k.inert = true));
       // Erst zeichnen, wenn Breite da ist, und neu bei geänderter Breite (iPad gedreht, Hilfe aufgeklappt)
       var breit = 0;
       new ResizeObserver(() => {
@@ -356,7 +360,13 @@
         QLEF.erstes = this;
         this.markiere();
       }
+      this.gibFrei();
       QLEF.sende(this, 'qlef-render');
+    }
+    // Die Noten stehen zum ersten Mal da. Zum Überschreiben, wenn die Aufgabe danach noch etwas vorbereitet
+    gibFrei() {
+      this.wartend.forEach(k => (k.inert = false));
+      this.wartend = [];
     }
     // Zum Überschreiben, wenn es mehr als ein Notenbild gibt
     zeichneNoten() {
