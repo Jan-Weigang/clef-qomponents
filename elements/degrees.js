@@ -30,7 +30,10 @@
     STIL =
       ':host{position:relative;font:17px/1.45 var(--schrift);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
       'button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
-      '.kaesten{display:flex;flex-wrap:wrap;gap:6px}' +
+      // Zurücksetzen steht wie in den anderen Aufgaben oben rechts, hier neben den Kästen statt in einer eigenen Zeile
+      '.oben{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:12px}.kaesten{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}' +
+      '.zurueck{background:none;border-radius:var(--qlef-knopf-ecken,8px)}' +
+      QLEF.knoepfe.stil +
       '.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}' +
       '.k strong{display:block;font-size:22px}.k span{font-size:16px}.k.leer strong{opacity:.5}.k[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:2px}' +
       QLEF.stufen.stil +
@@ -41,7 +44,7 @@
       '.wahl button{height:44px;padding:0;white-space:nowrap;border:1px solid currentColor;border-radius:var(--qlef-knopf-ecken,8px);background:none;font-size:20px;font-weight:700}.wahl .fremd{grid-column:1/-1;font-size:17px}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{font-size:15px;letter-spacing:-.03em}.wahl button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}' +
       '.leiste{display:flex;flex-wrap:wrap;gap:8px}.leiste button{font-weight:700;padding:8px 14px;border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);background:none}.leiste button:disabled{opacity:.4;cursor:default}' +
       QLEF.fussleiste.stil +
-      '@media print{.leiste{display:none!important}.k.leer strong{visibility:hidden}}';
+      '@media print{.leiste,.kopf,.wisch{display:none!important}.k.leer strong{visibility:hidden}}';
   var neu = QLEF.neu;
   function liste(t) {
     return (t || '')
@@ -64,7 +67,7 @@
         var S = QLEF.stufen,
           w = this.legeAn(
             STIL,
-            '<div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group"></div>',
+            '<div class="oben"><div class="kopf"></div><div class="kaesten" role="group" aria-label="Akkorde"></div></div><div class="auswahl" role="group"></div>',
           );
         this.legende = neu('p', { className: 'legende', hidden: !this.hasAttribute('checken') }, w);
         this.legeFuss();
@@ -104,6 +107,10 @@
           return b;
         });
         if (this.hasAttribute('checken')) this.pruefung.legeKnopf();
+        var zurueck = QLEF.knoepfe.zurueck('Alle Stufen löschen', () =>
+          QLEF.knoepfe.wische(zurueck, () => this.leere()),
+        );
+        w.querySelector('.kopf').append(zurueck);
         this.baueAuswahl();
         this.male();
         this.merken.beginne();
@@ -204,6 +211,14 @@
         this.stufen[i] = s;
         this.pruefung.vergiss();
         this.schliesse(true);
+        this.meldeEingabe();
+      }
+
+      leere() {
+        this.schliesse();
+        this.stufen.fill(null);
+        this.pruefung.vergiss();
+        this.male();
         this.meldeEingabe();
       }
 
