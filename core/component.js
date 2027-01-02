@@ -135,7 +135,7 @@
     }
     fussknopf(art, text, tu) {
       return this.fuss.knopf(art, text, () => {
-        if (art !== 'checken') this.merken.mitHilfe(); // auch wer die Lösung ansieht, hatte Hilfe
+        if (art !== 'checken') this.merken.mitHilfe(art);
         tu();
       });
     }
