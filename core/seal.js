@@ -1,7 +1,7 @@
-// Siegel für „alles richtig“: gefaltete Rosette mit Bändern, darüber ein Pokal, selbst gezeichnet.
-//   QLEF.siegel('meister')  auf Anhieb gelöst: ohne Hilfe und ohne falsches Checken
-//   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst, aber nicht beim ersten Checken
-//   QLEF.siegel('silber')   mit Hilfestellung gelöst
+// Siegel für „alles richtig“: gefaltete Rosette mit Bändern, die beste mit Krone, selbst gezeichnet.
+//   QLEF.siegel('meister')  mit Krone und dunklem Außenkranz, auf Anhieb gelöst: ohne Hilfe und ohne falsches Checken
+//   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst, aber einmal falsch gecheckt
+//   QLEF.siegel('silber')   mit Hilfestellung oder nach mehreren falschen Versuchen gelöst
 //   QLEF.siegel('holz')     gelöst, nachdem die Lösung offen war
 // Gibt ein SVG als Text zurück, Zeichenfläche 64 × 64. Die Farben stehen als --siegel-… in css/colors.css.
 (function () {
@@ -91,35 +91,37 @@
         haken(y, 1.02, 'var(--siegel-dunkel)'),
     );
   }
-  // Pokal mit Henkeln, Haken auf dem Kelch und dunklem Sockel
-  function pokal() {
+  // Goldene Krone über einer Rosette mit dunklem Außenkranz
+  function krone() {
     var gold = 'var(--aktiv)',
       tief = 'var(--siegel-gold-tief)',
       hell = 'var(--siegel-gold-hell)',
       dunkel = 'var(--siegel-dunkel)',
-      kelch = 'M17 6h30c0 17-4.5 27.5-15 28.5C21.5 33.5 17 23 17 6z',
-      henkel = 'M18 10.5H8.5c0 9 4 14.5 12 15.5M46 10.5h9.5c0 9-4 14.5-12 15.5',
-      fuss = 'M29 33h6l1.5 10h-9z',
-      sockel = 'M21 50.5h22l2.5 10h-27z',
-      platte = 'M23 43h18v7.5H23z';
+      kreis = (x, y, r, farbe, rest) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${farbe}"${rest || ''}/>`,
+      y = 31,
+      form = 'M20.5 15.5 18 3.5l7.6 4.9L32 .2l6.4 8.2L46 3.5l-2.5 12z';
     return svg(
-      pfad(kelch + fuss + sockel + platte, 'var(--siegel-rand)', RAND) +
-        pfad(henkel, 'none', linie('var(--siegel-rand)', 9)) +
-        pfad(henkel, 'none', linie(tief, 5)) +
-        pfad(henkel, 'none', linie(gold, 2.6)) +
-        pfad(fuss, tief) +
-        pfad(platte, gold, linie(tief, 1.2)) +
-        pfad(sockel, dunkel) +
-        pfad('M27 54h10v3H27z', gold) +
-        pfad(kelch, gold, linie(tief, 1.4)) +
-        pfad('M20.5 9.5c.3 9 2.2 15.5 5.5 19.5-1.5-6-2-12-2-19.5z', hell) +
-        pfad('M15.5 3.5h33v4.5h-33z', hell, linie(tief, 1.2)) +
-        haken(19, 0.86, hell, linie(hell, 3)) +
-        haken(19, 0.86, dunkel),
+      pfad(form + bogenrand(16, 20.5, y) + baender(y + 11), 'var(--siegel-rand)', RAND) +
+        pfad(baender(y + 11), tief) +
+        pfad(streifen(y + 11), 'none', linie(hell, 2)) +
+        faltenkranz(16, 20.5, 14, y, dunkel, gold) +
+        faltenkranz(14, 16, 11, y, gold, tief) +
+        kreis(32, y, 11.5, hell, linie(tief, 1.5)) +
+        haken(y, 0.76, dunkel) +
+        pfad(form, gold, linie(tief, 1.2)) +
+        pfad('M20.9 12.4h22.2l-.7 3.5H21.6z', tief) +
+        [
+          [18, 3.5],
+          [32, 0.6],
+          [46, 3.5],
+        ]
+          .map(p => kreis(p[0], p[1], 2, hell, linie(tief, 1)))
+          .join('') +
+        [25.5, 32, 38.5].map(x => kreis(x, 14.1, 1.1, hell)).join(''),
     );
   }
   QLEF.siegel = function (stufe) {
-    if (stufe === 'meister') return pokal();
+    if (stufe === 'meister') return krone();
     if (stufe === 'holz') return baumscheibe();
     var gut = stufe === 'gold',
       farbe = gut ? 'var(--aktiv)' : 'var(--siegel-silber)',
