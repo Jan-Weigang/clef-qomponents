@@ -12,7 +12,9 @@
 //                              Ohne das Attribut gilt "stufe": Stufe wählen, die Noten kommen von selbst
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   lage="vierstimmig"         Klaviersatz in zwei Notenzeilen: unten der Basston, darüber drei Stimmen mit kurzen Wegen, siehe core/voice-leading.js
-//                              lage gilt nur, wenn die Engine die Noten schreibt, also nicht mit aufgabe="akkord" und "stufe akkord"
+//                              Bei eigenen Tönen bestimmt lage nur die Notenzeile, auch im Editor: "weit" Bassschlüssel, "vierstimmig" beide wie am Klavier. Wie weit die Töne auseinanderliegen und wie viele es sind, ist frei
+//   hilfestellung="intervalle" Hilfe im Editor für eigene Töne: Zahl der Halbtonschritte neben dem Akkord. Auch "terzen" (in Terzen umgeschichtet) und "klaviatur" (Punkte und Linien auf den Tasten), mehrere gehen.
+//                              Mit dem Zusatz „button“ erst nach Druck auf die Lampe im Popover. Ohne eins der drei Wörter gilt "intervalle"
 //   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
 //                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
 //   merken                     das Gerät merkt sich die Akkorde
@@ -57,7 +59,8 @@
       'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung{display:grid;grid-template-columns:auto 1fr;align-items:center}.loesung>*{grid-column:2}.loesung .play{grid-area:1/1/3/2;margin-right:12px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
       '.k.ohne-name strong{line-height:42px}.k.unklar{border-color:currentColor}.k.falsch{border-color:var(--falsch);border-style:dashed}.k.falsch strong{color:var(--falsch)}' +
       // Der Editor für eigene Töne. Was hier steht, gewinnt gegen :host im Inneren
-      '.editor{width:300px;max-width:100%;margin:0 auto;padding:0}' +
+      '.unten .hilfe{margin-left:auto}.unten .hilfe[aria-pressed=true]{background:color-mix(in srgb,var(--akzent) 24%,var(--papier));border-color:var(--akzent)}' +
+      '.editor{max-width:100%;margin:0 auto;padding:0}' +
       '@media print{.k.leer{visibility:hidden}}';
   // Ansage vor dem Akkord, wenn die Lösung darüberliegt
   var WORTE = { '': '', stimmt: 'stimmt, ', anders: 'Lösung ', ergaenzt: 'Lösung ' };
@@ -213,16 +216,17 @@
             })[0],
             n = wert ? wert[0] * div : rest;
           rest -= n;
-          (a
-            ? a.toene
-                .filter(function (t) {
-                  return !zeilen[1] || !!t.bass === (z === 2);
-                })
-                .sort(function (x, y) {
-                  return x.m - y.m;
-                })
-            : [null]
-          ).forEach(function (t, j) {
+          var hier =
+            a &&
+            a.toene
+              .filter(function (t) {
+                return !zeilen[1] || !!t.bass === (z === 2);
+              })
+              .sort(function (x, y) {
+                return x.m - y.m;
+              });
+          // Eigene Töne können alle in einer der beiden Zeilen stehen, die andere bekommt eine Pause
+          (hier && hier.length ? hier : [null]).forEach(function (t, j) {
             var note = el('note', M),
               p,
               bogen = [];
@@ -302,10 +306,6 @@
         // Eigene Töne je Platz beim zweiten Schritt. Mit aufgabe="akkord" allein stehen sie gleich in this.akkorde
         this.noten = [];
         this.richtige = new Set(); // Plätze, deren Töne beim Checken gestimmt haben
-        if (this.selbst && this.hasAttribute('lage'))
-          console.warn(
-            'qlef-harmonie: lage gilt nur mit aufgabe="stufe", sonst bestimmen die eingetragenen Töne die Lage.',
-          );
         // Zwei Plätze pro Takt: Platz j gehört zu Takt j>>1, ungerade j sind der zweite Akkord
         this.akkorde = [];
         this.felder = [];
@@ -370,6 +370,7 @@
         });
         this.davor = k('voriger', 'Vorheriger Takt', () => this.oeffne(this.naechster(-1)));
         this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne(this.naechster(1)));
+        this.legeLampe(u);
         p.appendChild(QLEF.knoepfe.symbol('zu', 'Schließen', () => this.schliesse(true)));
         w.addEventListener('keydown', e => {
           if (e.key === 'Escape') this.schliesse(true);
@@ -400,16 +401,36 @@
         e.schmal = true;
         e.className = 'editor';
         ['aufgabe akkord', 'plaetze 1', 'checken false'].forEach(a => e.setAttribute(...a.split(' ')));
+        if (this.akkordzeilen === 2) e.setAttribute('notenzeile', 'violine bass');
+        else if (this.lage === 'weit') e.setAttribute('notenzeile', 'bass');
+        var hilfen = this.hilfeworte.filter(h => h !== 'button');
+        if (this.ist('hilfestellung')) e.setAttribute('hilfestellung', hilfen.join(' ') || 'intervalle');
         // Nach außen gibt es nur diese eine Aufgabe. Was im Editor klingt, zeigt ihre Klaviatur
         ['load', 'render', 'progress', 'highlight', 'change', 'sound'].forEach(n =>
           p.addEventListener('qlef-' + n, q => {
             if (q.target !== e) return;
             q.stopPropagation();
-            if (n === 'sound') QLEF.sende(this, 'qlef-sound', q.detail);
+            if (n === 'sound' || (n === 'highlight' && this.offen >= 0 && hilfen.indexOf('klaviatur') >= 0))
+              QLEF.sende(this, 'qlef-' + n, q.detail);
             if (n === 'change' && this.offen >= 0) this.setze(this.offen, this.deute((e.sicherung || [[]])[0]));
           }),
         );
         p.append(e);
+        e.hilfe = this.ist('hilfestellung') && this.hilfeworte.indexOf('button') < 0;
+      }
+      // Lampe im Popover, nur mit dem Zusatz „button“
+      legeLampe(leiste) {
+        if (!this.editor || this.hilfeworte.indexOf('button') < 0) return;
+        var b = (this.lampe = QLEF.knoepfe.symbol('hilfe', 'Hilfestellung', () => {
+          this.editor.hilfe = !this.editor.hilfe;
+          b.setAttribute('aria-pressed', this.editor.hilfe);
+          this.editor.zeigeHilfe();
+          this.editor.markiereEingabe();
+          this.merken.mitHilfe('hilfe');
+          QLEF.sende(this, 'qlef-help', { open: this.editor.hilfe });
+        }));
+        b.setAttribute('aria-pressed', 'false');
+        leiste.append(b);
       }
       // Töne [[Stufe, Vorzeichen], …] als Akkord, wie S.akkord ihn liefert. Ohne Dreiklang steht „?“ da, ohne Töne null
       deute(eigene) {
@@ -418,7 +439,8 @@
           toene = eigene
             .map(t => {
               var n = A.name(STAMM[t[0] % 7], t[1]);
-              return { name: n, p: A.hoehe(n), m: A.midi(t[0], t[1]), l: t[0] % 7, v: t[1] };
+              // bass: untere Zeile im Klaviersatz, dort steht alles unter C4
+              return { name: n, p: A.hoehe(n), m: A.midi(t[0], t[1]), l: t[0] % 7, v: t[1], bass: t[0] < 28 };
             })
             .sort((a, b) => a.m - b.m)
             .filter((t, i, T) => !i || t.m !== T[i - 1].m),
@@ -611,7 +633,7 @@
         });
       }
       get lage() {
-        return this.selbst ? null : this.getAttribute('lage');
+        return this.getAttribute('lage');
       }
       // Notenzeilen, die für die Akkorde dazukommen
       get akkordzeilen() {
@@ -819,6 +841,7 @@
         if (this.editor) {
           this.editor.hidden = !noten;
           if (noten) this.belege(i);
+          if (this.lampe) this.lampe.hidden = !noten;
         }
         if (!noten && this.angebot.some(x => !x.eigen))
           neu('small', { textContent: 'eingefärbt = leiterfremd' }, this.kopfzeile);
@@ -842,6 +865,7 @@
         var x = this.schritt ? this.noten[j] : this.akkorde[j],
           noetig = this.angebot.flatMap(a => a.toene.map(t => t.v)).concat(x ? x.toene.map(t => t.v) : []);
         this.editor.belege(x ? x.eigene : [], noetig);
+        if (this.editor.hilft('klaviatur')) this.editor.markiereEingabe();
       }
       schliesse(zurueck) {
         if (this.offen < 0) return;
@@ -854,6 +878,7 @@
         b.setAttribute('aria-expanded', 'false');
         this.offen = -1;
         document.removeEventListener('click', this.daneben);
+        if (this.editor && this.editor.hilft('klaviatur')) this.markiere(); // die Punkte des Akkords wieder wegnehmen
         if (zurueck) b.focus({ preventScroll: true });
       }
       lege() {
@@ -1145,6 +1170,17 @@
           [null, 'eng im Violinschlüssel'],
           ['weit', 'weit im Bassschlüssel'],
           ['vierstimmig', 'vierstimmig im Klaviersatz, mit Stimmführung'],
+        ],
+      ],
+      [
+        'hilfestellung',
+        'Hilfestellung bei eigenen Tönen',
+        [
+          [null, 'keine'],
+          ['intervalle', 'Halbtonschritte'],
+          ['intervalle button', 'Halbtonschritte, erst per Button'],
+          ['terzen button', 'in Terzen umgeschichtet, erst per Button'],
+          ['intervalle terzen klaviatur button', 'alles, auch auf der Klaviatur, erst per Button'],
         ],
       ],
     ],

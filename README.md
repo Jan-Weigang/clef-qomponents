@@ -375,7 +375,9 @@ Mit `aufgabe="akkord"` öffnet ein Takt statt der Stufen eine kleine Notenzeile.
 
 Mit `aufgabe="stufe akkord"` wählt man zuerst nur die Stufen. Die Akkorde sind zu hören, aber Noten, Namen und Tasten bleiben verborgen. Nach „Weiter zu den Noten“ stehen die Stufen fest und werden selbst in Noten umgesetzt. „Checken“ vergleicht die Töne mit der gewählten Stufe, auch ohne `gesucht`. Die Lage ist frei, nur bei Slash-Stufen wie `V/D♯` zählt der Basston. „Stufen ändern“ führt zurück, Töne bleiben stehen, wo sich die Stufe nicht ändert. `fehler-markieren` ist hier von selbst an.
 
-`lage` gilt nur ohne eigene Töne.
+Bei eigenen Tönen bestimmt `lage` nur die Notenzeile, im Stück und im Editor: ohne das Attribut Violinschlüssel, mit `weit` Bassschlüssel, mit `vierstimmig` beide wie am Klavier. Wie weit die Töne auseinanderliegen und wie viele es sind, ist frei. Im Klaviersatz steht alles ab C4 oben.
+
+`hilfestellung` hilft beim Eintragen: `intervalle` zeigt neben dem Akkord die Zahl der Halbtonschritte, `terzen` die Töne in Terzen umgeschichtet, `klaviatur` Punkte und Linien auf den Tasten. Mehrere Wörter gehen. Mit dem Zusatz `button` erscheint die Hilfe erst nach Druck auf die Lampe im Popover.
 
 Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind leicht eingefärbt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.

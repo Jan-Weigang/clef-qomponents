@@ -685,6 +685,12 @@ document.addEventListener('qlef-progress', e => {
 </qlef-eintragen></script>
 <script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" info="Trage C4, E4, G4 und C5 ein" loesung></qlef-eintragen></script>
 </article>
+<article data-option="notenzeile">
+<h3><code>notenzeile</code></h3>
+<p>Der Schlüssel: <code>violine</code> gilt von selbst, <code>bass</code> geht von C2 bis E4, <code>violine bass</code> schreibt beide Zeilen wie am Klavier, von E2 bis C6. Dort steht alles ab C4 oben.</p>
+<script type="text/plain" data-name="Bass"><qlef-eintragen notenzeile="bass" gesucht="G-Dur"></qlef-eintragen></script>
+<script type="text/plain" data-name="Klavier"><qlef-eintragen notenzeile="violine bass" aufgabe="akkord" gesucht="Em C H"></qlef-eintragen></script>
+</article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
 <p>Zahl der Plätze, wenn nichts gesucht ist. Dann lässt sich frei schreiben, aber nichts checken. Beim Tonvorrat dürfen es auch mehr Plätze sein als gesuchte Töne, damit ihre Zahl nichts verrät.</p>
@@ -722,6 +728,16 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-harmonie></script>
 <script type="text/plain" data-name="erst Stufen, dann Noten"><qlef-harmonie aufgabe="stufe akkord" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-option="lage und hilfestellung" data-stueck="lied">
+<h3><code>lage</code> und <code>hilfestellung</code> bei eigenen Tönen</h3>
+<p>Mit eigenen Tönen bestimmt <code>lage</code> nur die Notenzeile, auch im Popover: <code>weit</code> Bassschlüssel, <code>vierstimmig</code> beide Schlüssel wie am Klavier. Die Lage der Töne ist frei. <code>hilfestellung</code> zeigt im Popover die Halbtonschritte, mit <code>terzen</code> die Töne in Terzen umgeschichtet, mit <code>klaviatur</code> den Akkord auf den Tasten. Mit dem Zusatz <code>button</code> erst nach Druck auf die Lampe.</p>
+<script type="text/plain" data-name="Klaviersatz, Hilfe per Button"><qlef-harmonie aufgabe="akkord" lage="vierstimmig" hilfestellung="intervalle button" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+<script type="text/plain" data-name="Bassschlüssel"><qlef-harmonie aufgabe="akkord" lage="weit" hilfestellung="intervalle" tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>
