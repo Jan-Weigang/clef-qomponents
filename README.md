@@ -288,18 +288,20 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Anti
 |---|---|
 | `tonleiter` (voreingestellt) | vom Grundton bis zur Oktave der Reihe nach, auf Wunsch eine Oktave höher |
 | `tonvorrat` | beliebig viele Töne, die Reihenfolge ist egal. Gesucht ist jede vorkommende Tonhöhe, mit `oktave-lage="reduziert"` jeder Ton nur einmal |
-| `akkord` | ein Platz pro Akkord, die Töne stehen übereinander. Umkehrungen und Verdopplungen gelten auch. ✕ neben dem Ton löscht ihn |
+| `akkord` | ein Platz pro Akkord, die Töne stehen übereinander. Umkehrungen und Verdopplungen gelten auch. ✕ neben dem Ton löscht ihn, die Pfeile versetzen ihn um eine Oktave |
 
 | Attribut | Bedeutung |
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
 | `oktave-lage="reduziert"` | Tonvorrat: Jeder Ton nur einmal, die Oktave ist egal. Ohne das Attribut müssen alle vorkommenden Tonhöhen dastehen, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Reicht ein Stück über A3 bis C6 hinaus, geht nur `reduziert` |
 | `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. „Checken“ ist hier auch ohne `checken` da |
+| `notenzeile` | Schlüssel: `violine` (voreingestellt, A3 bis C6), `bass` (C2 bis E4) oder `violine bass` für beide Zeilen wie am Klavier (E2 bis C6). Dort steht alles ab C4 oben |
 | `slots` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |
 | `hilfestellung="schritte"` | Tonleiter: Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
-| `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten |
+| `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten. |
+| `hilfestellung="merksatz+"` | wie `merksatz`, und was nicht zu seinem Wort passt, ist sofort rot hinterlegt. Die stärkste Hilfe, fast wie ein mitlaufendes Checken. Bei `kontext="leisten"` bleibt das Rot aus |
 | `hilfestellung="schritte klaviatur"` | die Zeichen auch auf den Tasten, geht genauso mit `merksatz klaviatur` |
 | `merksatz="…"` | eigene Wörter für `hilfestellung="merksatz"`, sonst wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
 | `abspielen` | Play-Knopf auch über der Eingabe |
@@ -375,7 +377,9 @@ Mit `aufgabe="akkord"` öffnet ein Takt statt der Stufen eine kleine Notenzeile.
 
 Mit `aufgabe="stufe akkord"` wählt man zuerst nur die Stufen. Die Akkorde sind zu hören, aber Noten, Namen und Tasten bleiben verborgen. Nach „Weiter zu den Noten“ stehen die Stufen fest und werden selbst in Noten umgesetzt. „Checken“ vergleicht die Töne mit der gewählten Stufe, auch ohne `gesucht`. Die Lage ist frei, nur bei Slash-Stufen wie `V/D♯` zählt der Basston. „Stufen ändern“ führt zurück, Töne bleiben stehen, wo sich die Stufe nicht ändert. `fehler-markieren` ist hier von selbst an.
 
-`lage` gilt nur ohne eigene Töne.
+Bei eigenen Tönen bestimmt `lage` nur die Notenzeile, im Stück und im Editor: ohne das Attribut Violinschlüssel, mit `weit` Bassschlüssel, mit `vierstimmig` beide wie am Klavier. Wie weit die Töne auseinanderliegen und wie viele es sind, ist frei. Im Klaviersatz steht alles ab C4 oben.
+
+`hilfestellung` hilft beim Eintragen: `intervalle` zeigt neben dem Akkord die Zahl der Halbtonschritte, `terzen` die Töne in Terzen umgeschichtet, `klaviatur` Punkte und Linien auf den Tasten. Mehrere Wörter gehen. Mit dem Zusatz `button` erscheint die Hilfe erst nach Druck auf die Lampe im Popover.
 
 Stufen: groß = Dur, klein = Moll, `°` vermindert, `+` übermäßig. Die Zahl zählt wie in Dur, in Moll heißt es also `♭III`, `♭VI`, `♭VII`. Leiterfremde Akkorde sind leicht eingefärbt, die Farben kommen aus `--qlef-eigen` und `--qlef-fremd`.
 Bei hochgeladenen Stücken gelten `tonart`, `leiter`, `stufen` und `gesucht` nicht, dafür lässt sich die Tonart auswählen. Der Lösungsvorschlag sucht Akkorde, die viel Melodie enthalten. Er kennt nur die angebotenen Stufen und einen Akkord pro Takt.

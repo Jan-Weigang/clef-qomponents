@@ -626,7 +626,7 @@ document.addEventListener('qlef-progress', e => {
 <p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, daneben stehen ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.</p>
 <article data-option="aufgabe">
 <h3><code>aufgabe</code></h3>
-<p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> ist die Reihenfolge egal, über die Oktave entscheidet <a href="#qlef-eintragen/oktave-lage"><code>oktave-lage</code></a>. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
+<p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> ist die Reihenfolge egal, über die Oktave entscheidet <a href="#qlef-eintragen/oktave-lage"><code>oktave-lage</code></a>. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung. Neben den Vorzeichen versetzen dort zwei Pfeile den markierten Ton um eine Oktave.</p>
 <script type="text/plain" data-name="Tonleiter"><qlef-eintragen aufgabe="tonleiter" gesucht="E-Moll"></qlef-eintragen></script>
 <script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" info="Trage C, D, E♭, E, F♯, G, A, B♭ und H ein"></qlef-eintragen></script>
 <script type="text/plain" data-name="Akkord"><qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen></script>
@@ -650,7 +650,8 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="hilfestellung" data-vor="toene E4 F♯4 G4 A4 H4 C5 D5 E5">
 <h3><code>hilfestellung</code></h3>
-<p>Hilft bei der Tonleiter von Anfang an, auch bei falschen Tönen. Mit dem Zusatz <code>button</code> erscheint die Hilfe erst nach Druck auf „Hilfestellung“ oder wenn beim Checken alles stimmt. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>klaviatur</code> die Zeichen auch auf den Tasten.</p>
+<p>Hilft bei der Tonleiter von Anfang an, auch bei falschen Tönen. Mit dem Zusatz <code>button</code> erscheint die Hilfe erst nach Druck auf „Hilfestellung“ oder wenn beim Checken alles stimmt. <code>schritte</code> zeigt Halbton (Winkel) und Ganzton (Klammer) zwischen den eingetragenen Tönen, <code>merksatz</code> dazu die Wörter der gesuchten Tonleiter, <code>merksatz+</code> hinterlegt außerdem rot, was nicht zu seinem Wort passt (nicht bei <code>kontext="leisten"</code>), <code>klaviatur</code> die Zeichen auch auf den Tasten.</p>
+<script type="text/plain" data-name="Merksatz, Unpassendes rot"><qlef-eintragen gesucht="G-Dur" hilfestellung="merksatz+"></qlef-eintragen></script>
 <script type="text/plain" data-name="Merksatz und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="merksatz klaviatur"></qlef-eintragen></script>
 <script type="text/plain" data-name="Schritte"><qlef-eintragen gesucht="E-Moll" hilfestellung="schritte"></qlef-eintragen></script>
 <script type="text/plain" data-name="Schritte und Klaviatur"><qlef-eintragen gesucht="E-Moll" klaviatur hilfestellung="schritte klaviatur"></qlef-eintragen></script>
@@ -684,6 +685,12 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-eintragen></script>
 <script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" info="Trage C4, E4, G4 und C5 ein" loesung></qlef-eintragen></script>
+</article>
+<article data-option="notenzeile">
+<h3><code>notenzeile</code></h3>
+<p>Der Schlüssel: <code>violine</code> gilt von selbst, <code>bass</code> geht von C2 bis E4, <code>violine bass</code> schreibt beide Zeilen wie am Klavier, von E2 bis C6. Dort steht alles ab C4 oben.</p>
+<script type="text/plain" data-name="Bass"><qlef-eintragen notenzeile="bass" gesucht="G-Dur"></qlef-eintragen></script>
+<script type="text/plain" data-name="Klavier"><qlef-eintragen notenzeile="violine bass" aufgabe="akkord" gesucht="Em C H"></qlef-eintragen></script>
 </article>
 <article data-option="slots">
 <h3><code>slots</code></h3>
@@ -722,6 +729,16 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-harmonie></script>
 <script type="text/plain" data-name="erst Stufen, dann Noten"><qlef-harmonie aufgabe="stufe akkord" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-option="lage und hilfestellung" data-stueck="lied">
+<h3><code>lage</code> und <code>hilfestellung</code> bei eigenen Tönen</h3>
+<p>Mit eigenen Tönen bestimmt <code>lage</code> nur die Notenzeile, auch im Popover: <code>weit</code> Bassschlüssel, <code>vierstimmig</code> beide Schlüssel wie am Klavier. Die Lage der Töne ist frei. <code>hilfestellung</code> zeigt im Popover die Halbtonschritte, mit <code>terzen</code> die Töne in Terzen umgeschichtet, mit <code>klaviatur</code> den Akkord auf den Tasten. Mit dem Zusatz <code>button</code> erst nach Druck auf die Lampe.</p>
+<script type="text/plain" data-name="Klaviersatz, Hilfe per Button"><qlef-harmonie aufgabe="akkord" lage="vierstimmig" hilfestellung="intervalle button" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+<script type="text/plain" data-name="Bassschlüssel"><qlef-harmonie aufgabe="akkord" lage="weit" hilfestellung="intervalle" tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>

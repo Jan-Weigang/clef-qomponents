@@ -4,7 +4,7 @@
 //   <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>                            ein Platz pro Akkord
 //   <qlef-eintragen abspielen><script type="application/xml">…</script></qlef-eintragen>           mit Stück: gesucht ist seine Tonleiter
 // Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
-// Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton.
+// Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton, mit Umschalttaste versetzen hoch und runter ihn um eine Oktave.
 // Attribute zusätzlich zu denen von <qlef-notenblatt>:
 //   aufgabe   tonleiter (voreingestellt), tonvorrat oder akkord
 //   checken   Knopf „Checken“, von selbst an, ebenso fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen. Mit fehler-markieren="false" meldet Checken nur richtig oder falsch
@@ -19,6 +19,7 @@
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //             merksatz   dazu die Wörter der gesuchten Tonleiter
+//             merksatz+  dazu rot hinterlegt, was nicht zu seinem Wort passt. Nicht bei kontext="leisten", dort bleibt es beim Merksatz
 //             klaviatur  die Zeichen auch auf den Tasten
 //             Akkord:
 //             intervalle Zahl der Halbtonschritte zwischen den eingetragenen Tönen, etwa (4)
@@ -27,18 +28,16 @@
 //             klaviatur  der bearbeitete Akkord auf den Tasten als Punkte und Linien mit der Zahl der Halbtonschritte
 //             Mit „button“ erscheint dasselbe auch von selbst, sobald beim Checken alles stimmt. Antippen spielt einen Schritt und zeigt ihn auf der Klaviatur.
 //             Jeder Druck auf den Knopf meldet qlef-help mit detail {open}. Erscheint die Hilfe von selbst, gibt es kein Ereignis.
+//   notenzeile  Schlüssel wie bei <qlef-klaviatur>: „violine“ (voreingestellt, A3 bis C6), „bass“ (C2 bis E4) oder „violine bass“ für zwei Zeilen wie am Klavier (E2 bis C6).
+//             Dort steht alles ab C4 oben, tiefere Töne unten
 //   merksatz  eigene Wörter für hilfestellung="merksatz", sonst wählt die Engine den passenden Satz
 // Als Editor für einen einzelnen Akkord in einer anderen Aufgabe, etwa im Popover von <qlef-harmonie>:
 //   element.schmal = true             vor dem Einfügen: schmale Notenzeile ohne eigene Knöpfe, dazu aufgabe="akkord" slots="1" checken="false"
 //   element.belege([[30,0],…],[0,2])  Töne des Akkords als [Stufe, Vorzeichen] zeigen, ohne Ereignis. Der zweite Wert nennt, welche doppelten Vorzeichen zur Wahl stehen
 //   element.sicherung                 liest sie wieder aus
 (function () {
-  // A: Linienabstand, UNTEN: Höhe der untersten Linie (E4 = Stufe 30), Töne von A3 bis C6
-  var H = 262,
-    A = 22,
-    UNTEN = 172,
-    TIEF = 26,
-    HOCH = 42,
+  // A: Linienabstand
+  var A = 22,
     LINKS = 84,
     BUCHSTABEN = QLEF.analyse.STAMM,
     ZEILE = 17,
@@ -48,7 +47,7 @@
     SPRUNG = 'M0 10H100',
     STIL =
       '@media print{.vorzeichen{visibility:hidden}}.eintrag{position:relative}.vorzeichen{position:absolute;z-index:5;display:flex;flex-direction:column;transform:translate(-50%,-100%);background:var(--papier);border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);box-shadow:0 3px 12px rgba(0,0,0,.25);overflow:hidden}' +
-      '.vorzeichen.seitlich{transform:translate(0,-50%)}.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}' +
+      '.vorzeichen.seitlich{flex-direction:row;transform:translate(0,-50%)}.vorzeichen div{display:flex;flex-direction:column}.vorzeichen .oktave{border-left:1px solid color-mix(in srgb,currentColor 25%,transparent)}.vorzeichen .oktave button{flex:1 0 38px;height:auto}.vorzeichen .oktave button+button{border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}.vorzeichen.eng{flex-direction:column}.vorzeichen.eng .oktave{border:0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}.vorzeichen.eng button{width:38px}.eintrag .vorzeichen svg{display:inline-block;width:22px;height:22px;margin:0;pointer-events:none}.vorzeichen button{width:44px;height:38px;padding:0;border:0;border-radius:0;font-size:23px;line-height:1}.vorzeichen button:disabled{opacity:.3;cursor:default}.vorzeichen button:focus-visible{outline-offset:-4px}@media(max-width:760px){.vorzeichen button{width:38px}}' +
       '.eintrag svg{display:block;width:100%;margin-top:10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}' +
       '.eintrag path{fill:currentColor}.eintrag .linie{fill:none;stroke:currentColor;stroke-width:1.5}.eintrag .flaeche{fill:transparent}.eintrag g{outline:none}' +
       '.eintrag g:focus-visible .flaeche{stroke:var(--akzent);stroke-width:3}' +
@@ -63,14 +62,45 @@
       '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}' +
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
       '.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:var(--grau-leicht)}.eintrag .schritt[aria-pressed=true] .feld{fill:var(--grau-aktiv);stroke:var(--akzent);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--akzent);stroke-width:3}' +
+      // Schritt, der nicht zu seinem Wort im Merksatz passt
+      '.eintrag .schritt.passt-nicht path{stroke:var(--falsch);stroke-width:3}.eintrag .schritt.passt-nicht text{fill:var(--falsch)}.eintrag .schritt.passt-nicht .kurz{font-weight:700}.eintrag .schritt.passt-nicht .feld{fill:color-mix(in srgb,var(--falsch) 13%,transparent)}.eintrag .schritt.passt-nicht:is(:hover,[aria-pressed=true]) .feld{fill:color-mix(in srgb,var(--falsch) 22%,transparent)}' +
       'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
   var neu = QLEF.neuSvg,
     menge = QLEF.menge;
-  function hoehe(s) {
-    return UNTEN - ((s - 30) * A) / 2;
-  }
-  function grenze(s) {
-    return Math.max(TIEF, Math.min(HOCH, s));
+  // Notenzeilen nach dem Attribut notenzeile. zeilen: Zeichen und Stufe der untersten Linie (E4 = 30, G2 = 18), tief und hoch: Umfang, H: Höhe samt Namen darunter.
+  // Im Klaviersatz liegen die Zeilen weiter auseinander, als die Stufen verlangen, der Abstand sitzt unter C4
+  var UNTEN = 172, // Höhe der untersten Linie in der ersten Zeile
+    MITTE = 28,
+    LUECKE = A,
+    SYSTEME = {
+      violine: { zeilen: [['clef', 30]], tief: 26, hoch: 42, H: 262 },
+      bass: { zeilen: [['bass', 18]], tief: 14, hoch: 30, H: 262 },
+      klavier: {
+        zeilen: [
+          ['clef', 30],
+          ['bass', 18],
+        ],
+        tief: 16,
+        hoch: 42,
+        H: 394,
+      },
+    };
+  Object.values(SYSTEME).forEach(Z => {
+    var erste = Z.zeilen[0][1],
+      weit = s => (Z.zeilen[1] && s < MITTE ? LUECKE : 0),
+      y = s => UNTEN - ((s - erste) * A) / 2;
+    Z.start = erste;
+    Z.hoehe = s => y(s) + weit(s);
+    // umgekehrt: Stufe zu einer Höhe, mit Bruchteilen
+    Z.stufe = h => {
+      var unten = Z.zeilen[1] && h > y(MITTE) + (A / 2 + LUECKE) / 2;
+      return erste + (UNTEN + (unten ? LUECKE : 0) - h) / (A / 2);
+    };
+    Z.grenze = s => Math.max(Z.tief, Math.min(Z.hoch, s));
+    Z.linie = s => (Z.zeilen[1] && s < MITTE ? Z.zeilen[1][1] : erste); // unterste Linie der Zeile, in der ein Ton steht
+  });
+  function umfang(Z) {
+    return [Z.tief, Z.hoch].map(s => BUCHSTABEN[s % 7] + Math.floor(s / 7)).join(' bis ');
   }
   // Ein Ton ist {s,v}: Stufe (C0 = 0) und Vorzeichen
   function fehlen(n) {
@@ -90,7 +120,7 @@
   // Gesuchtes lesen. Ergebnis {name,fest,toene}, beim Akkord dazu akkorde [{name,toene}], oder {fehler}.
   // Töne gehen als Name („E-Moll“), als Liste („E F♯ G“) oder beides wie aus der Werkstatt („E-Moll: E F♯ G A H C D, gleiche Töne wie G-Dur“).
   // Mit alleLagen behalten Töne des Tonvorrats ihre Oktavzahl.
-  function lies(text, aufgabe, alleLagen) {
+  function lies(text, aufgabe, alleLagen, Z) {
     if (aufgabe === 'akkord') {
       var A = text.split(/[\s,]+/).filter(Boolean),
         fremd = '',
@@ -120,7 +150,7 @@
     var leiter = QLEF.analyse.leiter(text),
       titel = leiter ? leiter.name : (text.match(/^([^:]*):/) || [])[1] || '',
       fest = false,
-      s = TIEF - 1,
+      s = Z.tief - 1,
       liste = leiter ? leiter.toene.map(QLEF.analyse.ton) : QLEF.analyse.toene(text);
     if (!liste)
       return {
@@ -153,10 +183,10 @@
     });
     if (
       toene.some(function (x) {
-        return (aufgabe !== 'tonvorrat' || x.lage) && (x.s < TIEF || x.s > HOCH);
+        return (aufgabe !== 'tonvorrat' || x.lage) && (x.s < Z.tief || x.s > Z.hoch);
       })
     )
-      return { fehler: 'Das Gesuchte passt nicht in die Notenzeile, sie reicht von A3 bis C6.' };
+      return { fehler: 'Das Gesuchte passt nicht in die Notenzeile, sie reicht von ' + umfang(Z) + '.' };
     return { name: titel, fest: fest, toene: toene };
   }
 
@@ -176,6 +206,11 @@
       get aufgabe() {
         var a = (this.getAttribute('aufgabe') || '').trim().toLowerCase();
         return a === 'tonvorrat' || a === 'akkord' ? a : 'tonleiter';
+      }
+      get system() {
+        var w = (this.wert('notenzeile') || '').toLowerCase(),
+          bass = /bass/.test(w);
+        return SYSTEME[bass ? (/violine/.test(w) ? 'klavier' : 'bass') : 'violine'];
       }
       get alleLagen() {
         return this.aufgabe === 'tonvorrat' && (this.inSchritten || !this.lage('reduziert'));
@@ -203,6 +238,7 @@
           .toLowerCase()
           .split(/[\s,]+/)
           .filter(Boolean);
+        if (w.indexOf('merksatz+') >= 0) w.push('merksatz');
         return this.aufgabe === 'tonleiter'
           ? w.concat('schritte')
           : w.indexOf('terzen') < 0 || w.indexOf('bauplan') >= 0
@@ -214,7 +250,10 @@
       }
       // Platz rechts vom Akkord für Intervalle und umgeschichtete Töne
       get anbau() {
-        return this.aufgabe !== 'akkord' ? 0 : (this.hilft('intervalle') ? 30 : 0) + (this.hilft('terzen') ? 90 : 0);
+        // Im Popover mehr, damit auch die Auswahl daneben passt
+        return this.aufgabe !== 'akkord'
+          ? 0
+          : (this.hilft('intervalle') ? (this.schmal ? 50 : 30) : 0) + (this.hilft('terzen') ? 90 : 0);
       }
       aufbau() {
         var w = this.shadowRoot,
@@ -383,14 +422,17 @@
       // Erlaubte Lösungen, die beste zuerst. Beim automatischen Vorschlag gilt auch die Tonart mit denselben Tönen (G-Dur und E-Moll).
       moegliche() {
         var l = this.gesucht;
-        if (l.art === 'lehrkraft') return [lies(l.text, this.aufgabe, this.alleLagen)];
-        if (this.aufgabe !== 'tonleiter') return l.text ? [lies(l.text, this.aufgabe, this.alleLagen)] : [];
+        if (l.art === 'lehrkraft') return [lies(l.text, this.aufgabe, this.alleLagen, this.system)];
+        if (this.aufgabe !== 'tonleiter')
+          return l.text ? [lies(l.text, this.aufgabe, this.alleLagen, this.system)] : [];
         var K = QLEF.analyse.tonarten(this.toene, this.vorzeichen);
         if (!K.length) return [];
         function menge(k) {
           return k.leiter.slice().sort().join();
         }
-        return K.filter(k => menge(k) === menge(K[0])).map(k => lies(k.name + ': ' + k.leiter.join(' '), 'tonleiter'));
+        return K.filter(k => menge(k) === menge(K[0])).map(k =>
+          lies(k.name + ': ' + k.leiter.join(' '), 'tonleiter', false, this.system),
+        );
       }
 
       // ---------- Notenzeile ----------
@@ -435,16 +477,26 @@
       }
       baue(zahl) {
         this.breite = this.schmal
-          ? LINKS + 200
+          ? LINKS + 200 + this.anbau
           : Math.max(760, LINKS + zahl * (this.aufgabe === 'akkord' ? 130 + this.anbau : 70));
+        if (this.schmal) this.style.width = this.breite * 1.05 + 'px';
         this.platz = (this.breite - LINKS) / zahl;
         this.schliesse();
         this.eintrag.textContent = '';
         var akkorde = (!this.ist('gesucht-verdeckt') && this.erlaubt[0] && this.erlaubt[0].akkorde) || [];
         this.oben = akkorde.length ? 26 : 0;
         var svg = (this.svg = neu('svg', { role: 'group', 'aria-label': 'Notenzeile zum Eintragen' }, this.eintrag));
-        [30, 32, 34, 36, 38].forEach(s => this.linie(0, this.breite, s, svg));
-        this.zeichen('clef', 6, UNTEN, svg);
+        var Z = this.system;
+        Z.zeilen.forEach(z => {
+          [0, 2, 4, 6, 8].forEach(s => this.linie(0, this.breite, z[1] + s, svg));
+          this.zeichen(z[0], 6, Z.hoehe(z[1]), svg);
+        });
+        if (Z.zeilen[1])
+          neu(
+            'path',
+            { 'class': 'linie', d: 'M1 ' + Z.hoehe(Z.zeilen[0][1] + 8) + 'V' + Z.hoehe(Z.zeilen[1][1]) },
+            svg,
+          );
         this.plaetze = Array.from({ length: zahl }, (_, i) => {
           // toene sind die Töne am Platz, ton ist der gerade bearbeitete. Nur ein Akkord hat mehrere.
           var x = {
@@ -488,6 +540,7 @@
         x.aktiv = 0;
         x.toene = toene.map(t => ({ s: t[0], v: t[1] }));
         this.male(x);
+        this.zeigeHilfe();
       }
       mitte(i) {
         return LINKS + this.platz * (i + 0.5) - this.anbau / 2;
@@ -497,7 +550,13 @@
         this.svg.setAttribute('viewBox', '0 ' + -this.oben + ' ' + this.breite + ' ' + (this.oben + h));
       }
       linie(x0, x1, s, g) {
-        neu('path', { 'class': 'linie', d: 'M' + x0 + ' ' + hoehe(s) + 'H' + x1 }, g);
+        neu('path', { 'class': 'linie', d: 'M' + x0 + ' ' + this.system.hoehe(s) + 'H' + x1 }, g);
+      }
+      // Hilfslinien unter oder über der Zeile, in der der Ton steht
+      hilfslinien(x0, x1, ton, g) {
+        var unten = this.system.linie(ton);
+        for (var s = unten - 2; s >= ton; s -= 2) this.linie(x0, x1, s, g);
+        for (s = unten + 10; s <= ton; s += 2) this.linie(x0, x1, s, g);
       }
       zeichen(n, x, y, g, klein) {
         var q = this.G[n],
@@ -514,7 +573,6 @@
           T = this.sortiert(x),
           k = A / this.G.abstand,
           b = this.G.kopf.b * k,
-          s,
           spalten = [],
           feld = this.amZiel ? this.amZiel.platz : this.platz,
           marke = x.marke && !this.amZiel,
@@ -523,7 +581,13 @@
         g.textContent = '';
         neu(
           'rect',
-          { 'class': 'flaeche', x: x.mitte + this.anbau / 2 - feld / 2 + 2, y: 2, width: feld - 4, height: H - 4 },
+          {
+            'class': 'flaeche',
+            x: x.mitte + this.anbau / 2 - feld / 2 + 2,
+            y: 2,
+            width: feld - 4,
+            height: this.system.H - 4,
+          },
           g,
         );
         if (this.reduziert && x.ton && !this.amZiel) g.setAttribute('aria-pressed', !!x.marke);
@@ -543,10 +607,9 @@
           var m = x.mitte + (t.neben ? b * 0.95 : 0),
             art = falsch.has(t) ? 'falsch' : marke ? 'eigen' : '',
             h = neu('g', { 'class': art }, g);
-          for (s = 28; s >= t.s; s -= 2) this.linie(m - b, m + b, s, h);
-          for (s = 40; s <= t.s; s += 2) this.linie(m - b, m + b, s, h);
-          this.zeichen('kopf', m - b / 2, hoehe(t.s), h);
-          if (marke) this.ring(m, hoehe(t.s), b, art === 'falsch', h);
+          this.hilfslinien(m - b, m + b, t.s, h);
+          this.zeichen('kopf', m - b / 2, this.system.hoehe(t.s), h);
+          if (marke) this.ring(m, this.system.hoehe(t.s), b, art === 'falsch', h);
           t.g = h;
         });
         // Vorzeichen von oben nach unten, bei wenig Abstand eine Spalte weiter links
@@ -560,10 +623,10 @@
             spalten[c] = t.s;
             for (var i = 0, l = x.mitte - b / 2 - 4 - c * (this.G['♯'].b * k + 3); i < Math.abs(t.v); i++) {
               l -= this.G[z].b * k;
-              this.zeichen(z, l, hoehe(t.s), t.g);
+              this.zeichen(z, l, this.system.hoehe(t.s), t.g);
             }
           });
-        var n = neu('text', { x: x.mitte, y: H - 8, 'class': T.length ? 'name' : 'nummer' }, g);
+        var n = neu('text', { x: x.mitte, y: this.system.H - 8, 'class': T.length ? 'name' : 'nummer' }, g);
         if (!T.length && !this.schmal) n.textContent = x.i + 1;
         T.forEach((t, i) => {
           var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : marke ? 'eigen' : '' }, n);
@@ -689,8 +752,10 @@
           p.className = 'vorzeichen' + (this.aufgabe === 'akkord' ? ' seitlich' : '');
           p.setAttribute('role', 'group');
           p.setAttribute('aria-label', 'Vorzeichen für Ton ' + (x.i + 1));
+          // Beim Akkord zwei Spalten: Vorzeichen und Löschen, daneben die Oktave
+          var spalte = this.aufgabe === 'akkord' ? p.appendChild(document.createElement('div')) : p;
           this.reihe.forEach(v => {
-            var b = p.appendChild(document.createElement('button'));
+            var b = spalte.appendChild(document.createElement('button'));
             b.type = 'button';
             b.dataset.v = v;
             b.textContent = v ? (v > 0 ? '♯' : '♭').repeat(Math.abs(v)) : '♮';
@@ -706,7 +771,7 @@
             });
           });
           if (this.aufgabe === 'akkord') {
-            var w = p.appendChild(document.createElement('button'));
+            var w = spalte.appendChild(document.createElement('button'));
             w.type = 'button';
             w.textContent = '✕';
             w.setAttribute('aria-label', 'Diesen Ton löschen');
@@ -715,6 +780,17 @@
               this.schliesse();
               this.geaendert(x);
               x.g.focus();
+            });
+            var okt = p.appendChild(document.createElement('div'));
+            okt.className = 'oktave';
+            [1, -1].forEach(d => {
+              var b = okt.appendChild(document.createElement('button'));
+              b.type = 'button';
+              b.dataset.d = d;
+              b.innerHTML = QLEF.zeichen(d > 0 ? 'hoch' : 'runter');
+              b.title = d > 0 ? 'Eine Oktave höher' : 'Eine Oktave tiefer';
+              b.setAttribute('aria-label', b.title);
+              b.addEventListener('click', () => this.oktaviere(x, d));
             });
           }
           p.addEventListener('keydown', e => {
@@ -734,23 +810,46 @@
         this.zeigeBearbeitet();
         var p = this.wahl.p;
         p.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === x.ton.v));
+        p.querySelectorAll('[data-d]').forEach(b => (b.disabled = !this.oktaveFrei(x, +b.dataset.d)));
         // Prozent statt Pixel, damit es auch beim Drehen des iPads über dem Ton bleibt
         var hoch = +this.svg.getAttribute('viewBox').split(' ')[3],
           oben = y => 'calc(10px + (100% - 10px)*' + (y + this.oben) / hoch + ')';
-        // Steht rechts die Hilfestellung, kommt die Auswahl nach links
-        if (this.anbau) {
-          p.style.transform = 'translate(-100%,-50%)';
-          p.style.left = 'max(' + ((x.mitte - A * 2.2) / this.breite) * 100 + '%,48px)';
-          p.style.top = oben(hoehe(x.ton.s));
-          return;
-        }
+        // Beim Akkord rechts daneben, hinter den Halbtonschritten. Nur wenn sie dort die Töne verdecken würde, kommt die Auswahl nach links
         if (this.aufgabe === 'akkord') {
-          p.style.left = 'min(' + ((x.mitte + A * 2.2) / this.breite) * 100 + '%,calc(100% - 48px))';
-          p.style.top = oben(hoehe(x.ton.s));
+          var b = this.svg.clientWidth || this.breite,
+            T = this.sortiert(x),
+            rand = x.mitte + A * (T.some((t, i) => i && t.s - T[i - 1].s === 1) ? 2 : 0.7), // Sekunden stehen versetzt
+            // Zwischen engen Plätzen stehen die Pfeile unter den Vorzeichen, damit der Nachbar frei bleibt
+            eng = this.plaetze.length > 1 && (this.platz / this.breite) * b < 125,
+            weit = eng ? 42 : 82,
+            neben = A * 2.2 + (this.hilft('intervalle') ? 16 : 0),
+            links = (rand / this.breite) * b > b - weit;
+          p.classList.toggle('eng', eng);
+          p.style.transform = links ? 'translate(-100%,-50%)' : '';
+          p.style.left = links
+            ? 'max(' + ((x.mitte - A * 2.2) / this.breite) * 100 + '%,' + (weit + 10) + 'px)'
+            : 'min(' + ((x.mitte + neben) / this.breite) * 100 + '%,calc(100% - ' + weit + 'px))';
+          p.style.top = oben(this.system.hoehe(x.ton.s));
           return;
         }
         p.style.left = 'clamp(22px,' + (x.mitte / this.breite) * 100 + '%,calc(100% - 22px))';
-        p.style.top = oben(hoehe(x.ton.s) - A * 1.6);
+        p.style.top = oben(this.system.hoehe(x.ton.s) - A * 1.6);
+      }
+      // Den aktiven Ton um eine Oktave versetzen. Das geht nur im Umfang der Notenzeile und wenn dort noch keiner steht
+      oktaveFrei(x, d) {
+        var s = x.ton.s + 7 * d;
+        return s === this.system.grenze(s) && !x.toene.some(t => t.s === s);
+      }
+      oktaviere(x, d) {
+        if (!this.oktaveFrei(x, d)) return;
+        x.ton = { s: x.ton.s + 7 * d, v: x.ton.v };
+        this.geaendert(x);
+        this.anschlagen(x);
+        this.oeffne(x);
+        // Ein ausgegrauter Knopf verliert den Fokus, dann den anderen nehmen
+        var b = this.wahl.p.querySelector('[data-d="' + d + '"]');
+        if (b.disabled && this.shadowRoot.activeElement !== x.g)
+          this.wahl.p.querySelector('[data-d]:not(:disabled)')?.focus();
       }
       schliesse() {
         if (this.wahl) {
@@ -768,14 +867,18 @@
           e.preventDefault();
           return this.markiereTon(x);
         }
-        if (d) x.ton = { s: t ? grenze(t.s + d) : 30, v: 0 };
+        if (d && e.shiftKey && t && this.aufgabe === 'akkord') {
+          e.preventDefault();
+          return this.oktaviere(x, d);
+        }
+        if (d) x.ton = { s: t ? this.system.grenze(t.s + d) : this.system.start, v: 0 };
         else if (this.aufgabe === 'akkord' && t && e.key === '+' && x.toene.length < MEHR) {
           var o = Math.max.apply(
             null,
             x.toene.map(y => y.s),
           );
           x.aktiv = x.toene.length;
-          x.ton = { s: grenze(o + 2), v: 0 };
+          x.ton = { s: this.system.grenze(o + 2), v: 0 };
         } else if (this.aufgabe === 'akkord' && t && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
           e.preventDefault();
           x.aktiv = (x.aktiv + (e.key === 'ArrowRight' ? 1 : x.toene.length - 1)) % x.toene.length;
@@ -801,7 +904,7 @@
         var stelle = e => {
           var r = svg.getBoundingClientRect(),
             f = this.breite / r.width,
-            genau = 30 + (UNTEN + this.oben - (e.clientY - r.top) * f) / (A / 2);
+            genau = this.system.stufe((e.clientY - r.top) * f - this.oben);
           return {
             x: this.amZiel
               ? this.plaetze.filter(
@@ -809,7 +912,7 @@
                 )[0]
               : this.plaetze[Math.floor(((e.clientX - r.left) * f - LINKS) / this.platz)],
             genau: genau,
-            s: grenze(Math.round(genau)),
+            s: this.system.grenze(Math.round(genau)),
           };
         };
         svg.addEventListener('pointerdown', e => {
@@ -836,7 +939,7 @@
           if (!z || z.finger !== e.pointerId) return;
           if (Math.abs(e.clientY - z.y) > 6) z.bewegt = true;
           if (!z.bewegt) return;
-          var s = grenze(z.s + stelle(e).s - z.von);
+          var s = this.system.grenze(z.s + stelle(e).s - z.von);
           if (s !== z.x.ton.s) {
             z.x.ton = { s: s, v: 0 };
             this.geaendert(z.x);
@@ -975,7 +1078,8 @@
           leer = 0;
         // Wer eine Oktave höher begonnen hat, darf dort bleiben
         var d = erster ? erster.s - L[0].s : 0;
-        if (!k.fest && d > 0 && d % 7 === 0 && L[L.length - 1].s + d <= HOCH) L = L.map(t => ({ s: t.s + d, v: t.v }));
+        if (!k.fest && d > 0 && d % 7 === 0 && L[L.length - 1].s + d <= this.system.hoch)
+          L = L.map(t => ({ s: t.s + d, v: t.v }));
         L.forEach((t, i) => {
           var y = this.plaetze[i].ton;
           if (!y) leer++;
@@ -1080,6 +1184,11 @@
           eigene = (this.wert('merksatz') || '').split(/\s+/).filter(Boolean);
         return eigene.length && !this.hochgeladen && k === this.erlaubt[0] ? eigene : QLEF.merksatz(abstaende(k.toene));
       }
+      passtZumWort(a, b, i) {
+        var L = this.gemeint().toene,
+          soll = L[i + 1] && abstaende([L[i], L[i + 1]])[0];
+        return !!this.abstand(a, b).S && abstaende([a, b])[0] === soll;
+      }
       // ---------- Hilfestellung beim Akkord ----------
       // Der Platz für die Hilfestellung ist von Anfang an da, damit darunter nichts springt, wenn sie erscheint
       maleAkkordhilfe(an) {
@@ -1087,7 +1196,7 @@
         this.satz = neu('g', { 'class': 'schritte' }, this.svg);
         var plan = this.hilft('bauplan') && this.erlaubt[0] ? this.erlaubt[0].akkorde : [],
           zeilen = Math.max.apply(null, [0].concat(plan.map(a => a.halb.length + 1)));
-        this.setzeHoehe(H + (zeilen ? zeilen * ZEILE + 8 : 0));
+        this.setzeHoehe(this.system.H + (zeilen ? zeilen * ZEILE + 8 : 0));
         if (!an) return;
         this.plaetze.forEach((x, i) => {
           if (this.hilft('intervalle')) this.maleIntervalle(x);
@@ -1106,7 +1215,11 @@
         var T = this.sortiert(x),
           b = (this.G.kopf.b * A) / this.G.abstand,
           x0 = x.mitte + b / 2 + (T.some(t => t.neben) ? b : 0) + 6,
-          l = T.slice(1).map((o, i) => ({ u: T[i], o: o, y: (hoehe(T[i].s) + hoehe(o.s)) / 2 }));
+          l = T.slice(1).map((o, i) => ({
+            u: T[i],
+            o: o,
+            y: (this.system.hoehe(T[i].s) + this.system.hoehe(o.s)) / 2,
+          }));
         if (!l.length) return;
         // Beschriftungen brauchen Abstand, die Gruppe bleibt dabei auf ihrer Höhe
         var mitte = l.reduce((s, p) => s + p.y, 0) / l.length;
@@ -1166,7 +1279,7 @@
           if (!best || hoch < best.hoch) best = { hoch: hoch, l: l, g: g };
         });
         if (!best) return null;
-        var s = (best.g.s % 7) + 28;
+        var s = (best.g.s % 7) + this.system.start - 2;
         return best.l.map(p => ({ s: s + 2 * p.n, v: p.t.v }));
       }
       maleTerzen(x) {
@@ -1178,14 +1291,13 @@
         if (!L) {
           if (x.toene.length > 1)
             ['keine', 'Terzen'].forEach((w, i) => {
-              neu('text', { x: m, y: H - 20 + i * 15 }, g).textContent = w;
+              neu('text', { x: m, y: this.system.H - 20 + i * 15 }, g).textContent = w;
             });
           return;
         }
         L.forEach((t, i) => {
-          for (var s = 28; s >= t.s; s -= 2) this.linie(m - b, m + b, s, g);
-          for (s = 40; s <= t.s; s += 2) this.linie(m - b, m + b, s, g);
-          this.zeichen('kopf', m - b / 2, hoehe(t.s), g, k);
+          this.hilfslinien(m - b, m + b, t.s, g);
+          this.zeichen('kopf', m - b / 2, this.system.hoehe(t.s), g, k);
           for (
             var j = 0,
               z = t.v > 0 ? '♯' : '♭',
@@ -1194,18 +1306,18 @@
             j++
           ) {
             l -= ((this.G[z].b * A) / this.G.abstand) * k;
-            this.zeichen(z, l, hoehe(t.s), g, k);
+            this.zeichen(z, l, this.system.hoehe(t.s), g, k);
           }
         });
-        neu('text', { x: m, y: H - 24 }, g).textContent = 'in Terzen';
-        neu('text', { x: m, y: H - 8 }, g).textContent = L.map(t => name(t)).join('\u00a0');
+        neu('text', { x: m, y: this.system.H - 24 }, g).textContent = 'in Terzen';
+        neu('text', { x: m, y: this.system.H - 8 }, g).textContent = L.map(t => name(t)).join('\u00a0');
       }
       // Aufbau des gesuchten Akkords wie ein Turm: der Grundton unten, darüber die Intervalle
       malePlan(x, a) {
         var n = a.halb.length,
           g = neu('g', { 'class': 'plan' }, this.satz),
           zeile = (i, text, k) => {
-            neu('text', { 'class': k || '', x: x.mitte, y: H + 12 + i * ZEILE }, g).textContent = text;
+            neu('text', { 'class': k || '', x: x.mitte, y: this.system.H + 12 + i * ZEILE }, g).textContent = text;
           };
         zeile(0, a.art, 'art');
         for (var i = 1; i < n; i++)
@@ -1214,28 +1326,31 @@
       }
       maleSchritte(T, worte, spruenge) {
         if (this.satz) this.satz.remove();
-        this.setzeHoehe(this.hilfen.length ? H + 60 : H);
+        this.setzeHoehe(this.hilfen.length ? this.system.H + 60 : this.system.H);
         this.satz = neu('g', { 'class': 'schritte' }, this.svg);
         T.slice(1).forEach((b, i) => {
           var a = T[i],
             mitte = (this.plaetze[i].mitte + this.plaetze[i + 1].mitte) / 2;
           if (!a || !b) {
-            if (worte[i]) neu('text', { 'class': 'wort', x: mitte, y: H + 36 }, this.satz).textContent = worte[i];
+            if (worte[i])
+              neu('text', { 'class': 'wort', x: mitte, y: this.system.H + 36 }, this.satz).textContent = worte[i];
             return;
           }
           var s = this.abstand(a, b),
             v = s.v,
             S = s.S;
           if (!S && !spruenge) return; // Tonwiederholungen und Sprünge der Lösung bekommen kein Zeichen
-          var x0 = this.plaetze[i].mitte + 5,
+          // Die Zeichen folgen den eingetragenen Tönen, die Wörter der gesuchten Tonleiter. Geht beides auseinander, hinterlegt merksatz+ den Schritt rot
+          var passt = !worte[i] || !this.hilft('merksatz+') || this.leistet || this.passtZumWort(a, b, i),
+            x0 = this.plaetze[i].mitte + 5,
             x1 = this.plaetze[i + 1].mitte - 5,
             m = (x0 + x1) / 2,
-            y = H + 4,
+            y = this.system.H + 4,
             text = s.text,
             g = neu(
               'g',
               {
-                'class': 'schritt ' + (S ? S.klasse : 'sprung'),
+                'class': 'schritt ' + (S ? S.klasse : 'sprung') + (passt ? '' : ' passt-nicht'),
                 role: 'button',
                 tabindex: 0,
                 'aria-pressed': 'false',
@@ -1245,11 +1360,12 @@
                   name(b) +
                   ': ' +
                   (S ? { ht: 'Halbton', gt: 'Ganzton', ues: 'übermäßige Sekunde' }[S.klasse] : v + ' Halbtonschritte') +
+                  (passt ? '' : ', passt nicht zu „' + worte[i] + '“') +
                   ', auf der Klaviatur zeigen',
               },
               this.satz,
             );
-          neu('rect', { 'class': 'feld', x: x0 - 3, y: H - 3, width: x1 - x0 + 6, height: 61 }, g);
+          neu('rect', { 'class': 'feld', x: x0 - 3, y: this.system.H - 3, width: x1 - x0 + 6, height: 61 }, g);
           neu(
             'path',
             {
@@ -1299,6 +1415,15 @@
         ],
       ],
       ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
+      [
+        'notenzeile',
+        'Notenzeile',
+        [
+          [null, 'Violinschlüssel'],
+          ['bass', 'Bassschlüssel'],
+          ['violine bass', 'beide, wie am Klavier'],
+        ],
+      ],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [
         'aufgabe',
@@ -1330,6 +1455,7 @@
           ['schritte', 'Tonleiter: Halb- und Ganztonschritte'],
           ['schritte klaviatur', 'Tonleiter: Schritte, auch auf der Klaviatur'],
           ['merksatz', 'Tonleiter: Schritte und Merksatz'],
+          ['merksatz+', 'Tonleiter: Schritte und Merksatz, Unpassendes rot'],
           ['merksatz klaviatur', 'Tonleiter: Schritte und Merksatz, auch auf der Klaviatur'],
         ].reduce((l, w) => l.concat([w], w[0] ? [[w[0] + ' button', w[1] + ', erst per Button']] : []), []),
       ],
