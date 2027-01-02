@@ -90,7 +90,7 @@ Das Notenblatt hat zusätzlich eigene Optionen, frei kombinierbar mit den oben g
 
 | Attribut | Bedeutung |
 |---|---|
-| `notenfarben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu eine Zeile mit den Tonnamen. Mit `tonnamen` färben sich auch die Namen unter den Noten |
+| `notenfarben` | gleiche Töne in derselben Farbe, auch über Oktaven hinweg, dazu unter den Noten eine Legende mit den Tonnamen. Mit `tonnamen` färben sich auch die Namen unter den Noten |
 | `notenfarben="button"` | Farben erst nach Tippen auf „Gleiche Töne färben“ |
 | `rap` | alles ohne Tonhöhe: Kreuze als Notenköpfe, Klopfen statt Klavier |
 | `rap="1"` | nur Notenzeile 1 von oben, der Rest klingt normal. Mehrere: `rap="1 3"` |
