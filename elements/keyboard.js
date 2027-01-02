@@ -8,7 +8,7 @@
 //
 //   tastenlicht="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
 // Eine Klaviatur in einer Aufgabe ordnet score.js zu: beispiele nennt dann die Notenbeispiele, die sie zeigt.
-// Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
+// Markiert sind die Töne des Beispiels in seiner Schreibweise.
 // Jede gespielte Taste meldet das Ereignis qlef-key mit detail.midi (MIDI-Nummer).
 (function () {
   var HELL = ['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'H'],
@@ -25,7 +25,6 @@
       // Component um die Klaviatur kann zeigen, dass Tasten hier etwas auswählen
       '@media(hover:hover){.w:hover{filter:var(--hover-weiss,none)}.s:hover{filter:var(--hover-schwarz,none)}}' +
       '.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--papier);stroke-width:6}.wege circle{stroke:var(--papier);stroke-width:1.5}.wege .nummer{stroke:var(--papier);stroke-width:1}.wege .ton{stroke-width:2.5;paint-order:stroke}.wege .zahl{fill:var(--papier)}.wege text{fill:var(--tinte);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--papier)}' +
-      '.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}' +
       '.w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--aktiv);color:var(--aktiv-schrift);--schatten:var(--qlef-gedrueckt,0 0 transparent)}.s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--aktiv);color:var(--aktiv-schrift);--schatten:var(--qlef-gedrueckt,0 0 transparent)}' +
       // tastenlicht="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
       'button{--streifen:29px}.w{--grund:var(--weiss)}.s{--grund:var(--schwarz)}.w.mark{--grund:var(--marke)}.s.mark{--grund:var(--marke-dunkel)}' +
@@ -256,16 +255,15 @@
         }
         this.marken = l;
         for (var m in this.tasten) {
-          this.tasten[m].classList.remove('mark', 'erster', 'benannt');
+          this.tasten[m].classList.remove('mark', 'benannt');
           this.tasten[m].textContent = HELL[m % 12];
         }
-        l.forEach((x, i) => {
+        l.forEach(x => {
           var t = this.tasten[x.midi];
           if (!t) return;
           t.textContent = x.name;
           if (wege) return t.classList.add('benannt');
           t.classList.add('mark');
-          if (!i) t.classList.add('erster');
         });
         var feld = this.shadowRoot.querySelector('.tasten');
         feld.querySelectorAll('.zeichen').forEach(x => x.remove());

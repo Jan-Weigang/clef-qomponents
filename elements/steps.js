@@ -17,7 +17,7 @@
 //   Erst die Bewegung, dann erscheint oder verschwindet, was im selben Schritt in data-add und data-remove steht. Regeln in core/targets.js
 // data-color="1-3": Diese Töne bekommen Farben, und mit ihnen alle gleichen Töne im Beispiel
 // data-play="1-7": Diese Spalten klingen, sonst die neuen. data-play="" lässt den Schritt stumm
-// data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang
+// data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang: 0,43 s, mit Akkorden 0,9 s
 // Attribute zusätzlich zu <qlef-notenblatt>: namen="Em F♯° *" und stufen="i ii° *" ersetzen die Vorschläge (ein Eintrag pro Spalte, * = nichts),
 //   merksatz="Gustav Gans …" (ein Wort unter jedem Schrittzeichen der Tonleiter, bleibt bei seinen Tönen; ohne Wert wählt die Engine den passenden),
 //   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-color, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <qlef-notenblatt notenfarben>),
@@ -1050,7 +1050,7 @@
             liste.forEach(x => {
               if (Z.indexOf(x.t) < 0) Z.push(x.t);
             });
-            var D = Z.length < liste.length || p.farbe.length ? 900 : 430;
+            var D = Z.length < liste.length ? 900 : 430; // Akkorde brauchen mehr Zeit als einzelne Töne
             F = liste.map(x => ({ m: x.m, schlag: x.schlag, t: Z.indexOf(x.t) * D, d: D, noten: [x] }));
           }
           if (!F.length) return halt();
