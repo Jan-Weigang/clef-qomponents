@@ -35,7 +35,7 @@
   //   nurUnten       bleibt auch am Ende der Seite unter dem Feld, die Seite wird dann länger und behält den Platz nach dem Schließen kurz
   //   zu(zurueck)    Die Box meldet, dass sie schließen soll: bei Escape mit zurueck, beim Tippen daneben ohne. Die Aufgabe räumt auf und ruft .weg(zurueck). Ohne zu regelt sie beides selbst
   //   bleibt(weg)    true für Stellen, die nicht als daneben zählen, etwa das Feld selbst. weg: alles unter dem Finger von innen nach außen (composedPath)
-  // Die Noten der Aufgabe und jede Klaviatur zählen nie als daneben, damit man bei offener Auswahl hören und spielen kann.
+  // Jede Klaviatur und getroffene Noten der Aufgabe zählen nie als daneben, damit man bei offener Auswahl hören und spielen kann. Die leere Fläche neben einer kurzen Zeile schließt.
   // popover="auto" schlösse von selbst, kennt aber keine solchen Ausnahmen
   QLEF.auswahl = function (p, o) {
     o = o || {};
@@ -63,10 +63,11 @@
         scrollX + Math.max(8, Math.min(W - p.offsetWidth - 8, f.left + f.width / 2 - p.offsetWidth / 2)) + 'px';
     }
     function daneben(e) {
-      var weg = e.composedPath();
+      var weg = e.composedPath(),
+        host = p.getRootNode().host;
       if (
         weg.indexOf(p) < 0 &&
-        weg.indexOf(p.getRootNode().host.feld) < 0 &&
+        !(host.beruehrung && weg.indexOf(host.feld) >= 0 && host.beruehrung.stelle(e)) &&
         !weg.some(n => n.localName === 'qlef-klaviatur') &&
         !(o.bleibt && o.bleibt(weg))
       )
