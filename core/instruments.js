@@ -1,10 +1,10 @@
 // Bauteil Instrumente: Welcher Ton klingt womit und wie laut? Jede Aufgabe mit Noten hat es als this.instrumente, die Klaviatur auch.
 //   klang="flöte"                 alles mit diesem Klang: klavier, flöte oder rhodes (Liste in core/sound.js)
-//   klang="flöte, rhodes 60"      oberste Notenzeile, dann alle darunter. Beim Harmonisieren: Melodie, dann Akkorde. Die Zahl ist die Lautstärke in Prozent
+//   klang="flöte, rhodes 60"      Notenzeile 1, 2 und so weiter, die letzte Angabe gilt für alle übrigen. Beim Harmonisieren: Melodie, dann Akkorde. Die Zahl ist die Lautstärke in Prozent
 //   klang-wahl                    Reglerknopf links neben dem Abspielen: Lernende ändern Klang und Lautstärke selbst, bis die Seite neu lädt
 // Ohne klang gilt standardklang der Aufgabe, sonst das Klavier. Eine Aufgabe sagt bei Bedarf noch:
 //   get standardklang             wie das Attribut
-//   get klangteile                Namen der Teile, die sich einzeln einstellen lassen, ein oder zwei
+//   get klangteile                Namen der Teile, die sich einzeln einstellen lassen
 //   klangteil(ton)                Nummer des Teils, zu dem ein Eintrag aus this.toene gehört
 // Wer Töne spielt, nimmt:
 //   this.instrumente.belege(folge)  gibt jedem Ton einer Folge seinen klang, this.spieler.spiele() macht das selbst

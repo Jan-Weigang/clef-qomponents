@@ -467,13 +467,13 @@
     stoppe() {
       this.spieler.stoppe();
     }
-    // Was sich im Klang trennen lässt, siehe instruments.js: die oberste Notenzeile und alle darunter
+    // Was sich im Klang trennen lässt, siehe instruments.js: jede Notenzeile
     get klangteile() {
       var n = this.osmd && this.osmd.GraphicSheet ? this.osmd.GraphicSheet.MeasureList[0].length : 1;
-      return n < 2 ? ['Klang'] : ['Obere Notenzeile', n > 2 ? 'Übrige Notenzeilen' : 'Untere Notenzeile'];
+      return n < 2 ? ['Klang'] : Array.from({ length: n }, (_, i) => 'Notenzeile ' + (i + 1));
     }
     klangteil(x) {
-      return x.system ? 1 : 0;
+      return x.system || 0;
     }
     spielknopf() {
       var k = this.playknopf('Abspielen', () => {

@@ -75,7 +75,7 @@ Ein Schalter wie `klaviatur` ist an, wenn er dasteht. `klaviatur="true"` bedeute
 | `info`, `title`, `composer` | Text in der Zeile über den Noten: `info` links für kurze Hinweise, `title` mittig, `composer` rechts neben den Knöpfen. Geht auch am `<script>` mit dem MusicXML und gilt dort vor dem am Element. Bei hochgeladenen Stücken fehlen sie |
 | `tempo` | Viertel pro Minute, sonst aus der Datei, sonst 90 |
 | `klang="flöte"` | womit alles klingt: `klavier`, `flöte` oder `rhodes`. Sonst Klavier. Gilt fürs Abspielen, Antippen und die Klaviatur in der Aufgabe |
-| `klang="flöte, rhodes 60"` | oberste Notenzeile, dann alle darunter. Die Zahl ist die Lautstärke in Prozent, sonst 100. Bei `<qlef-harmonie>` sind es Melodie und Akkorde, von selbst `flöte, rhodes 60` |
+| `klang="flöte, rhodes 60"` | Notenzeile 1, dann 2 und so weiter von oben. Gibt es mehr Notenzeilen als Angaben, gilt die letzte für die übrigen. Die Zahl ist die Lautstärke in Prozent, sonst 100. Bei `<qlef-harmonie>` sind es Melodie und Akkorde, von selbst `flöte, rhodes 60` |
 | `klang-wahl` | Reglerknopf links neben dem Abspielen: Lernende stellen Klang und Lautstärke selbst ein, bis sie die Seite neu laden |
 | `zoom` | Größe der Noten, sonst 1 |
 | `klaviatur` | Kurzform für eine eigene Klaviatur ohne Einstellungen. Mit Einstellungen steht `<qlef-klaviatur …>` in der Aufgabe, siehe unten |
