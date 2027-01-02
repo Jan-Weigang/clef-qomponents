@@ -305,6 +305,7 @@
           k = (zeichen, name, tu) => u.appendChild(QLEF.knoepfe.symbol(zeichen, name, tu));
         k('ohr', 'Takt anhören', () => this.hoerTakt(this.offen));
         k('muell', 'Akkord löschen', () => this.setze(this.offen, null));
+        this.davor = k('voriger', 'Vorheriger Takt', () => this.oeffne((this.offen | 1) - 3));
         this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne((this.offen | 1) + 1));
         p.appendChild(QLEF.knoepfe.symbol('zu', 'Schließen', () => this.schliesse(true)));
         w.addEventListener('keydown', e => {
@@ -567,6 +568,7 @@
         this.kopfzeile.textContent = 'Akkord für ' + (this.auftakt(i >> 1) ? 'den Auftakt' : this.platzname(i));
         this.auswahl.setAttribute('aria-label', this.kopfzeile.textContent);
         if (this.angebot.some(x => !x.eigen)) neu('small', { textContent: 'eingefärbt = leiterfremd' }, this.kopfzeile);
+        this.davor.disabled = i >> 1 === 0;
         this.weiter.disabled = i >> 1 === this.takte - 1;
         this.lege();
         this.box.zeige(this.felder[i]);
