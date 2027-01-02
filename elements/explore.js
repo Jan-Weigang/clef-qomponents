@@ -430,7 +430,7 @@
               : 'So geschrieben klingt ' + l.o.n + ' tiefer als ' + l.u.n + '. Schreibe einen der Töne anders.'
             : !z.fertig
               ? art && !this.spieler.laeuft
-                ? 'Weißt du es schon? Tippe das Feld in der Tabelle an.'
+                ? 'Oder tippe das Feld in der Tabelle an.'
                 : ''
               : l.wohl
                 ? 'Tippe auf ??? für die Erklärung.'
