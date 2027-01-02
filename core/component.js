@@ -35,7 +35,7 @@
   //   nurUnten       bleibt auch am Ende der Seite unter dem Feld, die Seite wird dann länger und behält den Platz nach dem Schließen kurz
   //   zu(zurueck)    Die Box meldet, dass sie schließen soll: bei Escape mit zurueck, beim Tippen daneben ohne. Die Aufgabe räumt auf und ruft .weg(zurueck). Ohne zu regelt sie beides selbst
   //   bleibt(weg)    true für Stellen, die nicht als daneben zählen, etwa das Feld selbst. weg: alles unter dem Finger von innen nach außen (composedPath)
-  // Jede Klaviatur und getroffene Noten der Aufgabe zählen nie als daneben, damit man bei offener Auswahl hören und spielen kann. Die leere Fläche neben einer kurzen Zeile schließt.
+  // Die Noten der Aufgabe und jede Klaviatur zählen nie als daneben, damit man bei offener Auswahl hören und spielen kann.
   // popover="auto" schlösse von selbst, kennt aber keine solchen Ausnahmen
   QLEF.auswahl = function (p, o) {
     o = o || {};
@@ -63,11 +63,10 @@
         scrollX + Math.max(8, Math.min(W - p.offsetWidth - 8, f.left + f.width / 2 - p.offsetWidth / 2)) + 'px';
     }
     function daneben(e) {
-      var weg = e.composedPath(),
-        host = p.getRootNode().host;
+      var weg = e.composedPath();
       if (
         weg.indexOf(p) < 0 &&
-        !(host.beruehrung && weg.indexOf(host.feld) >= 0 && host.beruehrung.stelle(e)) &&
+        weg.indexOf(p.getRootNode().host.feld) < 0 &&
         !weg.some(n => n.localName === 'qlef-klaviatur') &&
         !(o.bleibt && o.bleibt(weg))
       )
@@ -138,6 +137,9 @@
     // Pfeil nach unten in eine offene Kiste
     sichern:
       'M10.800 3h2.400v8.800l3.500-3.500 1.700 1.700L12 16.400 5.600 10l1.700-1.700 3.500 3.500zM3.500 15h2.400v4h12.200v-4h2.400v6.400h-17z',
+    // Drei Schieberegler
+    regler:
+      'M5 3h2v18h-2zM11 3h2v18h-2zM17 3h2v18h-2zM6 12a3 3 0 1 1 0 6 3 3 0 1 1 0-6zM12 5a3 3 0 1 1 0 6 3 3 0 1 1 0-6zM18 10a3 3 0 1 1 0 6 3 3 0 1 1 0-6z',
     // Malerpalette mit Daumenloch und drei Farbklecksen
     palette:
       'M12 3C6.500 3 2 7 2 12s4.500 9 10 9c1.500 0 2.400-1 2.400-2.200 0-.6-.2-1.100-.6-1.600-.3-.4-.5-.8-.5-1.200 0-1 .8-1.700 1.800-1.700H17c2.800 0 5-2.100 5-4.800C22 5.600 17.500 3 12 3z' +

@@ -12,6 +12,7 @@
     'core/subtasks.js',
     'core/remember.js',
     'core/sound.js',
+    'core/instruments.js',
     'core/player.js',
     'core/sequence.js',
     'core/analysis.js',

@@ -69,6 +69,7 @@
     constructor() {
       super();
       this.spieler = new QLEF.Spieler(this);
+      this.instrumente = new QLEF.Instrumente(this);
     }
     connectedCallback() {
       if (this.shadowRoot) return;
@@ -91,6 +92,7 @@
       if (this.ist('hochladen')) this.dateiknopf();
       if (this.ist('abspielen')) this.spielknopf();
       this.aufbau();
+      if (this.ist('klang-wahl')) this.instrumente.legeKnopf();
       if (this.ist('loesung')) {
         this.loesungsknopf = this.fussknopf('loesung', this.loesungsname || 'Lösung', () =>
           this.oeffneLoesung(!this.loesungOffen),
@@ -465,6 +467,14 @@
     stoppe() {
       this.spieler.stoppe();
     }
+    // Was sich im Klang trennen lässt, siehe instruments.js: jede Notenzeile
+    get klangteile() {
+      var n = this.osmd && this.osmd.GraphicSheet ? this.osmd.GraphicSheet.MeasureList[0].length : 1;
+      return n < 2 ? ['Klang'] : Array.from({ length: n }, (_, i) => 'Notenzeile ' + (i + 1));
+    }
+    klangteil(x) {
+      return x.system || 0;
+    }
     spielknopf() {
       var k = this.playknopf('Abspielen', () => {
         if (this.spieler.laeuft) return this.stoppe();
@@ -480,7 +490,7 @@
       this.stoppe();
       QLEF.klang.stopp(); // auch der zuletzt angetippte Akkord verstummt
       this.klingt(l);
-      QLEF.klang.ton(l.map(x => x.m).filter((m, i, a) => a.indexOf(m) === i));
+      this.instrumente.ton(l.filter((x, i) => l.findIndex(y => y.m === x.m) === i));
       this.spieler.spaeter(() => this.klingt(this.beruehrung.unterMaus()), 700);
     }
     // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen. Markiert werden sie nur mit dem Attribut tonvorrat, Platz haben sie immer.

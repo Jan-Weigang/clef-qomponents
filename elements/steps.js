@@ -1050,7 +1050,7 @@
           }
           if (!F.length) return halt();
           this.laeuftMit = !aufbauen && F.some(x => x.t !== F[0].t);
-          var h = QLEF.klang.folge(F, {
+          var h = QLEF.klang.folge(this.instrumente.belege(F), {
             ende: halt,
             zeig: l => {
               if (this.spieler.halt !== halt) return;

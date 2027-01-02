@@ -212,6 +212,7 @@
       legeEditor(p) {
         var e = (this.editor = document.createElement('qlef-eintragen'));
         e.schmal = true;
+        e.instrumente.teile = [this.instrumente.teil(1)]; // klingt wie die Akkorde auf dem Blatt
         e.className = 'editor';
         ['aufgabe akkord', 'slots 1', 'checken false'].forEach(a => e.setAttribute(...a.split(' ')));
         if (this.akkordzeilen === 2) e.setAttribute('notenzeile', 'violine bass');
@@ -453,6 +454,17 @@
       get lage() {
         return this.getAttribute('lage');
       }
+      // ---------- Klang, siehe core/instruments.js ----------
+      get standardklang() {
+        return 'flöte, rhodes 60';
+      }
+      get klangteile() {
+        return ['Melodie', 'Akkorde'];
+      }
+      klangteil(x) {
+        return x.system < 0 || !this.istMelodie(x) ? 1 : 0;
+      }
+
       // Notenzeilen, die für die Akkorde dazukommen
       get akkordzeilen() {
         return this.lage === 'vierstimmig' ? 2 : 1;
@@ -825,7 +837,10 @@
       }
       // Alles außer den Akkordzeilen, die immer ganz unten stehen
       melodie() {
-        return this.toene.filter(x => x.system < this.osmd.GraphicSheet.MeasureList[x.takt].length - this.akkordzeilen);
+        return this.toene.filter(x => this.istMelodie(x));
+      }
+      istMelodie(x) {
+        return x.system < this.osmd.GraphicSheet.MeasureList[x.takt].length - this.akkordzeilen;
       }
       // Ein Akkord pro Takt, der zweite Platz bleibt leer
       typisch() {
