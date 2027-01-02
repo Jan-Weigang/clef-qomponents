@@ -1,8 +1,8 @@
 // Notenblatt: Noten zeigen, antippen und abspielen. Alle Attribute der Grundklasse gelten, siehe score.js.
-//   <qlef-notenblatt abspielen tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
+//   <qlef-notenblatt tempo="80"><script type="application/xml">…</script></qlef-notenblatt>
 // Dazu, einzeln oder zusammen:
-//   notenfarben           gleiche Töne haben dieselbe Farbe, egal in welcher Oktave, mit tonnamen auch die Namen darunter. Darüber steht, welche Töne vorkommen.
-//   notenfarben="button"  erst nach Tippen auf „Gleiche Töne färben“
+//   notenfarben           gleiche Töne haben dieselbe Farbe, egal in welcher Oktave, mit tonnamen auch die Namen darunter. Unter den Noten steht eine Legende der Töne.
+//   notenfarben="button"  erst nach Tippen auf die Malerpalette über den Noten
 //   rap                   alles klopft im Rhythmus, ohne Tonhöhe, mit Kreuzen als Notenköpfen
 //   rap="1"               nur Notenzeile 1 (von oben), der Rest klingt normal. Mehrere: rap="1 3"
 //   rap="x"               nur Noten, die schon in der Datei Kreuze als Köpfe haben
@@ -12,32 +12,35 @@
 (function () {
   var STIL =
     'qlef-notenblatt{padding:0;margin-top:18px}' +
-    '.farben{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px}.ton{--tonfarbe:var(--farbe)}.farben b,.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}' +
-    'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
+    QLEF.legende.stil +
+    '.ton{--tonfarbe:var(--farbe)}.ton,.ton path{color:var(--farbe);fill:var(--farbe)!important}.ton,.ton path{stroke:var(--farbe)!important}';
 
   QLEF.typ(
     'qlef-notenblatt',
     'Noten zeigen und spielen',
     class extends QLEF.Aufgabe {
+      get standard() {
+        return ['abspielen'];
+      }
       aufbau() {
         this.weitere = [];
         // Vor dem Stil der Grundklasse, damit das Leuchten beim Abspielen die Tonfarbe überdeckt
         var s = document.createElement('style');
         s.textContent = STIL;
         this.shadowRoot.prepend(s);
-        this.farbig = this.hasAttribute('notenfarben');
+        this.farbig = this.ist('notenfarben');
         if (!this.farbig) return;
-        this.legende = document.createElement('p');
-        this.legende.className = 'farben';
-        this.neben.appendChild(this.legende);
-        if (this.getAttribute('notenfarben') === 'button') {
+        // Ganz unten, direkt über der Fußleiste. Weitere Fassungen kommen davor
+        this.legende = QLEF.neu('p', { className: 'legende', hidden: true }, this.shadowRoot);
+        if (this.wert('notenfarben') === 'button') {
           this.farbig = false;
-          var k = this.knopf('Gleiche Töne färben', () => {
+          var k = QLEF.knoepfe.symbol('palette', 'Gleiche Töne färben', () => {
             this.farbig = !this.farbig;
             k.setAttribute('aria-pressed', this.farbig);
             this.faerbe();
           });
           k.setAttribute('aria-pressed', false);
+          this.kopf.querySelector('.rechts').prepend(k);
         }
       }
 
@@ -55,23 +58,15 @@
         this.angaben.info = this.infos[0] || this.angaben.info;
         this.zeigeAngaben();
       }
-      // Zwischen title und composer wäre die Legende zu schmal, dann steht sie unter der Zeile
-      zeigeAngaben() {
-        super.zeigeAngaben();
-        if (this.legende) {
-          if (this.kopf.querySelector('.q-title,.q-composer')) this.kopf.after(this.legende);
-          else this.neben.appendChild(this.legende);
-        }
-      }
       // Die erste Fassung zeichnet dieses Element selbst, jede weitere ein eigenes darunter
       hole() {
         var alle = [].slice.call(this.querySelectorAll('script[type="application/xml"]')),
-          ende = this.fuss;
+          ende = this.legende || this.fuss;
         if (alle.length > 1) {
           var K = this.verteile(alle);
           alle.slice(1).forEach((s, i) => {
             var b = document.createElement('qlef-notenblatt');
-            ['abspielen', 'tempo', 'zoom', 'rap', 'tonnamen', 'tonvorrat'].forEach(a => {
+            ['abspielen', 'tempo', 'zoom', 'rap', 'tonnamen', 'tonvorrat', 'vorzeichen-hilfe'].forEach(a => {
               if (this.hasAttribute(a)) b.setAttribute(a, this.getAttribute(a));
             });
             ['title', 'composer'].forEach(a => {
@@ -169,7 +164,7 @@
         var o = this.osmd,
           K = opensheetmusicdisplay.Notehead,
           neu = false;
-        if (!this.hasAttribute('rap') || this.getAttribute('rap') === 'x') return;
+        if (!this.ist('rap') || this.wert('rap') === 'x') return;
         o.Sheet.SourceMeasures.forEach(m =>
           m.VerticalSourceStaffEntryContainers.forEach(c =>
             c.StaffEntries.forEach((e, system) => {
@@ -189,7 +184,7 @@
       }
       // Wird diese Note geklopft? system ab 0, note ist die Note aus der Datei
       gerappt(system, note) {
-        var r = this.getAttribute('rap');
+        var r = this.wert('rap');
         if (r === null) return false;
         if (r === 'x')
           return !!note && !!note.Notehead && note.Notehead.Shape === opensheetmusicdisplay.NoteHeadShape.X;
@@ -198,15 +193,15 @@
       // Gerappte Noten haben keinen Tonnamen
       benannt(system, note) {
         return (
-          !this.hasAttribute('rap') ||
-          !(this.getAttribute('rap') === 'x'
+          !this.ist('rap') ||
+          !(this.wert('rap') === 'x'
             ? /^\s*(x|cross)/.test((note.querySelector('notehead') || {}).textContent || '')
             : this.gerappt(system))
         );
       }
       lies() {
         super.lies();
-        if (!this.hasAttribute('rap')) return;
+        if (!this.ist('rap')) return;
         var noten = new Map();
         this.osmd.GraphicSheet.MeasureList.forEach(z =>
           z.forEach(m => {
@@ -276,12 +271,10 @@
             });
         });
         this.legende.hidden = !pc.length;
-        this.legende.textContent = 'Gleiche Farbe, gleicher Ton:';
-        pc.forEach(p => {
-          var b = this.legende.appendChild(document.createElement('b'));
-          b.textContent = namen[p];
-          b.style.setProperty('--farbe', farbe(p));
-        });
+        QLEF.legende.zeige(
+          this.legende,
+          pc.map(p => ({ text: namen[p], farbe: farbe(p) })),
+        );
       }
 
       // ---------- Antippen ----------
@@ -299,7 +292,7 @@
               return da[k] ? false : (da[k] = true);
             })
             .map(x => ({ m: x.m, schlag: x.schlag, t: 0, d: 700 })),
-          { zeig: a => this.klingt(a.length ? l : []) },
+          { zeig: a => this.klingt(a.length ? l : this.beruehrung.unterMaus()) },
         );
       }
 

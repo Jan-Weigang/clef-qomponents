@@ -1,8 +1,11 @@
-// Knöpfe mit Symbol für die Zeile über den Noten. Jede Funktion gibt den Knopf zurück, wohin er kommt, entscheidet der Aufruf.
+// Knöpfe mit Symbol, für alle Components. Jede Funktion gibt den Knopf zurück, wohin er kommt, entscheidet der Aufruf.
 //   QLEF.knoepfe.play('Abspielen',tu)         knopf.zeige(true) macht daraus Stopp
 //   QLEF.knoepfe.zurueck('Alles löschen',tu)  ruft tu erst beim zweiten Druck auf und gibt dabei den Knopf mit
 //   QLEF.knoepfe.wische(knopf,tu)             ruft tu auf und wischt dabei den alten Stand weg, der unter der Zeile .kopf des Knopfs steht
+//   QLEF.knoepfe.symbol('muell','Löschen',tu) Knopf nur mit Zeichen aus component.js, der Name steht im Tooltip und für Screenreader
 //   QLEF.knoepfe.letzter('Letzten …',tu)      nimmt nur den letzten Eintrag zurück
+//   QLEF.knoepfe.rund('vor','Weiter',tu)      runder Knopf, wenn sich etwas Schritt für Schritt aufbaut. Zeichen: rueck, vor, anfang, hoeren, halt
+//                                             knopf.zeige('anfang','Zurück zum Anfang') wechselt Zeichen und Namen
 (function () {
   // Zurücksetzen sichtbar machen: Ein Bild des alten Stands liegt kurz über dem neuen und wird vom Knopf aus weggewischt
   function wische(b, tu) {
@@ -34,6 +37,14 @@
     w.firstChild.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], zeit).onfinish = () =>
       w.remove();
   }
+
+  var RUND = {
+    rueck: 'M15.5 4.5 8 12l7.5 7.5',
+    vor: 'M8.5 4.5 16 12l-7.5 7.5',
+    anfang: 'M6 5v14M18 5.5v13L8.5 12z',
+    hoeren: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4',
+    halt: 'M7.5 7.5h9v9h-9z',
+  };
 
   QLEF.knoepfe = {
     wische: wische,
@@ -85,12 +96,30 @@
     },
     // Nimmt nur den letzten Eintrag zurück
     letzter(name, tu) {
+      return this.symbol('letzter', name, tu);
+    },
+    symbol(zeichen, name, tu) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'letzter';
-      b.innerHTML = QLEF.zeichen('letzter');
+      b.className = 'symbol ' + zeichen;
+      b.innerHTML = QLEF.zeichen(zeichen);
       b.title = name;
       b.setAttribute('aria-label', name);
+      b.addEventListener('click', tu);
+      return b;
+    },
+    rund(zeichen, name, tu) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rund';
+      b.zeige = (z, n) => {
+        if (b.dataset.zeichen !== z)
+          b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + RUND[z] + '"/></svg>';
+        b.dataset.zeichen = z;
+        b.title = n;
+        b.setAttribute('aria-label', n);
+      };
+      b.zeige(zeichen, name);
       b.addEventListener('click', tu);
       return b;
     },
@@ -101,6 +130,10 @@
       '.zurueck.scharf .uhr{display:block;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:color-mix(in srgb,var(--rot) 32%,transparent);stroke-width:32;animation:uhr 2s linear both}@keyframes uhr{from{stroke-dasharray:0 0 100 100}to{stroke-dasharray:0 100 0 100}}' +
       '.wisch{position:absolute;z-index:4;pointer-events:none}.wisch>:first-child{margin:0!important;width:100%;height:100%;overflow:hidden;background:var(--papier)}.wisch>i{position:absolute;top:0;bottom:0;left:100%;width:3px;border-radius:2px;background:#8a8a8a;box-shadow:0 0 14px 4px rgba(138,138,138,.55)}.zurueck span:empty{display:none}' +
       '.play:not(.an) .halt,.play.an .los{display:none}' +
-      '.letzter{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}.letzter+.zurueck{margin-left:-6px}.letzter:hover{background:var(--grau-leicht)}.letzter svg{width:22px;height:22px;fill:var(--akzent)}',
+      '.rund{flex:none;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%}.rund svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
+      '.rund:hover:not(:disabled,[aria-disabled=true]){background:color-mix(in srgb,var(--akzent) 15%,transparent)}.rund:is(:disabled,[aria-disabled=true]){opacity:.3;cursor:default}.rund:is([data-zeichen=anfang],[data-zeichen=halt]) path{fill:currentColor}' +
+      '.symbol{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:40px;padding:0;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}:is(.letzter,.sichern)+.zurueck{margin-left:-6px}.symbol:hover:not(:disabled){background:var(--grau-leicht)}.symbol svg{width:22px;height:22px;fill:var(--akzent)}' +
+      '.symbol[aria-pressed=true],.symbol[aria-pressed=true]:hover:not(:disabled){color:inherit;background:color-mix(in srgb,var(--akzent) 24%,var(--papier));border-color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}' +
+      '.symbol.ohr svg{fill:none;stroke:var(--akzent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
   };
 })();

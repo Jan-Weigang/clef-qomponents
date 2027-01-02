@@ -17,7 +17,7 @@
 //   Erst die Bewegung, dann erscheint oder verschwindet, was im selben Schritt in data-add und data-remove steht. Regeln in core/targets.js
 // data-color="1-3": Diese Töne bekommen Farben, und mit ihnen alle gleichen Töne im Beispiel
 // data-play="1-7": Diese Spalten klingen, sonst die neuen. data-play="" lässt den Schritt stumm
-// data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang
+// data-tempo="80": im notierten Rhythmus, Viertel = 80 (leer: Tempo des Stücks). Sonst sind alle Spalten gleich lang: 0,43 s, mit Akkorden 0,9 s
 // Attribute zusätzlich zu <qlef-notenblatt>: namen="Em F♯° *" und stufen="i ii° *" ersetzen die Vorschläge (ein Eintrag pro Spalte, * = nichts),
 //   merksatz="Gustav Gans …" (ein Wort unter jedem Schrittzeichen der Tonleiter, bleibt bei seinen Tönen; ohne Wert wählt die Engine den passenden),
 //   farben="4 3 0 1" (eigene Farbnummer pro Spalte für data-color, gleicher Ton = gleiche Nummer, Farbverlauf wie bei <qlef-notenblatt notenfarben>),
@@ -83,11 +83,6 @@
   function klasse(x) {
     return ((QLEF.ziele.hoehe(x) % 12) + 12) % 12;
   }
-  // Halbvermindert heißt hier m7♭5 wie in den Akkordsymbolen der Datei, sonst überall ø
-  function akkord(namen) {
-    var a = A.bestimme(namen);
-    return a && a.zusatz === 'ø' ? Object.assign(a, { zusatz: 'm7♭5' }) : a;
-  }
   // Stufe bezogen auf die Durtonleiter über demselben Grundton: In Moll heißt es also i, ♭III, ♭VI
   function stufe(a, grundton) {
     var i = (QLEF.analyse.platz(a.grund) - QLEF.analyse.platz(grundton) + 7) % 7,
@@ -108,14 +103,28 @@
         var w = this.shadowRoot;
         w.appendChild(document.createElement('style')).textContent = STIL;
         this.ablauf = new QLEF.Ablauf(this, (k, richtung) => this.zeigeSchritt(k, richtung));
-        this.nochmal = this.ablauf.knopf('Noch einmal anhören', () => {
+        this.nochmal = this.ablauf.hoerknopf('Anhören', () => {
+          var k = this.ablauf.stand,
+            wartet = this.ablauf.wartet;
           this.stoppe();
+          if (wartet) this.ablauf.gesehen.delete(k); // noch einmal von vorn, also weiter warten
           this.fuehreVor(true);
         });
+        // Steht der erste Schritt noch aus, zeigt „Weiter“ erst ihn, noch bevor der Ablauf den Klick bekommt. Ebenso der Punkt des aktuellen Schritts
+        this.ablauf.leiste.addEventListener(
+          'click',
+          e => {
+            if (!this.ausstehend) return;
+            if (!this.ablauf.weiter.contains(e.target) && !e.target.closest('[aria-current]')) return;
+            e.stopPropagation();
+            this.fuehreVor();
+          },
+          true,
+        );
         this.herkunft = document.createElement('p');
         this.herkunft.className = 'herkunft';
-        this.feld.after(this.ablauf.leiste, this.ablauf.texte, this.herkunft);
-        if (this.hasAttribute('vorlage')) {
+        this.feld.after(this.ablauf.texte, this.herkunft, this.ablauf.leiste);
+        if (this.ist('vorlage')) {
           this.html = document.createElement('details');
           this.html.hidden = true;
           this.html.innerHTML =
@@ -252,7 +261,18 @@
       }
       gezeichnet() {
         this.feld.classList.remove('weich');
+        var aus = this.ausstehend,
+          p = this.plan[0];
         if (this.plan.length) this.ablauf.gehe(this.ablauf.stand);
+        // Was sich Ton für Ton aufbaut, fehlt am Anfang und erscheint mit dem ersten Klick. Sonst brächte „Anhören“ etwas, das schon da war.
+        // Beim Drucken hat das Feld eine feste Breite, dann steht alles da
+        if (aus && p && this.bautAuf(p)) {
+          if (!this.feld.style.width) {
+            this.raeumeAb(p);
+            this.male();
+          }
+          this.ausstehend = true;
+        }
         this.werdeWeich();
       }
       // Erst danach weich überblenden, sonst blitzt beim Öffnen kurz alles auf
@@ -281,6 +301,7 @@
           art = this.hochgeladen ? 'moeglich' : L && L.length ? '' : 'vorschlag',
           roh = art ? this.schrittvorschlag() : [].map.call(L, l => Object.assign({ text: l.innerHTML }, l.dataset));
         this.plan = [];
+        this.ausstehend = true; // der erste Schritt war noch nicht zu sehen
         roh.forEach(p => this.plan.push(this.pruefe(p, this.plan[this.plan.length - 1])));
         this.fassungen = this.bilder.map((b, i) => (i ? {} : { osmd: this.osmd, blatt: this.feld.firstElementChild }));
         this.ablauf.fuelle(this.plan.map(p => p.text));
@@ -372,7 +393,7 @@
         this.tonart = g
           ? { name: g.name, grund: g.toene[0] }
           : K && { name: K.name, grund: K.leiter[0], leiter: K.leiter, fremd: K.fremd };
-        this.akkorde = this.spalten.map(s => akkord(s.filter(x => x.name).map(x => x.name)));
+        this.akkorde = this.spalten.map(s => A.bestimme(s.filter(x => x.name).map(x => x.name)));
         // Ein einzelner Akkord verrät keine Tonart: Er gilt dann selbst als Grundakkord
         var E = this.akkorde.filter(Boolean),
           e = E[0];
@@ -411,8 +432,8 @@
       // Ein Wort pro Schritt der Tonleiter: worte[j] gehört zum Schritt vor Spalte leiter[j].
       // Eigene Wörter gehören zu dem Ton, bei dem der Schritt beginnt, und wandern mit ihm.
       merkworte() {
-        if (!this.hasAttribute('merksatz')) return [];
-        var w = this.hochgeladen ? '' : this.getAttribute('merksatz').trim(),
+        if (!this.ist('merksatz')) return [];
+        var w = this.hochgeladen ? '' : this.wert('merksatz').trim(),
           L = this.leiter.map(i => this.spalten[i - 1][0]);
         if (!w) return [''].concat(QLEF.merksatz(L.slice(1).map((x, i) => x.m - L[i].m)));
         w = w.split(/\s+/);
@@ -518,7 +539,7 @@
         toene.forEach((s, i) => {
           var N = l => l.map(x => x.n),
             gleich = N(s).sort().join() === N(vor.toene[i]).sort().join(),
-            a = akkord(N(s).filter(Boolean));
+            a = A.bestimme(N(s).filter(Boolean));
           if (!gleich) {
             b.namen[i] = a ? a.grund + a.zusatz : '';
             b.stufen[i] = a && this.tonart ? stufe(a, this.tonart.grund) : '';
@@ -537,7 +558,7 @@
           return h > 10 && h < 50 ? h + 40 : h; // kein Orange, so leuchtet das Abspielen
         };
         if (!this.farbtoene || this.farbtoene.von !== this.bilder[0]) {
-          var E = this.hochgeladen ? [] : zahlen(this.getAttribute('farben')),
+          var E = this.hochgeladen ? [] : zahlen(this.wert('farben')),
             gross = Math.max.apply(null, E.concat(1)),
             T = (this.farbtoene = { von: this.bilder[0], anzahl: 0 });
           this.bilder[0].toene.forEach((s, i) =>
@@ -939,8 +960,13 @@
       // ---------- Schritte ----------
       zeigeSchritt(k, richtung) {
         this.stoppe();
+        this.ausstehend = false;
         this.nochmal.disabled = !this.plan[k].spiel.length;
-        if (richtung > 0) return this.fuehreVor();
+        // Auch nach einem Sprung beginnt der Schritt dort, wo der vorige aufhört
+        if (richtung > 0) {
+          this.setze(k - 1);
+          return this.fuehreVor();
+        }
         var n = this.plan[k + 1];
         if (richtung < 0 && n.wege.length && !QLEF.ruhig()) {
           var halt = this.spieler.beginne(() => this.zeigeStand(k));
@@ -959,30 +985,45 @@
         if (this.bewegung) this.bewegung();
         this.setze(k);
         this.male();
+        this.laeuftMit = false;
         this.klingt([]);
       }
+      // Auch der Play-Knopf über den Noten baut den ersten Schritt auf, wenn er noch aussteht
+      spiele(toene, fertig) {
+        if (this.ausstehend && !toene) return this.fuehreVor(true, fertig);
+        return super.spiele(toene, fertig);
+      }
+      // Erscheint in diesem Schritt eine Spalte nach der anderen?
+      bautAuf(p) {
+        return p.spiel.length > 1 && (p.neu.some(t => !/:/.test(t)) || p.farbe.length > 0);
+      }
+      // Was erst mit seiner Spalte erscheint, ist am Anfang noch nicht da
+      raeumeAb(p) {
+        p.neu.forEach(t => {
+          if (p.spiel.indexOf(p.orte[t]) >= 0) delete this.da[t];
+        });
+        if (p.farbe.length) this.farben = Object.assign({}, p.farbenVorher);
+      }
       // Den Schritt aufbauen: erst wandern, dann erscheinen neue Töne, sobald ihre Spalte klingt
-      fuehreVor(nochmal) {
+      fuehreVor(nochmal, fertig) {
+        this.ausstehend = false;
         var k = this.ablauf.stand,
           p = this.plan[k],
           S = p.spiel,
           klang = null,
-          neueToene = p.neu.filter(t => !/:/.test(t)),
-          aufbauen = S.length > 1 && (neueToene.length || p.farbe.length);
+          aufbauen = this.bautAuf(p);
         var halt = this.spieler.beginne(() => {
           if (klang) klang();
           this.zeigeStand(k);
+          this.ablauf.beende(k);
+          if (fertig) fertig();
         });
+        this.ablauf.beginne(k);
         this.klingt([]);
         var spiele = () => {
           if (!S.length) return halt();
           this.setze(k);
-          if (aufbauen) {
-            p.neu.forEach(t => {
-              if (S.indexOf(p.orte[t]) >= 0) delete this.da[t];
-            });
-            if (p.farbe.length) this.farben = Object.assign({}, p.farbenVorher);
-          }
+          if (aufbauen) this.raeumeAb(p);
           this.male();
           var F,
             liste = [].concat
@@ -1004,10 +1045,11 @@
             liste.forEach(x => {
               if (Z.indexOf(x.t) < 0) Z.push(x.t);
             });
-            var D = Z.length < liste.length || p.farbe.length ? 900 : 430;
+            var D = Z.length < liste.length ? 900 : 430; // Akkorde brauchen mehr Zeit als einzelne Töne
             F = liste.map(x => ({ m: x.m, schlag: x.schlag, t: Z.indexOf(x.t) * D, d: D, noten: [x] }));
           }
           if (!F.length) return halt();
+          this.laeuftMit = !aufbauen && F.some(x => x.t !== F[0].t);
           var h = QLEF.klang.folge(F, {
             ende: halt,
             zeig: l => {
@@ -1272,8 +1314,11 @@
       }
 
       // ---------- Antippen, Abspielen und Klaviatur kennen nur, was schon zu sehen ist ----------
-      // Farbe heißt hier „neu“ oder „bewegt sich“. Was klingt, zeigt deshalb nur die Klaviatur
-      leuchte() {}
+      // Farbe heißt hier „neu“ oder „bewegt sich“. Was klingt, zeigt deshalb meist nur die Klaviatur.
+      // In den Noten leuchtet es, wenn in einem Schritt mehrere Spalten nacheinander klingen, die schon alle dastehen: Sonst sähe man nicht, wo man ist
+      leuchte(liste) {
+        super.leuchte(this.laeuftMit ? liste : []);
+      }
       get sichtbare() {
         return this.toene.filter(x => x.da);
       }

@@ -21,7 +21,7 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef
 <main>
 <h1>Werkstatt</h1>
 <p>MusicXML öffnen, Lösung prüfen, fertigen Schnipsel kopieren. <a href="reference.html">Zur Referenz</a></p>
-<qlef-notenblatt id="stueck" tonvorrat hochladen abspielen></qlef-notenblatt>
+<qlef-notenblatt id="stueck" tonvorrat hochladen></qlef-notenblatt>
 <form id="form" hidden>
 <h2>Aufgabe</h2>
 <label>Aufgabentyp <select id="typ"></select></label>
@@ -33,6 +33,7 @@ button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--qlef
 <label>Klaviatur <select id="klaviatur"><option value="keine">nur die der Seite</option><option value="">eigene über der Aufgabe</option><option value="violine">eigene mit Noten im Violinschlüssel</option><option value="bass">eigene mit Noten im Bassschlüssel</option><option value="violine bass">eigene mit Violin- und Bassschlüssel</option></select></label>
 <label>Umfang der eigenen Klaviatur, etwa C3 C5 (leer: passt sich an) <input id="umfang" type="text"></label>
 <label class="haken"><input id="tonvorrat" type="checkbox"> Klaviatur zeigt den Tonvorrat des Stücks</label>
+<label class="haken"><input id="vorzeichenhilfe" type="checkbox"> Vorzeichen beim Abspielen und Antippen vor der Note zeigen</label>
 <label class="haken"><input id="unten" type="checkbox"> Eigene Klaviatur: gespielte Tasten nur unten markieren</label>
 <label class="haken"><input id="hochladen" type="checkbox"> Lernende dürfen eigene Stücke öffnen</label>
 <h2>Lösung</h2>
@@ -54,22 +55,24 @@ QLEF.bereit.then(function(){
   Object.keys(QLEF.typen).forEach(function(t){$('typ').add(new Option(QLEF.typen[t].titel,t))});
   blatt.addEventListener('qlef-load',function(e){xml=e.detail.xml;$('form').hidden=false;$('tempo').value=Math.round(blatt.tempo);eigene=false;male()});
 
+  // Ist der Schalter beim gewählten Typ von selbst an?
+  function standard(name){return customElements.get($('typ').value).prototype.standard.indexOf(name)>=0}
   function element(){return $('felder').appendChild(document.createElement('label'))}
   function felder(){
     $('felder').textContent='';
     QLEF.typen[$('typ').value].felder.forEach(function(f){
       var l=element(),n;
-      if(!f[2]){l.className='haken';n=document.createElement('input');n.type='checkbox';l.append(n,' '+f[1])}
+      if(!f[2]){l.className='haken';n=document.createElement('input');n.type='checkbox';n.checked=n.an=standard(f[0]);l.append(n,' '+f[1])}
       else if(f[2]==='text'){n=document.createElement('input');n.type='text';l.append(f[1],n)}
       else{n=document.createElement('select');f[2].forEach(function(w,i){n.add(new Option(w[1],i))});l.append(f[1],n)}
       n.dataset.attr=f[0];n.wahl=Array.isArray(f[2])?f[2]:null})}
   // Attribute des Bausteins ohne die Lösung
   function attribute(){
-    var a={abspielen:''};
+    var a=standard('abspielen')?{}:{abspielen:''};
     $('felder').querySelectorAll('[data-attr]').forEach(function(n){
-      var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked?'':null):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
+      var w=n.wahl?n.wahl[n.value][0]:n.type==='checkbox'?(n.checked===n.an?null:n.checked?'':'false'):n.value.trim()||null;if(w!==null)a[n.dataset.attr]=w});
     ['info','title','composer'].forEach(function(n){var w=$(n).value.trim();if(w)a[n]=w});
-    if($('tonvorrat').checked)a.tonvorrat='';if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a.loesung='';if($('tempo').value)a.tempo=$('tempo').value;return a}
+    if($('tonvorrat').checked)a.tonvorrat='';if($('vorzeichenhilfe').checked)a['vorzeichen-hilfe']='';if($('hochladen').checked)a.hochladen='';if($('zeige').checked)a.loesung='';if($('tempo').value)a.tempo=$('tempo').value;return a}
   // Eigene Klaviatur mit ihren Einstellungen oder null
   function klaviatur(){
     if($('klaviatur').value==='keine')return null;

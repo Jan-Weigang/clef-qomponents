@@ -6,17 +6,20 @@
 //   stelleHer(sicherung)            trägt es wieder ein und zeichnet
 //   this.merken.beginne()           sobald Attribute und Noten feststehen (bei Noten macht das score.js). Liest das Gemerkte, zeichnet aber nichts
 //   this.merken.stelleHer()         sobald die Aufgabe gezeichnet ist
-// Gespeichert wird von selbst: nach meldeEingabe(), nach dem Checken und wenn Hilfestellung oder Lösung geöffnet werden.
+// Gespeichert wird von selbst: nach meldeEingabe(), nach dem Checken und wenn Hilfe oder Lösung geöffnet werden.
 // Jede Änderung meldet qlef-progress mit detail {started, helped, solved}, dasselbe steht in element.fortschritt:
 //   started   es steht gerade etwas da
-//   helped    Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war
+//   helped    Hilfe oder Lösung war offen, bevor die Aufgabe gelöst war
 //   solved    gelöst. Ohne helped ist es ohne Hilfe gelöst
+// Für das Siegel merkt es sich dazu die beste Stufe: meister auf Anhieb, gold ohne Hilfe, silber mit Hilfe, holz mit offener Lösung.
+// Auf Anhieb heißt: ohne Hilfe und ohne ein falsches Checken. Nach einem falschen gibt es höchstens Gold, ab zwei höchstens Silber. Aufgaben ohne Knopf für die Hilfe gelten als ohne Hilfe gelöst.
 // Einmal gelöst bleibt gelöst. Hochgeladene Stücke merkt es sich nicht. Ist der Speicher des Browsers gesperrt, geht nur das Merken nicht.
 (function () {
   // Zählt nicht zur Aufgabe. Was hier fehlt, lässt sie nach einer Änderung höchstens unnötig neu beginnen.
+  // Ob ein Schalter dasteht, „true“ heißt oder von selbst an ist, macht keinen Unterschied
   // src fehlt mit Absicht im Hash, denn die Noten selbst zählen
   var EGAL =
-    /^(id|class|style|slot|hidden|lang|dir|role|tabindex|(data|aria)-.*|merken|src|abspielen|tempo|zoom|info|title|composer|klaviatur|tonvorrat|tonnamen|notenfarben|hochladen|loesung|fehler-markieren)$/;
+    /^(id|class|style|slot|hidden|lang|dir|role|tabindex|(data|aria)-.*|merken|src|abspielen|tempo|zoom|info|title|composer|klaviatur|tonvorrat|tonnamen|notenfarben|hochladen|loesung|loesung-name|fehler-markieren|export)$/;
 
   // 53 Bit, Verfahren cyrb53 von bryc (gemeinfrei). Nur zum Unterscheiden, nicht zum Sichern
   function hash(text) {
@@ -35,6 +38,12 @@
     return (text || '').replace(/\s+/g, ' ').trim();
   }
 
+  // Siegel von schlecht nach gut. Leer heißt: noch nicht gelöst
+  var STUFEN = ['', 'holz', 'silber', 'gold', 'meister'];
+  function bessere(a, b) {
+    return STUFEN.indexOf(b) > STUFEN.indexOf(a) ? b : a;
+  }
+
   QLEF.Merken = class {
     constructor(element) {
       this.element = element;
@@ -43,9 +52,12 @@
     leere() {
       this.name = ''; // leer: nichts speichern
       this.eingabe = null;
-      this.hilfe = false; // Hilfestellung oder Lösung war schon einmal offen
-      this.geloest = false;
-      this.allein = false; // gelöst, ohne dass vorher Hilfestellung oder Lösung offen war
+      this.hilfe = false; // Hilfe war schon einmal offen
+      this.loesung = false; // Lösung war schon einmal offen
+      this.fehler = 0; // so oft hat Checken schon „nicht richtig“ gesagt, für dieselbe Eingabe hintereinander nur einmal
+      this.falsche = ''; // die Eingabe dazu
+      this.allein = false; // schon einmal ohne Hilfe gelöst
+      this.stufe = ''; // bestes Siegel bisher
       this.richtig = false; // auch die Eingabe, die gerade dasteht, ist fertig und richtig
       this.gemeldet = '';
     }
@@ -55,21 +67,22 @@
     }
     get schluessel() {
       var e = this.element,
-        teile = e
-          .getAttributeNames()
-          .filter(n => !EGAL.test(n))
+        teile = [...new Set(e.getAttributeNames().concat(e.standard))]
+          .filter(n => !EGAL.test(n) && e.ist(n) && (n !== 'kontext' || e.leistet))
           .sort()
-          .map(n => [n, glatt(e.getAttribute(n))]);
+          .map(n => [n, glatt(e.wert(n))]);
       return e.localName + ':' + hash(JSON.stringify([teile, glatt(e.quelltext)]));
     }
     beginne() {
       this.leere();
       if (!this.aktiv) return;
-      if (this.element.hasAttribute('merken')) this.name = this.schluessel;
+      if (this.element.ist('merken')) this.name = this.schluessel;
       var g = this.lies();
       if (g) {
         this.eingabe = g.eingabe === undefined ? null : g.eingabe;
-        ['hilfe', 'geloest', 'allein', 'richtig'].forEach(k => (this[k] = !!g[k]));
+        ['hilfe', 'loesung', 'allein', 'richtig'].forEach(k => (this[k] = !!g[k]));
+        this.fehler = +g.fehler || 0;
+        this.stufe = bessere('', g.stufe);
       }
       this.melde();
     }
@@ -86,29 +99,40 @@
     }
 
     // ---------- Was die Aufgabe meldet ----------
-    mitHilfe() {
-      this.hilfe = true;
+    // art: hilfe oder loesung, wie beim Knopf
+    mitHilfe(art) {
+      this[art] = true;
       this.halteFest();
     }
     schaffe() {
-      this.geloest = true;
-      if (!this.hilfe) this.allein = true;
+      this.stufe = bessere(
+        this.stufe,
+        this.loesung ? 'holz' : this.hilfe || this.fehler > 1 ? 'silber' : this.fehler ? 'gold' : 'meister',
+      );
+      if (!this.hilfe && !this.loesung) this.allein = true;
+    }
+    verfehle() {
+      var e = JSON.stringify(this.element.sicherung);
+      if (e !== this.falsche) this.fehler++;
+      this.falsche = e;
     }
     halteFest() {
       if (!this.aktiv || this.holt) return;
       this.eingabe = this.element.sicherung;
-      this.richtig = !!this.element.pruefung && this.element.pruefung.geloest; // Harmonisieren hat kein Checken
+      this.richtig = !!this.element.pruefung && this.element.pruefung.geloest; // Harmonisieren checkt nur eigene Töne
       // Dieselbe Aufgabe kann noch einmal offen sein. Was dort schon gelöst ist, geht hier nicht verloren
       var g = this.lies() || {};
-      ['hilfe', 'geloest', 'allein'].forEach(k => (this[k] = this[k] || !!g[k]));
+      ['hilfe', 'loesung', 'allein'].forEach(k => (this[k] = this[k] || !!g[k]));
+      this.fehler = Math.max(this.fehler, +g.fehler || 0);
+      this.stufe = bessere(this.stufe, g.stufe);
       this.schreib();
       this.melde();
     }
     get fortschritt() {
       return {
         started: this.eingabe !== null,
-        helped: this.hilfe && !this.allein, // wer zuerst ohne Hilfe gelöst hat, darf danach nachsehen
-        solved: this.geloest,
+        helped: (this.hilfe || this.loesung) && !this.allein && bessere('gold', this.stufe) !== this.stufe, // wer zuerst ohne Hilfe gelöst hat, darf danach nachsehen
+        solved: !!this.stufe,
       };
     }
     melde() {
@@ -130,8 +154,8 @@
     schreib() {
       if (!this.name) return;
       var g = {};
-      ['eingabe', 'hilfe', 'geloest', 'allein', 'richtig'].forEach(k => {
-        if (this[k] !== null && this[k] !== false) g[k] = this[k];
+      ['eingabe', 'hilfe', 'loesung', 'fehler', 'allein', 'stufe', 'richtig'].forEach(k => {
+        if (this[k] !== null && this[k] !== false && this[k] !== 0 && this[k] !== '') g[k] = this[k];
       });
       try {
         if (Object.keys(g).length) localStorage.setItem(this.name, JSON.stringify(g));

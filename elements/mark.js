@@ -1,12 +1,14 @@
 // Markieren: leitereigene Töne antippen oder Stimmen durch die Akkorde verfolgen, dann „Checken“.
 //   <qlef-markieren>…</qlef-markieren>                   jeden leitereigenen Ton antippen
-//   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Halbtonschritte an den Linien, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“,
-//                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
+//   <qlef-markieren stimmen="3" hts>…                     drei Stimmen verfolgen (1 bis 4), Halbtonschritte an den Linien, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“,
+//                                                          hts="noten" oder "klaviatur" zeigt sie nur dort
 //                                                          Ohne Zahlen auf der Klaviatur zählen dort die Punkte die Töne jeder Stimme durch (1. 2. 3.)
-//   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
+//   <qlef-markieren stimmen="bass" hts intervalle>…       nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 //   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
-// checken: Knopf „Checken“, meldet nur richtig oder falsch. Dazu fehler-markieren: Falsches wird rot, und es steht da, was fehlt.
+//   hilfe="stufen klaviatur button"                       nur wenn in gesucht ein Intervall steht: Hilfe zu den beiden markierten Tönen, mit „button“ erst nach Druck auf „Hilfe“.
+//                                                          stufen zählt in den Noten die Stammtöne dazwischen (I. II. III.), klaviatur auf den Tasten die Halbtonschritte, ohne beide Wörter gibt es beides
+// checken: Knopf „Checken“, von selbst an, ebenso fehler-markieren: Falsches wird rot, und es steht da, was fehlt. Mit fehler-markieren="false" meldet Checken nur richtig oder falsch.
 // graue-takte="1": Diese Takte sind nur zum Hören da. Mehrere mit Leerzeichen: graue-takte="1 3". Gezählt wird ab 1, ein Auftakt zählt mit.
 //
 // Steht in gesucht ein Intervall, wird das Intervall selbst geprüft, sonst gegen den Text in gesucht, ohne Text gegen den Vorschlag. Verstanden wird:
@@ -17,9 +19,10 @@
 (function () {
   var STRICH = ['', '6 4', '.1 4', '10 3 2 3'],
     STIL =
+      QLEF.stammtoene.stil +
       '.marke{fill:none;stroke-width:1.6}.eigen,.eigen path{fill:var(--eigen)!important;stroke:var(--eigen)!important}.marke.ring{stroke:var(--eigen)}' +
       '.falsch,.falsch path{fill:var(--falsch)!important;stroke:var(--falsch)!important}.marke.ring.rot{stroke:var(--falsch);stroke-width:2.2}' +
-      '.klingt.klingt,.klingt.klingt path{stroke:var(--klang)!important;stroke-width:3px}.grau{opacity:.35}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}' +
+      '.klingt.klingt,.klingt.klingt path{stroke:var(--klang)!important;stroke-width:3px}.grau,.ruht{opacity:.35}.ruht .grau{opacity:1}[role=button]:focus{outline:none}[role=button]:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}' +
       STRICH.map(function (_, s) {
         var v = 'var(--stimme-' + (s + 1) + ')';
         return (
@@ -45,8 +48,8 @@
         );
       }).join('') +
       '.marke.zahl{fill:var(--papier);stroke-width:1.4;stroke-dasharray:none}text.marke{fill:var(--tinte);stroke:none;font-weight:700;font-family:var(--schrift)}' +
-      '@media print{.wahl:not(.ziel),.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}' +
-      '.wahl button[aria-pressed=true]{border-color:var(--klang);box-shadow:none;font-weight:700}.ziel{font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--aktiv);color:var(--aktiv-schrift)}';
+      '@media print{.wahl,.paare{display:none!important}}.wahl,.paare{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wahl:empty,.paare:empty:not([style]){display:none}.paare{align-content:flex-start}.wahl button{display:flex;align-items:center;gap:10px;min-height:44px;border-color:transparent;box-shadow:inset 0 0 0 1px currentColor;font-weight:400}' +
+      '.wahl button[aria-pressed=true]{border-color:var(--klang);box-shadow:none;font-weight:700}.wahl svg{width:34px;height:6px}.paare button{min-height:44px}.paare .laeuft{background:var(--aktiv);color:var(--aktiv-schrift)}';
 
   function gleich(a, b) {
     return QLEF.analyse.hoehe(a) === QLEF.analyse.hoehe(b);
@@ -57,6 +60,9 @@
     'qlef-markieren',
     'Töne oder Stimmen markieren',
     class extends QLEF.Aufgabe {
+      get standard() {
+        return ['checken', 'fehler-markieren'];
+      }
       aufbau() {
         var st = this.getAttribute('stimmen');
         this.ziel = QLEF.analyse.intervall(this.getAttribute('gesucht')); // anderer Text ist kein Intervall und ändert die Art der Aufgabe nicht
@@ -71,10 +77,7 @@
         this.paare = document.createElement('div');
         this.paare.className = 'paare';
         this.leiste.before(this.wahl, this.paare);
-        if (this.ziel) {
-          this.wahl.textContent = 'Gesucht: ' + this.ziel.name;
-          this.wahl.classList.add('ziel');
-        } else
+        if (!this.ziel)
           for (let i = 0; i < this.anzahl; i++) {
             var b = this.wahl.appendChild(document.createElement('button'));
             b.type = 'button';
@@ -90,6 +93,14 @@
         this.pruefung = new QLEF.Pruefung(this, () => (this.ziel ? this.regelZiel() : this.regel()));
         this.pruefknopf = this.pruefung.legeKnopf();
         this.pruefknopf.hidden = true;
+        if (this.ziel)
+          this.legeHilfe(this.hilfeworte, () => {
+            this.melde('');
+            this.male();
+            this.markiere();
+            if (this.hilfe && this.wege[0].length < 2) this.melde('Markiere zwei Töne, dann siehst du die Hilfe dazu.');
+            else this.meldeWeite();
+          });
         this.zurueckknopf('Markierungen löschen', () => {
           this.leere();
           this.male();
@@ -97,6 +108,35 @@
           this.meldeEingabe();
         });
         this.leere();
+      }
+      hilft(wort) {
+        var l = this.hilfeworte.filter(w => w !== 'button');
+        return !!this.ziel && this.ist('hilfe') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l));
+      }
+      // Platz für die römischen Zahlen
+      vorLaden(text, o) {
+        text = super.vorLaden(text, o);
+        if (!this.hilft('stufen')) return text;
+        var p = QLEF.stammtoene.reserviere(text, o, { wort: 'Sekunde', zeilen: 1 });
+        this.platzvers = p.vers;
+        return p.xml;
+      }
+      // Die beiden markierten Töne, solange die Hilfe zu sehen ist. Über eine Oktave hinaus gibt es keine
+      get hilfspaar() {
+        var v = this.ziel && this.hilfe ? this.wege[0] : [];
+        if (v.length < 2) return null;
+        var l = this.abstand(v[0], v[1]);
+        return l.st < 8 && Math.abs(l.h) <= 12 ? { a: v[0], b: v[1], h: Math.abs(l.h) } : null;
+      }
+      meldeWeite() {
+        if (this.ziel && this.hilfe && this.wege[0].length > 1 && !this.hilfspaar)
+          this.melde('Diese Töne liegen mehr als eine Oktave auseinander.');
+      }
+      // Stimmen und Basstöne in gesucht wären schon die Lösung
+      get auftrag() {
+        if (this.ziel) return this.ziel.name;
+        var l = !this.anzahl && QLEF.analyse.leiterName(this.getAttribute('gesucht'));
+        return l ? 'Töne aus ' + l : '';
       }
       titel(s) {
         return this.bass ? 'Basstöne' : 'Stimme ' + (s + 1);
@@ -118,10 +158,17 @@
           this.leere();
         }
         this.ordne();
-        // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen
-        this.pruefknopf.hidden = !this.hasAttribute('checken') || (!!this.anzahl && !this.ziel && !this.gesucht.text);
+        if (this.hilft('stufen')) {
+          var oben = QLEF.stammtoene.platz(this, this.platzvers),
+            ins = this.feld.querySelector('svg').getScreenCTM().inverse();
+          for (var s in oben) oben[s] = new DOMPoint(0, oben[s]).matrixTransform(ins).y;
+          this.platz = oben;
+        }
+        // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen, absenden geht trotzdem
+        this.pruefknopf.hidden =
+          !this.pruefung.gewollt || (!this.leistet && !!this.anzahl && !this.ziel && !this.gesucht.text);
         // Platz für alle Knöpfe, die intervalle noch bringen kann, damit darunter beim Markieren nichts springt
-        if (this.anzahl && this.hasAttribute('intervalle')) {
+        if (this.anzahl && this.ist('intervalle')) {
           this.paare.style.minHeight = '';
           this.paare.innerHTML = '<button>F♯ – F♯</button>'.repeat(this.anzahl * Math.max(0, this.momente.length - 1));
           this.paare.style.minHeight = this.paare.offsetHeight + 'px';
@@ -198,6 +245,7 @@
         }
         this.male();
         this.markiere();
+        this.meldeWeite();
         this.meldeEingabe();
       }
       // Gesuchtes Intervall: zwei Töne, auch gleichzeitig klingende. Ein dritter beginnt ein neues Paar.
@@ -230,9 +278,9 @@
       luecken(s) {
         return this.momente.filter(t => !this.klingend(this.wege[s], t).length).length;
       }
-      // abstaende gilt für Noten und Klaviatur, mit Wert nur für einen der beiden Orte
+      // hts gilt für Noten und Klaviatur, mit Wert nur für einen der beiden Orte
       zahlenIn(ort) {
-        var a = this.getAttribute('abstaende');
+        var a = this.wert('hts');
         return a !== null && (a === ort || !/^(noten|klaviatur)$/.test(a));
       }
       // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder die Wege aller Stimmen in deren Farben
@@ -266,7 +314,13 @@
                 })),
               }))
             : null;
-        QLEF.sende(this, 'qlef-highlight', { notes: l, paths: wege });
+        // Die gezählten Halbtonschritte treten an die Stelle der Linie
+        var h = this.hilft('klaviatur') && this.hilfspaar;
+        QLEF.sende(this, 'qlef-highlight', {
+          notes: l,
+          paths: h ? [] : wege,
+          count: h ? { von: Math.min(T[h.a].m, T[h.b].m), zahl: h.h } : null,
+        });
       }
 
       // ---------- Zeichnen ----------
@@ -276,6 +330,9 @@
         this.zeigePaare();
         if (!svg || !this.einsatz) return;
         svg.querySelectorAll('.marke').forEach(e => e.remove());
+        var h = this.hilft('stufen') && this.hilfspaar;
+        this.blende(svg);
+        QLEF.stammtoene.male(this, h && this.toene[this.letzterKopf(h.a)], h && this.toene[h.b], this.platz);
         this.toene.forEach((x, i) => {
           var a = this.einsatz[i];
           if (a === undefined) return;
@@ -301,6 +358,8 @@
         });
         // Verbunden wird, was markiert ist, auch über ausgelassene Akkorde hinweg: Ob etwas fehlt, sagt erst „Checken“.
         // Erst alle Linien, dann die Zahlen; je Stimme in einem eigenen Abschnitt der Strecke, damit sie sich nicht berühren
+        // Sind die Stufen dazwischen zu sehen, fällt die Linie weg, außer sie trägt eine Zahl
+        if (h && !this.zahlenIn('noten')) return;
         var zahlen = [];
         this.wege.forEach((v, s) =>
           v.slice(1).forEach((b, i) => {
@@ -343,12 +402,14 @@
               zahlen.push([re + aus * 0.75, (p.y + q.y) / 2, p.h, n, kl]);
               return;
             }
-            if (this.zeile(this.toene[this.letzterKopf(a)]) !== this.zeile(this.toene[b])) {
-              // Zeilenumbruch: kurz ansetzen und in der nächsten Zeile weiterführen, dort steht die Zahl
-              var lang = q.h * 1.5 * this.anzahl;
-              this.svg(svg, 'path', { d: 'M' + x1 + ' ' + p.y + 'h' + p.h }, kl);
-              this.svg(svg, 'path', { d: 'M' + x2 + ' ' + q.y + 'h' + -lang }, kl);
-              zahlen.push([x2 - lang * (1 - an), q.y, q.h, n, kl]);
+            var von = this.zeile(this.toene[this.letzterKopf(a)]),
+              bis = this.zeile(this.toene[b]);
+            if (von !== bis) {
+              // Zeilenumbruch: bis zum Zeilenende und ab dem Zeilenanfang weiter, die Zahl steht am längsten Stück
+              var l = this.umbruch(svg, von, bis, [x1, p.y], [x2, q.y], q.h * 1.5),
+                z = l.reduce((m, t) => (t[2] - t[0] > m[2] - m[0] + 1 ? t : m));
+              l.forEach(t => this.svg(svg, 'path', { d: 'M' + t[0] + ' ' + t[1] + 'L' + t[2] + ' ' + t[3] }, kl));
+              zahlen.push([z[0] + (z[2] - z[0]) * an, z[1] + (z[3] - z[1]) * an, q.h, n, kl]);
               return;
             }
             this.svg(svg, 'path', { d: 'M' + x1 + ' ' + p.y + 'L' + x2 + ' ' + q.y }, kl);
@@ -365,6 +426,60 @@
               'font-size': z[2] * 1.02,
             }).textContent = z[3];
           });
+      }
+      // Strecke von p nach q über Druckzeilen hinweg, als stünden sie nebeneinander: ein Stück [x1, y1, x2, y2] je Zeile.
+      // Das letzte ist mindestens so lang wie kurz, auch wenn die Zeile mit dem Ton q beginnt
+      umbruch(svg, von, bis, p, q, kurz) {
+        var ins = svg.getScreenCTM().inverse(),
+          stuecke = [],
+          da = {};
+        this.osmd.GraphicSheet.MeasureList.forEach(m => {
+          var id = m[0] && m[0].ParentMusicSystem.Id;
+          if (!m[0] || id < von || id > bis || da[id]) return;
+          da[id] = true;
+          var stave = m[0].getVFStave(),
+            anfang = stave.getNoteStartX() + 4, // hinter Schlüssel und Vorzeichen
+            ende = new DOMPoint(this.beruehrung.zeilenrand(id).rechts, 0).matrixTransform(ins).x;
+          stuecke.push({
+            oben: stave.getYForLine(0),
+            x1: id === von ? p[0] : id === bis ? Math.min(anfang, q[0] - kurz) : anfang,
+            x2: id === bis ? q[0] : ende,
+          });
+        });
+        // Höhe gegenüber der obersten Notenlinie der Zeile, gleichmäßig über die ganze Strecke
+        var ganz = stuecke.reduce((n, t) => n + t.x2 - t.x1, 0),
+          y = p[1] - stuecke[0].oben,
+          steigung = (q[1] - stuecke[stuecke.length - 1].oben - y) / ganz;
+        return stuecke.map(t => {
+          var y1 = y;
+          y += steigung * (t.x2 - t.x1);
+          return [t.x1, t.oben + y1, t.x2, t.oben + y];
+        });
+      }
+      // Mit Hilfe bleiben nur die beiden markierten Töne kräftig, alles andere wird grau
+      blende(svg) {
+        var h = this.hilfspaar,
+          T = this.toene,
+          kraeftig = T.filter((x, i) => h && (this.einsatz[i] === h.a || this.einsatz[i] === h.b)),
+          kaesten = kraeftig.map(x => x.el.getBoundingClientRect()),
+          beruehrt = e => {
+            var r = e.getBoundingClientRect();
+            return kaesten.some(
+              k => r.left < k.right + 2 && r.right > k.left - 2 && r.top < k.bottom + 9 && r.bottom > k.top - 9,
+            );
+          };
+        svg.querySelectorAll('.ruht').forEach(e => e.classList.remove('ruht'));
+        if (!h) return;
+        T.forEach(x => {
+          if (kraeftig.indexOf(x) >= 0) return;
+          // In einem Akkord mit einem markierten Ton wird nur der Notenkopf grau
+          (kraeftig.some(y => y.el === x.el) ? x.kopf : x.el).classList.add('ruht');
+          if (x.schild) x.schild.classList.add('ruht');
+        });
+        // Hilfslinien, Balken, Bögen und die Hälse unter Balken hängen nicht an den Noten
+        svg.querySelectorAll('.vf-ledgers path,.vf-beam,.vf-stavetie path,.vf-stem').forEach(e => {
+          if (!e.closest('.vf-stavenote') && (e.matches('.vf-beam') || !beruehrt(e))) e.classList.add('ruht');
+        });
       }
       svg(in_, t, o, kl) {
         return QLEF.neuSvg(t, Object.assign({}, o, { 'class': 'marke ' + (kl || '') }), in_);
@@ -383,7 +498,7 @@
       // ---------- Intervalle anhören ----------
       zeigePaare() {
         this.paare.replaceChildren();
-        if (!this.anzahl || !this.hasAttribute('intervalle') || !this.einsatz) return;
+        if (!this.anzahl || !this.ist('intervalle') || !this.einsatz) return;
         var v = this.wege[this.aktiv];
         v.slice(1).forEach((b, i) => {
           var a = v[i];
@@ -550,7 +665,8 @@
           zahl = z.st === undefined && !z.tritonus,
           kein = z.tritonus ? 'kein ' : zahl ? 'nicht ' : 'keine ';
         if (!this.treffer().length) return { hinweis: 'Gesucht: ' + z.name + '. Das kommt in diesem Stück nicht vor.' };
-        if (v.length < 2) return { hinweis: v.length ? 'Markiere noch einen zweiten Ton.' : 'Markiere zwei Töne.' };
+        if (v.length < 2)
+          return { hinweis: v.length ? 'Markiere noch einen zweiten Ton.' : 'Markiere zwei Töne.', leer: true };
         var l = this.abstand(v[0], v[1]);
         if (this.trifft(l))
           return {
@@ -707,7 +823,16 @@
       }
     },
     [
-      ['checken', 'Knopf „Checken“, meldet nur richtig oder falsch'],
+      ['checken', 'Knopf „Checken“'],
+      [
+        'kontext',
+        'Kontext',
+        [
+          [null, 'Lernen'],
+          ['leisten', 'Leisten: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+        ],
+      ],
+      ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [
         'stimmen',
@@ -722,7 +847,7 @@
         ],
       ],
       [
-        'abstaende',
+        'hts',
         'Halbtonschritte an den Linien',
         [
           [null, 'nicht zeigen'],

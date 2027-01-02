@@ -3,27 +3,28 @@
 // Außerhalb einer Aufgabe gehört sie zur ganzen Seite, innerhalb nur zu dieser Aufgabe und steht über ihr.
 // Attribute: umfang="C3 C5" (tiefste und höchste Taste, sonst F3 bis C6 und bei Bedarf weiter),
 //   notenzeile="violine", "bass" oder "violine bass" (Noten unter den Tasten in diesen Schlüsseln, ohne Wert violine), beide jederzeit umschaltbar,
-//   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --qlef-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
+//   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --qlef-klaviatur-breite), zu-id="…" (gehört nur zu diesem Beispiel),
 //   --qlef-klaviatur-oben (CSS): Abstand für eine klebende Kopfzeile der Seite. Ihre eigene Höhe meldet eine klebende Klaviatur der Seite als --qlef-klaviatur-platz.
 //
 //   tastenlicht="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
 // Eine Klaviatur in einer Aufgabe ordnet score.js zu: beispiele nennt dann die Notenbeispiele, die sie zeigt.
-// Markiert sind die Töne des Beispiels in seiner Schreibweise, der erste Ton trägt einen Balken.
+// Markiert sind die Töne des Beispiels in seiner Schreibweise.
 // Jede gespielte Taste meldet das Ereignis qlef-key mit detail.midi (MIDI-Nummer).
 (function () {
   var HELL = ['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'H'],
     FREI = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'H'],
     STIL =
       ':host{font:17px/1.45 var(--schrift);padding:8px 12px;user-select:none;-webkit-user-select:none}' +
-      ':host([klebt]){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]){position:static}}:host([klebt]) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}' +
+      ':host([klebt]:not([klebt=false i])){position:sticky;top:var(--qlef-klaviatur-oben,0px);z-index:10}@media print{:host([klebt]:not([klebt=false i])){position:static}}:host([klebt]:not([klebt=false i])) :is(.tasten,.zeile){max-width:var(--qlef-klaviatur-breite,980px);margin-left:auto;margin-right:auto}' +
       // Die Klaviatur ist über Variablen gestaltbar, Werte in css/styles.css
       '.tasten{position:relative;height:var(--qlef-klaviatur-hoehe,98px);touch-action:none;background:var(--qlef-klaviatur-grund,none);border:var(--qlef-klaviatur-rahmen,0 solid);border-top:var(--qlef-klaviatur-leiste,var(--qlef-klaviatur-rahmen,0 solid));border-radius:var(--qlef-klaviatur-ecken,0)}' +
       'button{position:absolute;top:0;padding:0 0 7px;margin:0;border:var(--qlef-tasten-rand,1px solid #333);border-radius:var(--qlef-tasten-ecken,0 0 5px 5px);background-clip:padding-box!important;display:flex;align-items:flex-end;justify-content:center;font-family:var(--qlef-tasten-schrift,inherit);line-height:1;font-weight:700;font-size:14px;cursor:pointer;touch-action:none}' +
       '.w{height:100%;background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--weiss);color:var(--qlef-weiss-schrift,#666);--schatten:var(--qlef-weiss-schatten,0 0 transparent)}.s{height:var(--qlef-schwarz-hoehe,60%);background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--schwarz);color:#fff;border:var(--qlef-schwarz-rand,var(--qlef-tasten-rand,1px solid #333));border-radius:var(--qlef-schwarz-ecken,var(--qlef-tasten-ecken,0 0 5px 5px));--schatten:var(--qlef-schwarz-schatten,0 0 transparent);z-index:1}' +
       '.w,.s{box-shadow:var(--schatten)}.w.mark{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--marke);color:#222}.s.mark{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--marke-dunkel);color:#fff}' +
       '.w.benannt{color:#111}' +
+      // Component um die Klaviatur kann zeigen, dass Tasten hier etwas auswählen
+      '@media(hover:hover){.w:hover{filter:var(--hover-weiss,none)}.s:hover{filter:var(--hover-schwarz,none)}}' +
       '.wege{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.wege line{stroke-width:3;stroke-linecap:round}.wege path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.wege .rand{stroke:var(--papier);stroke-width:6}.wege circle{stroke:var(--papier);stroke-width:1.5}.wege .nummer{stroke:var(--papier);stroke-width:1}.wege .ton{stroke-width:2.5;paint-order:stroke}.wege .zahl{fill:var(--papier)}.wege text{fill:var(--tinte);font-weight:700;text-anchor:middle}.wege .hell{fill:var(--papier)}' +
-      '.w.erster{box-shadow:inset 0 7px 0 #222,var(--schatten)}.s.erster{box-shadow:inset 0 7px 0 #fff,var(--schatten)}' +
       '.w.an{background:var(--qlef-weiss-glanz,linear-gradient(transparent,transparent)),var(--aktiv);color:var(--aktiv-schrift);--schatten:var(--qlef-gedrueckt,0 0 transparent)}.s.an{background:var(--qlef-schwarz-glanz,linear-gradient(transparent,transparent)),var(--aktiv);color:var(--aktiv-schrift);--schatten:var(--qlef-gedrueckt,0 0 transparent)}' +
       // tastenlicht="unten": nur ein Streifen am Tastenende, darüber bleibt die Farbe der Taste sichtbar
       'button{--streifen:29px}.w{--grund:var(--weiss)}.s{--grund:var(--schwarz)}.w.mark{--grund:var(--marke)}.s.mark{--grund:var(--marke-dunkel)}' +
@@ -62,7 +63,7 @@
           new ResizeObserver(() => this.linien()).observe(this);
           new ResizeObserver(() => {
             this.male();
-            if (this.hasAttribute('klebt') && this.isConnected)
+            if (this.ist('klebt') && this.isConnected)
               document.documentElement.style.setProperty('--qlef-klaviatur-platz', this.offsetHeight + 'px');
           }).observe(this);
         }
@@ -70,7 +71,7 @@
         this.wennGelesen(() => QLEF.auspacken(this));
         // Woher ein Ereignis kommt, auch aus dem Inneren einer Aufgabe mit mehreren Fassungen
         var gilt = e => {
-          var f = this.getAttribute('fuer'),
+          var f = this.getAttribute('zu-id'),
             q = e.composedPath()[0];
           return this.beispiele ? this.beispiele.indexOf(q) >= 0 : f ? e.target.id === f : !q.eigeneKlaviatur;
         };
@@ -81,7 +82,7 @@
           'qlef-highlight': e => {
             if (
               gilt(e) &&
-              (beruehrt || !QLEF.erstes || this.beispiele || this.hasAttribute('fuer') || e.target === QLEF.erstes)
+              (beruehrt || !QLEF.erstes || this.beispiele || this.hasAttribute('zu-id') || e.target === QLEF.erstes)
             )
               this.markiere(e.detail);
           },
@@ -101,7 +102,7 @@
         if (n === 'umfang' || a !== this.schluessel) {
           this.messe();
           this.baue();
-          this.markiere({ notes: this.marken, paths: this.wege, steps: this.schritte });
+          this.markiere({ notes: this.marken, paths: this.wege, steps: this.schritte, count: this.zaehlung });
         }
       }
       // Tasten am Anfang. fest: umfang ist angegeben, dann wächst die Klaviatur nicht mit dem Stück.
@@ -120,7 +121,7 @@
         if (u !== null)
           console.warn('qlef-klaviatur: umfang="' + u + '" ist nicht lesbar, erwartet wird etwa umfang="C3 C5".');
         this.fest = false;
-        var tief = this.getAttribute('notenzeile') === 'bass';
+        var tief = this.wert('notenzeile') === 'bass';
         this.von = tief ? 36 : 53;
         this.bis = tief ? 64 : 84;
       }
@@ -129,9 +130,9 @@
         var w = this.shadowRoot,
           z = w.querySelector('.zeile');
         if (z) z.remove();
-        if (!this.hasAttribute('notenzeile')) return;
+        if (!this.ist('notenzeile')) return;
         z = w.appendChild(document.createElement('div'));
-        var l = this.getAttribute('notenzeile')
+        var l = this.wert('notenzeile')
             .split(/[\s,]+/)
             .filter(Boolean),
           bass = l.indexOf('bass') >= 0;
@@ -228,8 +229,9 @@
       // sign: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
       // paths: verfolgte Stimmen als Punkte und Linien, je Stimme {color,dash,line,labels,numbers,points:[{midi,position}]}, position 0 = Anfang, 1 = Ende des Stücks, ohne position sitzt der Punkt dort, wo man die Taste anschlägt, line = eigene Farbe der Linien, labels = HTS als ovales Schild „3 HTS“ an den Linien, numbers = Punkte zählen die Töne durch (1. 2. 3.)
       // range: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
+      // count: gezählte Halbtonschritte {von,zahl,gesamt}, siehe zaehle()
       // steps: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {from,to,text,color,sign,leap}, sign = Pfad 100 breit und 20 hoch, leap = gestrichelt
-      markiere({ notes: l, sign: zeichen, paths: wege, range: umfang, steps: schritte }) {
+      markiere({ notes: l, sign: zeichen, paths: wege, range: umfang, steps: schritte, count: zaehlung }) {
         var von = this.von,
           bis = this.bis,
           platz = l.map(x => x.midi).concat(umfang || []);
@@ -253,21 +255,21 @@
         }
         this.marken = l;
         for (var m in this.tasten) {
-          this.tasten[m].classList.remove('mark', 'erster', 'benannt');
+          this.tasten[m].classList.remove('mark', 'benannt');
           this.tasten[m].textContent = HELL[m % 12];
         }
-        l.forEach((x, i) => {
+        l.forEach(x => {
           var t = this.tasten[x.midi];
           if (!t) return;
           t.textContent = x.name;
           if (wege) return t.classList.add('benannt');
           t.classList.add('mark');
-          if (!i) t.classList.add('erster');
         });
         var feld = this.shadowRoot.querySelector('.tasten');
         feld.querySelectorAll('.zeichen').forEach(x => x.remove());
         this.wege = wege;
         this.schritte = schritte;
+        this.zaehlung = zaehlung || null;
         this.linien();
         if (zeichen && !schritte && l[1] && this.tasten[l[0].midi] && this.tasten[l[1].midi]) {
           var mitte = l

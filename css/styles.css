@@ -8,11 +8,11 @@
 :root,[data-stil=hell]{--qlef-farbschema:light;
   --qlef-schrift:"Atkinson Hyperlegible",system-ui,sans-serif;--qlef-titelschrift:"Space Grotesk",sans-serif;
   --qlef-ecken:3px;--qlef-knopf-ecken:3px;
-  --qlef-papier:#f7fafd;--qlef-tinte:#14233d;--qlef-akzent:#835a0e;--qlef-klang:#b3740c;--qlef-aktiv:#e6b653;--qlef-aktiv-schrift:#14233d;--qlef-marke:#a5cdf0;--qlef-marke-dunkel:#2b66a0;
-  --qlef-tonhell:36%;--qlef-stimme-1:#b8400a;--qlef-stimme-2:#2f7a0c;--qlef-stimme-3:#7a2fc4;--qlef-stimme-4:#0f5e9c;
+  --qlef-papier:#f7fafd;--qlef-tinte:#14233d;--qlef-akzent:#835a0e;--qlef-klang:#b3740c;--qlef-aktiv:#e6b653;--qlef-aktiv-schrift:#14233d;--qlef-marke:#a5cdf0;--qlef-marke-dunkel:#2b66a0;--qlef-marke-schrift:#14233d;
+  --qlef-tonhell:36%;--qlef-stimme-1:#2779e8;--qlef-stimme-2:#c34498;--qlef-stimme-3:#048a06;--qlef-stimme-4:#6626a0;
   --qlef-stufe:#0b7f82;--qlef-stufe-flaeche:#7fd4cd;--qlef-stufe-schrift:#14233d;--qlef-hts:#7430b0;--qlef-neu:#b3541e;--qlef-eigen:#2b5fa8;--qlef-fremd:#0a7d72;--qlef-falsch:#c81e1e;
   /* Siegel „alles richtig“: dunkel dieselben Farben, es ist ein Abzeichen */
-  --qlef-siegel-rand:#f7fafd;--qlef-siegel-dunkel:#14233d;--qlef-siegel-silber:#adb2bd;--qlef-siegel-silber-tief:#7d8794;--qlef-siegel-silber-hell:#e6eaee;--qlef-siegel-gold-schatten:#5a3600;
+  --qlef-siegel-rand:#f7fafd;--qlef-siegel-dunkel:#14233d;--qlef-siegel-silber:#adb2bd;--qlef-siegel-silber-tief:#7d8794;--qlef-siegel-silber-hell:#e6eaee;--qlef-siegel-gold-schatten:#5a3600;--qlef-siegel-holz:#b57f4c;--qlef-siegel-holz-tief:#6f4322;--qlef-siegel-holz-hell:#e2bd8d;
 
   /* Klaviatur: warme Tasten unter rotem Filz. Eine leichte Schattierung liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
   --qlef-klaviatur-leiste:3.5px solid #bb525d;--qlef-tasten-rand:1px solid #4a3d55;--qlef-tasten-ecken:0 0 5px 5px;
@@ -26,8 +26,8 @@
 /* Dunkel: dieselben Rollen wie hell (blaue Markierungen, Messing für Knöpfe und Linien) auf warmem, fast neutralem Grau.
    Noten und Tasten sind gedämpft statt weiß, damit sie nicht blenden. Was hier fehlt, gilt wie oben. */
 [data-stil=dunkel]{--qlef-farbschema:dark;
-  --qlef-papier:#2b2927;--qlef-tinte:#d5cfc5;--qlef-akzent:#dfaa4c;--qlef-klang:#dfaa4c;--qlef-aktiv:#dfaa4c;--qlef-aktiv-schrift:#2b2927;--qlef-marke:#86b6e0;--qlef-marke-dunkel:#336b9c;
-  --qlef-tonhell:68%;--qlef-stimme-1:#ff9560;--qlef-stimme-2:#86d65a;--qlef-stimme-3:#c598ff;--qlef-stimme-4:#62bbff;
+  --qlef-papier:#2b2927;--qlef-tinte:#d5cfc5;--qlef-akzent:#dfaa4c;--qlef-klang:#dfaa4c;--qlef-aktiv:#dfaa4c;--qlef-aktiv-schrift:#2b2927;--qlef-marke:#86b6e0;--qlef-marke-dunkel:#336b9c;--qlef-marke-schrift:#2b2927;
+  --qlef-tonhell:68%;--qlef-stimme-1:#3186f3;--qlef-stimme-2:#de57aa;--qlef-stimme-3:#83d448;--qlef-stimme-4:#bda5fe;
   --qlef-stufe:#6ccbc4;--qlef-stufe-flaeche:#6ccbc4;--qlef-stufe-schrift:#2b2927;--qlef-hts:#cb9cff;--qlef-neu:#ff9560;--qlef-eigen:#7fb0ff;--qlef-fremd:#4ed3c2;--qlef-falsch:#ff8175;
   --qlef-klaviatur-leiste:3.5px solid #8a1b2b;--qlef-weiss:#d8d0c3;--qlef-weiss-schrift:#4f4750;--qlef-schwarz:#272223;--qlef-tasten-rand:1px solid #2b2624;--qlef-schwarz-rand:1px solid #100d0d}
 
