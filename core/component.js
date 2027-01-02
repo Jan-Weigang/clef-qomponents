@@ -119,8 +119,11 @@
     '@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss .fk,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}' +
     '@media print{.fuss{margin:0;padding:0;background:none}.fuss .fk{display:none}}';
 
-  // Diese Schalter gelten nicht, solange pruefung an ist, auch wenn sie dastehen
+  // Diese Schalter gelten nicht, solange kontext="leisten" gilt, auch wenn sie dastehen
   var VERRAT = ['checken', 'fehler-markieren', 'loesung'];
+
+  // kontext="lernen" gilt auch ohne das Attribut. Bei "leisten" gibt es „Absenden“ statt „Checken“
+  var leistet = e => (e.wert('kontext') || '').trim().toLowerCase() === 'leisten';
 
   QLEF.Baustein = class extends HTMLElement {
     legeAn(stil, html) {
@@ -132,13 +135,16 @@
       return [];
     }
     ist(name) {
-      return this.wert(name) !== null && !(VERRAT.indexOf(name) >= 0 && this.wert('pruefung') !== null);
+      return this.wert(name) !== null && !(VERRAT.indexOf(name) >= 0 && leistet(this));
     }
     wert(name) {
       var w = this.getAttribute(name);
       if (w === null) return this.standard.indexOf(name) >= 0 ? '' : null;
       var wort = w.trim().toLowerCase();
       return wort === 'false' ? null : wort === 'true' ? '' : w;
+    }
+    get leistet() {
+      return leistet(this);
     }
     wennGelesen(tu) {
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tu, { once: true });
@@ -189,7 +195,7 @@
     get unteraufgabe() {
       return undefined;
     }
-    // Knopf „Absenden“ bei pruefung. tu() gibt zurück, was qlef-submit zusätzlich meldet, oder nichts, wenn es nichts abzusenden gibt
+    // Knopf „Absenden“ bei kontext="leisten". tu() gibt zurück, was qlef-submit zusätzlich meldet, oder nichts, wenn es nichts abzusenden gibt
     absendeknopf(tu) {
       return this.fussknopf('absenden', 'Absenden', () => {
         var stand = this.ereignisdaten, // vor tu(), danach ist vielleicht schon die nächste Unteraufgabe dran
@@ -201,7 +207,7 @@
       });
     }
     meldeEingabe() {
-      if (this.ist('pruefung')) this.melde(''); // „Abgesendet.“ gilt nur für die Eingabe von eben
+      if (this.leistet) this.melde(''); // „Abgesendet.“ gilt nur für die Eingabe von eben
       QLEF.sende(this, 'qlef-change', this.ereignisdaten);
       this.merken.halteFest();
     }

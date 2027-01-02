@@ -3,7 +3,7 @@
 // Außerhalb einer Aufgabe gehört sie zur ganzen Seite, innerhalb nur zu dieser Aufgabe und steht über ihr.
 // Attribute: umfang="C3 C5" (tiefste und höchste Taste, sonst F3 bis C6 und bei Bedarf weiter),
 //   notenzeile="violine", "bass" oder "violine bass" (Noten unter den Tasten in diesen Schlüsseln, ohne Wert violine), beide jederzeit umschaltbar,
-//   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --qlef-klaviatur-breite), fuer="id" (gehört nur zu diesem Beispiel),
+//   klebt (bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit --qlef-klaviatur-breite), zu-id="…" (gehört nur zu diesem Beispiel),
 //   --qlef-klaviatur-oben (CSS): Abstand für eine klebende Kopfzeile der Seite. Ihre eigene Höhe meldet eine klebende Klaviatur der Seite als --qlef-klaviatur-platz.
 //
 //   tastenlicht="unten" (klingende Tasten nur unten markieren, damit die Farbe der markierten Töne sichtbar bleibt).
@@ -72,7 +72,7 @@
         this.wennGelesen(() => QLEF.auspacken(this));
         // Woher ein Ereignis kommt, auch aus dem Inneren einer Aufgabe mit mehreren Fassungen
         var gilt = e => {
-          var f = this.getAttribute('fuer'),
+          var f = this.getAttribute('zu-id'),
             q = e.composedPath()[0];
           return this.beispiele ? this.beispiele.indexOf(q) >= 0 : f ? e.target.id === f : !q.eigeneKlaviatur;
         };
@@ -83,7 +83,7 @@
           'qlef-highlight': e => {
             if (
               gilt(e) &&
-              (beruehrt || !QLEF.erstes || this.beispiele || this.hasAttribute('fuer') || e.target === QLEF.erstes)
+              (beruehrt || !QLEF.erstes || this.beispiele || this.hasAttribute('zu-id') || e.target === QLEF.erstes)
             )
               this.markiere(e.detail);
           },

@@ -281,7 +281,7 @@
           } else if (stufe && !da) zeile(stufe, 'fest');
           if (stufe) sagt.push(stufe);
           if (fest.indexOf('hts') >= 0) {
-            var h = this.eingaben.hts[i]; // bei pruefung geht es auch mit leeren Feldern weiter
+            var h = this.eingaben.hts[i]; // bei kontext="leisten" geht es auch mit leeren Feldern weiter
             zeile(h === undefined ? '–' : hts(h), 'fest');
             sagt.push(h === undefined ? 'keine Angabe' : hts(h, true));
           }
@@ -520,7 +520,14 @@
         ],
       ],
       ['checken', 'Knopf „Checken“'],
-      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+      [
+        'kontext',
+        'Kontext',
+        [
+          [null, 'Lernen'],
+          ['leisten', 'Leisten: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+        ],
+      ],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
     ],
   );

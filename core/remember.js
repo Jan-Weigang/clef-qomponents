@@ -68,7 +68,7 @@
     get schluessel() {
       var e = this.element,
         teile = [...new Set(e.getAttributeNames().concat(e.standard))]
-          .filter(n => !EGAL.test(n) && e.ist(n))
+          .filter(n => !EGAL.test(n) && e.ist(n) && (n !== 'kontext' || e.leistet))
           .sort()
           .map(n => [n, glatt(e.wert(n))]);
       return e.localName + ':' + hash(JSON.stringify([teile, glatt(e.quelltext)]));

@@ -18,7 +18,7 @@
 //   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
 //                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
 //   merken                     das Gerät merkt sich die Akkorde
-//   pruefung                   Knopf „Absenden“, keine Lösung. qlef-submit meldet correct: null, nur bei aufgabe="stufe akkord" steht dort, ob die Töne zu den Stufen passen
+//   kontext="leisten"          Knopf „Absenden“, keine Lösung. qlef-submit meldet correct: null, nur bei aufgabe="stufe akkord" steht dort, ob die Töne zu den Stufen passen
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
 // Eigene Markierungen legt das Projekt fest, direkt nach qlef-components.js. Die Engine selbst bringt keine mit:
@@ -352,7 +352,7 @@
 
         if (this.aufgaben.length > 1) this.legeSchritte();
         // Ob die Akkorde passen, entscheidet die Seite
-        else if (this.ist('pruefung')) this.absendeknopf(() => ({ correct: null, done: true }));
+        else if (this.leistet) this.absendeknopf(() => ({ correct: null, done: true }));
 
         // Auswahl unter dem angetippten Takt
         var p = (this.auswahl = neu('div', {}, w));
@@ -400,7 +400,7 @@
         var e = (this.editor = document.createElement('qlef-eintragen'));
         e.schmal = true;
         e.className = 'editor';
-        ['aufgabe akkord', 'plaetze 1', 'checken false'].forEach(a => e.setAttribute(...a.split(' ')));
+        ['aufgabe akkord', 'slots 1', 'checken false'].forEach(a => e.setAttribute(...a.split(' ')));
         if (this.akkordzeilen === 2) e.setAttribute('notenzeile', 'violine bass');
         else if (this.lage === 'weit') e.setAttribute('notenzeile', 'bass');
         var hilfen = this.hilfeworte.filter(h => h !== 'button');
@@ -1160,7 +1160,14 @@
           ['stufe akkord', 'erst Stufen, dann eigene Töne dazu'],
         ],
       ],
-      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+      [
+        'kontext',
+        'Kontext',
+        [
+          [null, 'Lernen'],
+          ['leisten', 'Leisten: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+        ],
+      ],
       ['tonart', 'Tonart, zum Beispiel E-Moll (leer = automatisch)', 'text'],
       ['stufen', 'Stufen zur Auswahl, zum Beispiel i II iv V (leer = alle)', 'text'],
       [
