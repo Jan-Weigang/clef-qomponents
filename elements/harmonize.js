@@ -421,7 +421,7 @@
       // Lampe im Popover, nur mit dem Zusatz „button“
       legeLampe(leiste) {
         if (!this.editor || this.hilfeworte.indexOf('button') < 0) return;
-        var b = (this.lampe = QLEF.knoepfe.symbol('hilfe', 'Hilfestellung', () => {
+        var b = (this.lampe = QLEF.knoepfe.symbol('hilfe', 'Hilfe', () => {
           this.editor.hilfe = !this.editor.hilfe;
           b.setAttribute('aria-pressed', this.editor.hilfe);
           this.editor.zeigeHilfe();

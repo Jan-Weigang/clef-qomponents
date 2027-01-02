@@ -6,7 +6,7 @@
 //   <qlef-markieren stimmen="bass" hts intervalle>…       nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 //   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
-//   hilfestellung="stufen klaviatur button"               nur wenn in gesucht ein Intervall steht: Hilfe zu den beiden markierten Tönen, mit „button“ erst nach Druck auf „Hilfestellung“.
+//   hilfestellung="stufen klaviatur button"               nur wenn in gesucht ein Intervall steht: Hilfe zu den beiden markierten Tönen, mit „button“ erst nach Druck auf „Hilfe“.
 //                                                          stufen zählt in den Noten die Stammtöne dazwischen (I. II. III.), klaviatur auf den Tasten die Halbtonschritte, ohne beide Wörter gibt es beides
 // checken: Knopf „Checken“, von selbst an, ebenso fehler-markieren: Falsches wird rot, und es steht da, was fehlt. Mit fehler-markieren="false" meldet Checken nur richtig oder falsch.
 // graue-takte="1": Diese Takte sind nur zum Hören da. Mehrere mit Leerzeichen: graue-takte="1 3". Gezählt wird ab 1, ein Auftakt zählt mit.

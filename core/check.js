@@ -106,7 +106,7 @@
       this.siegel.title = {
         meister: 'Auf Anhieb gelöst',
         gold: 'Ohne Hilfe gelöst',
-        silber: 'Mit Hilfestellung oder nach mehreren Versuchen gelöst',
+        silber: 'Mit Hilfe oder nach mehreren Versuchen gelöst',
         holz: 'Mit Lösung gelöst',
       }[stufe];
     }

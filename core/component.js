@@ -166,7 +166,7 @@
       var mitKnopf = worte.indexOf('button') >= 0;
       this.hilfe = !!worte.length && !mitKnopf;
       if (!mitKnopf) return null;
-      var k = this.fussknopf('hilfe', 'Hilfestellung', () => {
+      var k = this.fussknopf('hilfe', 'Hilfe', () => {
         this.hilfe = !this.hilfe;
         k.setAttribute('aria-pressed', this.hilfe);
         tu();

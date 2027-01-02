@@ -8,7 +8,7 @@
 //                      Mehrere mit Leerzeichen, in dieser Reihenfolge: Ist eine richtig gecheckt, kommt die nächste, das Ergebnis bleibt im Feld stehen
 //   checken            Knopf „Checken“, von selbst an. Bei mehreren Unteraufgaben ist er immer da
 //   fehler-markieren   von selbst an: Beim Checken werden falsche Felder rot, und es steht da, wie viele fehlen. Mit "false" meldet es nur richtig oder falsch
-//   hilfestellung      Hilfe zum Intervall, dessen Feld offen ist oder unter der Maus liegt, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“:
+//   hilfestellung      Hilfe zum Intervall, dessen Feld offen ist oder unter der Maus liegt, mit dem Zusatz „button“ erst nach Druck auf „Hilfe“:
 //             stufen     zählt in den Noten die Stammtöne vom unteren zum oberen Ton, darunter I. II. III.
 //             klaviatur  zählt auf der Klaviatur die Halbtonschritte als Punkte und Linien
 //             Ohne eins der beiden Wörter gibt es beides
