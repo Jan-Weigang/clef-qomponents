@@ -8,6 +8,8 @@
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
 //   lage="vierstimmig"         Klaviersatz in zwei Notenzeilen: unten der Basston, darüber drei Stimmen mit kurzen Wegen, siehe core/voice-leading.js
+//   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
+//                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
 //   merken                     das Gerät merkt sich die Akkorde
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
@@ -25,6 +27,7 @@
     ANGEBOT = { dur: 'I ii iii IV V vi vii°', moll: 'i ii° ♭III iv v V ♭VI ♭VII' },
     ABSTAND = 37,
     HOCH = 56, // Abstand des Akkordkastens zur Notenzeile und seine Höhe in px
+    VERSATZ = 28, // So viel schaut die eigene Wahl oben hinter der Lösung hervor, in px
     STIL =
       ':host{position:relative}.noten{position:relative}.schicht{position:absolute;left:0;top:0}' +
       '.takt{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;border:0;border-radius:6px;font-weight:400;touch-action:manipulation}' +
@@ -36,11 +39,19 @@
       S.stil +
       '.k.leer{border-style:dashed;border-color:currentColor;opacity:.65}.k.leer strong{line-height:42px}' +
       '.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}' +
+      // Lösung über den eigenen Akkorden
+      '.takt.stimmt .k{position:relative}.haken{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--akzent)}.haken svg{width:14px;height:14px;fill:var(--papier)}' +
+      '.paar{position:relative;display:block}.paar .k:not(.meins){position:absolute;left:7px;right:-7px;top:' +
+      VERSATZ +
+      'px;border-style:solid;opacity:1}' +
+      '.meins{border-style:dashed;color:color-mix(in srgb,var(--tinte) 55%,var(--papier))}.meins.weiter{border-color:color-mix(in srgb,var(--tinte) 35%,var(--papier));background:var(--papier)}' +
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 10px;padding-right:36px;font-weight:700}.auswahl .zu{position:absolute;right:2px;top:2px;border:0}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
       '.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
-      'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
+      'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung{display:grid;grid-template-columns:auto 1fr;align-items:center}.loesung>*{grid-column:2}.loesung .play{grid-area:1/1/3/2;margin-right:12px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
       '@media print{.k.leer{visibility:hidden}}';
+  // Ansage vor dem Akkord, wenn die Lösung darüberliegt
+  var WORTE = { '': '', stimmt: 'stimmt, ', anders: 'Lösung ', ergaenzt: 'Lösung ' };
   var neu = QLEF.neu;
   function mod(x) {
     return ((x % 12) + 12) % 12;
@@ -317,18 +328,14 @@
             this.schliesse();
         };
 
-        var l = (this.hoerLoesung = neu(
-          'button',
-          { type: 'button', textContent: 'Lösung anhören', hidden: true },
-          w.querySelector('div.loesung'),
-        ));
-        l.addEventListener('click', () => {
+        // Play-Knopf links neben dem Text der aufgeklappten Lösung
+        var l = (this.hoerLoesung = QLEF.knoepfe.play((this.loesungsname || 'Lösung') + ' anhören', () => {
           if (this.spieler.laeuft) return this.stoppe();
-          this.spiele(this.mitAkkorden(this.musterakkorde()), () => {
-            l.textContent = 'Lösung anhören';
-          });
-          if (this.spieler.laeuft) l.textContent = 'Stopp';
-        });
+          this.spiele(this.mitAkkorden(this.musterakkorde()), () => l.zeige(false));
+          l.zeige(this.spieler.laeuft);
+        }));
+        l.hidden = true;
+        w.querySelector('div.loesung').prepend(l);
       }
       disconnectedCallback() {
         super.disconnectedCallback();
@@ -376,7 +383,8 @@
         if (!this.osmd || !this.feld.clientWidth) return;
         var z = +this.getAttribute('zoom') || 1,
           R = this.osmd.EngravingRules,
-          platz = (ABSTAND + HOCH + 18) / 10 / z;
+          // Mit loesung immer Platz für einen zweiten Kasten, damit beim Öffnen nichts springt
+          platz = (ABSTAND + HOCH + 18 + (this.hasAttribute('loesung') ? VERSATZ : 0)) / 10 / z;
         R.MinimumDistanceBetweenSystems = R.PageBottomMargin = platz;
         if (this.akkordzeilen === 2) R.PageLeftMargin = 2; // Platz für die geschweifte Klammer
         // Während des Zeichnens ist das Feld kurz leer: Höhe halten, damit die Seite nicht springt
@@ -463,7 +471,8 @@
         }
         this.feld.appendChild(this.schicht);
         var px = 10 * this.osmd.zoom,
-          A = this.akkorde,
+          M = this.ueberlagert(),
+          A = M ? M.map(q => q.x) : this.akkorde,
           L = this.schicht.getBoundingClientRect().left;
         masse.forEach((zeilen, i) => {
           var unten = zeilen[zeilen.length - 1].PositionAndShape,
@@ -474,7 +483,8 @@
             x = A[2 * i],
             y = A[2 * i + 1],
             grenze = breit;
-          if (y) {
+          if (y || (M && M[2 * i + 1].art)) {
+            y = true;
             // Trennung kurz vor dem zweiten Akkord, beide Kästen brauchen Platz
             var ab = this.osmd.Sheet.SourceMeasures[i].AbsoluteTimestamp.RealValue + t.ab,
               n = this.toene.find(q => q.takt === i && q.system === zeilen.length - 1 && Math.abs(q.t - ab) < 1e-6);
@@ -491,29 +501,53 @@
               b.setAttribute('aria-expanded', 'false');
               b.addEventListener('click', () => (this.offen === j ? this.schliesse() : this.oeffne(j)));
             }
-            b.hidden = h && !(t && (x || y));
-            b.className = 'takt' + (h && !z ? ' mehr' : !h && x && !y && t ? ' dazu' : '') + (w < 54 ? ' eng' : '');
+            b.hidden = h && !(M ? y : t && (x || y));
+            b.className =
+              'takt' +
+              (M ? ' ' + M[j].art : h && !z ? ' mehr' : !h && x && !y && t ? ' dazu' : '') +
+              (w < 54 ? ' eng' : '');
             b.style.left = links + (h ? grenze : 0) + 'px';
             b.style.top = (oben - 0.5) * px + 'px';
             b.style.width = w + 'px';
             b.style.height = (unten.AbsolutePosition.y - oben + 4.5) * px + ABSTAND + HOCH + 5 + 'px';
-            var vor = this.nachbar(j, -1),
-              nach = this.nachbar(j, 1);
+            var vor = this.nachbar(j, -1, A),
+              nach = this.nachbar(j, 1, A);
             b.setAttribute(
               'aria-label',
               this.platzname(j) +
                 ': ' +
-                (z ? this.sprich(z, vor, nach) : h ? 'zweiten Akkord ergänzen' : 'noch kein Akkord'),
+                (M && M[j].wahl ? 'deine Wahl ' + M[j].wahl.stufe + ', ' : '') +
+                (M ? WORTE[M[j].art] : '') +
+                (z
+                  ? this.sprich(z, vor, nach)
+                  : M
+                    ? 'kein Akkord'
+                    : h
+                      ? 'zweiten Akkord ergänzen'
+                      : 'noch kein Akkord'),
             );
             b.textContent = '';
-            var k = neu('span', {}, b);
+            var wahl = M && M[j].wahl,
+              in_ = wahl ? neu('span', { className: 'paar' }, b) : b;
+            if (wahl) {
+              var mein = neu('span', {}, in_);
+              this.kasten(mein, wahl, this.nachbar(j, -1, this.akkorde), this.nachbar(j, 1, this.akkorde));
+              mein.classList.add('meins');
+              // Hier steht gar kein eigener Akkord, der vorige gilt nur weiter
+              if (!this.akkorde[j]) {
+                mein.classList.add('weiter');
+                mein.style.cssText = '';
+              }
+            }
+            var k = neu('span', {}, in_);
             if (z) this.kasten(k, z, vor, nach);
             else {
               k.className = 'k leer';
-              neu('strong', { textContent: '+' }, k);
+              neu('strong', { textContent: M ? '–' : '+' }, k);
             }
+            if (M && M[j].art === 'stimmt') neu('i', { className: 'haken', innerHTML: QLEF.zeichen('checken') }, k);
             // Das kleine Plus steht direkt neben dem Kasten des ersten Akkords
-            if (h && !z && x) {
+            if (!M && h && !z && x) {
               var r = this.felder[j - 1].firstChild.getBoundingClientRect();
               b.style.left = r.right - L + 1 + 'px';
             }
@@ -522,9 +556,8 @@
         this.lege();
       }
       // Akkord davor oder danach; ein leerer zweiter Platz zählt nicht als Lücke
-      nachbar(j, d) {
-        var A = this.akkorde,
-          k = j + d;
+      nachbar(j, d, A) {
+        var k = j + d;
         return A[k] || (k & 1 ? A[k + d] : null) || null;
       }
       platzname(j) {
@@ -561,6 +594,10 @@
 
       // ---------- Auswahl ----------
       oeffne(i) {
+        if (this.loesungOffen) {
+          this.oeffneLoesung(false);
+          if (this.felder[i].hidden) i--; // den zweiten Platz gab es nur in der Lösung
+        }
         if (this.offen >= 0) this.felder[this.offen].setAttribute('aria-expanded', 'false');
         else document.addEventListener('click', this.daneben);
         this.offen = i;
@@ -735,7 +772,53 @@
       zeigeLoesung() {
         if (this.osmd !== this.zweizeilig) return;
         super.zeigeLoesung();
-        this.hoerLoesung.hidden = this.loesung.art === 'lehrkraft' && !this.eigeneLoesung();
+        this.hoerLoesung.hidden = !this.zeigbar;
+        var M = this.ueberlagert(),
+          l = this.loesung;
+        if (!M) return;
+        // Die Akkorde stehen schon in den Kästen, hier genügt, was die Farben bedeuten
+        var da = art => M.some(q => q.art === art);
+        this.shadowRoot.querySelector('div.loesung p').textContent = [
+          this.getAttribute('loesung') && l.text,
+          da('ergaenzt') || da('anders')
+            ? 'Durchgezogen: ' +
+              (this.loesungsname || l.titel) +
+              '.' +
+              (da('anders') ? ' Gestrichelt dahinter: deine Wahl.' : '') +
+              (M.some((q, j) => q.art === 'anders' && !this.akkorde[j])
+                ? ' Ganz grau: Dein Akkord gilt hier weiter.'
+                : '')
+            : 'Alle Akkorde stimmen überein.',
+          l.art === 'moeglich' && 'Automatisch bestimmt, andere Deutungen sind möglich.',
+        ]
+          .filter(Boolean)
+          .join(' ');
+      }
+      oeffneLoesung(auf) {
+        super.oeffneLoesung(auf);
+        if (!this.osmd || this.osmd !== this.zweizeilig || !this.leiter) return;
+        if (!auf && this.hoerLoesung.classList.contains('an')) this.stoppe();
+        this.zeigeLoesung();
+        this.gezeichnet();
+      }
+      // Lässt sich die Lösung als Akkorde zeigen und hören? Nicht, wenn gesucht freier Text ist
+      get zeigbar() {
+        return this.gesucht.art !== 'lehrkraft' || !!this.eigeneLoesung();
+      }
+      // Solange die Lösung offen ist, pro Platz {x: gesuchter Akkord, art: stimmt, anders, ergaenzt oder leer, wahl: eigener Akkord, wenn er abweicht}. Sonst null.
+      // Ein Akkord ohne zweiten gilt für den ganzen Takt. Die eigenen Akkorde bleiben unberührt
+      ueberlagert() {
+        if (!this.loesungOffen || !this.zeigbar) return null;
+        var M = this.musterakkorde(),
+          A = this.akkorde,
+          gilt = (l, j) => l[j] || (j & 1 ? l[j - 1] : null) || null;
+        return M.map((x, j) => {
+          var m = gilt(M, j),
+            a = gilt(A, j),
+            gleich = m && a ? m.angabe === a.angabe : m === a;
+          if (j & 1 && !x && (!A[j] || gleich)) return { x: null, art: '' };
+          return gleich ? { x: m, art: m ? 'stimmt' : '' } : { x: m, art: a ? 'anders' : 'ergaenzt', wahl: a };
+        });
       }
       // Melodie mit anderen Akkorden, nur zum Hören: Die Noten auf dem Blatt bleiben
       mitAkkorden(l) {

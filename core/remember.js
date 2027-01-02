@@ -18,7 +18,7 @@
   // Zählt nicht zur Aufgabe. Was hier fehlt, lässt sie nach einer Änderung höchstens unnötig neu beginnen.
   // src fehlt mit Absicht im Hash, denn die Noten selbst zählen
   var EGAL =
-    /^(id|class|style|slot|hidden|lang|dir|role|tabindex|(data|aria)-.*|merken|src|abspielen|tempo|zoom|info|title|composer|klaviatur|tonvorrat|tonnamen|notenfarben|hochladen|loesung|fehler-markieren)$/;
+    /^(id|class|style|slot|hidden|lang|dir|role|tabindex|(data|aria)-.*|merken|src|abspielen|tempo|zoom|info|title|composer|klaviatur|tonvorrat|tonnamen|notenfarben|hochladen|loesung|loesung-name|fehler-markieren)$/;
 
   // 53 Bit, Verfahren cyrb53 von bryc (gemeinfrei). Nur zum Unterscheiden, nicht zum Sichern
   function hash(text) {

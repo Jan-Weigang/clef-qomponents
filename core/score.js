@@ -4,7 +4,7 @@
 // Antippen: auf einen Notenkopf = nur dieser Ton, daneben oder darüber = alles, was in diesem Moment klingt. Ziehen spielt Moment für Moment.
 // Attribute: abspielen (Play-Knopf rechts über den Noten), tempo (Viertel pro Minute, sonst aus der Datei, sonst 90), zoom (sonst 1), hochladen (Knopf für eigene Stücke),
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
-//   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text),
+//   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text), loesung-name="Original" (heißt dann auf dem Knopf und darunter so statt „Lösung“),
 //   info, title, composer (Text in der Zeile über den Noten: links, mittig, rechts neben den Knöpfen), am Element oder am <script> mit dem MusicXML,
 //   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Ein Name darin steht als „Gesucht: E-Moll“ links über den Noten, Akkorde stehen beim Eintragen über ihrem Platz.
 //   gesucht-verdeckt (zeigt ihn nicht, etwa für Höraufgaben). Tonlisten verraten die Lösung und sind nur mit loesung zu sehen. Beide Texte gelten nicht für hochgeladene Stücke.
@@ -88,7 +88,9 @@
       if (this.hasAttribute('abspielen')) this.spielknopf();
       this.aufbau();
       if (this.hasAttribute('loesung')) {
-        this.loesungsknopf = this.fussknopf('loesung', 'Lösung', () => this.oeffneLoesung(!this.loesungOffen));
+        this.loesungsknopf = this.fussknopf('loesung', this.loesungsname || 'Lösung', () =>
+          this.oeffneLoesung(!this.loesungOffen),
+        );
         this.loesungsknopf.hidden = true;
         this.oeffneLoesung(false);
       }
@@ -522,13 +524,17 @@
       var l = this.getAttribute('loesung');
       return l && !this.hochgeladen ? { text: l, art: 'lehrkraft', titel: 'Lösung' } : this.gesucht;
     }
+    get loesungsname() {
+      return this.getAttribute('loesung-name');
+    }
     zeigeLoesung() {
       if (!this.hasAttribute('loesung')) return;
       var d = this.shadowRoot.querySelector('div.loesung'),
         l = this.loesung;
       this.loesungsknopf.hidden = !l.text;
       d.hidden = !l.text || !this.loesungOffen;
-      d.querySelector('b').textContent = l.titel;
+      // Zu einem hochgeladenen Stück kennt die Engine nur ihren Vorschlag, der eigene Name gilt dort nicht
+      d.querySelector('b').textContent = (l.art !== 'moeglich' && this.loesungsname) || l.titel;
       d.querySelector('p').textContent =
         l.text + (l.art === 'moeglich' ? '. Automatisch bestimmt, andere Deutungen sind möglich.' : '');
     }
