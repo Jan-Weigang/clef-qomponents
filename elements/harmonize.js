@@ -820,7 +820,8 @@
         return A[k] || (k & 1 ? A[k + d] : null) || null;
       }
       platzname(j) {
-        return this.taktname(j >> 1) + (j & 1 ? ', ab Zählzeit ' + this.teilung[j >> 1].schlag : '');
+        var t = j & 1 && this.teilung[j >> 1]; // null bei unteilbaren Takten wie dem Auftakt, dort bleibt der zweite Platz verborgen
+        return this.taktname(j >> 1) + (t ? ', ab Zählzeit ' + t.schlag : '');
       }
       marken(x, vor, nach) {
         if (x.unklar) return [];
