@@ -300,7 +300,7 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Anti
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |
 | `hilfestellung="schritte"` | Tonleiter: Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
-| `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten |
+| `hilfestellung="merksatz"` | dazu die Wörter der gesuchten Tonleiter. Das hilft stärker, weil „hat“ und „Haar“ die Halbtöne verraten. Passt ein eingetragener Schritt nicht zu seinem Wort, wird es rot |
 | `hilfestellung="schritte klaviatur"` | die Zeichen auch auf den Tasten, geht genauso mit `merksatz klaviatur` |
 | `merksatz="…"` | eigene Wörter für `hilfestellung="merksatz"`, sonst wählt die Engine den Satz für Dur, Moll, Kirchentonarten oder harmonisch Moll |
 | `abspielen` | Play-Knopf auch über der Eingabe |

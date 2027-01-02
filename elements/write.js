@@ -58,7 +58,7 @@
       '.eintrag .eigen path:not(.linie),.eintrag tspan.eigen{fill:var(--eigen)}.eintrag .ring{fill:none;stroke:var(--eigen);stroke-width:2.5}.eintrag .ring.rot{stroke:var(--falsch)}' +
       '.eintrag .gesucht{font-size:25px}' +
       '.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--falsch)}' +
-      '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}' +
+      '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}.eintrag .schritt .passt-nicht{fill:var(--falsch)}' +
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
       '.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:var(--grau-leicht)}.eintrag .schritt[aria-pressed=true] .feld{fill:var(--grau-aktiv);stroke:var(--akzent);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--akzent);stroke-width:3}' +
       'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
@@ -246,7 +246,10 @@
       }
       // Platz rechts vom Akkord für Intervalle und umgeschichtete Töne
       get anbau() {
-        return this.aufgabe !== 'akkord' ? 0 : (this.hilft('intervalle') ? 30 : 0) + (this.hilft('terzen') ? 90 : 0);
+        // Im Popover mehr, damit auch die Auswahl daneben passt
+        return this.aufgabe !== 'akkord'
+          ? 0
+          : (this.hilft('intervalle') ? (this.schmal ? 50 : 30) : 0) + (this.hilft('terzen') ? 90 : 0);
       }
       aufbau() {
         var w = this.shadowRoot,
@@ -807,7 +810,7 @@
         // Prozent statt Pixel, damit es auch beim Drehen des iPads über dem Ton bleibt
         var hoch = +this.svg.getAttribute('viewBox').split(' ')[3],
           oben = y => 'calc(10px + (100% - 10px)*' + (y + this.oben) / hoch + ')';
-        // Beim Akkord rechts daneben. Steht dort die Hilfestellung oder ist zu wenig Platz, kommt die Auswahl nach links
+        // Beim Akkord rechts daneben, hinter den Halbtonschritten. Nur wenn sie dort die Töne verdecken würde, kommt die Auswahl nach links
         if (this.aufgabe === 'akkord') {
           var b = this.svg.clientWidth || this.breite,
             T = this.sortiert(x),
@@ -815,12 +818,13 @@
             // Zwischen engen Plätzen stehen die Pfeile unter den Vorzeichen, damit der Nachbar frei bleibt
             eng = this.plaetze.length > 1 && (this.platz / this.breite) * b < 125,
             weit = eng ? 42 : 82,
-            links = !!this.anbau || (rand / this.breite) * b > b - weit;
+            neben = A * 2.2 + (this.hilft('intervalle') ? 16 : 0),
+            links = (rand / this.breite) * b > b - weit;
           p.classList.toggle('eng', eng);
           p.style.transform = links ? 'translate(-100%,-50%)' : '';
           p.style.left = links
             ? 'max(' + ((x.mitte - A * 2.2) / this.breite) * 100 + '%,' + (weit + 10) + 'px)'
-            : 'min(' + ((x.mitte + A * 2.2) / this.breite) * 100 + '%,calc(100% - ' + weit + 'px))';
+            : 'min(' + ((x.mitte + neben) / this.breite) * 100 + '%,calc(100% - ' + weit + 'px))';
           p.style.top = oben(this.system.hoehe(x.ton.s));
           return;
         }
@@ -1176,6 +1180,11 @@
           eigene = (this.wert('merksatz') || '').split(/\s+/).filter(Boolean);
         return eigene.length && !this.hochgeladen && k === this.erlaubt[0] ? eigene : QLEF.merksatz(abstaende(k.toene));
       }
+      passtZumWort(a, b, i) {
+        var L = this.gemeint().toene,
+          soll = L[i + 1] && abstaende([L[i], L[i + 1]])[0];
+        return !!this.abstand(a, b).S && abstaende([a, b])[0] === soll;
+      }
       // ---------- Hilfestellung beim Akkord ----------
       // Der Platz für die Hilfestellung ist von Anfang an da, damit darunter nichts springt, wenn sie erscheint
       maleAkkordhilfe(an) {
@@ -1327,7 +1336,9 @@
             v = s.v,
             S = s.S;
           if (!S && !spruenge) return; // Tonwiederholungen und Sprünge der Lösung bekommen kein Zeichen
-          var x0 = this.plaetze[i].mitte + 5,
+          // Die Zeichen folgen den eingetragenen Tönen, die Wörter der gesuchten Tonleiter. Ein Wort wird rot, wenn beides auseinandergeht
+          var passt = !worte[i] || this.passtZumWort(a, b, i),
+            x0 = this.plaetze[i].mitte + 5,
             x1 = this.plaetze[i + 1].mitte - 5,
             m = (x0 + x1) / 2,
             y = this.system.H + 4,
@@ -1345,6 +1356,7 @@
                   name(b) +
                   ': ' +
                   (S ? { ht: 'Halbton', gt: 'Ganzton', ues: 'übermäßige Sekunde' }[S.klasse] : v + ' Halbtonschritte') +
+                  (passt ? '' : ', passt nicht zu „' + worte[i] + '“') +
                   ', auf der Klaviatur zeigen',
               },
               this.satz,
@@ -1358,7 +1370,7 @@
             },
             g,
           );
-          if (worte[i]) neu('text', { x: m, y: y + 32 }, g).textContent = worte[i];
+          if (worte[i]) neu('text', { x: m, y: y + 32, 'class': passt ? '' : 'passt-nicht' }, g).textContent = worte[i];
           neu('text', { x: m, y: y + (worte[i] ? 51 : 35), 'class': 'kurz' }, g).textContent = text;
           var zeig = () => this.zeigeSchritt(g, a, b, S ? FORM[v] : SPRUNG);
           g.addEventListener('click', zeig);
