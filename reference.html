@@ -792,6 +792,13 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-harmonie></script>
 </article>
+<article data-option="export" data-stueck="lied">
+<h3><code>export</code></h3>
+<p>Der Pfeil über den Noten speichert Melodie und Akkorde als MusicXML-Datei, etwa für Sibelius oder MuseScore. Tempo und Akkordsymbole stehen mit darin. Die Datei enthält nur die eigenen Akkorde, nie die Lösung. Mit <code>title</code> heißt sie wie das Stück.</p>
+<script type="text/plain"><qlef-harmonie export title="Joy to the World" lage="vierstimmig" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+</article>
 <article data-option="QLEF.marken" data-nur-code>
 <h3><code>QLEF.marken</code></h3>
 <p>Hebt Akkorde oder Wechsel mit eigenem CSS hervor. Das Skript steht direkt nach <code>qlef-components.js</code> und gilt für die ganze Seite.</p>

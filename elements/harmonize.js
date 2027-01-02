@@ -18,6 +18,8 @@
 //   loesung                    „Lösung“ legt die gesuchten Akkorde wie Karteikarten über die eigenen, solange sie offen ist. Die eigene Wahl schaut gestrichelt dahinter hervor, ein Haken heißt gleich.
 //                              Die eigenen Akkorde bleiben erhalten, Tippen auf einen Takt schließt die Lösung
 //   merken                     das Gerät merkt sich die Akkorde
+//   export                     Knopf über den Noten: Melodie und eigene Akkorde als MusicXML-Datei, mit Tempo und Akkordsymbolen, siehe core/export.js
+//                              Es steht nur darin, was auch zu sehen ist: im ersten von zwei Schritten noch keine Akkorde, nie die Lösung
 //   kontext="leisten"          Knopf „Absenden“, keine Lösung. qlef-submit meldet correct: null, nur bei aufgabe="stufe akkord" steht dort, ob die Töne zu den Stufen passen
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
@@ -108,7 +110,8 @@
   // akkorde: pro Takt zwei Plätze, Akkord oder null. Ohne zweiten Akkord gilt der erste für den ganzen Takt.
   // Bei lage vierstimmig hat der Teil zwei Notenzeilen, in die untere kommen die Töne mit bass
   // teilung wird gefüllt: Einsatz des zweiten Akkords als {ab: Anteil einer ganzen Note, schlag: Zählzeit}, null bei unteilbaren Takten
-  function erweitere(xml, akkorde, teilung, lage) {
+  // Mit symbole stehen die Namen der Akkorde als Akkordsymbole dabei, nur für den Export
+  function erweitere(xml, akkorde, teilung, lage, symbole) {
     var d = QLEF.liesXml(xml);
     if (!d) return null;
     var w = d.documentElement,
@@ -210,6 +213,8 @@
       });
       // Akkord oder Pause; Längen wie 5/4 brauchen mehrere gebundene Noten
       function schreib(a, rest, z) {
+        var s = symbole && a && z === 1 && QLEF.ausgabe.schreibSymbol(d, a.name);
+        if (s) M.appendChild(s);
         for (var gebunden = false; rest > 0;) {
           var wert = WERTE.filter(function (x) {
               return x[0] * div <= rest && (x[0] * div) % 1 === 0;
@@ -349,6 +354,11 @@
           this.schreibe();
           this.meldeEingabe();
         });
+
+        if (this.ist('export'))
+          this.kopf
+            .querySelector('.rechts')
+            .prepend(QLEF.knoepfe.symbol('sichern', 'Als MusicXML speichern', () => this.exportiere()));
 
         if (this.aufgaben.length > 1) this.legeSchritte();
         // Ob die Akkorde passen, entscheidet die Seite
@@ -656,6 +666,18 @@
       geschrieben() {
         if (this.teile) return this.schritt ? this.noten : this.akkorde.map(() => null);
         return this.selbst ? this.akkorde : this.gesetzt(this.akkorde);
+      }
+
+      // ---------- Export ----------
+      exportiere() {
+        if (!this.xml) return;
+        var xml = erweitere(this.xml, this.geschrieben(), [], this.lage, true);
+        if (!xml) return;
+        var title = this.hochgeladen ? '' : this.angaben.title;
+        QLEF.ausgabe.speichere(
+          QLEF.ausgabe.ergaenze(xml, { tempo: this.tempo, title: title, ersetzen: !!+this.getAttribute('tempo') }),
+          title || 'Harmonisierung',
+        );
       }
 
       // ---------- Akkordkästen ----------
