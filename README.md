@@ -278,7 +278,7 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` 
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
 | `oktave-lage="reduziert"` | Tonvorrat: Jeder Ton nur einmal, die Oktave ist egal. Ohne das Attribut müssen alle vorkommenden Tonhöhen dastehen, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Reicht ein Stück über A3 bis C6 hinaus, geht nur `reduziert` |
-| `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. „Checken“ ist hier auch ohne `checken` da |
+| `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. „Checken“ ist hier auch ohne `checken` da |
 | `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |

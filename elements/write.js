@@ -12,6 +12,7 @@
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
 //   oktave-lage  Tonvorrat: Gesucht ist jede vorkommende Tonhöhe, C4 und C5 gehören also beide dazu, in der richtigen Lage.
 //             Mit „alle reduziert“ kommt beides nacheinander: Sind alle Tonhöhen richtig gecheckt, markiert man in derselben Zeile jeden Ton einmal.
+//             Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet.
 //             Mit „reduziert“ genügt jeder Ton einmal, die Oktave ist egal. Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei.
 //   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
@@ -250,7 +251,7 @@
                 aktiv = k.classList.contains('an');
               this.stoppe();
               if (aktiv || !l.length) return;
-              if (M.length) l = M;
+              if (M.length) l = M.sort((a, b) => a.mitte - b.mitte);
               this.markiereEingabe();
               this.spiele(
                 [].concat.apply(
@@ -450,7 +451,7 @@
                 this.aktiv = Math.max(0, this.toene.length - 1);
               }
             },
-            mitte: LINKS + this.platz * (i + 0.5) - this.anbau / 2,
+            mitte: this.mitte(i),
             g: neu('g', { tabindex: 0, role: 'button' }, svg),
           };
           x.g.addEventListener('keydown', e => this.taste(e, x));
@@ -462,6 +463,9 @@
         this.eingabekopf.hidden = false;
         if (this.hilfeknopf) this.hilfeknopf.hidden = false;
         this.merken.stelleHer();
+      }
+      mitte(i) {
+        return LINKS + this.platz * (i + 0.5) - this.anbau / 2;
       }
       linie(x0, x1, s, g) {
         neu('path', { 'class': 'linie', d: 'M' + x0 + ' ' + hoehe(s) + 'H' + x1 }, g);
@@ -483,15 +487,17 @@
           b = this.G.kopf.b * k,
           s,
           spalten = [],
+          feld = this.amZiel ? this.amZiel.platz : this.platz,
+          marke = x.marke && !this.amZiel,
           falsch = this.pruefung.falsch,
           rot = T.some(t => falsch.has(t));
         g.textContent = '';
         neu(
           'rect',
-          { 'class': 'flaeche', x: LINKS + this.platz * x.i + 2, y: 2, width: this.platz - 4, height: H - 4 },
+          { 'class': 'flaeche', x: x.mitte + this.anbau / 2 - feld / 2 + 2, y: 2, width: feld - 4, height: H - 4 },
           g,
         );
-        if (this.reduziert && x.ton) g.setAttribute('aria-pressed', !!x.marke);
+        if (this.reduziert && x.ton && !this.amZiel) g.setAttribute('aria-pressed', !!x.marke);
         else g.removeAttribute('aria-pressed');
         g.setAttribute(
           'aria-label',
@@ -505,12 +511,12 @@
           // Köpfe im Sekundabstand stehen nebeneinander
           t.neben = i && t.s - T[i - 1].s < 2 && !T[i - 1].neben;
           var m = x.mitte + (t.neben ? b * 0.95 : 0),
-            art = falsch.has(t) ? 'falsch' : x.marke ? 'eigen' : '',
+            art = falsch.has(t) ? 'falsch' : marke ? 'eigen' : '',
             h = neu('g', { 'class': art }, g);
           for (s = 28; s >= t.s; s -= 2) this.linie(m - b, m + b, s, h);
           for (s = 40; s <= t.s; s += 2) this.linie(m - b, m + b, s, h);
           this.zeichen('kopf', m - b / 2, hoehe(t.s), h);
-          if (x.marke) this.ring(m, hoehe(t.s), b, art === 'falsch', h);
+          if (marke) this.ring(m, hoehe(t.s), b, art === 'falsch', h);
           t.g = h;
         });
         // Vorzeichen von oben nach unten, bei wenig Abstand eine Spalte weiter links
@@ -530,7 +536,7 @@
         var n = neu('text', { x: x.mitte, y: H - 8, 'class': T.length ? 'name' : 'nummer' }, g);
         if (!T.length) n.textContent = x.i + 1;
         T.forEach((t, i) => {
-          var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : x.marke ? 'eigen' : '' }, n);
+          var q = neu('tspan', { 'class': falsch.has(t) ? 'falsch' : marke ? 'eigen' : '' }, n);
           q.textContent = (i ? '\u00a0' : '') + name(t);
         });
         this.zeigeBearbeitet();
@@ -593,12 +599,48 @@
       // Die Töne stehen dann fest. Antippen markiert, noch einmal antippen löscht die Markierung, wie in qlef-markieren.
       reduziere(an) {
         this.reduziert = an;
-        this.plaetze.forEach(x => (x.marke = false));
+        this.amZiel = null;
+        this.plaetze.forEach(x => {
+          x.marke = false;
+          x.mitte = this.mitte(x.i);
+          x.g.style.display = '';
+        });
         this.letzterknopf.hidden = an;
         if (this.teile) this.teile.zeige(an ? 1 : 0);
       }
+      // Am Ziel bleiben nur die markierten Töne, nach Höhe geordnet und gleichmäßig verteilt. amZiel: {platz}, sonst null
+      zeigeReduziert() {
+        if (this.amZiel) return;
+        var da = this.plaetze.filter(x => x.marke).sort((a, b) => midi(a.ton) - midi(b.ton)),
+          platz = (this.breite - LINKS) / da.length,
+          ruhig = QLEF.ruhig() || this.merken.holt,
+          ziel = (this.amZiel = { platz: platz });
+        this.plaetze.forEach(x => {
+          var i = da.indexOf(x),
+            weg = () => this.amZiel === ziel && (x.g.style.display = 'none'),
+            alt = x.mitte;
+          if (i < 0) {
+            if (ruhig) weg();
+            else
+              x.g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).onfinish = e => {
+                weg();
+                e.target.cancel();
+              };
+            return;
+          }
+          x.mitte = LINKS + platz * (i + 0.5);
+          if (!ruhig)
+            x.g.animate([{ transform: 'translateX(' + (alt - x.mitte) + 'px)' }, { transform: 'none' }], {
+              delay: 400,
+              duration: 700,
+              easing: 'ease-in-out',
+              fill: 'backwards',
+            });
+        });
+      }
       markiereTon(x) {
         if (!x || !x.ton) return;
+        if (this.amZiel) return this.anschlagen(x);
         x.marke = !x.marke;
         this.pruefung.vergiss();
         this.teile.zeige(1);
@@ -728,7 +770,11 @@
           var r = svg.getBoundingClientRect(),
             f = this.breite / r.width;
           return {
-            x: this.plaetze[Math.floor(((e.clientX - r.left) * f - LINKS) / this.platz)],
+            x: this.amZiel
+              ? this.plaetze.filter(
+                  x => x.marke && Math.abs((e.clientX - r.left) * f - x.mitte) < this.amZiel.platz / 2,
+                )[0]
+              : this.plaetze[Math.floor(((e.clientX - r.left) * f - LINKS) / this.platz)],
             genau: 30 + (UNTEN - (e.clientY - r.top) * f) / (A / 2),
             s: grenze(Math.round(30 + (UNTEN - (e.clientY - r.top) * f) / (A / 2))),
           };
@@ -869,8 +915,10 @@
         this.schliesse();
         // Ist alles richtig, kommt die nächste Unteraufgabe
         if (this.teile && richtig) {
-          if (this.reduziert) this.teile.zeige(1, true);
-          else this.reduziere(true);
+          if (this.reduziert) {
+            this.teile.zeige(1, true);
+            this.zeigeReduziert();
+          } else this.reduziere(true);
         }
         this.plaetze.forEach(x => this.male(x));
         if (this.aufgabe === 'tonvorrat') return;
@@ -940,7 +988,7 @@
         if (this.teile && !this.reduziert) {
           e.weiter = true;
           e.gut = 'Alles richtig. Markiere jetzt jeden Ton nur einmal, egal in welcher Oktave.';
-        }
+        } else if (this.teile) e.gut = 'Alles richtig. Das ist der reduzierte Tonvorrat.';
         return e;
       }
       // Lage und Verdopplungen sind frei, es zählen die Tonnamen
