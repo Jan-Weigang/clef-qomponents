@@ -37,7 +37,7 @@
       '.k.leer{border-style:dashed;border-color:currentColor;opacity:.65}.k.leer strong{line-height:42px}' +
       '.takt.dazu{padding-right:32px}.takt.mehr .k{min-width:28px;padding:4px 2px}.takt.eng .k{min-width:0;padding:4px 3px}' +
       QLEF.auswahl.stil +
-      '.auswahl p{margin:0 0 10px;font-weight:700}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
+      '.auswahl p{margin:0 0 10px;padding-right:36px;font-weight:700}.auswahl .zu{position:absolute;right:2px;top:2px;border:0}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
       '.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
       'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung button{margin-top:8px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
       '@media print{.k.leer{visibility:hidden}}';
@@ -306,7 +306,7 @@
         k('ohr', 'Takt anhören', () => this.hoerTakt(this.offen));
         k('muell', 'Akkord löschen', () => this.setze(this.offen, null));
         this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne((this.offen | 1) + 1));
-        k('checken', 'Fertig', () => this.schliesse(true));
+        p.appendChild(QLEF.knoepfe.symbol('zu', 'Schließen', () => this.schliesse(true)));
         w.addEventListener('keydown', e => {
           if (e.key === 'Escape') this.schliesse(true);
         });
