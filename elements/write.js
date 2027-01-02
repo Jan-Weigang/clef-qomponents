@@ -208,7 +208,7 @@
         return ['checken', 'fehler-markieren'];
       }
       // Wörter aus aufgabe. Nacheinander geht nur der Tonvorrat, erst ganz, dann reduziert. Sonst zählt das erste bekannte Wort
-      get worte() {
+      get aufgaben() {
         var l = (this.getAttribute('aufgabe') || '')
             .toLowerCase()
             .split(/[\s,]+/)
@@ -218,7 +218,7 @@
       }
       // tonleiter, tonvorrat (ganz oder reduziert) oder akkord
       get aufgabe() {
-        return this.worte[0] === REDUZIERT ? GANZ : this.worte[0];
+        return this.aufgaben[0] === REDUZIERT ? GANZ : this.aufgaben[0];
       }
       warne() {
         var l = (this.getAttribute('aufgabe') || '')
@@ -226,13 +226,13 @@
             .split(/[\s,]+/)
             .filter(Boolean),
           fremd = l.filter(w => AUFGABEN.indexOf(w) < 0),
-          uebrig = l.filter(w => AUFGABEN.indexOf(w) >= 0 && this.worte.indexOf(w) < 0);
+          uebrig = l.filter(w => AUFGABEN.indexOf(w) >= 0 && this.aufgaben.indexOf(w) < 0);
         if (fremd.length)
           console.warn('qlef-eintragen: aufgabe kennt „' + fremd.join(' ') + '“ nicht, nur ' + AUFGABEN.join(', '));
         if (uebrig.length)
           console.warn(
             'qlef-eintragen: aufgabe verbindet nur „tonvorrat tonvorrat-reduziert“. Es gilt „' +
-              this.worte.join(' ') +
+              this.aufgaben.join(' ') +
               '“, nicht „' +
               uebrig.join(' ') +
               '“',
@@ -244,14 +244,14 @@
         return SYSTEME[bass ? (/violine/.test(w) ? 'klavier' : 'bass') : 'violine'];
       }
       get alleLagen() {
-        return this.worte[0] === GANZ;
+        return this.aufgaben[0] === GANZ;
       }
       // Erst alle Tonhöhen, dann reduzieren
       get inSchritten() {
-        return this.worte.length > 1;
+        return this.aufgaben.length > 1;
       }
       get unteraufgabe() {
-        return this.inSchritten ? this.worte[this.reduziert ? 1 : 0] : undefined;
+        return this.inSchritten ? this.aufgaben[this.reduziert ? 1 : 0] : undefined;
       }
       // Wörter aus hilfe. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
       get hilfen() {
