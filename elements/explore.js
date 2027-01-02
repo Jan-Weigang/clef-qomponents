@@ -145,7 +145,7 @@
     '.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 24px;align-items:start;margin-top:10px}.links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}' +
     '.oben{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}.tipp{display:flex;align-items:center;gap:8px}.tipp svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--akzent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
     '.proben{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}.proben:not(:has(button)){display:none}.proben button{font-weight:400;min-height:36px;padding:3px 12px;border:0;border-radius:99px;background:var(--grau-leicht)}.proben button:hover{background:color-mix(in srgb,var(--akzent) 22%,var(--papier))}' +
-    '.herleiten{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-width:138px;min-height:44px;margin-left:auto;padding:6px 16px 6px 12px;color:var(--papier);background:var(--akzent)}.herleiten:hover{filter:brightness(1.12)}.herleiten svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.herleiten .halt{fill:currentColor;stroke:none}.herleiten:not(.an) .halt,.herleiten.an .treppe{display:none}button:disabled{opacity:.4;cursor:default;filter:none}' +
+    'button:disabled{opacity:.4;cursor:default;filter:none}' +
     // Fahnen: Lage aus stelleFahnen(). Im Umschalter liegt das helle Feld unter den beiden Namen
     '.fahnen{position:relative;height:78px;margin:4px 8px -4px;user-select:none;-webkit-user-select:none}.fahnen>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:currentColor;stroke-width:2;pointer-events:none}.faden{stroke-width:1.5;stroke-dasharray:3 5;opacity:.55}' +
     '.fahne{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;width:90px;height:56px;padding:5px;border-radius:var(--qlef-knopf-ecken,8px);background:var(--marke);color:var(--marke-schrift);font-size:12px;line-height:1.2;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.fahne.offen{background:var(--papier);color:inherit;box-shadow:inset 0 0 0 2px var(--akzent)}' +
@@ -155,18 +155,17 @@
     '.erst b,.erst output{color:var(--stufe)}.dann b,.dann output{color:var(--hts)}output{font-weight:700;white-space:nowrap}' +
     // Die Klaviatur darin erbt die Rollen von hier, colors.css erreicht sie im Shadow DOM nicht
     '.ruht{opacity:.35}.zaehlt.erst{border-color:var(--stufe);background:color-mix(in srgb,var(--stufe) 14%,transparent)}.zaehlt.klavier{--klang:var(--hts);--aktiv:var(--hts);--aktiv-schrift:var(--papier)}.zaehlt:is(.dann,.klavier){border-color:var(--hts);background:color-mix(in srgb,var(--hts) 12%,transparent)}' +
+    QLEF.auswahl.stil +
     '.zwischen{opacity:.55}.versteckt{opacity:0}.unter{display:block}.unter text{fill:var(--stufe);font-weight:700;font-size:16px;text-anchor:middle}' +
-    '.ergebnis{padding:10px 12px;border-color:var(--grau-linie);min-height:4.4em}.ergebnis.fertig{border-color:currentColor}.ergebnis p,.flug{font-weight:800;font-size:26px;line-height:1.25}.ergebnis p{display:flex;flex-wrap:wrap;gap:4px 10px}' +
-    '.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}' +
+    '.ergebnis{display:flex;align-items:flex-start;gap:14px;padding:10px 12px;border-color:var(--grau-linie);min-height:4.4em}.ergebnis.fertig{border-color:currentColor}.frage{cursor:help;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px}.frage:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}.erklaerung{max-width:330px}.erklaerung b{display:block}.ergebnis p,.flug{font-weight:800;font-size:26px;line-height:1.25}.ergebnis p{display:flex;flex-wrap:wrap;gap:4px 10px}' +
+    '.ergebnis span{min-width:3.2em;min-height:1.3em;border-bottom:2px dashed rgba(128,128,128,.6);color:transparent}.ergebnis span:not(:empty){min-width:0}.ergebnis .da{border-color:transparent}.ergebnis .art.da,.flug.art{color:var(--hts)}.ergebnis .name.da,.flug.name{color:var(--stufe)}' +
     '.flug{position:fixed;z-index:30;pointer-events:none;white-space:nowrap;text-shadow:0 0 8px var(--papier),0 0 3px var(--papier)}' +
     'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.25;text-align:center}th,td{padding:3px 1px;border:1px solid var(--grau-linie);transition:background .25s}tr:first-child th,tr:last-child th{font-size:12px}th:first-child{width:8%}' +
     'td{font-style:italic;opacity:.75}td.haupt{background:var(--grau-leicht);font-style:normal;font-weight:700;opacity:1}.spalte{background:color-mix(in srgb,var(--stufe) 28%,transparent)!important}.reihe{background:color-mix(in srgb,var(--hts) 20%,transparent)!important}' +
     'th.spalte{background:var(--qlef-stufe-flaeche,var(--stufe))!important;color:var(--qlef-stufe-schrift,var(--papier))}th.reihe{background:var(--hts)!important;color:var(--papier)}td.treffer{background:var(--hts)!important;color:var(--papier);font-style:normal;font-weight:700;opacity:1}' +
     '.kurz{font-size:14px;margin-top:6px}@media(max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}table{font-size:12px}tr:first-child th,tr:last-child th{font-size:9.5px}}@media(max-width:480px){table{font-size:10px}tr:first-child th,tr:last-child th{font-size:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
-  var TREPPE =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="treppe" d="M2.5 20H8v-5h5.2v-5h5.2V5H22"/><path class="halt" d="M6 6h12v12H6z"/></svg>',
-    HAND =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 14V6.500a1.500 1.500 0 0 1 3 0V12l4.700 1a2 2 0 0 1 1.500 2.300L18 19a3 3 0 0 1-3 2.500h-2.500a4 4 0 0 1-3.100-1.500L5.800 15.600a1.400 1.400 0 0 1 2-1.900zM6.800 8.800a5 5 0 1 1 8.400 0"/></svg>';
+  var HAND =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 14V6.500a1.500 1.500 0 0 1 3 0V12l4.700 1a2 2 0 0 1 1.500 2.300L18 19a3 3 0 0 1-3 2.500h-2.500a4 4 0 0 1-3.100-1.500L5.800 15.600a1.400 1.400 0 0 1 2-1.900zM6.800 8.800a5 5 0 1 1 8.400 0"/></svg>';
   var nummer = 0;
 
   customElements.define(
@@ -194,7 +193,7 @@
           '</div><div class="klavier"></div><div class="zwei"><div class="links">' +
           '<div class="erst"><p><span><b>Erst</b> Stammtöne <b>in den Noten</b></span><output></output></p></div>' +
           '<div class="dann"><p><span><b>Dann</b> HTS <b>auf der Klaviatur</b></span><output></output></p></div>' +
-          '<div class="ergebnis"><p><span class="art"></span> <span class="name"></span></p><small role="status"></small></div></div><div class="tafel">' +
+          '<div class="ergebnis"><div><p><span class="art"></span> <span class="name"></span></p><small role="status"></small></div></div></div><div class="tafel">' +
           tabelle() +
           '</div></div>';
         w.insertBefore(kasten, this.kopf);
@@ -203,11 +202,9 @@
         this.k = document.createElement('qlef-klaviatur');
         this.k.setAttribute('fuer', this.id);
         $('.klavier').appendChild(this.k);
-        this.los = this.knopf('', () => (this.spieler.laeuft && !this.hoert ? this.stoppe() : this.herleiten()));
-        this.los.classList.add('herleiten');
-        this.los.innerHTML = TREPPE + '<span></span>';
-        $('.oben').append(this.los);
-        this.hoer = this.playknopf('Abspielen', () => (this.hoert ? this.stoppe() : this.anhoeren()));
+        this.los = QLEF.knoepfe.play('Herleiten', () => (this.spieler.laeuft ? this.stoppe() : this.herleiten()));
+        $('.ergebnis').prepend(this.los);
+        this.erklaere();
         (this.getAttribute('beispiele') || '').split(',').forEach(b => {
           var p = b.trim().split(/\s+/),
             t = p.map(lies);
@@ -311,7 +308,7 @@
               ' – ' +
               l.o.n +
               ': ' +
-              (LANG[l.art] || l.art) +
+              (l.wohl ? l.wohl.name : LANG[l.art] || l.art) +
               ' ' +
               STUFEN[l.st] +
               ' (' +
@@ -327,7 +324,10 @@
         var p = this.T.slice().sort((a, b) => a.s - b.s || a.m - b.m),
           st = p[1].s - p[0].s,
           h = p[1].m - p[0].m;
-        return { u: p[0], o: p[1], st: st, h: h, art: st < 8 && h >= 0 && h < 13 ? groesse(st, h) : '' };
+        // Steht es nicht in der Tabelle, endet die Herleitung auf einem leeren Feld. wohl sagt, wie es dann heißt
+        var da = st < 8 && h >= 0 && h < 13,
+          wohl = da && QLEF.analyse.mehrfach(st, h);
+        return { u: p[0], o: p[1], st: st, h: h, art: da ? groesse(st, h) || (wohl ? '???' : '') : '', wohl: wohl };
       }
       leer() {
         this.z = { stufe: -1, hts: -1, ort: null, name: false, art: false, treffer: false, fertig: false };
@@ -370,12 +370,8 @@
           N = this.alle || [],
           art = l && l.art;
         this.beschrifte();
-        var an = this.spieler.laeuft && !this.hoert;
         this.los.disabled = !art;
-        this.los.classList.toggle('an', an);
-        this.los.querySelector('span').textContent = an ? 'Stopp' : 'Herleiten';
-        this.hoer.zeige(!!this.hoert);
-        this.hoer.disabled = !this.T[1];
+        this.los.zeige(this.spieler.laeuft);
         // Zwischentöne erscheinen erst beim Zählen, vorher lassen sie sich auch nicht antippen
         var da = i => !i || i === N.length - 1 || i <= z.stufe;
         this.toene = N.filter((x, i) => da(i));
@@ -400,6 +396,11 @@
             c.classList.toggle('spalte', sp);
             c.classList.toggle('reihe', re);
             c.classList.toggle('treffer', z.treffer && sp && re);
+            if (j && j < 14 && i && !groesse(i - 1, 13 - j)) {
+              var offen = z.treffer && sp && re;
+              c.textContent = offen ? l.art : '';
+              this.fraglich(c, offen);
+            }
           }),
         );
         $('.erst output').textContent = z.stufe < 0 ? '' : z.name ? STUFEN[l.st] : ROEM[z.stufe];
@@ -409,6 +410,8 @@
         $('.art').textContent = laeuft ? LANG[l.art] || l.art : '';
         $('.name').textContent = laeuft ? STUFEN[l.st] : '';
         $('.art').classList.toggle('da', z.art);
+        this.fraglich($('.art'), z.art && !!l.wohl);
+        if (!z.treffer) this.hinweis.weg();
         $('.name').classList.toggle('da', z.name && z.flug !== 'name');
         $('.ergebnis').classList.toggle('fertig', z.fertig);
         ['art', 'name'].forEach(n => $('.' + n).setAttribute('aria-hidden', !$('.' + n).classList.contains('da')));
@@ -416,10 +419,14 @@
           l && !art
             ? l.h > 12 || l.st > 7
               ? 'Das ist mehr als eine Oktave. Wähle einen näheren Zielton.'
-              : 'So geschrieben steht das Intervall nicht in der Tabelle. Schreibe einen der Töne anders.'
-            : z.fertig && l.h === 6
-              ? 'auch Tritonus genannt'
-              : '';
+              : 'So geschrieben klingt ' + l.o.n + ' tiefer als ' + l.u.n + '. Schreibe einen der Töne anders.'
+            : !z.fertig
+              ? ''
+              : l.wohl
+                ? 'Tippe auf ??? für die Erklärung.'
+                : l.h === 6
+                  ? 'auch Tritonus genannt'
+                  : '';
         this.zahlen();
       }
       // Namen auf den Fahnen. Gibt es zwei Schreibweisen, stehen beide im Umschalter, der tiefere Stammton links
@@ -479,6 +486,76 @@
             linie(linien[i + 1], [Math.max(p[i] + 6, Math.min(p[i] + B - 6, x[i])), H - 1, x[i], r.height + 4]);
         });
         linie(linien[0], [p[li] + B, H / 2, p[re], H / 2]);
+      }
+      // „???“ in Tabelle und Ergebnis erklärt sich beim Darüberfahren, Antippen oder mit Enter
+      fraglich(x, an) {
+        x.classList.toggle('frage', an);
+        if (an) {
+          x.tabIndex = 0;
+          x.setAttribute('role', 'button');
+          x.setAttribute('aria-label', 'Unbekannte Größe, Erklärung zeigen');
+        } else ['tabindex', 'role', 'aria-label'].forEach(n => x.removeAttribute(n));
+      }
+      erklaere() {
+        var w = this.shadowRoot,
+          p = document.createElement('div'),
+          frage = e => e.target.closest && e.target.closest('.frage'),
+          fest = false; // angetippt: bleibt offen, bis man woanders hintippt
+        p.innerHTML = '<div class="erklaerung" role="status"></div>';
+        w.append(p);
+        this.hinweis = QLEF.auswahl(p);
+        var zeige = x => {
+          var l = this.lage,
+            g = l.wohl,
+            n = Math.abs(l.h - g.h),
+            b = document.createElement('b');
+          b.textContent = 'Wohl eine ' + g.name + ' ' + STUFEN[l.st];
+          p.firstChild.replaceChildren(
+            b,
+            'Bei der ' +
+              STUFEN[l.st] +
+              ' ist das nächste beschriftete Feld „' +
+              g.nah +
+              '“ mit ' +
+              g.h +
+              ' HTS. ' +
+              'Hier ' +
+              (n > 1 ? 'sind' : 'ist') +
+              ' es ' +
+              n +
+              ' HTS ' +
+              (l.h < g.h ? 'weniger' : 'mehr') +
+              ', also ' +
+              g.name.replace(/e$/, '') +
+              '.',
+          );
+          this.hinweis.zeige(x);
+        };
+        var weg = () => {
+          fest = false;
+          this.hinweis.weg();
+        };
+        w.addEventListener('pointerover', e => {
+          if (e.pointerType === 'mouse' && frage(e)) zeige(frage(e));
+        });
+        w.addEventListener('pointerout', e => {
+          if (e.pointerType === 'mouse' && frage(e) && !fest) weg();
+        });
+        w.addEventListener('click', e => {
+          if (!frage(e)) return;
+          fest = true;
+          zeige(frage(e));
+        });
+        w.addEventListener('keydown', e => {
+          if (e.key === 'Escape') weg();
+          if (!frage(e) || (e.key !== 'Enter' && e.key !== ' ')) return;
+          e.preventDefault();
+          fest = true;
+          zeige(frage(e));
+        });
+        document.addEventListener('pointerdown', e => {
+          if (!e.composedPath().some(x => x === p || (x.classList && x.classList.contains('frage')))) weg();
+        });
       }
       // Gezählte HTS auf der Klaviatur, vom unteren Ton an
       zahlen() {
@@ -599,26 +676,6 @@
             ja();
           };
         });
-      }
-      // Nacheinander, dann zusammen
-      async anhoeren() {
-        if (!this.T[1]) return;
-        this.beginne(() => {
-          this.hoert = false;
-        });
-        this.hoert = true;
-        this.male();
-        for (var s of [
-          [[0], 650],
-          [[1], 650],
-          [[0, 1], 1400],
-        ]) {
-          var t = s[0].map(i => this.T[i].m);
-          this.tasten(t);
-          QLEF.klang.ton(t, s[1]);
-          await this.warte(s[1]);
-        }
-        this.stoppe();
       }
     },
   );
