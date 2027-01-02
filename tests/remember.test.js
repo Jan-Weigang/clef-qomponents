@@ -9,6 +9,7 @@ QLEF.sende = () => {};
 function task(attributes, notes, tag = 'qlef-markieren', standard = []) {
   const e = {
     standard, ist: QLEF.Baustein.prototype.ist, wert: QLEF.Baustein.prototype.wert,
+    get leistet() { return Reflect.get(QLEF.Baustein.prototype, 'leistet', this); },
     localName: tag, quelltext: notes, sicherung: null, pruefung: { geloest: false, checke() {} }, restored: null,
     getAttributeNames: () => Object.keys(attributes),
     getAttribute: n => attributes[n] ?? null,
@@ -36,6 +37,10 @@ describe('Name im Speicher', () => {
   test('Tag und Hash, ohne Seite und id', () => assert.match(base, /^qlef-markieren:[0-9a-z]+$/));
   test('gleich bei anderer Reihenfolge, Aussehen und Zeilenenden', () =>
     assert.equal(key({ merken: '', id: 'x', 'class': 'y', tempo: '120', src: 'neu.xml', stimmen: '3' }, '<a>\r\n<b/>\r\n</a>'), base));
+  test('kontext="lernen" ist der Standard, "leisten" eine andere Aufgabe', () => {
+    assert.equal(key({ stimmen: '3', merken: '', kontext: 'lernen' }, '<a> <b/> </a>'), base);
+    assert.notEqual(key({ stimmen: '3', merken: '', kontext: 'leisten' }, '<a> <b/> </a>'), base);
+  });
   [['Attribut geändert', { stimmen: '2' }, '<a> <b/> </a>'], ['Attribut dazu', { stimmen: '3', gesucht: 'E' }, '<a> <b/> </a>'],
     ['Noten geändert', { stimmen: '3' }, '<a> <c/> </a>'], ['anderer Tag', { stimmen: '3' }, '<a> <b/> </a>', 'qlef-eintragen']]
     .forEach(([name, ...a]) => test('anders: ' + name, () => assert.notEqual(key(...a), base)));

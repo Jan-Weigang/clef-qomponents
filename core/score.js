@@ -8,7 +8,7 @@
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text), loesung-name="Original" (heißt dann auf dem Knopf und darunter so statt „Lösung“),
 //   info, title, composer (Text in der Zeile über den Noten: links, mittig, rechts neben den Knöpfen), am Element oder am <script> mit dem MusicXML,
 //   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Ein Name darin steht als „Gesucht: E-Moll“ links über den Noten, Akkorde stehen beim Eintragen über ihrem Platz.
-//   pruefung (für Tests: „Absenden“ statt „Checken“, keine Rückmeldung, keine Lösung, siehe check.js),
+//   kontext="leisten" (für Tests, sonst gilt "lernen": „Absenden“ statt „Checken“, keine Rückmeldung, keine Lösung, siehe check.js),
 //   gesucht-verdeckt (zeigt ihn nicht, etwa für Höraufgaben). Tonlisten verraten die Lösung und sind nur mit loesung zu sehen. Beide Texte gelten nicht für hochgeladene Stücke.
 // Eigene Klaviatur mit Einstellungen: <qlef-klaviatur …> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //

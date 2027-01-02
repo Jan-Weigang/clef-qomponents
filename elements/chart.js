@@ -1,6 +1,6 @@
 // Tafel: Tonleitern und Akkorde mit Beschriftung, zum Zeigen und Nachschlagen. Kurze Schreibweise statt MusicXML.
-//   <qlef-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen merksatz></qlef-tafel>
-//   <qlef-tafel toene="A4+C5+E5 F4+A4+C5 H4+D♯5+F♯5" namen="Am F H" stufen="i ♭VI II" fremd="3"></qlef-tafel>
+//   <qlef-tafel noten="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen merksatz></qlef-tafel>
+//   <qlef-tafel noten="A4+C5+E5 F4+A4+C5 H4+D♯5+F♯5" namen="Am F H" stufen="i ♭VI II" fremd="3"></qlef-tafel>
 // toene: ganze Noten mit Oktave, + verbindet die Töne eines Akkords, | ist ein Taktstrich, || ein Doppelstrich. F♮4 zeigt das Auflösungszeichen immer.
 //   Ohne Taktstriche bekommt jeder Akkord einen eigenen Takt, Einzeltöne stehen in einem Takt.
 // Ein Eintrag pro Spalte, * = nichts, _ = Leerzeichen:
@@ -124,9 +124,9 @@
         this.shadowRoot.prepend(Object.assign(document.createElement('style'), { textContent: STIL }));
       }
       hole() {
-        var t = this.getAttribute('toene'),
+        var t = this.getAttribute('noten'),
           x;
-        if (!t || !t.trim()) return this.melde('Hier fehlen die Töne, zum Beispiel toene="C4 D4 E4".');
+        if (!t || !t.trim()) return this.melde('Hier fehlen die Töne, zum Beispiel noten="C4 D4 E4".');
         try {
           x = xml(t);
         } catch (e) {

@@ -1,9 +1,9 @@
 // Markieren: leitereigene Töne antippen oder Stimmen durch die Akkorde verfolgen, dann „Checken“.
 //   <qlef-markieren>…</qlef-markieren>                   jeden leitereigenen Ton antippen
-//   <qlef-markieren stimmen="3" abstaende>…               drei Stimmen verfolgen (1 bis 4), Halbtonschritte an den Linien, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“,
-//                                                          abstaende="noten" oder "klaviatur" zeigt sie nur dort
+//   <qlef-markieren stimmen="3" hts>…                     drei Stimmen verfolgen (1 bis 4), Halbtonschritte an den Linien, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“,
+//                                                          hts="noten" oder "klaviatur" zeigt sie nur dort
 //                                                          Ohne Zahlen auf der Klaviatur zählen dort die Punkte die Töne jeder Stimme durch (1. 2. 3.)
-//   <qlef-markieren stimmen="bass" abstaende intervalle>… nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
+//   <qlef-markieren stimmen="bass" hts intervalle>…       nur die Basstöne; Knöpfe wiederholen jedes markierte Intervall
 //   <qlef-markieren gesucht="Tritonus">…                  zwei Töne antippen, die dieses Intervall ergeben (auch innerhalb eines Akkords)
 //                                                          gesucht="kleine Terz", "Terz" (jede Größe) oder "3" (Halbtonschritte); stimmen gilt dann nicht
 //   hilfestellung="stufen klaviatur button"               nur wenn in gesucht ein Intervall steht: Hilfe zu den beiden markierten Tönen, mit „button“ erst nach Druck auf „Hilfestellung“.
@@ -166,7 +166,7 @@
         }
         // Ohne Vorschlag der Engine gibt es bei Stimmen nichts zu prüfen, absenden geht trotzdem
         this.pruefknopf.hidden =
-          !this.pruefung.gewollt || (!this.ist('pruefung') && !!this.anzahl && !this.ziel && !this.gesucht.text);
+          !this.pruefung.gewollt || (!this.leistet && !!this.anzahl && !this.ziel && !this.gesucht.text);
         // Platz für alle Knöpfe, die intervalle noch bringen kann, damit darunter beim Markieren nichts springt
         if (this.anzahl && this.ist('intervalle')) {
           this.paare.style.minHeight = '';
@@ -278,9 +278,9 @@
       luecken(s) {
         return this.momente.filter(t => !this.klingend(this.wege[s], t).length).length;
       }
-      // abstaende gilt für Noten und Klaviatur, mit Wert nur für einen der beiden Orte
+      // hts gilt für Noten und Klaviatur, mit Wert nur für einen der beiden Orte
       zahlenIn(ort) {
-        var a = this.wert('abstaende');
+        var a = this.wert('hts');
         return a !== null && (a === ort || !/^(noten|klaviatur)$/.test(a));
       }
       // Die Klaviatur zeigt, was markiert ist: die eigenen Töne oder die Wege aller Stimmen in deren Farben
@@ -793,7 +793,14 @@
     },
     [
       ['checken', 'Knopf „Checken“'],
-      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+      [
+        'kontext',
+        'Kontext',
+        [
+          [null, 'Lernen'],
+          ['leisten', 'Leisten: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+        ],
+      ],
       ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [
@@ -809,7 +816,7 @@
         ],
       ],
       [
-        'abstaende',
+        'hts',
         'Halbtonschritte an den Linien',
         [
           [null, 'nicht zeigen'],
