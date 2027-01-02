@@ -34,6 +34,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
 | `core/component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
 | `core/check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
+| `core/subtasks.js` | Bauteil `QLEF.Unteraufgaben`: Zeile mit den Schritten einer Aufgabe, erledigte mit Haken |
 | `core/seal.js` | Siegel „alles richtig“ als SVG |
 | `core/remember.js` | Bauteil `QLEF.Merken`: Eingabe und Fortschritt, mit `merken` auch nach dem Neuladen |
 | `core/sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
@@ -277,6 +278,7 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` 
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
 | `oktave-lage="reduziert"` | Tonvorrat: Jeder Ton nur einmal, die Oktave ist egal. Ohne das Attribut müssen alle vorkommenden Tonhöhen dastehen, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Reicht ein Stück über A3 bis C6 hinaus, geht nur `reduziert` |
+| `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, friert „Weiter“ die Zeile ein und legt darunter eine Kopie an. Dort lassen sich Töne nur noch entfernen und zurückholen, welche Oktave übrig bleibt, ist egal. „Checken“ ist hier auch ohne `checken` da |
 | `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |

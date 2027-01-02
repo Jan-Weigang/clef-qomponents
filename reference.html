@@ -609,10 +609,14 @@ document.addEventListener('qlef-progress', e => {
 <article data-option="oktave-lage" data-stueck="melodie">
 <h3><code>oktave-lage</code></h3>
 <p>Beim Tonvorrat sind sonst alle vorkommenden Tonhöhen gesucht: Bei E4 und E5 gehören beide in die Notenzeile, in der richtigen Lage. Mit <code>reduziert</code> steht jeder Ton nur einmal da, die Oktave ist egal. Das gilt für die Töne eines Stücks und für <code>gesucht</code> mit Oktavzahl. Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Die Notenzeile reicht von A3 bis C6, bei tieferen oder höheren Stücken geht nur <code>reduziert</code>.</p>
+<p>Mit <code>alle reduziert</code> werden daraus zwei Unteraufgaben. Sind alle Tonhöhen richtig gecheckt, friert „Weiter“ die Zeile ein und legt darunter eine Kopie an. Dort tippst du Töne an, um sie zu entfernen. Ein Tipp auf die Lücke holt den Ton zurück. Der Knopf „Checken“ ist hier auch ohne <code>checken</code> da.</p>
 <script type="text/plain" data-name="alle Tonhöhen"><qlef-eintragen aufgabe="tonvorrat" abspielen loesung checken fehler-markieren>
   [Noten]
 </qlef-eintragen></script>
 <script type="text/plain" data-name="reduziert"><qlef-eintragen aufgabe="tonvorrat" oktave-lage="reduziert" abspielen loesung checken fehler-markieren>
+  [Noten]
+</qlef-eintragen></script>
+<script type="text/plain" data-name="nacheinander"><qlef-eintragen aufgabe="tonvorrat" oktave-lage="alle reduziert" abspielen loesung fehler-markieren>
   [Noten]
 </qlef-eintragen></script>
 <script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" loesung checken fehler-markieren></qlef-eintragen></script>

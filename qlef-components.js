@@ -9,6 +9,7 @@
     'core/component.js',
     'core/seal.js',
     'core/check.js',
+    'core/subtasks.js',
     'core/remember.js',
     'core/sound.js',
     'core/player.js',
