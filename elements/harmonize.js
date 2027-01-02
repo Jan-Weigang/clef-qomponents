@@ -43,7 +43,7 @@
       '.takt.ergaenzt .k{border-style:dashed}.takt.anders .k{border-color:var(--akzent)!important}' +
       '.takt.falsch .k{border-color:var(--falsch)!important;background:color-mix(in srgb,var(--falsch) 10%,var(--papier));color:var(--falsch)}' +
       QLEF.auswahl.stil +
-      '.auswahl p{margin:0 0 10px;font-weight:700}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
+      '.auswahl p{margin:0 0 10px;padding-right:36px;font-weight:700}.auswahl .zu{position:absolute;right:2px;top:2px;border:0}.auswahl small{font-size:15px;font-weight:400;margin-left:12px}.stufen{display:flex;flex-wrap:wrap;gap:10px}.stufen .k{min-width:62px;cursor:pointer}' +
       '.stufen .k[aria-pressed=true]{outline:3px solid var(--tinte);outline-offset:2px}.unten{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
       'button:disabled{opacity:.4;cursor:default}.takt:focus-visible{outline-offset:-3px}.loesung{display:grid;grid-template-columns:auto 1fr;align-items:center}.loesung>*{grid-column:2}.loesung .play{grid-area:1/1/3/2;margin-right:12px}.tonart{display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border:2px solid var(--akzent);border-radius:8px;background:var(--papier);color:inherit}' +
       '@media print{.k.leer{visibility:hidden}}';
@@ -310,15 +310,12 @@
         this.kopfzeile = neu('p', {}, p);
         this.reihe = neu('div', { className: 'stufen' }, p);
         var u = neu('div', { className: 'unten' }, p),
-          k = (text, tu) => {
-            var b = neu('button', { type: 'button', textContent: text }, u);
-            b.addEventListener('click', tu);
-            return b;
-          };
-        k('Takt anhören', () => this.hoerTakt(this.offen));
-        k('Akkord löschen', () => this.setze(this.offen, null));
-        this.weiter = k('Nächster Takt', () => this.oeffne((this.offen | 1) + 1));
-        k('Fertig', () => this.schliesse(true));
+          k = (zeichen, name, tu) => u.appendChild(QLEF.knoepfe.symbol(zeichen, name, tu));
+        k('ohr', 'Takt anhören', () => this.hoerTakt(this.offen));
+        k('muell', 'Akkord löschen', () => this.setze(this.offen, null));
+        this.davor = k('voriger', 'Vorheriger Takt', () => this.oeffne((this.offen | 1) - 3));
+        this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne((this.offen | 1) + 1));
+        p.appendChild(QLEF.knoepfe.symbol('zu', 'Schließen', () => this.schliesse(true)));
         w.addEventListener('keydown', e => {
           if (e.key === 'Escape') this.schliesse(true);
         });
@@ -591,6 +588,7 @@
         this.kopfzeile.textContent = 'Akkord für ' + (this.auftakt(i >> 1) ? 'den Auftakt' : this.platzname(i));
         this.auswahl.setAttribute('aria-label', this.kopfzeile.textContent);
         if (this.angebot.some(x => !x.eigen)) neu('small', { textContent: 'eingefärbt = leiterfremd' }, this.kopfzeile);
+        this.davor.disabled = i >> 1 === 0;
         this.weiter.disabled = i >> 1 === this.takte - 1;
         this.lege();
         this.box.zeige(this.felder[i]);
