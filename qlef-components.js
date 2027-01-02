@@ -24,6 +24,7 @@
     'core/glyphs.js',
     'core/buttons.js',
     'core/notenames.js',
+    'core/interval-steps.js',
     'core/touch.js',
     'core/score.js',
     'elements/keyboard.js',

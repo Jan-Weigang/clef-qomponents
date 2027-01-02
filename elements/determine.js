@@ -19,7 +19,6 @@
 (function () {
   var A = QLEF.analyse,
     GROESSEN = ['kleine', 'große', 'reine', 'verm.', 'überm.'],
-    ROEM = ['I.', 'II.', 'III.', 'IV.', 'V.', 'VI.', 'VII.', 'VIII.'],
     STUFENPLATZ = 24, // Zeile für die römischen Zahlen, nur mit hilfestellung
     LANG = { 'verm.': 'verminderte', 'überm.': 'übermäßige' },
     // wort: Überschrift der Unteraufgabe, zeilen: Platz im Feld
@@ -31,7 +30,7 @@
     STIL =
       ':host{margin-top:60px}.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
       '.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:1px}' +
-      '.stammtoene{pointer-events:none}.stammtoene .zwischen{opacity:.55}.stammtoene path{fill:currentColor}.stammtoene line{stroke:currentColor}.stammtoene text{fill:var(--stufe);font-weight:700;font-family:var(--schrift);text-anchor:middle}' +
+      QLEF.stammtoene.stil +
       '.feld.falsch{border-color:var(--falsch);border-style:dashed}.feld.falsch .neu{color:var(--falsch)}' +
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,1fr));gap:6px;margin-bottom:12px}.wahl button{min-width:44px;height:44px;padding:0 8px;border:1px solid currentColor;background:none}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{min-width:0;padding:0 3px;font-size:15px}' +
@@ -137,57 +136,13 @@
       // Unsichtbarer Liedtext unter jeder Note: OSMD rückt die Noten dann weit genug auseinander und lässt darunter Platz, auch bei Zeilenumbruch
       vorLaden(text, o) {
         text = super.vorLaden(text, o);
-        var d = QLEF.liesXml(text);
-        if (!d) return text;
-        var wort = this.aufgaben.join() === 'hts' ? '12 HTS' : 'Sekunde',
-          nr =
-            Math.max.apply(
-              null,
-              [].map.call(d.querySelectorAll('lyric'), l => parseInt(l.getAttribute('number')) || 1).concat(0),
-            ) + 1,
-          ns = d.documentElement.namespaceURI;
-        (o.namen = o.namen || new Set()).add(wort);
-        this.platzvers = nr;
-        var teil = d.querySelector('part');
-        if (!teil) return text;
-        teil.querySelectorAll('note').forEach(n => {
-          if (
-            !n.querySelector('pitch') ||
-            n.querySelector('chord,grace,tie[type=stop]') ||
-            +(n.querySelector('staff') || { textContent: 1 }).textContent > 1
-          )
-            return;
-          for (var i = 0; i < Math.max(2, this.zeilen) + (this.hilft('stufen') ? 1 : 0); i++) {
-            var l = n.appendChild(d.createElementNS(ns, 'lyric'));
-            l.setAttribute('number', nr + i);
-            l.appendChild(d.createElementNS(ns, 'syllabic')).textContent = 'single';
-            l.appendChild(d.createElementNS(ns, 'text')).textContent = wort;
-          }
+        var p = QLEF.stammtoene.reserviere(text, o, {
+          wort: this.aufgaben.join() === 'hts' ? '12 HTS' : 'Sekunde',
+          zeilen: Math.max(2, this.zeilen) + (this.hilft('stufen') ? 1 : 0),
+          nurOben: true,
         });
-        return QLEF.schreibXml(d);
-      }
-      // Oberkante des freien Platzes je Druckzeile, in Bildschirmkoordinaten. Der Liedtext selbst verschwindet.
-      plaetze() {
-        var oben = {};
-        this.osmd.GraphicSheet.MeasureList.forEach(z =>
-          z.forEach(m => {
-            if (m)
-              m.staffEntries.forEach(s =>
-                s.LyricsEntries.forEach(g => {
-                  var v = +g.LyricsEntry.VerseNumber,
-                    n = g.GraphicalLabel.SVGNode;
-                  if (!n || !(v >= this.platzvers)) return;
-                  if (v === this.platzvers) {
-                    var id = m.ParentMusicSystem.Id,
-                      y = n.getBoundingClientRect().top;
-                    oben[id] = Math.min(oben[id] === undefined ? 1e9 : oben[id], y);
-                  }
-                  n.style.display = 'none';
-                }),
-              );
-          }),
-        );
-        return oben;
+        this.platzvers = p.vers;
+        return p.xml;
       }
 
       hilft(wort) {
@@ -229,7 +184,7 @@
       }
       stelleFelder() {
         var z = +this.getAttribute('zoom') || 1,
-          oben = this.plaetze(),
+          oben = QLEF.stammtoene.platz(this, this.platzvers),
           tiefer = this.hilft('stufen') ? STUFENPLATZ * z : 0,
           r = this.feld.getBoundingClientRect(),
           dx = this.feld.scrollLeft - r.left,
@@ -250,7 +205,7 @@
           // Bei einem Zeilenumbruch steht das Feld in der nächsten Zeile vor dem zweiten Ton
           var um = this.zeile(p.x) !== this.zeile(p.y),
             x = um ? mitte(p.y) - breit / 2 - 2 : (mitte(p.x) + mitte(p.y)) / 2;
-          var id = this.zeile(p.y),
+          var id = this.zeile(p.y) + '/0',
             links = Math.max(0, x - breit / 2 + dx, (ende[id] === undefined ? -9 : ende[id]) + 6);
           ende[id] = links + breit;
           var f = neu('button', { type: 'button' }, this.feld);
@@ -473,88 +428,10 @@
           count: this.hilfe && this.hilft('klaviatur') ? { von: Math.min(p.x.m, p.y.m), zahl: p.h } : null,
         });
       }
-      // Wie bei <qlef-intervall>, nur ohne Ablauf: blasse Notenköpfe für die Stammtöne dazwischen, darunter die Zahlen vom unteren Ton an
+      // Wie bei <qlef-intervall>, nur ohne Ablauf
       maleStammtoene() {
-        var svg = this.feld.querySelector('svg'),
-          alt = this.feld.querySelector('.stammtoene'),
-          p = this.paar;
-        if (alt) alt.remove();
-        if (!p || !this.hilfe || !this.hilft('stufen')) return;
-        var g = QLEF.neuSvg('g', { 'class': 'stammtoene', 'aria-hidden': 'true' }, svg),
-          lage = x => A.ton(x.name).l + 7 * x.oktave,
-          ab = lage(p.y) - lage(p.x),
-          abwaerts = ab < 0 || (!ab && p.y.m < p.x.m),
-          a = this.kopfort(svg, p.x),
-          b = this.kopfort(svg, p.y),
-          um = this.zeile(p.x) !== this.zeile(p.y),
-          ins = svg.getScreenCTM().inverse(),
-          punkt = (x, y) => new DOMPoint(x, y).matrixTransform(ins),
-          L = this.linien(p.x),
-          schritt = (L[4] - L[0]) / 8,
-          // Vorzeichen des zweiten Tons freihalten, bei einem Zeilenumbruch bis zum Ende der Zeile zählen
-          ende = um
-            ? punkt(this.beruehrung.zeilenrand(this.zeile(p.x)).rechts, 0).x
-            : b.x - Math.max(0, b.x - b.b / 2 - punkt(p.y.el.getBoundingClientRect().left, 0).x),
-          weit = (ende - a.x) / Math.max(1, p.st),
-          zahlen = [];
-        var zahl = (x, n, z) =>
-          zahlen.push(
-            QLEF.neuSvg(
-              'text',
-              { x: x, y: this.platz[z] + 17, style: 'font-size:16px' },
-              g,
-              ROEM[abwaerts ? p.st - n : n],
-            ),
-          );
-        zahl(a.x, 0, this.zeile(p.x));
-        for (var n = 1; n < p.st; n++) {
-          var x = a.x + n * weit,
-            y = a.y + n * schritt * (abwaerts ? 1 : -1),
-            kopf = QLEF.neuSvg('g', { 'class': 'zwischen' }, g);
-          // Hilfslinien über und unter den fünf Linien
-          for (var h = L[0] - 2 * schritt; h > y - 1; h -= 2 * schritt) hilfslinie(h);
-          for (h = L[4] + 2 * schritt; h < y + 1; h += 2 * schritt) hilfslinie(h);
-          QLEF.neuSvg(
-            'ellipse',
-            {
-              cx: x,
-              cy: y,
-              rx: schritt * 1.25,
-              ry: schritt * 0.85,
-              fill: 'currentColor',
-              transform: `rotate(-20 ${x} ${y})`,
-            },
-            kopf,
-          );
-          zahl(x, n, this.zeile(p.x));
-        }
-        zahl(b.x, p.st, this.zeile(p.y));
-        function hilfslinie(y) {
-          QLEF.neuSvg('line', { x1: x - 2 * schritt, x2: x + 2 * schritt, y1: y, y2: y }, kopf);
-        }
-        // Stehen die Töne eng, stehen die Zahlen kleiner und abwechselnd in zwei Reihen
-        var mass = reihen =>
-          zahlen.reduce((m, t, i) => {
-            var v = zahlen[i - reihen];
-            if (!v || (um && i === zahlen.length - 1)) return m;
-            var frei = t.getAttribute('x') - v.getAttribute('x') - 2;
-            return Math.min(m, (2 * frei) / (t.getBBox().width + v.getBBox().width));
-          }, 1);
-        var eine = mass(1),
-          zwei = eine < 0.75 ? Math.max(0.5, Math.min(0.75, mass(2))) : 0;
-        zahlen.forEach((t, i) => {
-          t.style.fontSize = 16 * (zwei || eine) + 'px';
-          if (zwei) t.setAttribute('y', +t.getAttribute('y') + (i % 2 ? 4 : -7));
-        });
-      }
-      // Höhen der fünf Notenlinien um eine Note, von oben
-      linien(x) {
-        return [...x.el.closest('.vf-measure').querySelectorAll('.vf-stave path')]
-          .map(p => p.getBBox())
-          .filter(r => r.width > 20 && r.height < 2)
-          .map(r => r.y + r.height / 2)
-          .sort((a, b) => a - b)
-          .slice(0, 5);
+        var p = this.hilfe && this.hilft('stufen') && this.paar;
+        QLEF.stammtoene.male(this, p && p.x, p && p.y, this.platz);
       }
 
       // ---------- Checken und Lösung ----------
