@@ -990,6 +990,7 @@
         if (this.bewegung) this.bewegung();
         this.setze(k);
         this.male();
+        this.laeuftMit = false;
         this.klingt([]);
       }
       // Auch der Play-Knopf über den Noten baut den ersten Schritt auf, wenn er noch aussteht
@@ -1053,6 +1054,7 @@
             F = liste.map(x => ({ m: x.m, schlag: x.schlag, t: Z.indexOf(x.t) * D, d: D, noten: [x] }));
           }
           if (!F.length) return halt();
+          this.laeuftMit = !aufbauen && F.some(x => x.t !== F[0].t);
           var h = QLEF.klang.folge(F, {
             ende: halt,
             zeig: l => {
@@ -1317,8 +1319,11 @@
       }
 
       // ---------- Antippen, Abspielen und Klaviatur kennen nur, was schon zu sehen ist ----------
-      // Farbe heißt hier „neu“ oder „bewegt sich“. Was klingt, zeigt deshalb nur die Klaviatur
-      leuchte() {}
+      // Farbe heißt hier „neu“ oder „bewegt sich“. Was klingt, zeigt deshalb meist nur die Klaviatur.
+      // In den Noten leuchtet es, wenn in einem Schritt mehrere Spalten nacheinander klingen, die schon alle dastehen: Sonst sähe man nicht, wo man ist
+      leuchte(liste) {
+        super.leuchte(this.laeuftMit ? liste : []);
+      }
       get sichtbare() {
         return this.toene.filter(x => x.da);
       }
