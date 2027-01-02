@@ -110,7 +110,7 @@ Zwei Bausteine ohne MusicXML, auch per Doppelklick:
     <qlef-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></qlef-intervall>
     <qlef-modi skala="kirche" modus="Dorisch"></qlef-modi>
 
-`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton gewählt.
+`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton angetippt. Fahnen über den Tasten zeigen sie. Hat ein Ton zwei Schreibweisen, etwa A♯ und B♭, steht dort ein Umschalter zum Schieben oder Antippen.
 
 | Attribut | Bedeutung |
 |---|---|
