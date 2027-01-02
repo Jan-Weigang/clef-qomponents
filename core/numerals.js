@@ -1,5 +1,6 @@
 // Stufen lesen und färben, für <qlef-harmonie> und <qlef-stufen>.
 //   QLEF.stufen.akkord('♭VI',leiter,weit)   {stufe,name,grund,art,dur,eigen,toene:[{name,p,m,l,v}]}, unbekannt: null. weit: weite Lage im Bassschlüssel
+//   QLEF.stufen.eigene(leiter)              leitereigene Dreiklänge: auf jedem Ton zwei Terzen aus der Leiter geschichtet, [{stufe,grund,art}, …]
 //   QLEF.stufen.leiter('E-Moll')            ['E','F♯',…], unbekannt: null
 //   QLEF.stufen.bezug(leiter,tonart)        die beiden Attribute lesen: {leiter} oder {fehler}
 //   QLEF.stufen.marken(x,vor,nach)          Markierungen aus QLEF.marken, die auf Akkord x zutreffen: [[Markierung, CSS], …]
@@ -17,6 +18,31 @@
   QLEF.marken = QLEF.marken || [];
   function mod(x) {
     return ((x % 12) + 12) % 12;
+  }
+  function mod7(x) {
+    return ((x % 7) + 7) % 7;
+  }
+
+  // Terzen zählen nach Tonnamen, nicht nach Klang: F – G♯ – C ist in A-harmonisch Moll kein f-Moll.
+  // Fehlt der Leiter ein Ton dafür (Pentatonik), entsteht auf dieser Stufe kein Dreiklang
+  function eigene(leiter) {
+    var A = QLEF.analyse,
+      L = leiter.filter((n, i) => leiter.indexOf(n) === i),
+      terz = n => L.filter(x => mod7(A.platz(x) - A.platz(n)) === 2);
+    return L.flatMap(g => terz(g).flatMap(t => terz(t).map(q => A.bestimme([g, t, q]))))
+      .filter(Boolean)
+      .map(d => {
+        var art = Object.keys(ARTEN).find(a => ARTEN[a] === d.zusatz),
+          n = mod7(A.platz(d.grund) - A.platz(L[0])),
+          grund = A.hoehe(d.grund),
+          v = mod(grund - A.hoehe(L[0]) - HALB[n] + 6) - 6,
+          zahl = art === 'dur' || art === 'uebermaessig' ? ZAHL[n] : ZAHL[n].toLowerCase();
+        return {
+          stufe: (v < 0 ? '♭' : '♯').repeat(Math.abs(v)) + zahl + d.zusatz.replace('m', ''),
+          grund: grund,
+          art: art,
+        };
+      });
   }
 
   // Stufe: Zahl wie über einer Dur-Tonleiter (♭III = kleine Terz), groß = Dur, klein = Moll, ° vermindert, + übermäßig
@@ -37,7 +63,6 @@
           }, 0),
       ),
       l0 = A.ton(leiter[0]).l + n,
-      pc = leiter.map(A.hoehe),
       toene = A.akkord('C' + ARTEN[art]).halb.map(function (h, i) {
         var l = (l0 + 2 * i) % 7,
           p = mod(grund + h),
@@ -52,9 +77,7 @@
       art: art,
       dur: art === 'dur',
       toene: toene,
-      eigen: toene.every(function (t) {
-        return pc.indexOf(t.p) >= 0;
-      }),
+      eigen: eigene(leiter).some(e => e.grund === grund && e.art === art),
     };
   }
   // „E-Moll“ wird zur Leiter. Ohne Treffer null
@@ -86,5 +109,5 @@
       return l;
     }, []);
   }
-  QLEF.stufen = { akkord: akkord, leiter: leiterAus, bezug: bezug, marken: markenFuer, stil: FARBEN };
+  QLEF.stufen = { akkord: akkord, eigene: eigene, leiter: leiterAus, bezug: bezug, marken: markenFuer, stil: FARBEN };
 })();

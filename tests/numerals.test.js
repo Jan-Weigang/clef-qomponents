@@ -18,6 +18,28 @@ const chord = (numeral, key, wide) => {
 ].forEach(([numeral, key, expected]) =>
   test(`${numeral} in ${key}`, () => assert.deepEqual(chord(numeral, key), expected)));
 
+// Leitereigen: auf jedem Ton der Leiter zwei Terzen schichten
+[
+  ['C-Dur', 'I ii iii IV V vi vii°'],
+  ['A-Moll', 'i ii° ♭III iv v ♭VI ♭VII'],
+  ['B♭-Moll', 'i ii° ♭III iv v ♭VI ♭VII'],
+  ['A-harmonisch Moll', 'i ii° ♭III+ iv V ♭VI vii°'],
+  ['A-melodisch Moll', 'i ii ♭III+ IV V vi° vii°'],
+  ['D-Dorisch', 'i ii ♭III IV v vi° ♭VII'],
+  ['E-Phrygisch', 'i ♭II ♭III iv v° ♭VI ♭vii'],
+  ['F-Lydisch', 'I II iii ♯iv° V vi vii'],
+  ['G-Mixolydisch', 'I ii iii° IV v vi ♭VII'],
+  ['H-Lokrisch', 'i° ♭II ♭iii iv ♭V ♭VI ♭vii'],
+  ['C-Dur-Pentatonik', 'I vi'],
+].forEach(([key, expected]) =>
+  test(`leitereigen in ${key}`, () =>
+    assert.equal(Q.stufen.eigene(Q.stufen.leiter(key)).map(a => a.stufe).join(' '), expected)));
+
+test('gleicher Klang genügt nicht: f-Moll in A-harmonisch Moll ist leiterfremd', () => {
+  assert.equal(chord('♭vi', 'A-harmonisch Moll')[2], false);
+  assert.equal(chord('♭VI', 'A-harmonisch Moll')[2], true);
+});
+
 test('weite Lage: Grundton, Quinte, Dezime', () =>
   assert.equal(chord('i', 'E-Moll', true)[4], '40 55 47'));
 
