@@ -78,7 +78,7 @@ Ein Schalter wie `klaviatur` ist an, wenn er dasteht. `klaviatur="true"` bedeute
 | `gesucht-verdeckt` | zeigt auch den Namen nicht an, etwa für Höraufgaben. Die Rückmeldung nach „Checken“ kann ihn trotzdem nennen |
 | `checken` | Knopf „Checken“ beim Eintragen, Markieren, Bestimmen und bei den Stufen, dort von selbst an. Mit `checken="false"` fehlt er, ebenso, wenn es nichts zu prüfen gibt |
 | `fehler-markieren` | beim Checken werden Fehler rot, und es steht da, wie viel noch fehlt. Von selbst an. Mit `fehler-markieren="false"` meldet „Checken“ nur „Alles richtig.“ oder „Noch nicht richtig.“ |
-| `pruefung` | für Tests: „Absenden“ statt „Checken“, ohne Rückmeldung, ob etwas stimmt. `checken`, `fehler-markieren` und `loesung` wirken dann nicht, eine Hilfestellung gibt es nur, wenn `hilfestellung` dasteht. Jedes Absenden meldet `qlef-submit`, siehe [Ereignisse](#ereignisse), speichern muss die Seite. Auch nach einer falschen Antwort kommt die nächste Unteraufgabe. `gesucht` bleibt im Quelltext lesbar |
+| `kontext="leisten"` | für Tests: „Absenden“ statt „Checken“, ohne Rückmeldung, ob etwas stimmt. `checken`, `fehler-markieren` und `loesung` wirken dann nicht, eine Hilfestellung gibt es nur, wenn `hilfestellung` dasteht. Jedes Absenden meldet `qlef-submit`, siehe [Ereignisse](#ereignisse), speichern muss die Seite. Auch nach einer falschen Antwort kommt die nächste Unteraufgabe. `gesucht` bleibt im Quelltext lesbar. Ohne das Attribut gilt `kontext="lernen"` |
 
 Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt, was in diesem Moment liegt. Ziehen spielt Moment für Moment.
 
@@ -151,7 +151,7 @@ Leuchtet mit, sobald Noten klingen, und markiert mit `tonvorrat` an der Aufgabe 
       <script type="application/xml"> … </script>
     </qlef-notenblatt>
 
-Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Punkte zählen die Töne jeder Stimme durch (1. 2. 3.), außer wenn `abstaende` dort Halbtonschritte zeigt. Töne einer Stimme, die auf derselben Taste zu dicht beieinander lägen, teilen sich einen Punkt. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<qlef-notenblatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<qlef-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</qlef-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
+Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Akkord oben, die folgenden darunter. Die Punkte zählen die Töne jeder Stimme durch (1. 2. 3.), außer wenn `hts` dort Halbtonschritte zeigt. Töne einer Stimme, die auf derselben Taste zu dicht beieinander lägen, teilen sich einen Punkt. Die Klaviatur der Seite zeigt Aufgaben mit eigener Klaviatur nicht. In `<qlef-notenblatt>` mit mehreren Fassungen gehört jede Klaviatur zu den Noten nach ihr, bis zur nächsten Klaviatur. Bei `<qlef-intervall>` stellt eine hineingeschriebene Klaviatur die eingebaute ein. Das schließende `</qlef-klaviatur>` darf fehlen. Bei einer Klaviatur für die ganze Seite setzt du es besser: Ohne erscheint alles, was im selben Element nach ihr kommt, erst, wenn die Seite fertig geladen ist.
 
 | Attribut | Wirkung |
 |---|---|
@@ -159,7 +159,7 @@ Verfolgte Stimmen erscheinen als Punkte und Linien in ihren Farben, der erste Ak
 | `notenzeile="violine"` | Noten unter den Tasten, auch `"bass"` oder `"violine bass"` |
 | `tastenlicht="unten"` | klingende Tasten nur unten markiert, die Farbe der markierten Töne bleibt sichtbar |
 | `klebt` | bleibt beim Scrollen oben, Tasten höchstens 980 px breit, änderbar mit der CSS-Variablen `--qlef-klaviatur-breite` |
-| `fuer="id"` | bindet eine Klaviatur außerhalb an ein Beispiel |
+| `zu-id="…"` | bindet eine Klaviatur außerhalb an das Beispiel mit dieser `id` |
 
 ## `<qlef-markieren>`
 
@@ -170,8 +170,8 @@ Lernende tippen Töne an und prüfen mit „Checken“ ihr Ergebnis. Noch einmal
 | ohne `stimmen` | alle leitereigenen Töne antippen |
 | `stimmen="3"` | 1 bis 4 Stimmen durch die Akkorde verfolgen |
 | `stimmen="bass"` | nur die Basstöne verfolgen |
-| `abstaende` | Halbtonschritte an jeder Linie, in den Noten als Zahl („2“), auf der Klaviatur als Schild („2 HTS“) |
-| `abstaende="klaviatur"` | nur auf der Klaviatur, mit `abstaende="noten"` nur in den Noten |
+| `hts` | Halbtonschritte an jeder Linie, in den Noten als Zahl („2“), auf der Klaviatur als Schild („2 HTS“) |
+| `hts="klaviatur"` | nur auf der Klaviatur, mit `hts="noten"` nur in den Noten |
 | `intervalle` | je markiertem Tonschritt ein Knopf, der ihn wiederholt spielt |
 | `gesucht="Tritonus"` | zwei Töne antippen, die dieses Intervall ergeben, nacheinander oder im selben Akkord. Auch `kleine Terz`, `Terz` (jede Größe) oder `5` (Halbtonschritte). `stimmen` gilt dann nicht |
 | `hilfestellung="stufen klaviatur button"` | nur wenn in `gesucht` ein Intervall steht, siehe unten |
@@ -295,7 +295,7 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Anti
 | `gesucht` | ein Name oder Töne, siehe unten |
 | `oktave-lage="reduziert"` | Tonvorrat: Jeder Ton nur einmal, die Oktave ist egal. Ohne das Attribut müssen alle vorkommenden Tonhöhen dastehen, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Reicht ein Stück über A3 bis C6 hinaus, geht nur `reduziert` |
 | `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. „Checken“ ist hier auch ohne `checken` da |
-| `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
+| `slots` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |
 | `hilfestellung="schritte"` | Tonleiter: Zeichen zwischen den eingetragenen Tönen, auch wenn sie falsch sind: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde, gestrichelt = anderer Abstand mit Zahl der Halbtonschritte |
@@ -406,11 +406,11 @@ Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Leitereigen sin
 
 Feste Beispiele zum Zeigen und Nachschlagen, ohne MusicXML.
 
-    <qlef-tafel toene="A4+C5+E5 F4+A4+C5 E4+G♯4+H4" namen="Am F E" stufen="i ♭VI V" fremd="3"></qlef-tafel>
+    <qlef-tafel noten="A4+C5+E5 F4+A4+C5 E4+G♯4+H4" namen="Am F E" stufen="i ♭VI V" fremd="3"></qlef-tafel>
 
 | Attribut | Bedeutung |
 |---|---|
-| `toene` | ganze Noten mit Oktave. `+` verbindet Töne zum Akkord, `\|` ist ein Taktstrich, `\|\|` ein Doppelstrich, `F♮4` zeigt das Auflösungszeichen immer |
+| `noten` | ganze Noten mit Oktave. `+` verbindet Töne zum Akkord, `\|` ist ein Taktstrich, `\|\|` ein Doppelstrich, `F♮4` zeigt das Auflösungszeichen immer |
 | `namen`, `stufen`, `text` | ein Eintrag pro Spalte, `*` = nichts, `_` = Leerzeichen |
 | `fremd`, `punkte` | Nummern von Spalten ab 1: leiterfremd mit Kasten, Punkt darunter |
 | `tonnamen` | Namen der Töne, bei Akkorden der unterste |
@@ -438,7 +438,7 @@ Datei in `elements/` anlegen und in `qlef-components.js` unter `TEILE` eintragen
       vorschlag(){return '…'}                               // Lösung als Text
     });
 
-Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `QLEF.typ` stehen, zum Beispiel `[['abstaende','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
+Die Werkstatt übernimmt Titel und `vorschlag()` von selbst. Eigene Attribute bekommen dort ein Feld, wenn sie als vierte Angabe in `QLEF.typ` stehen, zum Beispiel `[['hts','Halbtonschritte zeigen'],['stimmen','Stimmen',[[null,'keine'],['3','drei']]]]`.
 
 Farben im eigenen CSS nur als Rolle aus `css/colors.css` nennen, etwa `var(--akzent)` oder `var(--falsch)`. Seiten ändern sie weiter über `--qlef-akzent` und `--qlef-falsch`.
 
@@ -454,7 +454,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 |---|---|---|
 | `qlef-change` | eine Eingabe wurde geändert oder gelöscht, beim Ziehen nach dem Loslassen | `answer`, `task` |
 | `qlef-check` | nach „Checken“, außer die Eingabe lässt sich nicht prüfen | `correct`, `done`, `answer`, `task` |
-| `qlef-submit` | nach „Absenden“ bei Aufgaben mit `pruefung`. `correct` ist `null`, wenn sich die Eingabe nicht prüfen lässt, bei `<qlef-harmonie>` immer | `correct`, `done`, `answer`, `task` |
+| `qlef-submit` | nach „Absenden“ bei Aufgaben mit `kontext="leisten"`. `correct` ist `null`, wenn sich die Eingabe nicht prüfen lässt, bei `<qlef-harmonie>` immer | `correct`, `done`, `answer`, `task` |
 | `qlef-help` | der Button „Hilfestellung“ wurde gedrückt (`hilfestellung="… button"`) | `open` |
 | `qlef-progress` | am Anfang und bei jeder Änderung des Fortschritts, siehe [Merken](#merken) | `started`, `helped`, `solved` |
 | `qlef-load` | ein Stück ist geladen | `xml`, `uploaded` |

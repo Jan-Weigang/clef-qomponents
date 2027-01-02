@@ -14,10 +14,10 @@
 //   offen     statt „Noch nicht richtig.“
 //   zusatz    Satz, der immer dahinter steht
 //   hinweis   nur dieser Satz: Die Eingabe lässt sich nicht prüfen
-//   leer      true neben hinweis: Es fehlt nur noch Eingabe. Zählt bei pruefung als falsch
+//   leer      true neben hinweis: Es fehlt nur noch Eingabe. Zählt bei kontext="leisten" als falsch
 //   weiter    true, wenn nach „alles richtig“ noch eine Unteraufgabe kommt
 // Ohne Rückgabe passiert nichts.
-// Mit dem Attribut pruefung heißt der Knopf „Absenden“. Er fragt dieselbe Regel, zeigt aber nichts davon und meldet qlef-submit mit detail {correct, done, answer, task}.
+// Mit kontext="leisten" heißt der Knopf „Absenden“. Er fragt dieselbe Regel, zeigt aber nichts davon und meldet qlef-submit mit detail {correct, done, answer, task}.
 // correct ist dort null, wenn sich die Eingabe nicht prüfen lässt.
 // Nach dem Prüfen zeichnet element.male() neu, oder statt dessen der dritte Wert: eine Funktion, sie bekommt true bei „alles richtig“.
 // Zum Schluss meldet die Aufgabe qlef-check mit detail {correct, done, answer, task}. Wo der Fehler sitzt, steht dort absichtlich nicht.
@@ -43,12 +43,12 @@
       );
       this.siegel = QLEF.neu('span', { className: 'siegel', hidden: true, role: 'img' }, element.shadowRoot);
     }
-    // Gibt es unten links einen Knopf? Bei pruefung heißt er „Absenden“
+    // Gibt es unten links einen Knopf? Bei kontext="leisten" heißt er „Absenden“
     get gewollt() {
-      return this.element.ist('checken') || this.element.ist('pruefung');
+      return this.element.ist('checken') || this.element.leistet;
     }
     legeKnopf() {
-      if (this.element.ist('pruefung')) return this.element.absendeknopf(() => this.sende());
+      if (this.element.leistet) return this.element.absendeknopf(() => this.sende());
       return this.element.fussknopf('checken', 'Checken', () => this.checke());
     }
     checke() {

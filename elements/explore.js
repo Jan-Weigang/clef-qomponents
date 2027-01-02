@@ -200,7 +200,7 @@
         var $ = (this.$ = q => kasten.querySelector(q));
         $('.erst').append(this.kopf, this.feld);
         this.k = document.createElement('qlef-klaviatur');
-        this.k.setAttribute('fuer', this.id);
+        this.k.setAttribute('zu-id', this.id);
         $('.klavier').appendChild(this.k);
         this.los = QLEF.knoepfe.rund('vor', 'Herleiten', () =>
           this.spieler.laeuft ? this.stoppe() : this.herleiten(),

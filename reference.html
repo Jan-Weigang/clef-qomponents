@@ -187,13 +187,13 @@ article{margin-top:44px;scroll-margin-top:16px}
 <p>Der runde Pfeil oben rechts löscht alles Eingetragene, erst beim zweiten Druck innerhalb von 2 Sekunden. Er ist bei jeder Aufgabe mit Eingabe da und braucht kein Attribut. Mit <a href="#merken"><code>merken</code></a> ist die Eingabe auch nach dem Neuladen weg. „Gelöst“ und „Hilfe genutzt“ bleiben gespeichert.</p>
 <script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am H"></qlef-stufen></script>
 </article>
-<article data-option="pruefung" data-stueck="lied">
-<h3><code>pruefung</code></h3>
-<p>Für Tests. Statt „Checken“ steht da „Absenden“, und die Aufgabe verrät nicht, ob etwas stimmt. <code>checken</code>, <code>fehler-markieren</code> und <code>loesung</code> wirken nicht, auch wenn sie dastehen. Eine Hilfestellung gibt es nur, wenn du <code>hilfestellung</code> selbst dazuschreibst. Jeder Druck auf „Absenden“ meldet <a href="#ereignisse"><code>qlef-submit</code></a> mit der Eingabe und ob sie stimmt. Speichern oder verschicken muss das deine Seite. Ändern und noch einmal absenden geht. Bei mehreren Unteraufgaben kommt nach jedem Absenden die nächste, auch nach einer falschen Antwort. Im Quelltext der Seite bleibt <code>gesucht</code> lesbar.</p>
-<script type="text/plain" data-name="Eintragen"><qlef-eintragen pruefung gesucht="E-Moll"></qlef-eintragen></script>
-<script type="text/plain" data-name="mit Hilfestellung"><qlef-eintragen pruefung gesucht="E-Moll" hilfestellung="schritte button"></qlef-eintragen></script>
-<script type="text/plain" data-name="Stufen"><qlef-stufen pruefung tonart="E-Moll" akkorde="Em Am F♯ H"></qlef-stufen></script>
-<script type="text/plain" data-name="Unteraufgaben"><qlef-bestimmen pruefung aufgabe="stufe hts name">
+<article data-option="kontext" data-stueck="lied">
+<h3><code>kontext</code></h3>
+<p>Ohne Angabe gilt <code>lernen</code>. <code>kontext="leisten"</code> ist für Tests. Statt „Checken“ steht da „Absenden“, und die Aufgabe verrät nicht, ob etwas stimmt. <code>checken</code>, <code>fehler-markieren</code> und <code>loesung</code> wirken nicht, auch wenn sie dastehen. Eine Hilfestellung gibt es nur, wenn du <code>hilfestellung</code> selbst dazuschreibst. Jeder Druck auf „Absenden“ meldet <a href="#ereignisse"><code>qlef-submit</code></a> mit der Eingabe und ob sie stimmt. Speichern oder verschicken muss das deine Seite. Ändern und noch einmal absenden geht. Bei mehreren Unteraufgaben kommt nach jedem Absenden die nächste, auch nach einer falschen Antwort. Im Quelltext der Seite bleibt <code>gesucht</code> lesbar.</p>
+<script type="text/plain" data-name="Eintragen"><qlef-eintragen kontext="leisten" gesucht="E-Moll"></qlef-eintragen></script>
+<script type="text/plain" data-name="mit Hilfestellung"><qlef-eintragen kontext="leisten" gesucht="E-Moll" hilfestellung="schritte button"></qlef-eintragen></script>
+<script type="text/plain" data-name="Stufen"><qlef-stufen kontext="leisten" tonart="E-Moll" akkorde="Em Am F♯ H"></qlef-stufen></script>
+<script type="text/plain" data-name="Unteraufgaben"><qlef-bestimmen kontext="leisten" aufgabe="stufe hts name">
   [Noten]
 </qlef-bestimmen></script>
 </article>
@@ -239,7 +239,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-nur-code>
 <h3>Auf „Absenden“ hören</h3>
-<p><code>qlef-submit</code> kommt bei Aufgaben mit <a href="#gemeinsam/pruefung"><code>pruefung</code></a> nach jedem „Absenden“, mit denselben Feldern. <code>correct</code> ist <code>null</code>, wenn sich die Eingabe nicht prüfen lässt, beim Harmonisieren immer.</p>
+<p><code>qlef-submit</code> kommt bei Aufgaben mit <a href="#gemeinsam/kontext"><code>kontext="leisten"</code></a> nach jedem „Absenden“, mit denselben Feldern. <code>correct</code> ist <code>null</code>, wenn sich die Eingabe nicht prüfen lässt, beim Harmonisieren immer.</p>
 <script type="text/plain">const abgaben = {};
 document.addEventListener('qlef-submit', e => {
   const { answer, correct, task } = e.detail;
@@ -509,16 +509,16 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-markieren></script>
 </article>
-<article data-option="abstaende" data-stueck="akkorde" data-vor="stimmen">
-<h3><code>abstaende</code></h3>
+<article data-option="hts" data-stueck="akkorde" data-vor="stimmen">
+<h3><code>hts</code></h3>
 <p>Schreibt an jede Linie, wie viele Halbtonschritte es sind, in den Noten als Zahl, auf der Klaviatur als Schild „2 HTS“. Stehen die Schilder auf der Klaviatur, bleiben die Punkte dort ohne Nummern.</p>
-<script type="text/plain" data-name="überall"><qlef-markieren stimmen="3" abstaende klaviatur>
+<script type="text/plain" data-name="überall"><qlef-markieren stimmen="3" hts klaviatur>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="nur in den Noten"><qlef-markieren stimmen="3" abstaende="noten" klaviatur>
+<script type="text/plain" data-name="nur in den Noten"><qlef-markieren stimmen="3" hts="noten" klaviatur>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="nur auf der Klaviatur"><qlef-markieren stimmen="3" abstaende="klaviatur" klaviatur>
+<script type="text/plain" data-name="nur auf der Klaviatur"><qlef-markieren stimmen="3" hts="klaviatur" klaviatur>
   [Noten]
 </qlef-markieren></script>
 </article>
@@ -531,7 +531,7 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="gesucht" data-stueck="bass">
 <h3><code>gesucht</code></h3>
-<p>Lernende markieren zwei Töne, die genau dieses Intervall ergeben, egal wie viele Töne dazwischenliegen. Ein dritter Ton beginnt ein neues Paar. Mit Größe wie <code>kleine Terz</code> zählt auch die Schreibweise, <code>Terz</code> lässt jede Größe gelten, eine Zahl wie <code>7</code> meint Halbtonschritte. <code>stimmen</code> gilt dann nicht, <code>abstaende</code> und <code>intervalle</code> lassen sich dazu einschalten.</p>
+<p>Lernende markieren zwei Töne, die genau dieses Intervall ergeben, egal wie viele Töne dazwischenliegen. Ein dritter Ton beginnt ein neues Paar. Mit Größe wie <code>kleine Terz</code> zählt auch die Schreibweise, <code>Terz</code> lässt jede Größe gelten, eine Zahl wie <code>7</code> meint Halbtonschritte. <code>stimmen</code> gilt dann nicht, <code>hts</code> und <code>intervalle</code> lassen sich dazu einschalten.</p>
 <script type="text/plain" data-name="Tritonus"><qlef-markieren gesucht="Tritonus" loesung>
   [Noten]
 </qlef-markieren></script>
@@ -541,7 +541,7 @@ document.addEventListener('qlef-progress', e => {
 <script type="text/plain" data-name="Halbtonschritte"><qlef-markieren gesucht="7" loesung>
   [Noten]
 </qlef-markieren></script>
-<script type="text/plain" data-name="mit Hilfe"><qlef-markieren gesucht="Tritonus" abstaende intervalle klaviatur loesung>
+<script type="text/plain" data-name="mit Hilfe"><qlef-markieren gesucht="Tritonus" hts intervalle klaviatur loesung>
   [Noten]
 </qlef-markieren></script>
 </article>
@@ -685,11 +685,11 @@ document.addEventListener('qlef-progress', e => {
 </qlef-eintragen></script>
 <script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" info="Trage C4, E4, G4 und C5 ein" loesung></qlef-eintragen></script>
 </article>
-<article data-option="plaetze">
-<h3><code>plaetze</code></h3>
+<article data-option="slots">
+<h3><code>slots</code></h3>
 <p>Zahl der Plätze, wenn nichts gesucht ist. Dann lässt sich frei schreiben, aber nichts checken. Beim Tonvorrat dürfen es auch mehr Plätze sein als gesuchte Töne, damit ihre Zahl nichts verrät.</p>
-<script type="text/plain" data-name="frei schreiben"><qlef-eintragen plaetze="4"></qlef-eintragen></script>
-<script type="text/plain" data-name="mehr Plätze als Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="A-Moll-Pentatonik" plaetze="8"></qlef-eintragen></script>
+<script type="text/plain" data-name="frei schreiben"><qlef-eintragen slots="4"></qlef-eintragen></script>
+<script type="text/plain" data-name="mehr Plätze als Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="A-Moll-Pentatonik" slots="8"></qlef-eintragen></script>
 </article>
 </section>
 
@@ -778,7 +778,7 @@ document.addEventListener('qlef-progress', e => {
 <p>Akkordkästen ganz ohne Noten. Lernende tippen auf einen Kasten und wählen die Stufe. Zur Wahl stehen immer auch falsche Stufen.</p>
 <article data-option="akkorde">
 <h3><code>akkorde</code> und <code>tonart</code></h3>
-<p>Mehr braucht es nicht. Die Lösung berechnet die Engine, sie steht nirgends im Code. Für Abgaben, die du bewertest, passt <a href="#gemeinsam/pruefung"><code>pruefung</code></a>.</p>
+<p>Mehr braucht es nicht. Die Lösung berechnet die Engine, sie steht nirgends im Code. Für Abgaben, die du bewertest, passt <a href="#gemeinsam/kontext"><code>kontext="leisten"</code></a>.</p>
 <script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am H C"></qlef-stufen></script>
 </article>
 <article data-option="checken">
@@ -824,45 +824,45 @@ document.addEventListener('qlef-progress', e => {
 <section id="qlef-tafel" data-titel="Tafel" data-gruppe="Aufgaben">
 <h1>Tafel <code>&lt;qlef-tafel&gt;</code></h1>
 <p>Tonleitern und Akkorde mit Beschriftung, zum Zeigen und Nachschlagen. Statt MusicXML genügt eine kurze Schreibweise. Tippen spielt einen Ton oder den ganzen Akkord. Die Klaviatur zeigt Akkorde erst nach dem Antippen, weil ihre Töne gesucht sein können.</p>
-<article data-option="toene">
-<h3><code>toene</code></h3>
+<article data-option="noten">
+<h3><code>noten</code></h3>
 <p>Ganze Noten mit Oktave. <code>+</code> verbindet die Töne eines Akkords, <code>|</code> ist ein Taktstrich, <code>||</code> ein Doppelstrich.</p>
-<script type="text/plain" data-name="Tonleiter"><qlef-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5"></qlef-tafel></script>
-<script type="text/plain" data-name="Akkorde"><qlef-tafel toene="C4+E4+G4 F4+A4+C5 G4+H4+D5"></qlef-tafel></script>
-<script type="text/plain" data-name="Taktstriche"><qlef-tafel toene="C4 D4 E4 | F4 G4 A4 || H4 C5"></qlef-tafel></script>
+<script type="text/plain" data-name="Tonleiter"><qlef-tafel noten="D4 E4 F4 G4 A4 B♭4 C5 D5"></qlef-tafel></script>
+<script type="text/plain" data-name="Akkorde"><qlef-tafel noten="C4+E4+G4 F4+A4+C5 G4+H4+D5"></qlef-tafel></script>
+<script type="text/plain" data-name="Taktstriche"><qlef-tafel noten="C4 D4 E4 | F4 G4 A4 || H4 C5"></qlef-tafel></script>
 </article>
 <article data-option="abspielen">
 <h3><code>abspielen</code>, <code>klaviatur</code> und <code>tonvorrat</code></h3>
 <p>Gelten wie bei allen Aufgaben. So wird aus der Tafel ein kleines Hörbeispiel.</p>
-<script type="text/plain"><qlef-tafel toene="C4 D4 E4 F♯4 G4 A4 H4 C5" tonnamen abspielen klaviatur tonvorrat tempo="120"></qlef-tafel></script>
+<script type="text/plain"><qlef-tafel noten="C4 D4 E4 F♯4 G4 A4 H4 C5" tonnamen abspielen klaviatur tonvorrat tempo="120"></qlef-tafel></script>
 </article>
 <article data-option="namen">
 <h3><code>namen</code>, <code>stufen</code> und <code>text</code></h3>
 <p>Ein Eintrag pro Spalte, <code>*</code> lässt eine Spalte leer, <code>_</code> wird zum Leerzeichen. Die Akkordnamen stehen über den Noten, Stufen und Text darunter.</p>
-<script type="text/plain"><qlef-tafel toene="A4+C5+E5 F4+A4+C5 G4+H4+D5" namen="Am F G" stufen="i ♭VI ♭VII" text="ruhig * drängt_weiter"></qlef-tafel></script>
+<script type="text/plain"><qlef-tafel noten="A4+C5+E5 F4+A4+C5 G4+H4+D5" namen="Am F G" stufen="i ♭VI ♭VII" text="ruhig * drängt_weiter"></qlef-tafel></script>
 </article>
 <article data-option="fremd">
 <h3><code>fremd</code> und <code>punkte</code></h3>
 <p>Nummern der Spalten, gezählt ab 1. <code>fremd</code> hebt leiterfremde Akkorde mit Farbe und Kasten hervor, <code>punkte</code> setzt einen Punkt darunter, zum Beispiel für „kommt im Stück vor“.</p>
-<script type="text/plain"><qlef-tafel toene="A4+C5+E5 F4+A4+C5 E4+G♯4+H4 A4+C5+E5" namen="Am F E Am" stufen="i ♭VI V i" fremd="3" punkte="1 4"></qlef-tafel></script>
+<script type="text/plain"><qlef-tafel noten="A4+C5+E5 F4+A4+C5 E4+G♯4+H4 A4+C5+E5" namen="Am F E Am" stufen="i ♭VI V i" fremd="3" punkte="1 4"></qlef-tafel></script>
 </article>
 <article data-option="tonnamen">
 <h3><code>tonnamen</code></h3>
 <p>Namen der Töne unter den Noten. Bei Akkorden ist es der unterste Ton.</p>
-<script type="text/plain"><qlef-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen></qlef-tafel></script>
+<script type="text/plain"><qlef-tafel noten="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen></qlef-tafel></script>
 </article>
 <article data-option="schritte">
 <h3><code>schritte</code> und <code>merksatz</code></h3>
 <p><code>schritte</code> zeichnet Halbton, Ganzton und übermäßige Sekunde zwischen die Töne. <code>merksatz</code> setzt dazu ein Wort pro Schritt. Ohne Wert wählt die Engine den passenden Satz.</p>
-<script type="text/plain" data-name="Schritte"><qlef-tafel toene="A3 H3 C4 D4 E4 F4 G♯4 A4" tonnamen schritte></qlef-tafel></script>
-<script type="text/plain" data-name="Merksatz"><qlef-tafel toene="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen merksatz></qlef-tafel></script>
-<script type="text/plain" data-name="eigener Satz"><qlef-tafel toene="C4 D4 E4 F4 G4 A4 H4 C5" merksatz="eins zwei drei vier fünf sechs sieben"></qlef-tafel></script>
+<script type="text/plain" data-name="Schritte"><qlef-tafel noten="A3 H3 C4 D4 E4 F4 G♯4 A4" tonnamen schritte></qlef-tafel></script>
+<script type="text/plain" data-name="Merksatz"><qlef-tafel noten="D4 E4 F4 G4 A4 B♭4 C5 D5" tonnamen merksatz></qlef-tafel></script>
+<script type="text/plain" data-name="eigener Satz"><qlef-tafel noten="C4 D4 E4 F4 G4 A4 H4 C5" merksatz="eins zwei drei vier fünf sechs sieben"></qlef-tafel></script>
 </article>
 <article data-option="farben">
 <h3><code>farben</code></h3>
 <p>Eine feste Farbe pro Ton. Mit Wert bekommt jede Spalte ihre eigene Nummer.</p>
-<script type="text/plain" data-name="automatisch"><qlef-tafel toene="C4 E4 G4 C5 G4 E4 C4" tonnamen farben></qlef-tafel></script>
-<script type="text/plain" data-name="eigene Nummern"><qlef-tafel toene="C4 D4 E4 F4 G4" tonnamen farben="0 0 1 1 2"></qlef-tafel></script>
+<script type="text/plain" data-name="automatisch"><qlef-tafel noten="C4 E4 G4 C5 G4 E4 C4" tonnamen farben></qlef-tafel></script>
+<script type="text/plain" data-name="eigene Nummern"><qlef-tafel noten="C4 D4 E4 F4 G4" tonnamen farben="0 0 1 1 2"></qlef-tafel></script>
 </article>
 <article data-option="marken" data-nur-code>
 <h3><code>marken</code></h3>
@@ -872,7 +872,7 @@ document.addEventListener('qlef-progress', e => {
   {kurz:'ziel', tafel:{farbe:'purple', rahmen:'purple', schein:'rgba(128,0,128,.08)', text:'Ziel'}}
 ]
 
-<qlef-tafel toene="G4+H4+D5 C4+E4+G4" namen="G C" marken="schluss:1,2 ziel:2"></qlef-tafel></script>
+<qlef-tafel noten="G4+H4+D5 C4+E4+G4" namen="G C" marken="schluss:1,2 ziel:2"></qlef-tafel></script>
 </article>
 </section>
 
@@ -1129,10 +1129,10 @@ document.addEventListener('qlef-progress', e => {
 </style>
 <qlef-klaviatur klebt></script>
 </article>
-<article data-option="fuer" data-stueck="lied moll">
-<h3><code>fuer</code></h3>
+<article data-option="zu-id" data-stueck="lied moll">
+<h3><code>zu-id</code></h3>
 <p>Bindet die Klaviatur an ein Element mit dieser <code>id</code>. Hier reagiert sie auf das zweite Beispiel, das erste ist ihr egal.</p>
-<script type="text/plain"><qlef-klaviatur fuer="zweites">
+<script type="text/plain"><qlef-klaviatur zu-id="zweites">
 <qlef-notenblatt tonvorrat id="erstes">
   [Noten]
 </qlef-notenblatt>
@@ -1301,9 +1301,9 @@ QLEF.bereit.then(function(){
   function klaviaturen(feld){
     var K=[].slice.call(feld.querySelectorAll('qlef-klaviatur')).filter(function(k){return k.parentElement===feld}),B=[].slice.call(feld.querySelectorAll('qlef-notenblatt'));if(!K.length)return;
     B.forEach(function(b,i){
-      ['qlef-highlight','qlef-sound'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[b]})})});
-      if(!i||K.some(function(k){return k.getAttribute('fuer')===b.id}))b.addEventListener('qlef-render',function(){b.markiere()},{once:true})});
-    K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[B[0]||k]})}
+      ['qlef-highlight','qlef-sound'].forEach(function(n){b.addEventListener(n,function(){K.forEach(function(k){if(!k.hasAttribute('zu-id'))k.beispiele=[b]})})});
+      if(!i||K.some(function(k){return k.getAttribute('zu-id')===b.id}))b.addEventListener('qlef-render',function(){b.markiere()},{once:true})});
+    K.forEach(function(k){if(!k.hasAttribute('zu-id'))k.beispiele=[B[0]||k]})}
   document.querySelectorAll('main article').forEach(baue);
 
   // Abschnitt „Ereignisse“: alles in die Console schreiben, die letzte Meldung zur Eingabe auch auf die Seite

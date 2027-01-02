@@ -14,7 +14,7 @@
 //             Mit „alle reduziert“ kommt beides nacheinander: Sind alle Tonhöhen richtig gecheckt, markiert man in derselben Zeile jeden Ton einmal.
 //             Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet.
 //             Mit „reduziert“ genügt jeder Ton einmal, die Oktave ist egal. Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei.
-//   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
+//   slots     Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
 //   gesucht-verdeckt  zeigt das Gesuchte nicht an. Sonst stehen Akkordnamen über ihrem Platz, der Name einer Tonleiter links oben
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
@@ -399,8 +399,7 @@
         this.zug = null;
         this.geloest = false;
         this.pruefung.vergiss();
-        this.pruefknopf.hidden =
-          !this.ist('pruefung') && (!(this.teile || this.ist('checken')) || !this.erlaubt.length);
+        this.pruefknopf.hidden = !this.leistet && (!(this.teile || this.ist('checken')) || !this.erlaubt.length);
         this.reduziere(false);
         if (fehler) this.melde(fehler);
         // Doppelte Vorzeichen stehen nur zur Wahl, wenn die Lösung sie braucht
@@ -413,7 +412,7 @@
           G => {
             this.G = G;
             var k = this.erlaubt[0],
-              p = parseInt(this.getAttribute('plaetze')) || 0;
+              p = parseInt(this.getAttribute('slots')) || 0;
             this.baue(
               !k
                 ? Math.max(1, p || (this.aufgabe === 'akkord' ? 4 : 8))
@@ -1272,7 +1271,14 @@
     },
     [
       ['checken', 'Knopf „Checken“'],
-      ['pruefung', 'Prüfung: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+      [
+        'kontext',
+        'Kontext',
+        [
+          [null, 'Lernen'],
+          ['leisten', 'Leisten: „Absenden“ statt „Checken“, ohne Rückmeldung und ohne Lösung'],
+        ],
+      ],
       ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [
