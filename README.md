@@ -290,14 +290,16 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt falsche Töne rot. Anti
 | `aufgabe` | So wird gecheckt |
 |---|---|
 | `tonleiter` (voreingestellt) | vom Grundton bis zur Oktave der Reihe nach, auf Wunsch eine Oktave höher |
-| `tonvorrat` | beliebig viele Töne, die Reihenfolge ist egal. Gesucht ist jede vorkommende Tonhöhe, mit `oktave-lage="reduziert"` jeder Ton nur einmal |
+| `tonvorrat` | beliebig viele Töne, die Reihenfolge ist egal. Gesucht ist jede vorkommende Tonhöhe, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen |
+| `tonvorrat-reduziert` | wie `tonvorrat`, aber jeder Ton nur einmal, die Oktave ist egal. Reicht ein Stück über die Notenzeile hinaus (A3 bis C6), geht nur das |
+| `tonvorrat tonvorrat-reduziert` | zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. „Checken“ ist hier auch ohne `checken` da |
 | `akkord` | ein Platz pro Akkord, die Töne stehen übereinander. Umkehrungen und Verdopplungen gelten auch. ✕ neben dem Ton löscht ihn, die Pfeile versetzen ihn um eine Oktave |
+
+Andere Wörter lassen sich hier nicht verbinden. Kennt `aufgabe` ein Wort oder eine Verbindung nicht, steht eine Warnung in der Konsole des Browsers.
 
 | Attribut | Bedeutung |
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
-| `oktave-lage="reduziert"` | Tonvorrat: Jeder Ton nur einmal, die Oktave ist egal. Ohne das Attribut müssen alle vorkommenden Tonhöhen dastehen, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Reicht ein Stück über A3 bis C6 hinaus, geht nur `reduziert` |
-| `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. „Checken“ ist hier auch ohne `checken` da |
 | `notenzeile` | Schlüssel: `violine` (voreingestellt, A3 bis C6), `bass` (C2 bis E4) oder `violine bass` für beide Zeilen wie am Klavier (E2 bis C6). Dort steht alles ab C4 oben |
 | `slots` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfe="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
@@ -326,7 +328,7 @@ Mit `button` erscheint die Hilfe auch von selbst, sobald beim Checken alles stim
 
 **Töne für `gesucht`:** `E F♯ G A`. Bei der Tonleiter liegt jeder über dem vorigen, mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage.
 
-**Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Tonhöhen gesucht, die im Stück vorkommen, mit `oktave-lage="reduziert"` jeder Ton nur einmal. Akkorde schlägt sie nicht vor.
+**Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Tonhöhen gesucht, die im Stück vorkommen, mit `tonvorrat-reduziert` jeder Ton nur einmal. Akkorde schlägt sie nicht vor.
 
 Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--qlef-falsch` ist die Farbe falscher Töne.
 
@@ -477,7 +479,7 @@ Namen und Felder in `detail` sind englisch. Sie steigen bis `document` auf, `eve
 | `qlef-step` | anderer Schritt in `<qlef-schritte>` | `step`, `total` |
 | `qlef-key` | eine Taste der Klaviatur wurde gespielt | `midi` |
 
-`correct` ist `true` oder `false`, ohne zu verraten, wo der Fehler sitzt. `done` ist erst `true`, wenn auch keine Unteraufgabe mehr offen ist. `task` nennt die Unteraufgabe und steht nur bei `<qlef-bestimmen>`. `answer` ist die Eingabe, `null` heißt leer oder unvollständig:
+`correct` ist `true` oder `false`, ohne zu verraten, wo der Fehler sitzt. `done` ist erst `true`, wenn auch keine Unteraufgabe mehr offen ist. `task` nennt die Unteraufgabe mit ihrem Wort aus `aufgabe`, etwa `hts` oder `tonvorrat-reduziert`. `answer` ist die Eingabe, `null` heißt leer oder unvollständig:
 
 | Aufgabe | `answer` |
 |---|---|
