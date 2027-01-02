@@ -169,6 +169,11 @@ article{margin-top:44px;scroll-margin-top:16px}
 <script type="text/plain" data-name="Fehler markieren"><qlef-eintragen gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="ohne Checken"><qlef-eintragen gesucht="E-Moll"></qlef-eintragen></script>
 </article>
+<article data-option="Zurücksetzen">
+<h3>Zurücksetzen</h3>
+<p>Der runde Pfeil oben rechts löscht alles Eingetragene, erst beim zweiten Druck innerhalb von 2 Sekunden. Er ist bei jeder Aufgabe mit Eingabe da und braucht kein Attribut. Mit <a href="#merken"><code>merken</code></a> ist die Eingabe auch nach dem Neuladen weg. „Gelöst“ und „Hilfe genutzt“ bleiben gespeichert.</p>
+<script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am H" checken></qlef-stufen></script>
+</article>
 <article data-option="hochladen" data-stueck="lied">
 <h3><code>hochladen</code></h3>
 <p>Lernende können ein eigenes Stück öffnen. Es bleibt auf ihrem Gerät. Die Lösung heißt dann „Mögliche typische Lösung“.</p>
@@ -221,27 +226,44 @@ document.addEventListener('qlef-check', e => {
 });</script>
 </article>
 <article data-stueck="lied">
-<h3>Ausprobieren</h3>
+<h3>In der Console mitverfolgen</h3>
+<p>Öffne die Console deines Browsers (F12, am Mac ⌥⌘J in Chrome und ⌥⌘K in Firefox) und bearbeite die Aufgabe. Jedes Ereignis aus diesem Abschnitt steht dort mit Name, <code>event.detail</code> und der Aufgabe, von der es kommt.</p>
+<p>Die erste Aufgabe meldet fast alles: Tasten, Eingaben, Hilfestellung, „Checken“ und Fortschritt. <code>qlef-step</code> siehst du bei „Schritte“, <code>qlef-load</code> bei allen Beispielen mit Noten.</p>
 <p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
-<p>Zuletzt gemeldet:</p>
+<p>Die letzte Eingabe, Hilfestellung oder Prüfung steht auch hier:</p>
 <pre id="gemeldet" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;height:6em;overflow:auto">noch nichts</pre>
+<script type="text/plain" data-name="Eintragen mit Klaviatur"><qlef-eintragen id="leiter" gesucht="E-Moll" klaviatur hilfestellung="merksatz button" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Stufen"><qlef-stufen id="stufen" tonart="E-Moll" akkorde="Em Am H" checken></qlef-stufen></script>
 <script type="text/plain" data-name="Intervalle"><qlef-bestimmen id="intervalle" aufgabe="stufe hts name" checken>
   [Noten]
 </qlef-bestimmen></script>
-<script type="text/plain" data-name="Eintragen"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
-<script type="text/plain" data-name="Hilfestellung"><qlef-eintragen id="leiter" gesucht="E-Moll" hilfestellung="merksatz button" checken></qlef-eintragen></script>
+<script type="text/plain" data-name="Akkorde"><qlef-eintragen id="akkorde" aufgabe="akkord" gesucht="Em C" checken></qlef-eintragen></script>
 <script type="text/plain" data-name="Markieren"><qlef-markieren id="toene" gesucht="C-Dur" checken>
   [Noten]
 </qlef-markieren></script>
 <script type="text/plain" data-name="Harmonisieren"><qlef-harmonie id="harmonie">
   [Noten]
 </qlef-harmonie></script>
+<script type="text/plain" data-name="Schritte"><qlef-schritte id="schritte" tonart="D-Dur">
+  [Noten]
+  <ol>
+    <li data-add="alle:1">Der erste Ton.</li>
+    <li data-add="alle:2">Der zweite Ton.</li>
+  </ol>
+</qlef-schritte></script>
+</article>
+<article data-nur-code>
+<h3>Auf der eigenen Seite mitschreiben</h3>
+<p>Diese Zeilen machen dasselbe auf deiner Seite. Setze sie vor die erste Aufgabe, sonst fehlen die Ereignisse vom Laden.</p>
+<script type="text/plain">['qlef-change', 'qlef-check', 'qlef-help', 'qlef-progress', 'qlef-load', 'qlef-render', 'qlef-step', 'qlef-key'].forEach(name => {
+  document.addEventListener(name, e => console.log(name, e.detail, e.target));
+});</script>
 </article>
 <article data-nur-code>
 <h3>Weitere Ereignisse</h3>
 <p>Hinter dem Namen stehen die Felder in <code>event.detail</code>.</p>
-<script type="text/plain">qlef-load     xml, uploaded   ein Stück ist geladen
+<script type="text/plain">qlef-progress started, helped, solved   der Fortschritt hat sich geändert, siehe „Merken“
+qlef-load     xml, uploaded   ein Stück ist geladen
 qlef-render   –               die Noten sind neu gezeichnet, auch beim Drehen des iPads
 qlef-step     step, total     anderer Schritt in qlef-schritte
 qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
@@ -253,7 +275,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 <p>Mit <code>merken</code> sind Eingabe und Siegel nach dem Neuladen wieder da. Das geht bei allen Aufgaben mit Eingabe und braucht keine <code>id</code>. Ändert sich die Aufgabe, beginnt sie neu. Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.</p>
 <article data-stueck="lied">
 <h3>Ausprobieren</h3>
-<p>Trage etwas ein und lade die Seite neu. Hilfestellung und Lösung zählen auch danach als genutzt.</p>
+<p>Trage etwas ein und lade die Seite neu. Der runde Pfeil oben rechts löscht die Eingabe wieder. Was gelöst ist, bleibt im Fortschritt gelöst, und Hilfestellung oder Lösung zählen weiter als genutzt.</p>
 <p>Fortschritt dieser Aufgabe:</p>
 <pre id="fortschritt" aria-live="polite">noch nichts</pre>
 <script type="text/plain" data-name="Stufen"><qlef-stufen tonart="E-Moll" akkorde="Em Am H" checken merken></qlef-stufen></script>
@@ -542,7 +564,7 @@ document.addEventListener('qlef-progress', e => {
 
 <section id="qlef-eintragen" data-titel="Eintragen" data-gruppe="Aufgaben">
 <h1>Eintragen <code>&lt;qlef-eintragen&gt;</code></h1>
-<p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, daneben stehen ♯, ♮ und ♭ zur Wahl.</p>
+<p>Eine leere Notenzeile zum Ausfüllen. Antippen setzt einen Ton, Ziehen verschiebt ihn, daneben stehen ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.</p>
 <article data-option="aufgabe">
 <h3><code>aufgabe</code></h3>
 <p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> sind Reihenfolge und Oktave egal. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
@@ -619,11 +641,21 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="lage" data-stueck="lied" data-vor="akkorde I V I I IV V I">
 <h3><code>lage</code></h3>
-<p>Mit <code>lage="weit"</code> stehen die Akkorde im Bassschlüssel: Grundton unten, darüber Quinte und Dezime.</p>
+<p><code>vierstimmig</code> schreibt einen Klaviersatz: unten der Basston, darüber drei Stimmen. Die Umkehrung wird so gewählt, dass diese Stimmen möglichst kleine Schritte machen. Nach jeder Änderung wird neu gerechnet, die Akkorde davor bleiben liegen. <code>weit</code> setzt die Akkorde in den Bassschlüssel: Grundton unten, darüber Quinte und Dezime.</p>
+<script type="text/plain" data-name="vierstimmig mit Stimmführung"><qlef-harmonie lage="vierstimmig" tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
 <script type="text/plain" data-name="weit im Bassschlüssel"><qlef-harmonie lage="weit" tonart="D-Dur" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 <script type="text/plain" data-name="eng im Violinschlüssel"><qlef-harmonie tonart="D-Dur" abspielen tempo="80">
+  [Noten]
+</qlef-harmonie></script>
+</article>
+<article data-option="Basston" data-stueck="lied" data-vor="akkorde I V/C♯ I I/F♯ IV V I">
+<h3>Eigener Basston</h3>
+<p>Nach einem Schrägstrich steht der Basston: <code>V/C♯</code> ist der Slash-Akkord A/C♯. Das geht in <code>stufen</code> und in <code>gesucht</code>, in jeder Lage.</p>
+<script type="text/plain"><qlef-harmonie lage="vierstimmig" tonart="D-Dur" stufen="I I/F♯ IV V V/C♯" abspielen tempo="80">
   [Noten]
 </qlef-harmonie></script>
 </article>
@@ -685,18 +717,18 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="leiterfremd">
 <h3><code>leiterfremd</code></h3>
-<p>Mit <code>auslassen</code> steht in der Auswahl zusätzlich „? nicht leitereigen“. Bei leiterfremden Akkorden ist das richtig, die genaue Stufe aber auch. Mit <code>bestimmen</code> brauchen auch sie ihre genaue Stufe, das gilt ebenso ohne das Attribut.</p>
+<p>Mit <code>auslassen</code> zeigt die Auswahl nur leitereigene Stufen und dazu „? nicht leitereigen“ für alle anderen Akkorde. In Moll ist auch die Dur-Dominante leiterfremd, hier also H. Mit <code>bestimmen</code> brauchen auch sie ihre genaue Stufe, das gilt ebenso ohne das Attribut.</p>
 <script type="text/plain" data-name="auslassen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" checken fehler-markieren></qlef-stufen></script>
 <script type="text/plain" data-name="bestimmen"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="bestimmen" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="gesucht">
 <h3><code>gesucht</code></h3>
-<p>Ein Eintrag pro Akkord, wenn eine andere Lösung gelten soll als die berechnete. Ein <code>?</code> verlangt „nicht leitereigen“ statt der genauen Stufe, hier beim dritten Akkord.</p>
+<p>Ein Eintrag pro Akkord, wenn eine andere Lösung gelten soll als die berechnete. Ein <code>?</code> verlangt „nicht leitereigen“ statt der genauen Stufe, hier beim dritten Akkord. Mit <code>leiterfremd="auslassen"</code> stehen nur die leitereigenen Stufen zur Wahl und dazu die leiterfremden aus <code>gesucht</code>. Hier ist das <code>V</code>, bei H gilt deshalb nur diese Stufe und nicht „? nicht leitereigen“. Was in <code>gesucht</code> steht, lässt sich immer auswählen, auch wenn <code>stufen</code> die Auswahl einschränkt.</p>
 <script type="text/plain"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" leiterfremd="auslassen" gesucht="i iv ? V" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="leiter">
 <h3><code>leiter</code></h3>
-<p>Eigene Tonleiter statt <code>tonart</code>, Grundton zuerst. Sie legt fest, welche Akkorde leitereigen sind.</p>
+<p>Eigene Tonleiter statt <code>tonart</code>, Grundton zuerst. Leitereigen sind die Dreiklänge aus geschichteten Terzen dieser Leiter, deshalb zählt auch die Schreibweise der Töne.</p>
 <script type="text/plain"><qlef-stufen leiter="D E F G A H C" akkorde="Dm G Am C" checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="merken">
@@ -763,10 +795,10 @@ document.addEventListener('qlef-progress', e => {
 
 <section id="qlef-schritte" data-titel="Schrittweise erklären" data-gruppe="Aufgaben">
 <h1>Schrittweise erklären <code>&lt;qlef-schritte&gt;</code></h1>
-<p>Ein Beispiel baut sich mit „Weiter“ Schritt für Schritt auf. Jedes <code>&lt;li&gt;</code> ist ein Schritt mit seinem Text.</p>
+<p>Ein Beispiel baut sich Schritt für Schritt auf. Jedes <code>&lt;li&gt;</code> ist ein Schritt mit seinem Text. Darunter blättern zwei Pfeile, und jeder Punkt springt direkt zu seinem Schritt.</p>
 <article data-option="data-add" data-stueck="viertelakkord">
 <h3><code>data-add</code> und <code>data-remove</code></h3>
-<p><code>data-add</code> lässt Töne, Namen oder Stufen erscheinen. Die Zahl nach dem Doppelpunkt nennt die Spalte. <code>data-remove</code> blendet etwas wieder aus. Mit „Zurück“ geht es jeweils rückwärts.</p>
+<p><code>data-add</code> lässt Töne, Namen oder Stufen erscheinen. Die Zahl nach dem Doppelpunkt nennt die Spalte. <code>data-remove</code> blendet etwas wieder aus. Der Pfeil nach links macht den Schritt jeweils rückgängig.</p>
 <script type="text/plain"><qlef-schritte tonart="E-Moll">
   [Noten]
   <ol>
@@ -1189,7 +1221,9 @@ QLEF.bereit.then(function(){
     K.forEach(function(k){if(!k.hasAttribute('fuer'))k.beispiele=[B[0]||k]})}
   document.querySelectorAll('main article').forEach(baue);
 
-  // Abschnitt „Ereignisse“: zeigen, was die Aufgabe dort zuletzt gemeldet hat
+  // Abschnitt „Ereignisse“: alles in die Console schreiben, die letzte Meldung zur Eingabe auch auf die Seite
+  ['qlef-change','qlef-check','qlef-help','qlef-progress','qlef-load','qlef-render','qlef-step','qlef-key'].forEach(function(n){document.addEventListener(n,function(e){
+    if(e.target.closest('#ereignisse'))console.log(n,e.detail,e.target)})});
   ['qlef-change','qlef-check','qlef-help'].forEach(function(n){document.addEventListener(n,function(e){
     if(e.target.closest('#ereignisse'))document.getElementById('gemeldet').textContent=n+'  '+JSON.stringify(e.detail)})});
 

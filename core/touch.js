@@ -1,11 +1,13 @@
 // Bauteil Berühren: Antippen, Ziehen und Darüberfahren mit der Maus in den Noten.
 //   new QLEF.Beruehrung(element)   hört auf element.feld. Gespielt wird nicht hier, sondern im Element:
 //     getippt(ton) für einen Notenkopf, moment(toene) daneben und beim Ziehen, markiere() und klingt(toene) unter der Maus
+//   unterMaus()                    Töne unter der Maus, sonst []. So leuchten sie nach dem Anklicken weiter, solange die Maus dort steht
 // Zu treffen ist, was in element.sichtbare steht.
 (function () {
   QLEF.Beruehrung = class {
     constructor(element) {
       this.element = element;
+      this.maus = null; // letztes Ereignis der Maus über den Noten
       this.horche();
     }
     horche() {
@@ -15,6 +17,7 @@
         zieht = false,
         zuletzt = null;
       f.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse') this.maus = null;
         if (!e.button) {
           start = e.clientX;
           zieht = false;
@@ -23,13 +26,13 @@
       });
       f.addEventListener('pointermove', e => {
         var s;
+        if (e.pointerType === 'mouse') this.maus = e;
         if (start === null) {
           // Maus darüber: nur zeigen, nicht spielen
           if (e.pointerType !== 'mouse' || E.spieler.laeuft) return;
-          s = this.stelle(e);
           E.spieler.bleib();
           E.markiere();
-          return E.klingt(!s ? [] : s.kopf ? [s.kopf] : E.imMoment(s.t));
+          return E.klingt(this.unterMaus());
         }
         if (!zieht && Math.abs(e.clientX - start) < 8) return;
         zieht = true;
@@ -41,6 +44,7 @@
       });
       f.addEventListener('pointerleave', e => {
         start = null;
+        this.maus = null;
         if (e.pointerType === 'mouse' && !E.spieler.laeuft) E.klingt([]);
       });
       f.addEventListener('pointercancel', () => {
@@ -60,6 +64,10 @@
         if (s.kopf) E.getippt(s.kopf);
         else E.moment(E.imMoment(s.t));
       });
+    }
+    unterMaus() {
+      var s = this.maus && this.stelle(this.maus);
+      return !s ? [] : s.kopf ? [s.kopf] : this.element.imMoment(s.t);
     }
     // Was liegt an dieser Stelle? {kopf} direkt getroffen, {t} nächster Moment in derselben Notenzeile, sonst null
     stelle(e) {
