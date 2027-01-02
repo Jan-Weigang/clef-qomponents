@@ -12,7 +12,7 @@
   --qlef-tonhell:36%;--qlef-stimme-1:#b8400a;--qlef-stimme-2:#2f7a0c;--qlef-stimme-3:#7a2fc4;--qlef-stimme-4:#0f5e9c;
   --qlef-stufe:#0b7f82;--qlef-stufe-flaeche:#7fd4cd;--qlef-stufe-schrift:#14233d;--qlef-hts:#7430b0;--qlef-neu:#b3541e;--qlef-eigen:#2b5fa8;--qlef-fremd:#0a7d72;--qlef-falsch:#c81e1e;
   /* Siegel „alles richtig“: dunkel dieselben Farben, es ist ein Abzeichen */
-  --qlef-siegel-rand:#f7fafd;--qlef-siegel-dunkel:#14233d;--qlef-siegel-silber:#adb2bd;--qlef-siegel-silber-tief:#7d8794;--qlef-siegel-silber-hell:#e6eaee;--qlef-siegel-gold-schatten:#5a3600;
+  --qlef-siegel-rand:#f7fafd;--qlef-siegel-dunkel:#14233d;--qlef-siegel-silber:#adb2bd;--qlef-siegel-silber-tief:#7d8794;--qlef-siegel-silber-hell:#e6eaee;--qlef-siegel-gold-schatten:#5a3600;--qlef-siegel-holz:#b57f4c;--qlef-siegel-holz-tief:#6f4322;--qlef-siegel-holz-hell:#e2bd8d;
 
   /* Klaviatur: warme Tasten unter rotem Filz. Eine leichte Schattierung liegt über jeder Tastenfarbe, also auch über markierten und klingenden Tasten. */
   --qlef-klaviatur-leiste:3.5px solid #bb525d;--qlef-tasten-rand:1px solid #4a3d55;--qlef-tasten-ecken:0 0 5px 5px;
