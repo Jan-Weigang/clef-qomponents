@@ -111,7 +111,7 @@ Zwei Bausteine ohne MusicXML, auch per Doppelklick:
     <qlef-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></qlef-intervall>
     <qlef-modi skala="kirche" modus="Dorisch"></qlef-modi>
 
-`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton angetippt. Fahnen über den Tasten zeigen sie. Hat ein Ton zwei Schreibweisen, etwa A♯ und B♭, steht dort ein Umschalter zum Schieben oder Antippen. Der runde Pfeil neben dem Ergebnis startet die Herleitung. Steht ein Intervall nicht in der Tabelle, etwa H♯ – F, endet sie bei „???“, und ein Popover rechnet aus, wie es wohl heißt (doppelt verminderte Quinte).
+`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton angetippt. Fahnen über den Tasten zeigen sie. Hat ein Ton zwei Schreibweisen, etwa A♯ und B♭, steht dort ein Umschalter zum Schieben oder Antippen. Der runde Pfeil neben dem Ergebnis startet die Herleitung. Wer das Intervall schon weiß, tippt das Feld in der Tabelle an: Das richtige zeigt die Lösung, ein falsches blinkt rot. Steht ein Intervall nicht in der Tabelle, etwa H♯ – F, endet sie bei „???“, und ein Popover rechnet aus, wie es wohl heißt (doppelt verminderte Quinte).
 
 | Attribut | Bedeutung |
 |---|---|
