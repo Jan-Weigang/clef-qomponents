@@ -360,6 +360,9 @@
             .querySelector('.rechts')
             .prepend(QLEF.knoepfe.symbol('sichern', 'Als MusicXML speichern', () => this.exportiere()));
 
+        liste((this.getAttribute('aufgabe') || '').toLowerCase()).forEach(a => {
+          if (!AUFGABEN[a]) console.warn('qlef-harmonie: aufgabe kennt „' + a + '“ nicht, nur stufe und akkord');
+        });
         if (this.aufgaben.length > 1) this.legeSchritte();
         // Ob die Akkorde passen, entscheidet die Seite
         else if (this.leistet) this.absendeknopf(() => ({ correct: null, done: true }));

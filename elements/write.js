@@ -6,14 +6,15 @@
 // Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
 // Tastatur: Pfeile hoch und runter verschieben, Eingabe spielt und öffnet die Vorzeichen, Escape schließt sie, Entf löscht. Akkord: + setzt eine Terz darüber, Pfeile links und rechts wählen den Ton, mit Umschalttaste versetzen hoch und runter ihn um eine Oktave.
 // Attribute zusätzlich zu denen von <qlef-notenblatt>:
-//   aufgabe   tonleiter (voreingestellt), tonvorrat oder akkord
+//   aufgabe   tonleiter (voreingestellt), akkord oder:
+//             tonvorrat            jede vorkommende Tonhöhe, C4 und C5 gehören also beide dazu, in der richtigen Lage.
+//                                  Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei
+//             tonvorrat-reduziert  jeder Ton nur einmal, die Oktave ist egal
+//             Mit „tonvorrat tonvorrat-reduziert“ kommt beides nacheinander: Sind alle Tonhöhen richtig gecheckt, markiert man in derselben Zeile jeden Ton einmal.
+//             Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. Andere Aufgaben lassen sich nicht verbinden
 //   checken   Knopf „Checken“, von selbst an, ebenso fehler-markieren: falsche Töne werden rot, und es steht da, wie viele fehlen. Mit fehler-markieren="false" meldet Checken nur richtig oder falsch
 //   gesucht   Name wie „E-Mixolydisch“ oder „fis-moll“, beim Akkord „Em C H“ (Liste in analysis.js), oder Töne der Reihe nach.
 //             Tonleiter: Ohne Oktavzahl liegt jeder Ton über dem vorigen, das Ganze darf auch eine Oktave höher stehen. „E5 D5 C5“ gilt genau so.
-//   oktave-lage  Tonvorrat: Gesucht ist jede vorkommende Tonhöhe, C4 und C5 gehören also beide dazu, in der richtigen Lage.
-//             Mit „alle reduziert“ kommt beides nacheinander: Sind alle Tonhöhen richtig gecheckt, markiert man in derselben Zeile jeden Ton einmal.
-//             Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet.
-//             Mit „reduziert“ genügt jeder Ton einmal, die Oktave ist egal. Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei.
 //   slots     Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
 //   gesucht-verdeckt  zeigt das Gesuchte nicht an. Sonst stehen Akkordnamen über ihrem Platz, der Name einer Tonleiter links oben
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
@@ -40,6 +41,9 @@
   var A = 22,
     LINKS = 84,
     BUCHSTABEN = QLEF.analyse.STAMM,
+    GANZ = 'tonvorrat',
+    REDUZIERT = 'tonvorrat-reduziert',
+    AUFGABEN = ['tonleiter', GANZ, REDUZIERT, 'akkord'],
     ZEILE = 17,
     MEHR = 6, // höchstens so viele Töne im Akkord
     // Zeichen für 1 bis 3 Halbtöne in einem Feld von 100 mal 20
@@ -203,9 +207,36 @@
       get standard() {
         return ['checken', 'fehler-markieren'];
       }
+      // Wörter aus aufgabe. Nacheinander geht nur der Tonvorrat, erst ganz, dann reduziert. Sonst zählt das erste bekannte Wort
+      get worte() {
+        var l = (this.getAttribute('aufgabe') || '')
+            .toLowerCase()
+            .split(/[\s,]+/)
+            .filter(w => AUFGABEN.indexOf(w) >= 0),
+          beide = [GANZ, REDUZIERT];
+        return beide.every(w => l.indexOf(w) >= 0) ? beide : [l[0] || 'tonleiter'];
+      }
+      // tonleiter, tonvorrat (ganz oder reduziert) oder akkord
       get aufgabe() {
-        var a = (this.getAttribute('aufgabe') || '').trim().toLowerCase();
-        return a === 'tonvorrat' || a === 'akkord' ? a : 'tonleiter';
+        return this.worte[0] === REDUZIERT ? GANZ : this.worte[0];
+      }
+      warne() {
+        var l = (this.getAttribute('aufgabe') || '')
+            .toLowerCase()
+            .split(/[\s,]+/)
+            .filter(Boolean),
+          fremd = l.filter(w => AUFGABEN.indexOf(w) < 0),
+          uebrig = l.filter(w => AUFGABEN.indexOf(w) >= 0 && this.worte.indexOf(w) < 0);
+        if (fremd.length)
+          console.warn('qlef-eintragen: aufgabe kennt „' + fremd.join(' ') + '“ nicht, nur ' + AUFGABEN.join(', '));
+        if (uebrig.length)
+          console.warn(
+            'qlef-eintragen: aufgabe verbindet nur „tonvorrat tonvorrat-reduziert“. Es gilt „' +
+              this.worte.join(' ') +
+              '“, nicht „' +
+              uebrig.join(' ') +
+              '“',
+          );
       }
       get system() {
         var w = (this.wert('notenzeile') || '').toLowerCase(),
@@ -213,22 +244,14 @@
         return SYSTEME[bass ? (/violine/.test(w) ? 'klavier' : 'bass') : 'violine'];
       }
       get alleLagen() {
-        return this.aufgabe === 'tonvorrat' && (this.inSchritten || !this.lage('reduziert'));
-      }
-      lage(wort) {
-        return (
-          (this.getAttribute('oktave-lage') || '')
-            .toLowerCase()
-            .split(/[\s,]+/)
-            .indexOf(wort) >= 0
-        );
+        return this.worte[0] === GANZ;
       }
       // Erst alle Tonhöhen, dann reduzieren
       get inSchritten() {
-        return this.aufgabe === 'tonvorrat' && this.lage('alle') && this.lage('reduziert');
+        return this.worte.length > 1;
       }
       get unteraufgabe() {
-        return this.inSchritten ? (this.reduziert ? 'reduziert' : 'alle') : undefined;
+        return this.inSchritten ? this.worte[this.reduziert ? 1 : 0] : undefined;
       }
       // Wörter aus hilfestellung. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
       get hilfen() {
@@ -270,6 +293,7 @@
         );
         this.pruefknopf = this.pruefung.legeKnopf();
         this.pruefknopf.hidden = true;
+        this.warne();
         if (this.inSchritten)
           this.teile = new QLEF.Unteraufgaben(this, ['Alle Tonhöhen', 'Reduzieren: jeden Ton einmal markieren']);
         this.hilfeknopf = this.legeHilfe(this.hilfen, () => {
@@ -1430,17 +1454,10 @@
         'Eingetragen wird',
         [
           [null, 'die Tonleiter'],
-          ['tonvorrat', 'der Tonvorrat, Reihenfolge egal'],
+          ['tonvorrat', 'der Tonvorrat, jede vorkommende Tonhöhe'],
+          ['tonvorrat-reduziert', 'der Tonvorrat, jeder Ton nur einmal, Oktave egal'],
+          ['tonvorrat tonvorrat-reduziert', 'erst alle Tonhöhen, dann reduzieren'],
           ['akkord', 'Akkorde'],
-        ],
-      ],
-      [
-        'oktave-lage',
-        'Oktaven beim Tonvorrat',
-        [
-          [null, 'jede vorkommende Tonhöhe'],
-          ['reduziert', 'jeder Ton nur einmal, Oktave egal'],
-          ['alle reduziert', 'erst alle Tonhöhen, dann reduzieren'],
         ],
       ],
       [
