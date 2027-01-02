@@ -1,6 +1,7 @@
-// Siegel für „alles richtig“: gefaltete Rosette mit Bändern, selbst gezeichnet.
-//   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst
-//   QLEF.siegel('silber')   mit Hilfestellung gelöst
+// Siegel für „alles richtig“: gefaltete Rosette mit Bändern, die beste mit Krone, selbst gezeichnet.
+//   QLEF.siegel('meister')  mit Krone und dunklem Außenkranz, auf Anhieb gelöst: ohne Hilfe und ohne falsches Checken
+//   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst, aber einmal falsch gecheckt
+//   QLEF.siegel('silber')   mit Hilfestellung oder nach mehreren falschen Versuchen gelöst
 //   QLEF.siegel('holz')     gelöst, nachdem die Lösung offen war
 // Gibt ein SVG als Text zurück, Zeichenfläche 64 × 64. Die Farben stehen als --siegel-… in css/colors.css.
 (function () {
@@ -90,7 +91,37 @@
         haken(y, 1.02, 'var(--siegel-dunkel)'),
     );
   }
+  // Goldene Krone über einer Rosette mit dunklem Außenkranz
+  function krone() {
+    var gold = 'var(--aktiv)',
+      tief = 'var(--siegel-gold-tief)',
+      hell = 'var(--siegel-gold-hell)',
+      dunkel = 'var(--siegel-dunkel)',
+      kreis = (x, y, r, farbe, rest) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${farbe}"${rest || ''}/>`,
+      y = 31,
+      form = 'M20.5 15.5 18 3.5l7.6 4.9L32 .2l6.4 8.2L46 3.5l-2.5 12z';
+    return svg(
+      pfad(form + bogenrand(16, 20.5, y) + baender(y + 11), 'var(--siegel-rand)', RAND) +
+        pfad(baender(y + 11), tief) +
+        pfad(streifen(y + 11), 'none', linie(hell, 2)) +
+        faltenkranz(16, 20.5, 14, y, dunkel, gold) +
+        faltenkranz(14, 16, 11, y, gold, tief) +
+        kreis(32, y, 11.5, hell, linie(tief, 1.5)) +
+        haken(y, 0.76, dunkel) +
+        pfad(form, gold, linie(tief, 1.2)) +
+        pfad('M20.9 12.4h22.2l-.7 3.5H21.6z', tief) +
+        [
+          [18, 3.5],
+          [32, 0.6],
+          [46, 3.5],
+        ]
+          .map(p => kreis(p[0], p[1], 2, hell, linie(tief, 1)))
+          .join('') +
+        [25.5, 32, 38.5].map(x => kreis(x, 14.1, 1.1, hell)).join(''),
+    );
+  }
   QLEF.siegel = function (stufe) {
+    if (stufe === 'meister') return krone();
     if (stufe === 'holz') return baumscheibe();
     var gut = stufe === 'gold',
       farbe = gut ? 'var(--aktiv)' : 'var(--siegel-silber)',
