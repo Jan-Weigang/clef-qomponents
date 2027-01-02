@@ -82,7 +82,7 @@
       var stufe = this.element.merken.stufe;
       this.siegel.innerHTML = QLEF.siegel(stufe);
       this.siegel.title = {
-        diamant: 'Auf Anhieb gelöst',
+        pokal: 'Auf Anhieb gelöst',
         gold: 'Ohne Hilfe gelöst',
         silber: 'Mit Hilfestellung gelöst',
         holz: 'Mit Lösung gelöst',

@@ -11,7 +11,7 @@
 //   started   es steht gerade etwas da
 //   helped    Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war
 //   solved    gelöst. Ohne helped ist es ohne Hilfe gelöst
-// Für das Siegel merkt es sich dazu die beste Stufe: diamant auf Anhieb, gold ohne Hilfe, silber mit Hilfestellung, holz mit offener Lösung.
+// Für das Siegel merkt es sich dazu die beste Stufe: pokal auf Anhieb, gold ohne Hilfe, silber mit Hilfestellung, holz mit offener Lösung.
 // Auf Anhieb heißt: ohne Hilfe und ohne ein falsches Checken. Aufgaben ohne Knopf für die Hilfestellung gelten als ohne Hilfe gelöst.
 // Einmal gelöst bleibt gelöst. Hochgeladene Stücke merkt es sich nicht. Ist der Speicher des Browsers gesperrt, geht nur das Merken nicht.
 (function () {
@@ -38,7 +38,7 @@
   }
 
   // Siegel von schlecht nach gut. Leer heißt: noch nicht gelöst
-  var STUFEN = ['', 'holz', 'silber', 'gold', 'diamant'];
+  var STUFEN = ['', 'holz', 'silber', 'gold', 'pokal'];
   function bessere(a, b) {
     return STUFEN.indexOf(b) > STUFEN.indexOf(a) ? b : a;
   }
@@ -102,10 +102,7 @@
       this.halteFest();
     }
     schaffe() {
-      this.stufe = bessere(
-        this.stufe,
-        this.loesung ? 'holz' : this.hilfe ? 'silber' : this.fehler ? 'gold' : 'diamant',
-      );
+      this.stufe = bessere(this.stufe, this.loesung ? 'holz' : this.hilfe ? 'silber' : this.fehler ? 'gold' : 'pokal');
     }
     halteFest() {
       if (!this.aktiv || this.holt) return;

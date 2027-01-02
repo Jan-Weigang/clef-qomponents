@@ -1,5 +1,6 @@
-// Siegel für „alles richtig“: gefaltete Rosette mit Bändern, selbst gezeichnet.
-//   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst
+// Siegel für „alles richtig“: gefaltete Rosette mit Bändern, darüber ein Pokal, selbst gezeichnet.
+//   QLEF.siegel('pokal')    auf Anhieb gelöst: ohne Hilfe und ohne falsches Checken
+//   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst, aber nicht beim ersten Checken
 //   QLEF.siegel('silber')   mit Hilfestellung gelöst
 //   QLEF.siegel('holz')     gelöst, nachdem die Lösung offen war
 // Gibt ein SVG als Text zurück, Zeichenfläche 64 × 64. Die Farben stehen als --siegel-… in css/colors.css.
@@ -90,7 +91,35 @@
         haken(y, 1.02, 'var(--siegel-dunkel)'),
     );
   }
+  // Pokal mit Henkeln, Haken auf dem Kelch und dunklem Sockel
+  function pokal() {
+    var gold = 'var(--aktiv)',
+      tief = 'var(--siegel-gold-tief)',
+      hell = 'var(--siegel-gold-hell)',
+      dunkel = 'var(--siegel-dunkel)',
+      kelch = 'M17 6h30c0 17-4.5 27.5-15 28.5C21.5 33.5 17 23 17 6z',
+      henkel = 'M18 10.5H8.5c0 9 4 14.5 12 15.5M46 10.5h9.5c0 9-4 14.5-12 15.5',
+      fuss = 'M29 33h6l1.5 10h-9z',
+      sockel = 'M21 50.5h22l2.5 10h-27z',
+      platte = 'M23 43h18v7.5H23z';
+    return svg(
+      pfad(kelch + fuss + sockel + platte, 'var(--siegel-rand)', RAND) +
+        pfad(henkel, 'none', linie('var(--siegel-rand)', 9)) +
+        pfad(henkel, 'none', linie(tief, 5)) +
+        pfad(henkel, 'none', linie(gold, 2.6)) +
+        pfad(fuss, tief) +
+        pfad(platte, gold, linie(tief, 1.2)) +
+        pfad(sockel, dunkel) +
+        pfad('M27 54h10v3H27z', gold) +
+        pfad(kelch, gold, linie(tief, 1.4)) +
+        pfad('M20.5 9.5c.3 9 2.2 15.5 5.5 19.5-1.5-6-2-12-2-19.5z', hell) +
+        pfad('M15.5 3.5h33v4.5h-33z', hell, linie(tief, 1.2)) +
+        haken(19, 0.86, hell, linie(hell, 3)) +
+        haken(19, 0.86, dunkel),
+    );
+  }
   QLEF.siegel = function (stufe) {
+    if (stufe === 'pokal') return pokal();
     if (stufe === 'holz') return baumscheibe();
     var gut = stufe === 'gold',
       farbe = gut ? 'var(--aktiv)' : 'var(--siegel-silber)',
