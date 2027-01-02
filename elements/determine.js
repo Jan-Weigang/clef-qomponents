@@ -68,7 +68,11 @@
           );
         this.auswahl = neu('div', { className: 'auswahl' }, w);
         this.auswahl.setAttribute('role', 'group');
-        this.box = QLEF.auswahl(this.auswahl, true); // immer unter dem Feld, damit die Noten zu sehen bleiben
+        this.box = QLEF.auswahl(this.auswahl, {
+          nurUnten: true, // damit die Noten zu sehen bleiben
+          zu: zurueck => this.schliesse(zurueck),
+          bleibt: weg => weg.indexOf(this.hilfeknopf) >= 0,
+        });
         this.pruefung = new QLEF.Pruefung(
           this,
           () => this.regel(),
@@ -87,21 +91,6 @@
           this.male();
           this.meldeEingabe();
         });
-        w.addEventListener('keydown', e => {
-          if (e.key === 'Escape' && this.offen >= 0) {
-            e.preventDefault();
-            this.schliesse(true);
-          }
-        });
-        this.daneben = e => {
-          var p = e.composedPath();
-          if (
-            p.indexOf(this.auswahl) < 0 &&
-            p.indexOf(this.hilfeknopf) < 0 &&
-            !this.felder.some(f => p.indexOf(f) >= 0)
-          )
-            this.schliesse();
-        };
         this.paare = [];
         this.felder = [];
         this.offen = this.ueber = this.zuletzt = -1;
@@ -337,7 +326,6 @@
 
       // ---------- Auswahl ----------
       oeffne(i) {
-        if (this.offen < 0) document.addEventListener('click', this.daneben);
         this.offen = this.zuletzt = i;
         this.stoppe();
         this.male();
@@ -347,13 +335,10 @@
       }
       schliesse(zurueck) {
         if (!(this.offen >= 0)) return;
-        var f = this.felder[this.offen];
         this.offen = -1;
-        this.box.weg();
-        document.removeEventListener('click', this.daneben);
+        this.box.weg(zurueck);
         this.male();
         this.zeigePaar();
-        if (zurueck && f) f.focus({ preventScroll: true });
       }
       // beruehrt: Was in dieser Auswahl schon gewählt wurde. Beim Namen schließt sie erst, wenn Größe und Stufe angetippt sind
       baueAuswahl(beruehrt) {

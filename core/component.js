@@ -30,10 +30,17 @@
     removeEventListener('scroll', gibPlatzFrei);
   }
 
-  // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
-  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. Mit nurUnten bleibt sie auch dort unten, die Seite wird dann länger und behält den Platz nach dem Schließen kurz. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
-  QLEF.auswahl = function (p, nurUnten) {
+  // QLEF.auswahl(p, o) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
+  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. .lege() rückt sie nach. .weg(zurueck) schließt, mit zurueck springt der Fokus auf das Feld.
+  //   nurUnten       bleibt auch am Ende der Seite unter dem Feld, die Seite wird dann länger und behält den Platz nach dem Schließen kurz
+  //   zu(zurueck)    Die Box meldet, dass sie schließen soll: bei Escape mit zurueck, beim Tippen daneben ohne. Die Aufgabe räumt auf und ruft .weg(zurueck). Ohne zu regelt sie beides selbst
+  //   bleibt(weg)    true für Stellen, die nicht als daneben zählen, etwa das Feld selbst. weg: alles unter dem Finger von innen nach außen (composedPath)
+  // Jede Klaviatur und getroffene Noten der Aufgabe zählen nie als daneben, damit man bei offener Auswahl hören und spielen kann. Die leere Fläche neben einer kurzen Zeile schließt.
+  // popover="auto" schlösse von selbst, kennt aber keine solchen Ausnahmen
+  QLEF.auswahl = function (p, o) {
+    o = o || {};
     var feld = null,
+      nurUnten = o.nurUnten,
       D = document.documentElement;
     p.popover = 'manual';
     p.classList.add('auswahl');
@@ -55,11 +62,31 @@
       p.style.left =
         scrollX + Math.max(8, Math.min(W - p.offsetWidth - 8, f.left + f.width / 2 - p.offsetWidth / 2)) + 'px';
     }
+    function daneben(e) {
+      var weg = e.composedPath(),
+        host = p.getRootNode().host;
+      if (
+        weg.indexOf(p) < 0 &&
+        !(host.beruehrung && weg.indexOf(host.feld) >= 0 && host.beruehrung.stelle(e)) &&
+        !weg.some(n => n.localName === 'qlef-klaviatur') &&
+        !(o.bleibt && o.bleibt(weg))
+      )
+        o.zu(false);
+    }
+    function taste(e) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      o.zu(true);
+    }
     return {
       lege: lege,
       zeige: function (f) {
         if (!feld) {
           p.showPopover();
+          if (o.zu) {
+            document.addEventListener('click', daneben);
+            p.getRootNode().addEventListener('keydown', taste);
+          }
           document.addEventListener('scroll', lege, true);
           addEventListener('resize', lege);
         }
@@ -67,8 +94,9 @@
         lege();
         p.scrollIntoView({ block: 'nearest' });
       },
-      weg: function () {
+      weg: function (zurueck) {
         if (!feld) return;
+        var f = feld;
         feld = null;
         if (p.matches(':popover-open')) {
           behaltePlatz();
@@ -77,11 +105,16 @@
         }
         document.removeEventListener('scroll', lege, true);
         removeEventListener('resize', lege);
+        document.removeEventListener('click', daneben);
+        p.getRootNode().removeEventListener('keydown', taste);
+        if (zurueck) f.focus({ preventScroll: true });
       },
     };
   };
   QLEF.auswahl.stil =
-    '.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
+    '.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}' +
+    // Leichter Schimmer unter der Maus, als Bild über der Farbe, damit leitereigen und leiterfremd zu sehen bleiben
+    '@media(hover:hover){.auswahl :is(.wahl,.stufen,.leiste) button:hover:not(:disabled,[aria-pressed=true]){--schimmer:color-mix(in srgb,var(--tinte) 9%,transparent);background-image:linear-gradient(var(--schimmer),var(--schimmer))}}';
 
   // ---------- Leiste unten in jeder Aufgabe ----------
   // Links Checken, direkt daneben die Rückmeldung, rechts Hilfe und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.

@@ -26,7 +26,10 @@
       });
       f.addEventListener('pointermove', e => {
         var s;
-        if (e.pointerType === 'mouse') this.maus = e;
+        if (e.pointerType === 'mouse') {
+          this.maus = e;
+          f.style.cursor = this.stelle(e) ? '' : 'default'; // Hand nur, wo ein Klick etwas spielt
+        }
         if (start === null) {
           // Maus darüber: nur zeigen, nicht spielen
           if (e.pointerType !== 'mouse' || E.spieler.laeuft) return;

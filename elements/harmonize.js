@@ -174,7 +174,10 @@
 
         // Auswahl unter dem angetippten Takt
         var p = (this.auswahl = neu('div', {}, w));
-        this.box = QLEF.auswahl(p, this.selbst); // Beim Eintragen soll der Takt darüber zu sehen bleiben
+        this.box = QLEF.auswahl(p, {
+          nurUnten: this.selbst, // beim Eintragen soll der Takt darüber zu sehen bleiben
+          zu: zurueck => this.schliesse(zurueck),
+        });
         p.setAttribute('role', 'group');
         this.kopfzeile = neu('p', {}, p);
         this.reihe = neu('div', { className: 'stufen' }, p);
@@ -190,14 +193,6 @@
         this.weiter = k('naechster', 'Nächster Takt', () => this.oeffne(this.naechster(1)));
         this.legeLampe(u);
         p.appendChild(QLEF.knoepfe.symbol('zu', 'Schließen', () => this.schliesse(true)));
-        w.addEventListener('keydown', e => {
-          if (e.key === 'Escape') this.schliesse(true);
-        });
-        this.daneben = e => {
-          var weg = e.composedPath();
-          if (weg.indexOf(p) < 0 && weg.indexOf(this.schicht) < 0 && !weg.some(n => n.localName === 'qlef-klaviatur'))
-            this.schliesse();
-        };
 
         // Play-Knopf links neben dem Text der aufgeklappten Lösung
         var l = (this.hoerLoesung = QLEF.knoepfe.play((this.loesungsname || 'Lösung') + ' anhören', () => {
@@ -696,7 +691,6 @@
           if (this.felder[i].hidden) i--; // den zweiten Platz gab es nur in der Lösung
         }
         if (this.offen >= 0) this.felder[this.offen].setAttribute('aria-expanded', 'false');
-        else document.addEventListener('click', this.daneben);
         this.offen = i;
         this.felder[i].setAttribute('aria-expanded', 'true');
         var ort = this.auftakt(i >> 1) ? 'den Auftakt' : this.platzname(i),
@@ -738,16 +732,14 @@
       schliesse(zurueck) {
         if (this.offen < 0) return;
         var b = this.felder[this.offen];
-        this.box.weg();
+        this.box.weg(zurueck);
         if (!b) {
           this.offen = -1;
           return;
         }
         b.setAttribute('aria-expanded', 'false');
         this.offen = -1;
-        document.removeEventListener('click', this.daneben);
         if (this.editor && this.editor.hilft('klaviatur')) this.markiere(); // die Punkte des Akkords wieder wegnehmen
-        if (zurueck) b.focus({ preventScroll: true });
       }
       lege() {
         if (this.offen < 0) return;
