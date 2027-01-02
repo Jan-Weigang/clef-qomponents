@@ -17,6 +17,14 @@
     return wo ? wo.appendChild(n) : n;
   };
 
+  // Dasselbe für MusicXML: immer angehängt, im Namensraum des Dokuments
+  QLEF.neuXml = function (tag, wo, text) {
+    var d = wo.ownerDocument,
+      n = d.createElementNS(d.documentElement.namespaceURI, tag);
+    if (text != null) n.textContent = text;
+    return wo.appendChild(n);
+  };
+
   // MusicXML als Dokument, null wenn es sich nicht lesen lässt
   QLEF.liesXml = function (text) {
     var d = new DOMParser().parseFromString(text.trim(), 'application/xml');

@@ -43,6 +43,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
 | `core/numerals.js` | Stufen wie `♭VI` lesen, eingetragene Töne einer Stufe zuordnen, leitereigene Dreiklänge aus der Leiter bilden, Farben für leitereigen und leiterfremd |
 | `core/voice-leading.js` | vierstimmiger Klaviersatz aus Akkorden: Basston unten, darüber Umkehrungen mit kurzen Wegen |
+| `core/typical-chords.js` | Lösungsvorschlag beim Harmonisieren: typische Akkordfolge zu einer Melodie |
 | `core/mnemonic.js` | Merksätze zu den Schritten einer Tonleiter |
 | `core/targets.js` | Ziele wie `1:Em` lesen: Welcher Ton wandert wohin? |
 | `core/versions.js` | dasselbe Stück mit anderen Tönen auf einem gemeinsamen Raster zeichnen |
@@ -50,6 +51,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/glyphs.js` | Schlüssel, Notenkopf und Vorzeichen für eigene Notenzeilen |
 | `core/buttons.js` | Knöpfe mit Symbol: Abspielen, Zurücksetzen, letzten Eintrag löschen, runde Knöpfe für schrittweise Abläufe |
 | `core/export.js` | Stück als MusicXML-Datei speichern, mit Tempo und Akkordsymbolen |
+| `core/chord-staff.js` | Akkorde als eigene Notenzeile in MusicXML schreiben |
 | `core/notenames.js` | Tonnamen unter den Noten |
 | `core/interval-steps.js` | Stufen zwischen zwei Tönen als Hilfe in den Noten |
 | `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |

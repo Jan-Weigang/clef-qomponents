@@ -6,7 +6,7 @@ Im Hauptordner ausführen, gebraucht wird nur Node ab Version 20:
 
     node --test
 
-Zusätzlich vergleicht `tonal.test.js` unsere Akkorde und Tonleitern mit der Library [Tonal](https://github.com/tonaljs/tonal) (MIT). Dafür einmal installieren, sonst wird der Vergleich übersprungen:
+Zusätzlich vergleicht `tonal.test.js` unsere Akkorde und Tonleitern mit der Library [Tonal](https://github.com/tonaljs/tonal) (MIT), und `chord-staff.test.js` liest MusicXML mit [xmldom](https://github.com/xmldom/xmldom) (MIT), weil Node das nicht selbst kann. Dafür einmal installieren, sonst werden diese Tests übersprungen:
 
     cd tests && npm install
 
