@@ -108,8 +108,11 @@
         var w = this.shadowRoot;
         w.appendChild(document.createElement('style')).textContent = STIL;
         this.ablauf = new QLEF.Ablauf(this, (k, richtung) => this.zeigeSchritt(k, richtung));
-        this.nochmal = this.ablauf.knopf('Anhören', () => {
+        this.nochmal = this.ablauf.hoerknopf('Anhören', () => {
+          var k = this.ablauf.stand,
+            wartet = this.ablauf.wartet;
           this.stoppe();
+          if (wartet) this.ablauf.gesehen.delete(k); // noch einmal von vorn, also weiter warten
           this.fuehreVor(true);
         });
         // Steht der erste Schritt noch aus, zeigt „Weiter“ erst ihn, noch bevor der Ablauf den Klick bekommt. Ebenso der Punkt des aktuellen Schritts
@@ -125,7 +128,7 @@
         );
         this.herkunft = document.createElement('p');
         this.herkunft.className = 'herkunft';
-        this.feld.after(this.ablauf.leiste, this.ablauf.texte, this.herkunft);
+        this.feld.after(this.ablauf.texte, this.herkunft, this.ablauf.leiste);
         if (this.hasAttribute('vorlage')) {
           this.html = document.createElement('details');
           this.html.hidden = true;
@@ -964,7 +967,11 @@
         this.stoppe();
         this.ausstehend = false;
         this.nochmal.disabled = !this.plan[k].spiel.length;
-        if (richtung > 0) return this.fuehreVor();
+        // Auch nach einem Sprung beginnt der Schritt dort, wo der vorige aufhört
+        if (richtung > 0) {
+          this.setze(k - 1);
+          return this.fuehreVor();
+        }
         var n = this.plan[k + 1];
         if (richtung < 0 && n.wege.length && !QLEF.ruhig()) {
           var halt = this.spieler.beginne(() => this.zeigeStand(k));
@@ -1012,8 +1019,10 @@
         var halt = this.spieler.beginne(() => {
           if (klang) klang();
           this.zeigeStand(k);
+          this.ablauf.beende(k);
           if (fertig) fertig();
         });
+        this.ablauf.beginne(k);
         this.klingt([]);
         var spiele = () => {
           if (!S.length) return halt();
