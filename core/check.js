@@ -60,7 +60,7 @@
       );
       this.setze(richtig && !e.weiter); // gelöst erst, wenn auch keine Unteraufgabe mehr offen ist
       if (e.hinweis || this.element.merken.holt) return;
-      if (!richtig) this.element.merken.fehler = true; // dann gibt es höchstens noch Gold
+      if (!richtig) this.element.merken.verfehle();
       QLEF.sende(this.element, 'qlef-check', Object.assign({ correct: richtig, done: this.geloest }, stand));
       this.element.merken.halteFest();
     }
@@ -82,9 +82,9 @@
       var stufe = this.element.merken.stufe;
       this.siegel.innerHTML = QLEF.siegel(stufe);
       this.siegel.title = {
-        pokal: 'Auf Anhieb gelöst',
+        meister: 'Auf Anhieb gelöst',
         gold: 'Ohne Hilfe gelöst',
-        silber: 'Mit Hilfestellung gelöst',
+        silber: 'Mit Hilfestellung oder nach mehreren Versuchen gelöst',
         holz: 'Mit Lösung gelöst',
       }[stufe];
     }

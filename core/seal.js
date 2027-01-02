@@ -1,5 +1,5 @@
 // Siegel für „alles richtig“: gefaltete Rosette mit Bändern, darüber ein Pokal, selbst gezeichnet.
-//   QLEF.siegel('pokal')    auf Anhieb gelöst: ohne Hilfe und ohne falsches Checken
+//   QLEF.siegel('meister')  auf Anhieb gelöst: ohne Hilfe und ohne falsches Checken
 //   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst, aber nicht beim ersten Checken
 //   QLEF.siegel('silber')   mit Hilfestellung gelöst
 //   QLEF.siegel('holz')     gelöst, nachdem die Lösung offen war
@@ -119,7 +119,7 @@
     );
   }
   QLEF.siegel = function (stufe) {
-    if (stufe === 'pokal') return pokal();
+    if (stufe === 'meister') return pokal();
     if (stufe === 'holz') return baumscheibe();
     var gut = stufe === 'gold',
       farbe = gut ? 'var(--aktiv)' : 'var(--siegel-silber)',
