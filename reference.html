@@ -537,7 +537,7 @@ document.addEventListener('qlef-progress', e => {
 
 <section id="qlef-bestimmen" data-titel="Intervalle bestimmen" data-gruppe="Aufgaben">
 <h1>Intervalle bestimmen <code>&lt;qlef-bestimmen&gt;</code></h1>
-<p>Unter je zwei aufeinanderfolgenden Tönen steht ein Feld. Lernende tippen es an und geben das Intervall selbst an. Bei mehreren Tönen zugleich zählt der höchste, Intervalle über eine Oktave hinaus bekommen kein Feld.</p>
+<p>Unter je zwei aufeinanderfolgenden Tönen steht ein Feld. Lernende tippen es an und geben das Intervall selbst an. Beide Töne leuchten dabei, auch auf der Klaviatur. Bei mehreren Tönen zugleich zählt der höchste, Intervalle über eine Oktave hinaus bekommen kein Feld.</p>
 <article data-option="aufgabe" data-stueck="intervalle">
 <h3><code>aufgabe</code></h3>
 <p>Was wird angegeben? <code>stufe</code> ist die grobe Bestimmung, etwa „Terz“. <code>hts</code> sind nur die Halbtonschritte. <code>name</code> ist das genaue Intervall, etwa „kleine Terz“, das gilt auch ohne das Attribut.</p>
@@ -558,6 +558,19 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-bestimmen></script>
 <script type="text/plain" data-name="Halbtonschritte, dann genau"><qlef-bestimmen aufgabe="hts name" klaviatur fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+</article>
+<article data-option="hilfestellung" data-stueck="intervalle">
+<h3><code>hilfestellung</code></h3>
+<p>Hilft bei dem Intervall, dessen Feld offen ist oder unter der Maus liegt. <code>stufen</code> zählt in den Noten die Stammtöne vom unteren Ton an (I. II. III.), <code>klaviatur</code> auf den Tasten die Halbtonschritte. Mit dem Zusatz <code>button</code> erscheint beides erst nach Druck auf „Hilfestellung“.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-bestimmen klaviatur hilfestellung="stufen klaviatur button" loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="sofort"><qlef-bestimmen klaviatur hilfestellung="stufen klaviatur" loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="nur Stufen"><qlef-bestimmen aufgabe="stufe" hilfestellung="stufen button" loesung checken fehler-markieren>
   [Noten]
 </qlef-bestimmen></script>
 </article>
@@ -725,6 +738,12 @@ document.addEventListener('qlef-progress', e => {
 <p>Fügt den Knopf „Checken“ hinzu. Allein meldet er nur richtig oder falsch. Mit <code>fehler-markieren</code> werden falsche Stufen rot, richtige zeigen, ob der Akkord leitereigen ist oder nicht (leicht eingefärbt), dazu erscheint eine Legende. Ohne <code>fehler-markieren</code> kommen die Farben, wenn alles stimmt. Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
 <script type="text/plain" data-name="nur richtig oder falsch"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken></qlef-stufen></script>
 <script type="text/plain" data-name="Fehler markieren"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken fehler-markieren></qlef-stufen></script>
+</article>
+<article data-option="hilfestellung">
+<h3><code>hilfestellung</code></h3>
+<p>In der Auswahl sind die leitereigenen Stufen blau umrandet. Mit <code>button</code> erst nach Druck auf „Hilfestellung“. Stehen ohnehin nur leitereigene Stufen zur Wahl, fehlt der Knopf.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfestellung="button" checken fehler-markieren></qlef-stufen></script>
+<script type="text/plain" data-name="sofort"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfestellung checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="stufen">
 <h3><code>stufen</code></h3>

@@ -224,19 +224,12 @@
         this.pruefknopf.hidden = true;
         if (this.inSchritten)
           this.teile = new QLEF.Unteraufgaben(this, ['Alle Tonhöhen', 'Reduzieren: jeden Ton einmal markieren']);
-        this.hilfe = !!this.hilfen.length && !this.hilft('button');
-        if (this.hilft('button')) {
-          var h = (this.hilfeknopf = this.fussknopf('hilfe', 'Hilfestellung', () => {
-            this.hilfe = !this.hilfe;
-            h.setAttribute('aria-pressed', this.hilfe);
-            this.geloest = false;
-            this.zeigeHilfe();
-            this.markiereEingabe();
-            QLEF.sende(this, 'qlef-help', { open: this.hilfe });
-          }));
-          h.setAttribute('aria-pressed', 'false');
-          h.hidden = true;
-        }
+        this.hilfeknopf = this.legeHilfe(this.hilfen, () => {
+          this.geloest = false;
+          this.zeigeHilfe();
+          this.markiereEingabe();
+        });
+        if (this.hilfeknopf) this.hilfeknopf.hidden = true;
         // Eigene Zeile, weil über den Noten des Stücks schon ein Play-Knopf stehen kann
         var z = (this.eingabekopf = this.kopfzeile());
         z.hidden = true;

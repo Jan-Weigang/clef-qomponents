@@ -11,6 +11,8 @@
 //   leiterfremd="auslassen"    die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei jedem leiterfremden Akkord als richtig gilt,
 //                              außer gesucht nennt dort eine Stufe. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in gesucht oder stufen vorkommen.
 //                              Voreingestellt ist "bestimmen": Auch leiterfremde Akkorde brauchen ihre genaue Stufe. In gesucht verlangt ein ? genau das Fragezeichen
+//   hilfestellung              in der Auswahl sind die leitereigenen Stufen von Anfang an blau umrandet, mit hilfestellung="button" erst nach Druck auf „Hilfestellung“.
+//                              Stehen nur leitereigene zur Wahl, fehlt der Knopf, denn dann hilft das nicht
 //   merken                     das Gerät merkt sich Eingabe und Siegel
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
 // Verglichen wird der Klang: H in B♭-Moll gilt als ♭II, auch wenn die Stufe streng genommen C♭ heißt.
@@ -42,6 +44,7 @@
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,56px));gap:6px;margin-bottom:12px}' +
       '.wahl button{height:44px;padding:0;white-space:nowrap;border:1px solid currentColor;border-radius:var(--qlef-knopf-ecken,8px);background:none;font-size:20px;font-weight:700}.wahl .fremd{grid-column:1/-1;font-size:17px}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{font-size:15px;letter-spacing:-.03em}.wahl button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}' +
+      '.wahl button.eigen{border:2px solid var(--eigen);background:color-mix(in srgb,var(--eigen) 16%,transparent)}.wahl button.eigen[aria-pressed=true]{background:var(--aktiv)}.auswahl .erklaert{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:16px;font-weight:400}.auswahl .erklaert[hidden]{display:none}.auswahl .erklaert i{box-sizing:border-box;width:26px;height:20px;border:2px solid var(--eigen);border-radius:4px;background:color-mix(in srgb,var(--eigen) 16%,transparent)}' +
       '.leiste{display:flex;flex-wrap:wrap;gap:8px}.leiste button{font-weight:700;padding:8px 14px;border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);background:none}.leiste button:disabled{opacity:.4;cursor:default}' +
       QLEF.fussleiste.stil +
       '@media print{.leiste,.kopf,.wisch{display:none!important}.k.leer strong{visibility:hidden}}';
@@ -73,7 +76,7 @@
         this.legeFuss();
         this.auswahl = w.querySelector('.auswahl');
         this.box = QLEF.auswahl(this.auswahl);
-        this.offen = -1;
+        this.offen = this.zuletzt = -1;
         this.pruefung = new QLEF.Pruefung(
           this,
           () => this.regel(),
@@ -112,6 +115,14 @@
         );
         w.querySelector('.kopf').append(zurueck);
         this.baueAuswahl();
+        // Hilft nur, wenn auch leiterfremde Stufen zur Wahl stehen. Ist kein Kasten offen, geht nach dem Druck einer auf: der letzte oder der erste leere
+        if ([].some.call(this.wahl.childNodes, b => !b.eigen && b.stufe !== '?'))
+          this.hilfeknopf = this.legeHilfe(this.hilfeworte, () => {
+            this.zeigeHilfe();
+            if (this.hilfe && this.offen < 0)
+              this.oeffne(this.zuletzt >= 0 ? this.zuletzt : Math.max(0, this.stufen.indexOf(null)));
+          });
+        this.zeigeHilfe();
         this.male();
         this.merken.beginne();
         this.merken.stelleHer();
@@ -122,7 +133,11 @@
           }
         });
         this.daneben = e => {
-          if (e.composedPath().indexOf(this.auswahl) < 0 && !this.felder.some(f => e.composedPath().indexOf(f) >= 0))
+          if (
+            e.composedPath().indexOf(this.auswahl) < 0 &&
+            e.composedPath().indexOf(this.hilfeknopf) < 0 &&
+            !this.felder.some(f => e.composedPath().indexOf(f) >= 0)
+          )
             this.schliesse();
         };
         new ResizeObserver(() => this.box.lege()).observe(this);
@@ -245,6 +260,7 @@
           if (a)
             L.push({
               s: a.stufe,
+              eigen: a.eigen,
               z: ZEILE[a.art] + (/^[♭♯]/.test(a.stufe) ? 1 : 0),
               n: SPALTE.indexOf(a.stufe.replace(/[^IViv]/g, '').toUpperCase()),
             });
@@ -271,9 +287,14 @@
           x.zeile = einmal || this.auslassen ? L.filter((y, j) => j < i && y.n === x.n).length : zeilen.indexOf(x.z);
         });
         L.sort((a, b) => a.zeile - b.zeile || a.n - b.n).forEach(x => {
-          dazu(x.s, x.s).style.gridArea = x.zeile + 1 + '/' + (spalten.indexOf(x.n) + 1);
+          var b = dazu(x.s, x.s);
+          b.eigen = x.eigen;
+          b.style.gridArea = x.zeile + 1 + '/' + (spalten.indexOf(x.n) + 1);
         });
         if (this.auslassen || this.gesucht.indexOf('?') >= 0) dazu('?', '? ' + FREMD).className = 'fremd';
+        this.erklaert = neu('p', { className: 'erklaert', hidden: true }, this.auswahl);
+        neu('i', {}, this.erklaert);
+        this.erklaert.append('leitereigen');
         this.weg = neu(
           'button',
           { type: 'button', textContent: 'Stufe löschen' },
@@ -281,9 +302,18 @@
         );
         this.weg.addEventListener('click', () => this.setze(this.offen, null));
       }
+      zeigeHilfe() {
+        this.wahl.childNodes.forEach(b => {
+          b.classList.toggle('eigen', !!this.hilfe && !!b.eigen);
+          if (b.eigen && this.hilfe) b.setAttribute('aria-label', b.stufe + ', leitereigen');
+          else b.removeAttribute('aria-label');
+        });
+        this.erklaert.hidden = !this.hilfe;
+        this.box.lege();
+      }
       oeffne(i) {
         if (this.offen < 0) document.addEventListener('click', this.daneben);
-        this.offen = i;
+        this.offen = this.zuletzt = i;
         this.kopf.textContent = 'Welche Stufe ist ' + this.namen[i] + '?';
         this.auswahl.setAttribute('aria-label', this.kopf.textContent);
         this.weg.disabled = !this.stufen[i];
