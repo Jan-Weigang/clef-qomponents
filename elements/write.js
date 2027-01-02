@@ -1,5 +1,5 @@
 // Aufgabentyp Eintragen: Töne in eine leere Notenzeile setzen und prüfen.
-//   <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur"></qlef-eintragen>  Tonleiter
+//   <qlef-eintragen gesucht="E-Moll" hilfe="merksatz klaviatur"></qlef-eintragen>  Tonleiter
 //   <qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H"></qlef-eintragen>           beliebig viele Töne in beliebiger Reihenfolge
 //   <qlef-eintragen aufgabe="akkord" gesucht="Em C H"></qlef-eintragen>                            ein Platz pro Akkord
 //   <qlef-eintragen abspielen><script type="application/xml">…</script></qlef-eintragen>           mit Stück: gesucht ist seine Tonleiter
@@ -16,7 +16,7 @@
 //             Mit „reduziert“ genügt jeder Ton einmal, die Oktave ist egal. Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei.
 //   slots     Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
 //   gesucht-verdeckt  zeigt das Gesuchte nicht an. Sonst stehen Akkordnamen über ihrem Platz, der Name einer Tonleiter links oben
-//   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfe“. Mehrere Wörter sind möglich. Tonleiter:
+//   hilfe     zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfe“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //             merksatz   dazu die Wörter der gesuchten Tonleiter
 //             merksatz+  dazu rot hinterlegt, was nicht zu seinem Wort passt. Nicht bei kontext="leisten", dort bleibt es beim Merksatz
@@ -30,7 +30,7 @@
 //             Jeder Druck auf den Knopf meldet qlef-help mit detail {open}. Erscheint die Hilfe von selbst, gibt es kein Ereignis.
 //   notenzeile  Schlüssel wie bei <qlef-klaviatur>: „violine“ (voreingestellt, A3 bis C6), „bass“ (C2 bis E4) oder „violine bass“ für zwei Zeilen wie am Klavier (E2 bis C6).
 //             Dort steht alles ab C4 oben, tiefere Töne unten
-//   merksatz  eigene Wörter für hilfestellung="merksatz", sonst wählt die Engine den passenden Satz
+//   merksatz  eigene Wörter für hilfe="merksatz", sonst wählt die Engine den passenden Satz
 // Als Editor für einen einzelnen Akkord in einer anderen Aufgabe, etwa im Popover von <qlef-harmonie>:
 //   element.schmal = true             vor dem Einfügen: schmale Notenzeile ohne eigene Knöpfe, dazu aufgabe="akkord" slots="1" checken="false"
 //   element.belege([[30,0],…],[0,2])  Töne des Akkords als [Stufe, Vorzeichen] zeigen, ohne Ereignis. Der zweite Wert nennt, welche doppelten Vorzeichen zur Wahl stehen
@@ -230,9 +230,9 @@
       get unteraufgabe() {
         return this.inSchritten ? (this.reduziert ? 'reduziert' : 'alle') : undefined;
       }
-      // Wörter aus hilfestellung. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
+      // Wörter aus hilfe. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
       get hilfen() {
-        var h = this.wert('hilfestellung');
+        var h = this.wert('hilfe');
         if (h === null || this.aufgabe === 'tonvorrat') return [];
         var w = h
           .toLowerCase()
@@ -978,7 +978,7 @@
         else super.markiere();
       }
       markiereEingabe() {
-        // Mit Hilfestellung auf den Tasten nur der bearbeitete Akkord, sonst lägen mehrere übereinander
+        // Mit Hilfe auf den Tasten nur der bearbeitete Akkord, sonst lägen mehrere übereinander
         var allein =
           this.aufgabe === 'akkord' &&
           this.hilft('klaviatur') &&
@@ -1170,7 +1170,7 @@
           offen: moeglich && 'Passt noch nicht zur möglichen typischen Lösung.',
         };
       }
-      // Hilfestellung: Zeichen zwischen benachbarten Tönen der Eingabe, ob richtig oder falsch, dazu die Wörter der gesuchten Tonleiter
+      // Hilfe: Zeichen zwischen benachbarten Tönen der Eingabe, ob richtig oder falsch, dazu die Wörter der gesuchten Tonleiter
       zeigeHilfe() {
         var an = this.hilfe || this.geloest;
         if (this.aufgabe === 'akkord') return this.maleAkkordhilfe(an);
@@ -1189,8 +1189,8 @@
           soll = L[i + 1] && abstaende([L[i], L[i + 1]])[0];
         return !!this.abstand(a, b).S && abstaende([a, b])[0] === soll;
       }
-      // ---------- Hilfestellung beim Akkord ----------
-      // Der Platz für die Hilfestellung ist von Anfang an da, damit darunter nichts springt, wenn sie erscheint
+      // ---------- Hilfe beim Akkord ----------
+      // Der Platz für die Hilfe ist von Anfang an da, damit darunter nichts springt, wenn sie erscheint
       maleAkkordhilfe(an) {
         if (this.satz) this.satz.remove();
         this.satz = neu('g', { 'class': 'schritte' }, this.svg);
@@ -1444,8 +1444,8 @@
         ],
       ],
       [
-        'hilfestellung',
-        'Hilfestellung',
+        'hilfe',
+        'Hilfe',
         [
           [null, 'keine'],
           ['intervalle', 'Akkord: Halbtonschritte'],

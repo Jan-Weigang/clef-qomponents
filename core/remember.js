@@ -6,13 +6,13 @@
 //   stelleHer(sicherung)            trägt es wieder ein und zeichnet
 //   this.merken.beginne()           sobald Attribute und Noten feststehen (bei Noten macht das score.js). Liest das Gemerkte, zeichnet aber nichts
 //   this.merken.stelleHer()         sobald die Aufgabe gezeichnet ist
-// Gespeichert wird von selbst: nach meldeEingabe(), nach dem Checken und wenn Hilfestellung oder Lösung geöffnet werden.
+// Gespeichert wird von selbst: nach meldeEingabe(), nach dem Checken und wenn Hilfe oder Lösung geöffnet werden.
 // Jede Änderung meldet qlef-progress mit detail {started, helped, solved}, dasselbe steht in element.fortschritt:
 //   started   es steht gerade etwas da
-//   helped    Hilfestellung oder Lösung war offen, bevor die Aufgabe gelöst war
+//   helped    Hilfe oder Lösung war offen, bevor die Aufgabe gelöst war
 //   solved    gelöst. Ohne helped ist es ohne Hilfe gelöst
-// Für das Siegel merkt es sich dazu die beste Stufe: meister auf Anhieb, gold ohne Hilfe, silber mit Hilfestellung, holz mit offener Lösung.
-// Auf Anhieb heißt: ohne Hilfe und ohne ein falsches Checken. Nach einem falschen gibt es höchstens Gold, ab zwei höchstens Silber. Aufgaben ohne Knopf für die Hilfestellung gelten als ohne Hilfe gelöst.
+// Für das Siegel merkt es sich dazu die beste Stufe: meister auf Anhieb, gold ohne Hilfe, silber mit Hilfe, holz mit offener Lösung.
+// Auf Anhieb heißt: ohne Hilfe und ohne ein falsches Checken. Nach einem falschen gibt es höchstens Gold, ab zwei höchstens Silber. Aufgaben ohne Knopf für die Hilfe gelten als ohne Hilfe gelöst.
 // Einmal gelöst bleibt gelöst. Hochgeladene Stücke merkt es sich nicht. Ist der Speicher des Browsers gesperrt, geht nur das Merken nicht.
 (function () {
   // Zählt nicht zur Aufgabe. Was hier fehlt, lässt sie nach einer Änderung höchstens unnötig neu beginnen.
@@ -52,7 +52,7 @@
     leere() {
       this.name = ''; // leer: nichts speichern
       this.eingabe = null;
-      this.hilfe = false; // Hilfestellung war schon einmal offen
+      this.hilfe = false; // Hilfe war schon einmal offen
       this.loesung = false; // Lösung war schon einmal offen
       this.fehler = 0; // so oft hat Checken schon „nicht richtig“ gesagt, für dieselbe Eingabe hintereinander nur einmal
       this.falsche = ''; // die Eingabe dazu

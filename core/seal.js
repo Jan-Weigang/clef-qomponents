@@ -1,7 +1,7 @@
 // Siegel für „alles richtig“: gefaltete Rosette mit Bändern, die beste mit Krone, selbst gezeichnet.
 //   QLEF.siegel('meister')  mit Krone und dunklem Außenkranz, auf Anhieb gelöst: ohne Hilfe und ohne falsches Checken
 //   QLEF.siegel('gold')     mit Stern und dunklen Bändern, ohne Hilfe gelöst, aber einmal falsch gecheckt
-//   QLEF.siegel('silber')   mit Hilfestellung oder nach mehreren falschen Versuchen gelöst
+//   QLEF.siegel('silber')   mit Hilfe oder nach mehreren falschen Versuchen gelöst
 //   QLEF.siegel('holz')     gelöst, nachdem die Lösung offen war
 // Gibt ein SVG als Text zurück, Zeichenfläche 64 × 64. Die Farben stehen als --siegel-… in css/colors.css.
 (function () {
