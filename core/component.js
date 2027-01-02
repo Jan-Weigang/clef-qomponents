@@ -14,8 +14,24 @@
 //   this.fortschritt                {started, helped, solved}, siehe remember.js. undefined bei Bausteinen ohne Eingabe
 //   this.unteraufgabe               nur wenn eine Aufgabe mehrere nacheinander stellt: Name der aktuellen
 (function () {
+  // Steht eine Auswahlbox am Ende der Seite, macht sie die Seite länger. Ohne sie wäre die Seite wieder kürzer, und der Browser spränge nach oben.
+  // Deshalb behält die Seite nach dem Schließen so viel Platz, wie gerade zu sehen ist. Beim Hochscrollen verschwindet er wieder
+  var SEITE = document.documentElement;
+  function behaltePlatz() {
+    SEITE.style.minHeight = Math.ceil(scrollY + innerHeight) + 'px';
+    addEventListener('scroll', gibPlatzFrei);
+  }
+  function gibPlatzFrei() {
+    var platz = Math.min(parseFloat(SEITE.style.minHeight) || 0, Math.ceil(scrollY + innerHeight));
+    SEITE.style.minHeight = platz + 'px';
+    // Ist die Seite von selbst so lang, braucht es den Platz nicht mehr
+    if (SEITE.offsetHeight <= platz + 1) return;
+    SEITE.style.minHeight = '';
+    removeEventListener('scroll', gibPlatzFrei);
+  }
+
   // QLEF.auswahl(p) legt eine Auswahlbox über die ganze Seite, damit kein Rahmen um die Aufgabe sie abschneidet (popover des Browsers).
-  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. Mit nurUnten bleibt sie auch dort unten, die Seite wird dann länger. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
+  // .zeige(feld) öffnet sie unter dem Feld, am Ende der Seite darüber. Mit nurUnten bleibt sie auch dort unten, die Seite wird dann länger und behält den Platz nach dem Schließen kurz. .weg() schließt, .lege() rückt sie nach. Schließen beim Tippen daneben regelt die Aufgabe
   QLEF.auswahl = function (p, nurUnten) {
     var feld = null,
       D = document.documentElement;
@@ -54,7 +70,11 @@
       weg: function () {
         if (!feld) return;
         feld = null;
-        if (p.matches(':popover-open')) p.hidePopover();
+        if (p.matches(':popover-open')) {
+          behaltePlatz();
+          p.hidePopover();
+          gibPlatzFrei();
+        }
         document.removeEventListener('scroll', lege, true);
         removeEventListener('resize', lege);
       },
