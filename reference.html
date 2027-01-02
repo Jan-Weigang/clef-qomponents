@@ -29,6 +29,7 @@ article{margin-top:44px;scroll-margin-top:16px}
 .leiste{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 6px 5px 14px;font-weight:700;font-size:16px;border-bottom:1px solid var(--linie)}.leiste .kopie{font-size:14px;padding:7px 10px}
 /* Der farbige Code liegt genau unter dem Textfeld, in dem man schreibt */
 .code{display:grid;background:var(--qlef-papier)}.code>*{grid-area:1/1;margin:0;padding:12px 14px;border:0;font:15px/1.55 var(--code);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;letter-spacing:0;box-sizing:border-box;min-width:0;width:100%}
+.meldung{margin:12px 0}#gemeldet{height:7.5em;overflow:auto}
 .code textarea{background:none;color:transparent;caret-color:var(--qlef-tinte);resize:none;overflow:hidden}.code textarea:focus-visible{outline:3px solid var(--qlef-akzent);outline-offset:-3px}
 .code .t{color:var(--titelfarbe);font-weight:700}.code .a{color:var(--qlef-stufe)}.code .w{color:var(--qlef-akzent)}.code .m{opacity:.62}
 .ergebnis{border-top:1px solid var(--linie);background:var(--qlef-papier)}.ergebnis.rollt{height:330px;overflow-y:auto}.ergebnis>*+*{border-top:1px solid var(--linie)}
@@ -263,7 +264,7 @@ document.addEventListener('qlef-check', e => {
 <p>Die erste Aufgabe meldet fast alles: Tasten, Eingaben, Hilfestellung, „Checken“ und Fortschritt. <code>qlef-step</code> siehst du bei „Schritte“, <code>qlef-load</code> bei allen Beispielen mit Noten.</p>
 <p><code>qlef-change</code> kommt bei jeder Änderung der Eingabe. <code>answer</code> ist die Eingabe, <code>null</code> heißt leer oder unvollständig. <code>task</code> nennt die Unteraufgabe und steht nur bei <code>&lt;qlef-bestimmen&gt;</code>.</p>
 <p>Die letzte Eingabe, Hilfestellung oder Prüfung steht auch hier:</p>
-<pre id="gemeldet" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;height:6em;overflow:auto">noch nichts</pre>
+<div class="kasten meldung"><div class="leiste"><span>Letzte Meldung</span></div><div class="code"><pre id="gemeldet" aria-live="polite">noch nichts</pre></div></div>
 <script type="text/plain" data-name="Eintragen mit Klaviatur"><qlef-eintragen id="leiter" gesucht="E-Moll" klaviatur hilfestellung="merksatz button"></qlef-eintragen></script>
 <script type="text/plain" data-name="Stufen"><qlef-stufen id="stufen" tonart="E-Moll" akkorde="Em Am H"></qlef-stufen></script>
 <script type="text/plain" data-name="Intervalle"><qlef-bestimmen id="intervalle" aufgabe="stufe hts name">
@@ -308,8 +309,7 @@ qlef-key      midi            eine Taste der Klaviatur wurde gespielt</script>
 <article data-stueck="lied">
 <h3>Ausprobieren</h3>
 <p>Trage etwas ein und lade die Seite neu. Der runde Pfeil oben rechts löscht die Eingabe wieder. Was gelöst ist, bleibt im Fortschritt gelöst, und Hilfestellung oder Lösung zählen weiter als genutzt.</p>
-<p>Fortschritt dieser Aufgabe:</p>
-<pre id="fortschritt" aria-live="polite">noch nichts</pre>
+<div class="kasten meldung"><div class="leiste"><span>Fortschritt dieser Aufgabe</span></div><div class="code"><pre id="fortschritt" aria-live="polite">noch nichts</pre></div></div>
 <script type="text/plain" data-name="Stufen"><qlef-stufen tonart="E-Moll" akkorde="Em Am H" merken></qlef-stufen></script>
 <script type="text/plain" data-name="Eintragen"><qlef-eintragen aufgabe="akkord" gesucht="Em C" hilfestellung="intervalle button" merken></qlef-eintragen></script>
 <script type="text/plain" data-name="Markieren"><qlef-markieren gesucht="kleine Terz" loesung merken>
@@ -455,7 +455,7 @@ document.addEventListener('qlef-progress', e => {
 </article>
 <article data-option="notenfarben" data-stueck="lied">
 <h3><code>notenfarben</code></h3>
-<p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven. Unter den Noten zeigt eine Legende, welche Farbe zu welchem Ton gehört. Mit <code>tonnamen</code> färben sich auch die Namen unter den Noten.</p>
+<p>Gleiche Töne bekommen dieselbe Farbe, auch in verschiedenen Oktaven. Unter den Noten zeigt eine Legende, welche Farbe zu welchem Ton gehört. Mit <code>tonnamen</code> färben sich auch die Namen unter den Noten. Mit <code>notenfarben="button"</code> schaltet die Malerpalette über den Noten die Farben an und aus.</p>
 <script type="text/plain" data-name="sofort"><qlef-notenblatt notenfarben>
   [Noten]
 </qlef-notenblatt></script>
