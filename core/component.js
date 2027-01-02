@@ -101,7 +101,7 @@
     '.fuss .checken{padding-right:18px;font-weight:700;color:var(--papier);background:var(--akzent);border-color:var(--akzent)}.fuss .checken svg{fill:currentColor}.fuss .checken:hover{background:var(--akzent);filter:brightness(1.12)}' +
     '.fuss .fk:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
     // Reihenfolge Checken, Rückmeldung, Hilfestellung und Lösung, sobald alles nebeneinander passt. Sonst steht die Rückmeldung darunter
-    '@container(min-width:720px){.fuss .checken{order:-2;margin-right:6px}.fuss .meldung{order:-1;flex:1 1 0;min-width:0;align-self:center}}' +
+    '@container(min-width:42em){.fuss .checken{order:-2;margin-right:6px}.fuss .meldung{order:-1;flex:1 1 0;min-width:0;align-self:center}}' +
     '@media(max-width:430px){.fuss{gap:6px}.hilfen{gap:5px}.fuss .fk,.fuss .checken{padding:6px 7px 6px 5px;gap:3px;font-size:16px}.fuss svg{width:18px;height:18px}}' +
     '@media print{.fuss{margin:0;padding:0;background:none}.fuss .fk{display:none}}';
 
