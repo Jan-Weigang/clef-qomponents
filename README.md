@@ -70,7 +70,8 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `tonnamen` | Namen unter den Noten, für `<qlef-notenblatt>`. Ein Name färbt sich mit seinem Notenkopf |
 | `hochladen` | Knopf für eigene Stücke. Sie bleiben auf dem Gerät |
 | `loesung` | Knopf „Lösung“ in der Leiste unten, klappt sie auf und zu. Mit `loesung="…"` steht dort dein eigener Text, sonst das Gesuchte |
-| `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Auf der Seite zu sehen ist es nur mit `loesung` |
+| `gesucht` | das Richtige, gegen das „Checken“ prüft. Ohne das Attribut nimmt die Engine ihren Vorschlag. Ein Name (Tonleiter, Akkord, Intervall) steht beim Eintragen und Markieren von selbst da: Akkorde über ihrem Platz, alles andere als „Gesucht: E-Moll“ links über den Noten. Tonlisten, Stimmen, Stufen und Harmonien wären schon die Lösung und sind nur mit `loesung` zu sehen. Dafür kann `info` sagen, was zu tun ist |
+| `gesucht-verdeckt` | zeigt auch den Namen nicht an, etwa für Höraufgaben. Die Rückmeldung nach „Checken“ kann ihn trotzdem nennen |
 | `checken` | Knopf „Checken“ beim Eintragen, Markieren und bei den Stufen. Er meldet nur „Alles richtig.“ oder „Noch nicht richtig.“ Ohne `checken` gibt es keinen Knopf, auch nicht mit `gesucht` |
 | `fehler-markieren` | zusammen mit `checken`: Fehler werden rot, und es steht da, wie viel noch fehlt |
 

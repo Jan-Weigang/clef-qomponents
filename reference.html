@@ -154,10 +154,12 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="gesucht" data-stueck="melodie">
 <h3><code>gesucht</code></h3>
-<p>Nennt das Richtige, gegen das „Checken“ prüft. Ohne Angabe nimmt die Engine ihren eigenen Vorschlag. Den Knopf bringt erst <code>checken</code>, und auf der Seite steht das Gesuchte nur, wenn du auch <code>loesung</code> setzt. Im Quelltext der Seite ist es immer zu lesen.</p>
+<p>Nennt das Richtige, gegen das „Checken“ prüft. Ohne Angabe nimmt die Engine ihren eigenen Vorschlag. Den Knopf bringt erst <code>checken</code>. Ein Name steht beim Eintragen und Markieren von selbst auf der Seite: Akkorde über ihrem Platz, Tonleitern und Intervalle links über den Noten. Eine Liste von Tönen verrät die Lösung und ist nur mit <code>loesung</code> zu sehen, <code>info</code> kann dann sagen, was zu tun ist. Mit <code>gesucht-verdeckt</code> erscheint auch der Name nicht, etwa für Höraufgaben. Im Quelltext der Seite ist alles immer zu lesen.</p>
 <script type="text/plain" data-name="ohne Lösung"><qlef-markieren gesucht="G-Dur" checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
+<script type="text/plain" data-name="Akkorde"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="verdeckt"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" gesucht-verdeckt info="Welche Akkorde hörst du?" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="mit Lösung zum Aufklappen"><qlef-markieren gesucht="G-Dur" loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
@@ -570,7 +572,7 @@ document.addEventListener('qlef-progress', e => {
 <h3><code>aufgabe</code></h3>
 <p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> ist die Reihenfolge egal, über die Oktave entscheidet <a href="#qlef-eintragen/oktave-lage"><code>oktave-lage</code></a>. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
 <script type="text/plain" data-name="Tonleiter"><qlef-eintragen aufgabe="tonleiter" gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
-<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" info="Trage C, D, E♭, E, F♯, G, A, B♭ und H ein" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Akkord"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="gesucht">
@@ -578,7 +580,7 @@ document.addEventListener('qlef-progress', e => {
 <p>Dagegen prüft „Checken“. Ein Name genügt: <code>E-Moll</code>, <code>fis-moll</code>, alle Kirchentonarten, <code>A harmonisch Moll</code> oder <code>A-Moll-Pentatonik</code>, bei Akkorden <code>Em</code>, <code>H°</code> oder <code>D7</code>. Töne gehen auch, mit Oktavzahl gilt genau diese Lage.</p>
 <script type="text/plain" data-name="Name"><qlef-eintragen gesucht="E-Mixolydisch" loesung checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Akkorde"><qlef-eintragen aufgabe="akkord" gesucht="Am D7 H°" loesung checken fehler-markieren></qlef-eintragen></script>
-<script type="text/plain" data-name="Töne in fester Lage"><qlef-eintragen gesucht="E5 D5 C5 H4" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Töne in fester Lage"><qlef-eintragen gesucht="E5 D5 C5 H4" info="Trage E5, D5, C5 und H4 ein" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-stueck="lied" data-option="mit Stück">
 <h3>Töne eines Stücks finden</h3>
@@ -625,7 +627,7 @@ document.addEventListener('qlef-progress', e => {
 <script type="text/plain" data-name="nacheinander"><qlef-eintragen aufgabe="tonvorrat" oktave-lage="alle reduziert" abspielen loesung fehler-markieren>
   [Noten]
 </qlef-eintragen></script>
-<script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" info="Trage C4, E4, G4 und C5 ein" loesung checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
