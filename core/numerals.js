@@ -2,8 +2,8 @@
 //   QLEF.stufen.akkord('♭VI',leiter,weit)   {stufe,angabe,name,grund,art,zusatz:'',dur,eigen,toene:[{name,p,m,l,v}],dreiklang,bass}, unbekannt: null. weit: weite Lage im Bassschlüssel
 //                                           Slash-Akkord „V/D♯“: nach dem Schrägstrich steht der Basston. stufe bleibt „V“, angabe ist „V/D♯“, name „H/D♯“
 //   QLEF.stufen.ausToenen(['G','H','E'],leiter)  umgekehrt: eingetragene Tonnamen von unten nach oben, {stufe,angabe,name,grund,art,zusatz,dur,eigen,bass}. null, wenn es kein Akkord ist.
-//                                           Erkannt werden Dreiklänge, Septakkorde („V7“, „ii7“, „viiø“) und Sus-Akkorde, deren Stufe immer groß steht („IIsus“, der Name darunter sagt sus2 oder sus4).
-//                                           art ist der Dreiklang darin, bei Sus-Akkorden ''. zusatz ist bei Dreiklängen '', sonst das Zeichen aus AKKORDE: 7, m7, maj7, ø, sus4 …
+//                                           Erkannt werden Dreiklänge, Septakkorde („V7“, „ii7“, „vii7♭5“) und Sus-Akkorde, deren Stufe immer groß steht („IIsus“, „V7sus“, der Name darunter sagt sus2 oder sus4).
+//                                           art ist der Dreiklang darin, bei Sus-Akkorden ''. zusatz ist bei Dreiklängen '', sonst das Zeichen aus AKKORDE: 7, m7, maj7, m7♭5, sus4, 7sus4 …
 //                                           Lage und Verdopplungen sind frei, die Schreibweise zählt: F – G♯ – C ist kein f-Moll. name ist, was dasteht, mit Basston also „Em/G“
 //   QLEF.stufen.trenne('i/V/D♯')            zwei Akkorde in einem Takt: ['i','V/D♯']. Tonnamen nach dem Schrägstrich gehören zum Akkord davor
 //   QLEF.stufen.eigene(leiter)              leitereigene Dreiklänge: auf jedem Ton zwei Terzen aus der Leiter geschichtet, [{stufe,grund,art}, …]
@@ -117,7 +117,7 @@
     var A = QLEF.analyse,
       d = erkenne(namen);
     if (!d) return null;
-    var sus = /^sus/.test(d.zusatz),
+    var sus = /sus/.test(d.zusatz),
       art = sus ? '' : A.dreiklang(d.grund + d.zusatz).art,
       grund = A.hoehe(d.grund),
       weit = mod(grund - A.hoehe(leiter[0])),
@@ -125,7 +125,7 @@
       // Das kleine m steckt schon in der kleinen Zahl
       stufe =
         (art === 'moll' || art === 'vermindert' ? zahl.toLowerCase() : zahl) +
-        (sus ? 'sus' : d.zusatz.replace(/^m(?!aj)/, ''));
+        (sus ? d.zusatz.replace(/\d$/, '') : d.zusatz.replace(/^m(?!aj)/, ''));
     return {
       stufe: stufe,
       angabe: stufe,

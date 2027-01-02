@@ -338,7 +338,7 @@ Alle Aufgabentypen lesen Namen gleich, in jedem Attribut.
 
 - **Töne:** `F♯`, `F#` und `Fis` bedeuten dasselbe, ebenso `E♭`, `Eb` und `Es`. `B` ist B♭, der Ton darüber heißt `H`. Mit Oktave: `F♯4`, `Es4`.
 - **Tonleitern:** `E-Moll`, `fis-moll`, `B-Dur`, `E-Mixolydisch`, `A harmonisch Moll`, `C melodisch Moll` (aufwärts), `A-Moll-Pentatonik`. Dazu alle Kirchentonarten und Modi der harmonischen Molltonleiter. Groß und klein ist egal.
-- **Akkorde:** `Em`, `Fism`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Am(maj7)`, `Hø`, `H°7`, `C+7`, `C+maj7`, `Dsus2`, `Dsus4`, `C6`, `Am6`.
+- **Akkorde:** `Em`, `Fism`, `C`, `H°`, `G+`, `D7`, `Cmaj7`, `Am7`, `Am(maj7)`, `Hm7♭5`, `H°7`, `C+7`, `C+maj7`, `Dsus2`, `Dsus4`, `D7sus4`, `C6`, `Am6`.
 
 Was sich nicht lesen lässt, meldet die Aufgabe unter den Noten. Beim Markieren erscheint die Meldung erst nach „Checken“. Neue Tonleitern und Akkorde sind je ein Eintrag in `LEITERN` und `AKKORDE` in `core/analysis.js`.
 
@@ -379,7 +379,7 @@ Unter der Melodie steht eine zweite Notenzeile. Auf einen Takt tippen, einen Akk
 
 Neben einem gesetzten Akkord steht ein kleines Plus für einen zweiten im selben Takt. Er beginnt in der Taktmitte, im 3/4-Takt auf Zählzeit 3, im 5/4-Takt auf Zählzeit 4. Auftakte lassen sich nicht teilen.
 
-Mit `aufgabe="akkord"` öffnet ein Takt statt der Stufen eine kleine Notenzeile. Was dort steht, erscheint auch im Stück. Bei einem Dreiklang, Septakkord oder Sus-Akkord zeigt der Kasten Stufe und Namen, in jeder Umkehrung, sonst ein `?`. Septakkorde heißen `V7`, `ii7`, `Imaj7` oder `viiø`. Bei Sus-Akkorden steht die Stufe immer groß, `IIsus`, und der Name darunter sagt `Esus2` oder `Esus4`. G – A – D ist beides, `Gsus2` und `Dsus4`: Der tiefste Ton gilt als Grundton. Sextakkorde wie `C6` gibt es nicht, diese Töne heißen `Am7`. Die Schreibweise zählt: F – G♯ – C ist kein f-Moll. Zur Auswahl bei `aufgabe="stufe"` stehen weiterhin nur Dreiklänge. Gecheckt wird nichts, weil es mehrere gute Lösungen gibt.
+Mit `aufgabe="akkord"` öffnet ein Takt statt der Stufen eine kleine Notenzeile. Was dort steht, erscheint auch im Stück. Bei einem Dreiklang, Septakkord oder Sus-Akkord zeigt der Kasten Stufe und Namen, in jeder Umkehrung, sonst ein `?`. Septakkorde heißen `V7`, `ii7`, `Imaj7` oder `vii7♭5`. Bei Sus-Akkorden steht die Stufe immer groß, `IIsus`, und der Name darunter sagt `Esus2` oder `Esus4`. Mit Septime heißt es `V7sus`, darunter `A7sus4`. G – A – D ist beides, `Gsus2` und `Dsus4`: Der tiefste Ton gilt als Grundton. Sextakkorde wie `C6` gibt es nicht, diese Töne heißen `Am7`. Die Schreibweise zählt: F – G♯ – C ist kein f-Moll. Zur Auswahl bei `aufgabe="stufe"` stehen weiterhin nur Dreiklänge. Gecheckt wird nichts, weil es mehrere gute Lösungen gibt.
 
 Mit `aufgabe="stufe akkord"` wählt man zuerst nur die Stufen. Die Akkorde sind zu hören, aber Noten, Namen und Tasten bleiben verborgen. Nach „Weiter zu den Noten“ stehen die Stufen fest und werden selbst in Noten umgesetzt. „Checken“ vergleicht die Töne mit der gewählten Stufe, auch ohne `gesucht`. Zu `V` gehört der Dreiklang, ein `V7` passt nicht. Die Lage ist frei, nur bei Slash-Stufen wie `V/D♯` zählt der Basston. „Stufen ändern“ führt zurück, Töne bleiben stehen, wo sich die Stufe nicht ändert. `fehler-markieren` ist hier von selbst an.
 

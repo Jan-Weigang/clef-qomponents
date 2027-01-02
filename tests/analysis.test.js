@@ -119,7 +119,7 @@ describe('akkord: Akkorde nach Namen', () => {
       ['C E G♯', 'C', '+', [4, 4]],
       ['C D F♯ A', 'D', '7', [4, 3, 3]],
       ['A C E G♯', 'A', 'm(maj7)', [3, 4, 4]],
-      ['A H D F', 'H', 'ø', [3, 3, 4]],
+      ['A H D F', 'H', 'm7♭5', [3, 3, 4]],
       ['B♭ D F', 'B♭', '', [4, 3]],
     ].forEach(([tones, root, suffix, steps]) =>
       test(tones, () => {
@@ -135,8 +135,8 @@ describe('akkord: Akkorde nach Namen', () => {
       ['Cmaj7', 'Cmaj7', 'C E G H'],
       ['Cj7', 'Cmaj7', 'C E G H'],
       ['Am7', 'Am7', 'A C E G'],
-      ['Hø', 'Hø', 'H D F A'],
-      ['Hm7b5', 'Hø', 'H D F A'],
+      ['Hø', 'Hm7♭5', 'H D F A'],
+      ['Hm7b5', 'Hm7♭5', 'H D F A'],
       ['H°7', 'H°7', 'H D F A♭'],
       ['Hdim7', 'H°7', 'H D F A♭'],
       ['Dsus2', 'Dsus2', 'D E A'],

@@ -70,7 +70,7 @@ const recognize = (notes, key) => {
   ['E G H D', 'D-Dur', ['ii7', 'Em7', true]],
   ['D F♯ A C♯', 'D-Dur', ['Imaj7', 'Dmaj7', true]],
   ['D F♯ A C', 'D-Dur', ['I7', 'D7', false]],
-  ['C♯ E G H', 'D-Dur', ['viiø', 'C♯ø', true]],
+  ['C♯ E G H', 'D-Dur', ['vii7♭5', 'C♯m7♭5', true]],
   ['G♯ H D F', 'A-harmonisch Moll', ['vii°7', 'G♯°7', true]],
   ['A C E G♯', 'A-harmonisch Moll', ['i(maj7)', 'Am(maj7)', true]],
   ['C E G♯ H', 'A-harmonisch Moll', ['♭III+maj7', 'C+maj7', true]],
@@ -81,6 +81,9 @@ const recognize = (notes, key) => {
   ['G C D', 'D-Dur', ['IVsus', 'Gsus4', false]],
   ['G A D', 'D-Dur', ['IVsus', 'Gsus2', true]],
   ['D G A', 'D-Dur', ['Isus', 'Dsus4', true]],
+  ['A D E G', 'D-Dur', ['V7sus', 'A7sus4', true]],
+  ['G A D E', 'D-Dur', ['V7sus', 'A7sus4/G', true]],
+  ['D G A C', 'D-Dur', ['I7sus', 'D7sus4', false]],
   ['A D G', 'D-Dur', ['Isus', 'Dsus4/A', true]],
 ].forEach(([notes, key, expected]) =>
   test(`${notes} in ${key}`, () => assert.deepEqual(recognize(notes, key), expected)));
@@ -104,7 +107,7 @@ test('art ist der Dreiklang im Akkord, zusatz gibt es nur über den Dreiklang hi
     ['E G H', 'moll', ''],
     ['A C♯ E G', 'dur', '7'],
     ['E G H D', 'moll', 'm7'],
-    ['C♯ E G H', 'vermindert', 'ø'],
+    ['C♯ E G H', 'vermindert', 'm7♭5'],
     ['E A H', '', 'sus4'],
   ].forEach(([notes, art, zusatz]) => {
     const a = Q.stufen.ausToenen(notes.split(' '), Q.stufen.leiter('D-Dur'));
