@@ -278,11 +278,12 @@
       var e = this.element;
       e.stoppe();
       this.satz.querySelectorAll('.schritt').forEach(x => x.setAttribute('aria-pressed', x === g));
-      QLEF.sende(
-        e,
-        'qlef-highlight',
-        Object.assign({ notes: [a, b].map(x => ({ midi: midi(x), name: name(x) })) }, tasten),
-      );
+      QLEF.sende(e, 'qlef-highlight', {
+        notes: [a, b].map(x => ({ midi: midi(x), name: name(x) })),
+        sign: tasten.sign,
+        paths: tasten.paths,
+        steps: tasten.steps,
+      });
       e.spiele(
         [a, b].map((x, i) => ({ m: midi(x), t: i / 4, d: 1 / 4, system: 0, kopf: x.g })),
         null,

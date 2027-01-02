@@ -113,40 +113,60 @@
     return QLEF.analyse.midi(x.s, x.v);
   }
 
-  // Gesuchtes lesen. Ergebnis {name,fest,toene}, beim Akkord dazu akkorde [{name,toene}], oder {fehler}.
+  function abstaende(L) {
+    return L.slice(1).map(function (x, i) {
+      return midi(x) - midi(L[i]);
+    });
+  }
+
+  // ---------- Aufgabenarten ----------
+  // Worin sich Tonleiter, Tonvorrat und Akkord unterscheiden, steht in je einem Objekt (Strategy). Die Klasse unten ruft this.aufgabenart auf, statt nach der Aufgabe zu fragen.
+  // Die Objekte merken sich nichts, e ist immer die Aufgabe, x ein Platz. Eine neue Aufgabenart ist ein weiteres Objekt in ARTEN, dazu ihr Name in AUFGABEN.
+  // Nur das Reduzieren beim Tonvorrat steht in der Klasse, weil es einen Zustand hat (this.reduziert).
+  //   wort, anzahl, platzbreite, dauer   Name eines Platzes, Plätze ohne gesucht, Breite eines Platzes, Notenwert beim Abspielen
+  //   lies(text, e)        Gesuchtes lesen. Ergebnis {name,fest,toene}, beim Akkord dazu akkorde [{name,toene}], oder {fehler}
+  //   vorschlag(e, sonst)  Gesuchtes aus dem Stück, sonst() ist der Vorschlag der Grundklasse
+  //   moegliche(e)         erlaubte Lösungen, wenn die Lehrkraft nichts angibt
+  //   auftrag(e), text(k)  was links oben steht, und die Lösung k zum Aufklappen
+  //   plaetze(k, slots)    wie viele Plätze die Lösung k braucht
+  //   regel(e)             Regel zum Checken, siehe check.js
+  //   hatHilfe, hilfen(w)  Wörter aus hilfe, ergänzt um die, die immer gelten
+  //   anbau(e)             Platz neben den Noten für die Hilfe
+  //   zeigeHilfe(e, an), schritte(e), allein(e)   Hilfe auf der Notenzeile und auf der Klaviatur. allein: der einzige Platz, den sie zeigt
+  //   eingabe(T, voll)     Antwort eines Platzes für die Ereignisse
+  //   waehle(x, genau)     welcher Ton am Platz gemeint ist, wenn man auf der Höhe genau tippt
+  //   taste(e, x, k)       eigene Tasten, true heißt erledigt
+  //   spalte(p), ergaenzeAuswahl(e, x, p, spalte), lege(e, x, p, oben)   Auswahl der Vorzeichen: Spalte dafür, weitere Knöpfe, ihre Stelle
+
+  // Was für alle Aufgaben gilt, bei denen ein einzelner Ton am Platz steht
+  var EINZELTON = {
+    wort: 'Ton',
+    anzahl: 8,
+    platzbreite: 70,
+    dauer: 1 / 4,
+    hatHilfe: false,
+    auftrag: e => QLEF.analyse.leiterName(e.getAttribute('gesucht')),
+    text: k => (k.name ? k.name + ': ' : '') + k.toene.map(nameMitLage).join(' '),
+    hilfen: () => [],
+    anbau: () => 0,
+    zeigeHilfe: e => e.hilfezeichen.maleSchritte([], [], false),
+    schritte: () => undefined,
+    allein: () => null,
+    eingabe: (T, voll) => voll(T[0]),
+    waehle: () => {},
+    taste: () => false,
+    spalte: p => p,
+    ergaenzeAuswahl: () => {},
+    // Über dem Ton
+    lege(e, x, p, oben) {
+      p.style.left = 'clamp(22px,' + (x.mitte / e.breite) * 100 + '%,calc(100% - 22px))';
+      p.style.top = oben(e.system.hoehe(x.ton.s) - A * 1.6);
+    },
+  };
+
   // Töne gehen als Name („E-Moll“), als Liste („E F♯ G“) oder beides wie aus der Werkstatt („E-Moll: E F♯ G A H C D, gleiche Töne wie G-Dur“).
-  // Mit alleLagen behalten Töne des Tonvorrats ihre Oktavzahl.
-  function lies(text, aufgabe, alleLagen, Z) {
-    if (aufgabe === 'akkord') {
-      var A = text.split(/[\s,]+/).filter(Boolean),
-        fremd = '',
-        l = A.map(function (w) {
-          var x = QLEF.analyse.akkord(w);
-          if (!x) fremd = fremd || w;
-          return x;
-        });
-      if (fremd || !A.length)
-        return {
-          fehler: '„' + (fremd || text) + '“ ist kein Akkord, den ich kenne. Gemeint sind Namen wie Em, C oder H°.',
-        };
-      return {
-        name: '',
-        akkorde: l,
-        toene: [].concat.apply(
-          [],
-          l.map(function (x) {
-            return x.toene.map(function (n) {
-              var t = QLEF.analyse.ton(n);
-              return { s: t.l, v: t.v };
-            });
-          }),
-        ),
-      };
-    }
+  function liesToene(text) {
     var leiter = QLEF.analyse.leiter(text),
-      titel = leiter ? leiter.name : (text.match(/^([^:]*):/) || [])[1] || '',
-      fest = false,
-      s = Z.tief - 1,
       liste = leiter ? leiter.toene.map(QLEF.analyse.ton) : QLEF.analyse.toene(text);
     if (!liste)
       return {
@@ -155,42 +175,300 @@
           text +
           '“ verstehe ich nicht. Gemeint sind Namen wie E-Moll und fis-dorisch oder Töne wie F♯, B♭ und H.',
       };
-    // Eine benannte Tonleiter bekommt ihren Grundton oben dazu
-    if (aufgabe === 'tonleiter' && (leiter || (titel && liste.length === 7 && new Set(liste.map(t => t.l)).size === 7)))
-      liste = liste.concat(liste[0]);
-    var da = {},
-      toene = [];
-    liste.forEach(function (t) {
-      if (aufgabe === 'tonvorrat') {
-        var lage = !!alleLagen && t.oktave !== null,
-          x = { s: t.l + (lage ? 7 * t.oktave : 0), v: t.v, lage: lage },
-          n = nameMitLage(x);
-        if (!da[n]) toene.push(x);
-        da[n] = 1;
-        return;
-      }
-      if (t.oktave !== null) {
-        fest = true;
-        s = t.oktave * 7 + t.l;
-      } else
-        do s++;
-        while (s % 7 !== t.l);
-      toene.push({ s: s, v: t.v });
-    });
-    if (
-      toene.some(function (x) {
-        return (aufgabe !== 'tonvorrat' || x.lage) && (x.s < Z.tief || x.s > Z.hoch);
-      })
-    )
-      return { fehler: 'Das Gesuchte passt nicht in die Notenzeile, sie reicht von ' + umfang(Z) + '.' };
-    return { name: titel, fest: fest, toene: toene };
+    return { leiter: leiter, liste: liste, name: leiter ? leiter.name : (text.match(/^([^:]*):/) || [])[1] || '' };
+  }
+  // Fehler, wenn Töne mit fester Lage nicht in die Notenzeile passen
+  function passend(k, Z, mitLage) {
+    return mitLage.some(x => x.s < Z.tief || x.s > Z.hoch)
+      ? { fehler: 'Das Gesuchte passt nicht in die Notenzeile, sie reicht von ' + umfang(Z) + '.' }
+      : k;
+  }
+  // Ohne Angabe der Lehrkraft gilt der Vorschlag, wenn es einen gibt
+  function ausVorschlag(e) {
+    return e.gesucht.text ? [this.lies(e.gesucht.text, e)] : [];
   }
 
-  function abstaende(L) {
-    return L.slice(1).map(function (x, i) {
-      return midi(x) - midi(L[i]);
-    });
-  }
+  var TONLEITER = Object.assign({}, EINZELTON, {
+    hatHilfe: true,
+    lies(text, e) {
+      var q = liesToene(text);
+      if (q.fehler) return q;
+      var Z = e.system,
+        fest = false,
+        s = Z.tief - 1,
+        liste = q.liste;
+      // Eine benannte Tonleiter bekommt ihren Grundton oben dazu
+      if (q.leiter || (q.name && liste.length === 7 && new Set(liste.map(t => t.l)).size === 7))
+        liste = liste.concat(liste[0]);
+      var toene = liste.map(t => {
+        if (t.oktave !== null) {
+          fest = true;
+          s = t.oktave * 7 + t.l;
+        } else
+          do s++;
+          while (s % 7 !== t.l);
+        return { s: s, v: t.v };
+      });
+      return passend({ name: q.name, fest: fest, toene: toene }, Z, toene);
+    },
+    vorschlag(e, sonst) {
+      var k = QLEF.analyse.tonarten(e.toene, e.vorzeichen)[0];
+      if (!k) return '';
+      var l = k.leiter.join(' ');
+      return sonst().replace(l, l + ' ' + k.leiter[0]);
+    },
+    // Auch die Tonart mit denselben Tönen gilt (G-Dur und E-Moll)
+    moegliche(e) {
+      var K = QLEF.analyse.tonarten(e.toene, e.vorzeichen),
+        menge = k => k.leiter.slice().sort().join();
+      return K.filter(k => menge(k) === menge(K[0])).map(k => this.lies(k.name + ': ' + k.leiter.join(' '), e));
+    },
+    plaetze: k => k.toene.length,
+    hilfen: w => w.concat('schritte'),
+    // Zeichen zwischen benachbarten Tönen der Eingabe, ob richtig oder falsch, dazu die Wörter der gesuchten Tonleiter
+    zeigeHilfe(e, an) {
+      e.hilfezeichen.maleSchritte(an ? e.plaetze.map(x => x.ton) : [], an ? this.worte(e) : [], e.hilfe, (a, b, i) =>
+        this.passtZumWort(e, a, b, i),
+      );
+    },
+    schritte: e => e.hilfezeichen.schritteAufTasten(e.plaetze.map(x => x.ton)),
+    // Welche der erlaubten Tonleitern gemeint ist, zeigt der erste Ton
+    gemeint(e) {
+      var t = e.plaetze[0].ton;
+      return (t && e.erlaubt.filter(x => name(x.toene[0]) === name(t))[0]) || e.erlaubt[0];
+    },
+    worte(e) {
+      // Kommen mehrere Tonleitern in Frage, entscheidet erst der erste Ton
+      if (!e.hilft('merksatz') || !e.erlaubt.length || (e.erlaubt.length > 1 && !e.plaetze[0].ton)) return [];
+      var k = this.gemeint(e),
+        eigene = (e.wert('merksatz') || '').split(/\s+/).filter(Boolean);
+      return eigene.length && !e.hochgeladen && k === e.erlaubt[0] ? eigene : QLEF.merksatz(abstaende(k.toene));
+    },
+    passtZumWort(e, a, b, i) {
+      var L = this.gemeint(e).toene,
+        soll = L[i + 1] && abstaende([L[i], L[i + 1]])[0];
+      return !!e.hilfezeichen.abstand(a, b).S && abstaende([a, b])[0] === soll;
+    },
+    regel(e) {
+      var erster = e.plaetze[0].ton,
+        k = this.gemeint(e),
+        L = k.toene,
+        f = [],
+        leer = 0;
+      // Wer eine Oktave höher begonnen hat, darf dort bleiben
+      var d = erster ? erster.s - L[0].s : 0;
+      if (!k.fest && d > 0 && d % 7 === 0 && L[L.length - 1].s + d <= e.system.hoch)
+        L = L.map(t => ({ s: t.s + d, v: t.v }));
+      L.forEach((t, i) => {
+        var y = e.plaetze[i].ton;
+        if (!y) leer++;
+        else if (y.s !== t.s || y.v !== t.v) f.push(y);
+      });
+      return e.ergebnis(
+        f,
+        [fehlen(leer)],
+        k,
+        e.erlaubt.length > 1 &&
+          'Dieselben Töne hat ' +
+            e.erlaubt
+              .filter(x => x !== k)
+              .map(x => x.name)
+              .join(' und ') +
+            '.',
+      );
+    },
+  });
+
+  // Alle Töne eines Stücks, in beliebiger Reihenfolge. Die Lage gilt nur, wenn alle Tonhöhen gesucht sind (e.alleLagen)
+  var TONVORRAT = Object.assign({}, EINZELTON, {
+    lies(text, e) {
+      var q = liesToene(text);
+      if (q.fehler) return q;
+      var toene = q.liste
+        .map(t => {
+          var lage = e.alleLagen && t.oktave !== null;
+          return { s: t.l + (lage ? 7 * t.oktave : 0), v: t.v, lage: lage };
+        })
+        .filter((x, i, l) => l.findIndex(y => nameMitLage(y) === nameMitLage(x)) === i);
+      return passend(
+        { name: q.name, fest: false, toene: toene },
+        e.system,
+        toene.filter(x => x.lage),
+      );
+    },
+    vorschlag: e =>
+      e.toene
+        .filter(x => !x.pause && !x.schlag)
+        .sort((a, b) => (e.alleLagen ? a.m - b.m : QLEF.analyse.hoehe(a.name) - QLEF.analyse.hoehe(b.name)))
+        .map(x => x.name + (e.alleLagen ? x.oktave : ''))
+        .filter((n, i, A) => A.indexOf(n) === i)
+        .join(' '),
+    moegliche: ausVorschlag,
+    plaetze: (k, slots) => Math.max(slots, k.toene.length),
+    // Beim Reduzieren zählen nur die markierten Töne und ihre Namen.
+    // Die Reihenfolge ist egal, jeder Ton gilt einmal. Die Oktave zählt nur bei Tönen mit fester Lage.
+    regel(e) {
+      var k = e.erlaubt[0],
+        soll = k.toene.map(e.reduziert ? name : nameMitLage).filter((n, i, l) => l.indexOf(n) === i),
+        da = new Set(),
+        f = [],
+        doppelt = [];
+      e.plaetze.forEach(x => {
+        var t = x.ton,
+          N = t && [nameMitLage({ s: t.s, v: t.v, lage: true }), name(t)].filter(n => soll.indexOf(n) >= 0),
+          n = N && N.filter(n => !da.has(n))[0];
+        if (!t || (e.reduziert && !x.marke)) return;
+        if (n) da.add(n);
+        else (N.length ? doppelt : f).push(t);
+      });
+      var ergebnis = e.ergebnis(
+        f,
+        [
+          doppelt.length && menge(doppelt.length, 'Ein Ton ist', 'Töne sind') + ' doppelt, rot markiert.',
+          fehlen(soll.length - da.size),
+        ],
+        k,
+      );
+      ergebnis.falsch = f.concat(doppelt);
+      if (e.teile && !e.reduziert) {
+        ergebnis.weiter = true;
+        ergebnis.gut = 'Alles richtig. Markiere jetzt jeden Ton nur einmal, egal in welcher Oktave.';
+      } else if (e.teile) ergebnis.gut = 'Alles richtig. Das ist der reduzierte Tonvorrat.';
+      return ergebnis;
+    },
+  });
+
+  // Mehrere Töne an einem Platz
+  var AKKORD = Object.assign({}, EINZELTON, {
+    wort: 'Akkord',
+    anzahl: 4,
+    platzbreite: 130,
+    dauer: 1 / 2,
+    hatHilfe: true,
+    lies(text) {
+      var W = text.split(/[\s,]+/).filter(Boolean),
+        l = W.map(w => QLEF.analyse.akkord(w)),
+        fremd = W.find((w, i) => !l[i]);
+      if (fremd || !W.length)
+        return {
+          fehler: '„' + (fremd || text) + '“ ist kein Akkord, den ich kenne. Gemeint sind Namen wie Em, C oder H°.',
+        };
+      return {
+        name: '',
+        akkorde: l,
+        toene: l
+          .flatMap(a => a.toene)
+          .map(n => {
+            var t = QLEF.analyse.ton(n);
+            return { s: t.l, v: t.v };
+          }),
+      };
+    },
+    auftrag: () => '', // Akkorde stehen über ihrem Platz, siehe baue()
+    vorschlag: () => '', // Akkorde schlägt die Engine nicht vor
+    moegliche: ausVorschlag,
+    text: k => k.akkorde.map(a => a.name + ': ' + a.toene.join(' ')).join(', '),
+    plaetze: k => k.akkorde.length,
+    hilfen: w => (w.indexOf('terzen') < 0 || w.indexOf('bauplan') >= 0 ? w.concat('intervalle') : w),
+    // Platz rechts vom Akkord für Intervalle und umgeschichtete Töne. Im Popover mehr, damit auch die Auswahl daneben passt
+    anbau: e => (e.hilft('intervalle') ? (e.schmal ? 50 : 30) : 0) + (e.hilft('terzen') ? 90 : 0),
+    zeigeHilfe: (e, an) => e.hilfezeichen.maleAkkorde(an),
+    // Mit Hilfe auf den Tasten nur der bearbeitete Akkord, sonst lägen mehrere übereinander
+    allein: e => e.hilft('klaviatur') && (e.hilfe || e.geloest) && (e.jetzt || e.plaetze.filter(x => x.ton)[0]),
+    eingabe: (T, voll) => T.map(voll),
+    // Im Akkord den Ton unter dem Finger nehmen, sonst einen dazusetzen
+    waehle(x, genau) {
+      if (!x.toene.length) return;
+      var nah = x.toene.map((t, i) => ({ i: i, d: Math.abs(t.s - genau) })).sort((a, b) => a.d - b.d)[0];
+      x.aktiv = nah.d <= 0.8 || x.toene.length >= MEHR ? nah.i : x.toene.length;
+    },
+    taste(e, x, k) {
+      var t = x.ton,
+        seite = k.key === 'ArrowRight' ? 1 : k.key === 'ArrowLeft' ? x.toene.length - 1 : null;
+      if (!t) return false;
+      if (k.shiftKey && (k.key === 'ArrowUp' || k.key === 'ArrowDown')) e.oktaviere(x, k.key === 'ArrowUp' ? 1 : -1);
+      else if (k.key === '+' && x.toene.length < MEHR) {
+        var o = Math.max(...x.toene.map(y => y.s));
+        x.aktiv = x.toene.length;
+        x.ton = { s: e.system.grenze(o + 2), v: 0 };
+        e.nachTaste(x);
+      } else if (seite !== null) {
+        x.aktiv = (x.aktiv + seite) % x.toene.length;
+        e.oeffne(x);
+      } else return false;
+      k.preventDefault();
+      return true;
+    },
+    // Zwei Spalten: Vorzeichen und Löschen, daneben die Oktave
+    spalte(p) {
+      p.classList.add('seitlich');
+      return p.appendChild(document.createElement('div'));
+    },
+    ergaenzeAuswahl(e, x, p, spalte) {
+      var w = spalte.appendChild(document.createElement('button'));
+      w.type = 'button';
+      w.textContent = '✕';
+      w.setAttribute('aria-label', 'Diesen Ton löschen');
+      w.addEventListener('click', () => {
+        x.ton = null;
+        e.schliesse();
+        e.geaendert(x);
+        x.g.focus();
+      });
+      var okt = p.appendChild(document.createElement('div'));
+      okt.className = 'oktave';
+      [1, -1].forEach(d => {
+        var b = okt.appendChild(document.createElement('button'));
+        b.type = 'button';
+        b.dataset.d = d;
+        b.innerHTML = QLEF.zeichen(d > 0 ? 'hoch' : 'runter');
+        b.title = d > 0 ? 'Eine Oktave höher' : 'Eine Oktave tiefer';
+        b.setAttribute('aria-label', b.title);
+        b.addEventListener('click', () => e.oktaviere(x, d));
+      });
+    },
+    // Rechts neben dem Akkord, damit Platz für den nächsten Ton ist, hinter den Halbtonschritten. Nur wenn sie dort die Töne verdecken würde, kommt die Auswahl nach links
+    lege(e, x, p, oben) {
+      var b = e.svg.clientWidth || e.breite,
+        T = e.sortiert(x),
+        rand = x.mitte + A * (T.some((t, i) => i && t.s - T[i - 1].s === 1) ? 2 : 0.7), // Sekunden stehen versetzt
+        // Zwischen engen Plätzen stehen die Pfeile unter den Vorzeichen, damit der Nachbar frei bleibt
+        eng = e.plaetze.length > 1 && (e.platz / e.breite) * b < 125,
+        weit = eng ? 42 : 82,
+        neben = A * 2.2 + (e.hilft('intervalle') ? 16 : 0),
+        links = (rand / e.breite) * b > b - weit;
+      p.classList.toggle('eng', eng);
+      p.style.transform = links ? 'translate(-100%,-50%)' : '';
+      p.style.left = links
+        ? 'max(' + ((x.mitte - A * 2.2) / e.breite) * 100 + '%,' + (weit + 10) + 'px)'
+        : 'min(' + ((x.mitte + neben) / e.breite) * 100 + '%,calc(100% - ' + weit + 'px))';
+      p.style.top = oben(e.system.hoehe(x.ton.s));
+    },
+    // Lage und Verdopplungen sind frei, es zählen die Tonnamen
+    regel(e) {
+      var k = e.erlaubt[0],
+        f = [],
+        offen = [];
+      k.akkorde.forEach((a, i) => {
+        var T = e.plaetze[i].toene,
+          N = T.map(name);
+        f.push(...T.filter((t, j) => a.toene.indexOf(N[j]) < 0));
+        if (a.toene.some(n => N.indexOf(n) < 0)) offen.push(i + 1);
+      });
+      return e.ergebnis(
+        f,
+        [
+          offen.length &&
+            'Es fehlt noch etwas in Akkord ' +
+              (offen.length > 1 ? offen.slice(0, -1).join(', ') + ' und ' : '') +
+              offen[offen.length - 1] +
+              '.',
+        ],
+        k,
+      );
+    },
+  });
+  var ARTEN = { tonleiter: TONLEITER, tonvorrat: TONVORRAT, akkord: AKKORD };
 
   QLEF.typ(
     'qlef-eintragen',
@@ -211,6 +489,9 @@
       // tonleiter, tonvorrat (ganz oder reduziert) oder akkord
       get aufgabe() {
         return this.aufgaben[0] === REDUZIERT ? GANZ : this.aufgaben[0];
+      }
+      get aufgabenart() {
+        return ARTEN[this.aufgabe];
       }
       warne() {
         var l = (this.getAttribute('aufgabe') || '')
@@ -248,27 +529,20 @@
       // Wörter aus hilfe. Ohne passenden Wert gelten bei der Tonleiter die Schritte, beim Akkord die Intervalle. Der Tonvorrat hat keine.
       get hilfen() {
         var h = this.wert('hilfe');
-        if (h === null || this.aufgabe === 'tonvorrat') return [];
+        if (h === null) return [];
         var w = h
           .toLowerCase()
           .split(/[\s,]+/)
           .filter(Boolean);
         if (w.indexOf('merksatz+') >= 0) w.push('merksatz');
-        return this.aufgabe === 'tonleiter'
-          ? w.concat('schritte')
-          : w.indexOf('terzen') < 0 || w.indexOf('bauplan') >= 0
-            ? w.concat('intervalle')
-            : w;
+        return this.aufgabenart.hilfen(w);
       }
       hilft(wort) {
         return this.hilfen.indexOf(wort) >= 0;
       }
-      // Platz rechts vom Akkord für Intervalle und umgeschichtete Töne
+      // Platz neben den Noten für die Hilfe
       get anbau() {
-        // Im Popover mehr, damit auch die Auswahl daneben passt
-        return this.aufgabe !== 'akkord'
-          ? 0
-          : (this.hilft('intervalle') ? (this.schmal ? 50 : 30) : 0) + (this.hilft('terzen') ? 90 : 0);
+        return this.aufgabenart.anbau(this);
       }
       aufbau() {
         var w = this.shadowRoot,
@@ -305,7 +579,7 @@
             () => {
               var l = this.plaetze.filter(x => x.ton),
                 M = l.filter(x => x.marke),
-                D = this.aufgabe === 'akkord' ? 1 / 2 : 1 / 4,
+                D = this.aufgabenart.dauer,
                 aktiv = k.classList.contains('an');
               this.stoppe();
               if (aktiv || !l.length) return;
@@ -362,9 +636,8 @@
       get mitStueck() {
         return this.hasAttribute('src') || !!this.querySelector('script[type="application/xml"]');
       }
-      // Akkorde stehen über ihrem Platz, siehe baue()
       get auftrag() {
-        return this.aufgabe === 'akkord' ? '' : QLEF.analyse.leiterName(this.getAttribute('gesucht'));
+        return this.aufgabenart.auftrag(this);
       }
       get angabenzeile() {
         return this.mitStueck ? this.kopf : this.eingabekopf;
@@ -402,19 +675,7 @@
 
       // ---------- Lösung ----------
       vorschlag() {
-        // Tonvorrat eines Stücks sind die Töne, die vorkommen. Akkorde schlägt die Engine nicht vor.
-        if (this.aufgabe === 'akkord') return '';
-        if (this.aufgabe === 'tonvorrat')
-          return this.toene
-            .filter(x => !x.pause && !x.schlag)
-            .sort((a, b) => (this.alleLagen ? a.m - b.m : QLEF.analyse.hoehe(a.name) - QLEF.analyse.hoehe(b.name)))
-            .map(x => x.name + (this.alleLagen ? x.oktave : ''))
-            .filter((n, i, A) => A.indexOf(n) === i)
-            .join(' ');
-        var k = QLEF.analyse.tonarten(this.toene, this.vorzeichen)[0];
-        if (!k) return '';
-        var l = k.leiter.join(' ');
-        return super.vorschlag().replace(l, l + ' ' + k.leiter[0]);
+        return this.aufgabenart.vorschlag(this, () => super.vorschlag());
       }
       // Zum Aufklappen stehen auch bei einem Namen die Töne da
       get loesung() {
@@ -423,9 +684,7 @@
         if (this.inSchritten && l.text && !this.wert('loesung')) return this.loesungInSchritten(l);
         if (!k || k.fehler) return l;
         return Object.assign({}, l, {
-          text: k.akkorde
-            ? k.akkorde.map(a => a.name + ': ' + a.toene.join(' ')).join(', ')
-            : (k.name ? k.name + ': ' : '') + k.toene.map(nameMitLage).join(' '),
+          text: this.aufgabenart.text(k),
         });
       }
       loesungInSchritten(l) {
@@ -436,20 +695,11 @@
           text: 'Alle Tonhöhen: ' + k.toene.map(nameMitLage).join(' ') + '. Reduziert: ' + kurz.join(' '),
         });
       }
-      // Erlaubte Lösungen, die beste zuerst. Beim automatischen Vorschlag gilt auch die Tonart mit denselben Tönen (G-Dur und E-Moll).
+      // Erlaubte Lösungen, die beste zuerst
       moegliche() {
-        var l = this.gesucht;
-        if (l.art === 'lehrkraft') return [lies(l.text, this.aufgabe, this.alleLagen, this.system)];
-        if (this.aufgabe !== 'tonleiter')
-          return l.text ? [lies(l.text, this.aufgabe, this.alleLagen, this.system)] : [];
-        var K = QLEF.analyse.tonarten(this.toene, this.vorzeichen);
-        if (!K.length) return [];
-        function menge(k) {
-          return k.leiter.slice().sort().join();
-        }
-        return K.filter(k => menge(k) === menge(K[0])).map(k =>
-          lies(k.name + ': ' + k.leiter.join(' '), 'tonleiter', false, this.system),
-        );
+        var art = this.aufgabenart,
+          l = this.gesucht;
+        return l.art === 'lehrkraft' ? [art.lies(l.text, this)] : art.moegliche(this);
       }
 
       // ---------- Notenzeile ----------
@@ -476,15 +726,7 @@
             this.G = G;
             var k = this.erlaubt[0],
               p = parseInt(this.getAttribute('slots')) || 0;
-            this.baue(
-              !k
-                ? Math.max(1, p || (this.aufgabe === 'akkord' ? 4 : 8))
-                : k.akkorde
-                  ? k.akkorde.length
-                  : this.aufgabe === 'tonvorrat'
-                    ? Math.max(p, k.toene.length)
-                    : k.toene.length,
-            );
+            this.baue(k ? this.aufgabenart.plaetze(k, p) : Math.max(1, p || this.aufgabenart.anzahl));
           },
           e => {
             console.error('Notenzeile:', e);
@@ -495,7 +737,7 @@
       baue(zahl) {
         this.breite = this.schmal
           ? LINKS + 200 + this.anbau
-          : Math.max(760, LINKS + zahl * (this.aufgabe === 'akkord' ? 130 + this.anbau : 70));
+          : Math.max(760, LINKS + zahl * (this.aufgabenart.platzbreite + this.anbau));
         if (this.schmal) this.style.width = this.breite * 1.05 + 'px';
         this.platz = (this.breite - LINKS) / zahl;
         this.schliesse();
@@ -611,7 +853,8 @@
         else g.removeAttribute('aria-pressed');
         g.setAttribute(
           'aria-label',
-          (this.aufgabe === 'akkord' ? 'Akkord ' : 'Ton ') +
+          this.aufgabenart.wort +
+            ' ' +
             (x.i + 1) +
             (x.gesucht ? ', gesucht ' + x.gesucht : '') +
             ': ' +
@@ -665,11 +908,7 @@
       get eingabe() {
         var voll = t => name(t) + Math.floor(t.s / 7);
         return this.plaetze.map(x =>
-          !x.toene.length || (this.reduziert && !x.marke)
-            ? null
-            : this.aufgabe === 'akkord'
-              ? this.sortiert(x).map(voll)
-              : voll(x.toene[0]),
+          !x.toene.length || (this.reduziert && !x.marke) ? null : this.aufgabenart.eingabe(this.sortiert(x), voll),
         );
       }
       // Je Platz eine Liste der Töne als [Stufe, Vorzeichen]
@@ -766,11 +1005,10 @@
         if (!this.wahl || this.wahl.x !== x) {
           this.schliesse();
           var p = document.createElement('div');
-          p.className = 'vorzeichen' + (this.aufgabe === 'akkord' ? ' seitlich' : '');
+          p.className = 'vorzeichen';
           p.setAttribute('role', 'group');
           p.setAttribute('aria-label', 'Vorzeichen für Ton ' + (x.i + 1));
-          // Beim Akkord zwei Spalten: Vorzeichen und Löschen, daneben die Oktave
-          var spalte = this.aufgabe === 'akkord' ? p.appendChild(document.createElement('div')) : p;
+          var spalte = this.aufgabenart.spalte(p);
           this.reihe.forEach(v => {
             var b = spalte.appendChild(document.createElement('button'));
             b.type = 'button';
@@ -787,29 +1025,7 @@
               this.anschlagen(x);
             });
           });
-          if (this.aufgabe === 'akkord') {
-            var w = spalte.appendChild(document.createElement('button'));
-            w.type = 'button';
-            w.textContent = '✕';
-            w.setAttribute('aria-label', 'Diesen Ton löschen');
-            w.addEventListener('click', () => {
-              x.ton = null;
-              this.schliesse();
-              this.geaendert(x);
-              x.g.focus();
-            });
-            var okt = p.appendChild(document.createElement('div'));
-            okt.className = 'oktave';
-            [1, -1].forEach(d => {
-              var b = okt.appendChild(document.createElement('button'));
-              b.type = 'button';
-              b.dataset.d = d;
-              b.innerHTML = QLEF.zeichen(d > 0 ? 'hoch' : 'runter');
-              b.title = d > 0 ? 'Eine Oktave höher' : 'Eine Oktave tiefer';
-              b.setAttribute('aria-label', b.title);
-              b.addEventListener('click', () => this.oktaviere(x, d));
-            });
-          }
+          this.aufgabenart.ergaenzeAuswahl(this, x, p, spalte);
           p.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
               e.stopPropagation(); // schließt nur die Vorzeichen, nicht auch ein Popover darum
@@ -831,26 +1047,7 @@
         // Prozent statt Pixel, damit es auch beim Drehen des iPads über dem Ton bleibt
         var hoch = +this.svg.getAttribute('viewBox').split(' ')[3],
           oben = y => 'calc(10px + (100% - 10px)*' + (y + this.oben) / hoch + ')';
-        // Beim Akkord rechts daneben, hinter den Halbtonschritten. Nur wenn sie dort die Töne verdecken würde, kommt die Auswahl nach links
-        if (this.aufgabe === 'akkord') {
-          var b = this.svg.clientWidth || this.breite,
-            T = this.sortiert(x),
-            rand = x.mitte + A * (T.some((t, i) => i && t.s - T[i - 1].s === 1) ? 2 : 0.7), // Sekunden stehen versetzt
-            // Zwischen engen Plätzen stehen die Pfeile unter den Vorzeichen, damit der Nachbar frei bleibt
-            eng = this.plaetze.length > 1 && (this.platz / this.breite) * b < 125,
-            weit = eng ? 42 : 82,
-            neben = A * 2.2 + (this.hilft('intervalle') ? 16 : 0),
-            links = (rand / this.breite) * b > b - weit;
-          p.classList.toggle('eng', eng);
-          p.style.transform = links ? 'translate(-100%,-50%)' : '';
-          p.style.left = links
-            ? 'max(' + ((x.mitte - A * 2.2) / this.breite) * 100 + '%,' + (weit + 10) + 'px)'
-            : 'min(' + ((x.mitte + neben) / this.breite) * 100 + '%,calc(100% - ' + weit + 'px))';
-          p.style.top = oben(this.system.hoehe(x.ton.s));
-          return;
-        }
-        p.style.left = 'clamp(22px,' + (x.mitte / this.breite) * 100 + '%,calc(100% - 22px))';
-        p.style.top = oben(this.system.hoehe(x.ton.s) - A * 1.6);
+        this.aufgabenart.lege(this, x, p, oben);
       }
       // Den aktiven Ton um eine Oktave versetzen. Das geht nur im Umfang der Notenzeile und wenn dort noch keiner steht
       oktaveFrei(x, d) {
@@ -884,23 +1081,9 @@
           e.preventDefault();
           return this.markiereTon(x);
         }
-        if (d && e.shiftKey && t && this.aufgabe === 'akkord') {
-          e.preventDefault();
-          return this.oktaviere(x, d);
-        }
+        if (this.aufgabenart.taste(this, x, e)) return;
         if (d) x.ton = { s: t ? this.system.grenze(t.s + d) : this.system.start, v: 0 };
-        else if (this.aufgabe === 'akkord' && t && e.key === '+' && x.toene.length < MEHR) {
-          var o = Math.max.apply(
-            null,
-            x.toene.map(y => y.s),
-          );
-          x.aktiv = x.toene.length;
-          x.ton = { s: this.system.grenze(o + 2), v: 0 };
-        } else if (this.aufgabe === 'akkord' && t && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-          e.preventDefault();
-          x.aktiv = (x.aktiv + (e.key === 'ArrowRight' ? 1 : x.toene.length - 1)) % x.toene.length;
-          return this.oeffne(x);
-        } else if ((e.key === 'Enter' || e.key === ' ') && t) {
+        else if ((e.key === 'Enter' || e.key === ' ') && t) {
           e.preventDefault();
           this.jetzt = x;
           this.markiereEingabe();
@@ -910,6 +1093,9 @@
         } else if ((e.key === 'Delete' || e.key === 'Backspace') && t) x.ton = null;
         else return;
         e.preventDefault();
+        this.nachTaste(x);
+      }
+      nachTaste(x) {
         this.geaendert(x);
         if (x.ton) {
           this.anschlagen(x);
@@ -940,11 +1126,7 @@
           if (this.reduziert) return this.markiereTon(x);
           svg.setPointerCapture(e.pointerId);
           this.jetzt = x;
-          // Im Akkord den Ton unter dem Finger nehmen, sonst einen dazusetzen
-          if (this.aufgabe === 'akkord' && x.toene.length) {
-            var nah = x.toene.map((t, i) => ({ i: i, d: Math.abs(t.s - p.genau) })).sort((a, b) => a.d - b.d)[0];
-            x.aktiv = nah.d <= 0.8 || x.toene.length >= MEHR ? nah.i : x.toene.length;
-          }
+          this.aufgabenart.waehle(x, p.genau);
           // Nur auf einem leeren Platz entsteht ein Ton. Einer, der schon da ist, klingt beim Antippen und bewegt sich erst beim Ziehen.
           var leer = !x.ton;
           if (leer) x.ton = { s: p.s, v: 0 };
@@ -995,12 +1177,7 @@
         else super.markiere();
       }
       markiereEingabe() {
-        // Mit Hilfe auf den Tasten nur der bearbeitete Akkord, sonst lägen mehrere übereinander
-        var allein =
-          this.aufgabe === 'akkord' &&
-          this.hilft('klaviatur') &&
-          (this.hilfe || this.geloest) &&
-          (this.jetzt || this.plaetze.filter(x => x.ton)[0]);
+        var allein = this.aufgabenart.allein(this);
         var da = {},
           l = [];
         (allein ? [allein] : this.plaetze.filter(x => !this.reduziert || x.marke)).forEach(x =>
@@ -1015,10 +1192,7 @@
         QLEF.sende(this, 'qlef-highlight', {
           notes: l,
           paths: allein ? this.hilfezeichen.wegAufTasten(this.sortiert(allein)) : null,
-          steps:
-            this.aufgabe === 'tonleiter'
-              ? this.hilfezeichen.schritteAufTasten(this.plaetze.map(x => x.ton))
-              : undefined,
+          steps: this.aufgabenart.schritte(this),
         });
       }
       sortiert(x) {
@@ -1028,11 +1202,7 @@
       // ---------- Prüfen ----------
       regel() {
         if (!this.erlaubt.length) return { hinweis: 'Hier ist nichts gesucht.' };
-        return this.aufgabe === 'tonvorrat'
-          ? this.regelVorrat()
-          : this.aufgabe === 'akkord'
-            ? this.regelAkkorde()
-            : this.regelLeiter();
+        return this.aufgabenart.regel(this);
       }
       gecheckt(richtig) {
         this.schliesse();
@@ -1044,99 +1214,12 @@
           } else this.reduziere(true);
         }
         this.plaetze.forEach(x => this.male(x));
-        if (this.aufgabe === 'tonvorrat') return;
+        if (!this.aufgabenart.hatHilfe) return;
         // Die Zeichen zeigen immer die Eingabe. Die der Lösung verrieten, wo der Fehler sitzt.
         this.geloest = !!this.hilfen.length && richtig;
         this.zeigeHilfe();
         // Beim Wiederherstellen bleibt die Klaviatur der Seite, wie sie ist
         if (!this.merken.holt || this.eigeneKlaviatur) this.markiereEingabe();
-      }
-      // Welche der erlaubten Tonleitern gemeint ist, zeigt der erste Ton
-      gemeint() {
-        var e = this.plaetze[0].ton;
-        return (e && this.erlaubt.filter(x => name(x.toene[0]) === name(e))[0]) || this.erlaubt[0];
-      }
-      regelLeiter() {
-        var erster = this.plaetze[0].ton,
-          k = this.gemeint(),
-          L = k.toene,
-          f = [],
-          leer = 0;
-        // Wer eine Oktave höher begonnen hat, darf dort bleiben
-        var d = erster ? erster.s - L[0].s : 0;
-        if (!k.fest && d > 0 && d % 7 === 0 && L[L.length - 1].s + d <= this.system.hoch)
-          L = L.map(t => ({ s: t.s + d, v: t.v }));
-        L.forEach((t, i) => {
-          var y = this.plaetze[i].ton;
-          if (!y) leer++;
-          else if (y.s !== t.s || y.v !== t.v) f.push(y);
-        });
-        return this.ergebnis(
-          f,
-          [fehlen(leer)],
-          k,
-          this.erlaubt.length > 1 &&
-            'Dieselben Töne hat ' +
-              this.erlaubt
-                .filter(x => x !== k)
-                .map(x => x.name)
-                .join(' und ') +
-              '.',
-        );
-      }
-      // Beim Reduzieren zählen nur die markierten Töne und ihre Namen.
-      // Die Reihenfolge ist egal, jeder Ton gilt einmal. Die Oktave zählt nur bei Tönen mit fester Lage.
-      regelVorrat() {
-        var k = this.erlaubt[0],
-          soll = k.toene.map(this.reduziert ? name : nameMitLage).filter((n, i, l) => l.indexOf(n) === i),
-          da = new Set(),
-          f = [],
-          doppelt = [];
-        this.plaetze.forEach(x => {
-          var t = x.ton,
-            N = t && [nameMitLage({ s: t.s, v: t.v, lage: true }), name(t)].filter(n => soll.indexOf(n) >= 0),
-            n = N && N.filter(n => !da.has(n))[0];
-          if (!t || (this.reduziert && !x.marke)) return;
-          if (n) da.add(n);
-          else (N.length ? doppelt : f).push(t);
-        });
-        var e = this.ergebnis(
-          f,
-          [
-            doppelt.length && menge(doppelt.length, 'Ein Ton ist', 'Töne sind') + ' doppelt, rot markiert.',
-            fehlen(soll.length - da.size),
-          ],
-          k,
-        );
-        e.falsch = f.concat(doppelt);
-        if (this.teile && !this.reduziert) {
-          e.weiter = true;
-          e.gut = 'Alles richtig. Markiere jetzt jeden Ton nur einmal, egal in welcher Oktave.';
-        } else if (this.teile) e.gut = 'Alles richtig. Das ist der reduzierte Tonvorrat.';
-        return e;
-      }
-      // Lage und Verdopplungen sind frei, es zählen die Tonnamen
-      regelAkkorde() {
-        var k = this.erlaubt[0],
-          f = [],
-          offen = [];
-        k.akkorde.forEach((a, i) => {
-          var T = this.plaetze[i].toene,
-            N = T.map(name);
-          f.push(...T.filter((t, j) => a.toene.indexOf(N[j]) < 0));
-          if (a.toene.some(n => N.indexOf(n) < 0)) offen.push(i + 1);
-        });
-        return this.ergebnis(
-          f,
-          [
-            offen.length &&
-              'Es fehlt noch etwas in Akkord ' +
-                (offen.length > 1 ? offen.slice(0, -1).join(', ') + ' und ' : '') +
-                offen[offen.length - 1] +
-                '.',
-          ],
-          k,
-        );
       }
       // f falsche Töne, maengel Sätze zu allem anderen, k die Lösung, dazu ein Satz bei Erfolg
       ergebnis(f, maengel, k, dazu) {
@@ -1156,29 +1239,8 @@
           offen: moeglich && 'Passt noch nicht zur möglichen typischen Lösung.',
         };
       }
-      // Hilfe: Zeichen zwischen benachbarten Tönen der Eingabe, ob richtig oder falsch, dazu die Wörter der gesuchten Tonleiter
       zeigeHilfe() {
-        var an = this.hilfe || this.geloest;
-        if (this.aufgabe === 'akkord') return this.hilfezeichen.maleAkkorde(an);
-        this.hilfezeichen.maleSchritte(
-          an ? this.plaetze.map(x => x.ton) : [],
-          an ? this.worte() : [],
-          this.hilfe,
-          (a, b, i) => this.passtZumWort(a, b, i),
-        );
-      }
-      worte() {
-        // Kommen mehrere Tonleitern in Frage, entscheidet erst der erste Ton
-        if (!this.hilft('merksatz') || !this.erlaubt.length || (this.erlaubt.length > 1 && !this.plaetze[0].ton))
-          return [];
-        var k = this.gemeint(),
-          eigene = (this.wert('merksatz') || '').split(/\s+/).filter(Boolean);
-        return eigene.length && !this.hochgeladen && k === this.erlaubt[0] ? eigene : QLEF.merksatz(abstaende(k.toene));
-      }
-      passtZumWort(a, b, i) {
-        var L = this.gemeint().toene,
-          soll = L[i + 1] && abstaende([L[i], L[i + 1]])[0];
-        return !!this.hilfezeichen.abstand(a, b).S && abstaende([a, b])[0] === soll;
+        this.aufgabenart.zeigeHilfe(this, this.hilfe || this.geloest);
       }
     },
     [
