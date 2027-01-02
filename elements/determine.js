@@ -71,7 +71,7 @@
         this.box = QLEF.auswahl(this.auswahl, {
           nurUnten: true, // damit die Noten zu sehen bleiben
           zu: zurueck => this.schliesse(zurueck),
-          bleibt: weg => weg.indexOf(this.hilfeknopf) >= 0 || this.felder.some(f => weg.indexOf(f) >= 0),
+          bleibt: weg => weg.indexOf(this.hilfeknopf) >= 0,
         });
         this.pruefung = new QLEF.Pruefung(
           this,

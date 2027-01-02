@@ -177,7 +177,6 @@
         this.box = QLEF.auswahl(p, {
           nurUnten: this.selbst, // beim Eintragen soll der Takt darüber zu sehen bleiben
           zu: zurueck => this.schliesse(zurueck),
-          bleibt: weg => weg.indexOf(this.schicht) >= 0 || weg.some(n => n.localName === 'qlef-klaviatur'),
         });
         p.setAttribute('role', 'group');
         this.kopfzeile = neu('p', {}, p);

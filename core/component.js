@@ -35,6 +35,7 @@
   //   nurUnten       bleibt auch am Ende der Seite unter dem Feld, die Seite wird dann länger und behält den Platz nach dem Schließen kurz
   //   zu(zurueck)    Die Box meldet, dass sie schließen soll: bei Escape mit zurueck, beim Tippen daneben ohne. Die Aufgabe räumt auf und ruft .weg(zurueck). Ohne zu regelt sie beides selbst
   //   bleibt(weg)    true für Stellen, die nicht als daneben zählen, etwa das Feld selbst. weg: alles unter dem Finger von innen nach außen (composedPath)
+  // Die Noten der Aufgabe und jede Klaviatur zählen nie als daneben, damit man bei offener Auswahl hören und spielen kann.
   // popover="auto" schlösse von selbst, kennt aber keine solchen Ausnahmen
   QLEF.auswahl = function (p, o) {
     o = o || {};
@@ -63,7 +64,13 @@
     }
     function daneben(e) {
       var weg = e.composedPath();
-      if (weg.indexOf(p) < 0 && !(o.bleibt && o.bleibt(weg))) o.zu(false);
+      if (
+        weg.indexOf(p) < 0 &&
+        weg.indexOf(p.getRootNode().host.feld) < 0 &&
+        !weg.some(n => n.localName === 'qlef-klaviatur') &&
+        !(o.bleibt && o.bleibt(weg))
+      )
+        o.zu(false);
     }
     function taste(e) {
       if (e.key !== 'Escape') return;
@@ -104,7 +111,9 @@
     };
   };
   QLEF.auswahl.stil =
-    '.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}';
+    '.auswahl{position:absolute;inset:auto;margin:0;overflow:visible;color:var(--tinte);box-sizing:border-box;width:max-content;padding:12px 14px 14px;background:var(--papier);border:2px solid var(--akzent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}@media print{.auswahl{display:none!important}}' +
+    // Leichter Schimmer unter der Maus, als Bild über der Farbe, damit leitereigen und leiterfremd zu sehen bleiben
+    '@media(hover:hover){.auswahl :is(.wahl,.stufen,.leiste) button:hover:not(:disabled,[aria-pressed=true]){--schimmer:color-mix(in srgb,var(--tinte) 9%,transparent);background-image:linear-gradient(var(--schimmer),var(--schimmer))}}';
 
   // ---------- Leiste unten in jeder Aufgabe ----------
   // Links Checken, direkt daneben die Rückmeldung, rechts Hilfe und Lösung. Ist die Leiste zu schmal, steht die Rückmeldung darunter. Die aufgeklappte Lösung steht immer darunter.
