@@ -132,7 +132,7 @@
         }).join('') +
         '</tr>';
     return (
-      '<table>' +
+      '<table role="grid" aria-label="Intervalle nach Stammtönen und HTS">' +
       z +
       '<tr><th>HTS</th>' +
       ROEM.map(r => '<th>' + r + '</th>').join('') +
@@ -163,7 +163,7 @@
     'table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.25;text-align:center}th,td{padding:3px 1px;border:1px solid var(--grau-linie);transition:background .25s}tr:first-child th,tr:last-child th{font-size:12px}th:first-child{width:8%}' +
     'td{font-style:italic;opacity:.75}td.haupt{background:var(--grau-leicht);font-style:normal;font-weight:700;opacity:1}.spalte{background:color-mix(in srgb,var(--stufe) 28%,transparent)!important}.reihe{background:color-mix(in srgb,var(--hts) 20%,transparent)!important}' +
     'th.spalte{background:var(--qlef-stufe-flaeche,var(--stufe))!important;color:var(--qlef-stufe-schrift,var(--papier))}th.reihe{background:var(--hts)!important;color:var(--papier)}td.treffer{background:var(--hts)!important;color:var(--papier);font-style:normal;font-weight:700;opacity:1}' +
-    '.kurz{font-size:14px;margin-top:6px}@media(max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}table{font-size:12px}tr:first-child th,tr:last-child th{font-size:9.5px}}@media(max-width:480px){table{font-size:10px}tr:first-child th,tr:last-child th{font-size:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
+    '.kurz{font-size:14px;margin-top:6px}table{-webkit-tap-highlight-color:transparent}.offen td{cursor:pointer}@media(hover:hover){.offen td:hover{box-shadow:inset 0 0 0 2px var(--akzent)}}td:focus-visible{outline:3px solid var(--akzent);outline-offset:-2px}@media(max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}table{font-size:12px}tr:first-child th,tr:last-child th{font-size:9.5px}}@media(max-width:480px){table{font-size:10px}tr:first-child th,tr:last-child th{font-size:8px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}';
   var HAND =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 14V6.500a1.500 1.500 0 0 1 3 0V12l4.700 1a2 2 0 0 1 1.500 2.300L18 19a3 3 0 0 1-3 2.500h-2.500a4 4 0 0 1-3.100-1.500L5.800 15.600a1.400 1.400 0 0 1 2-1.900zM6.800 8.800a5 5 0 1 1 8.400 0"/></svg>';
   var nummer = 0;
@@ -215,6 +215,7 @@
           else if (b.trim()) this.unklar = '„' + b.trim() + '“ bei beispiele sind keine zwei Töne, zum Beispiel F4 H4.';
         });
         this.zeilen = [].slice.call($('table').rows);
+        this.ratbar($('table'));
         this.T = [
           this.tonAus('start', 'C4'),
           this.hasAttribute('start') && !this.hasAttribute('ziel') ? null : this.tonAus('ziel', 'A4'),
@@ -373,6 +374,7 @@
           art = l && l.art;
         this.beschrifte();
         this.los.disabled = !art;
+        $('table').classList.toggle('offen', !!art && !z.fertig);
         if (this.spieler.laeuft) this.los.zeige('halt', 'Stopp');
         else if (z.fertig) this.los.zeige('anfang', 'Noch einmal herleiten');
         else this.los.zeige('vor', 'Herleiten');
@@ -427,7 +429,9 @@
               ? 'Das ist mehr als eine Oktave. Wähle einen näheren Zielton.'
               : 'So geschrieben klingt ' + l.o.n + ' tiefer als ' + l.u.n + '. Schreibe einen der Töne anders.'
             : !z.fertig
-              ? ''
+              ? art && !this.spieler.laeuft
+                ? 'Oder tippe das Feld in der Tabelle an.'
+                : ''
               : l.wohl
                 ? 'Tippe auf ??? für die Erklärung.'
                 : l.h === 6
@@ -493,14 +497,68 @@
         });
         linie(linien[0], [p[li] + B, H / 2, p[re], H / 2]);
       }
+      // Statt herzuleiten das Feld direkt wählen: Das richtige zeigt die Lösung, ein falsches blinkt rot. Mit der Tastatur: Pfeile und Enter
+      ratbar(tafel) {
+        var feld = (j, i) => j > 0 && j < 14 && i > 0 && this.zeilen[j] && this.zeilen[j].cells[i],
+          wahl = e => e.target.closest('td'),
+          rate = c => {
+            var l = this.lage;
+            if (!l || !l.art || this.z.fertig) return;
+            if (c === feld(13 - l.h, l.st + 1)) this.loese();
+            else this.blinke(c);
+          };
+        feld(13, 1).tabIndex = 0;
+        tafel.addEventListener('click', e => wahl(e) && rate(wahl(e)));
+        tafel.addEventListener('keydown', e => {
+          var c = wahl(e),
+            weg = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+          if (!c) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            rate(c);
+          }
+          var neu = weg && feld(c.parentNode.rowIndex + weg[0], c.cellIndex + weg[1]);
+          if (weg) e.preventDefault();
+          if (!neu) return;
+          c.tabIndex = -1;
+          neu.tabIndex = 0;
+          neu.focus();
+        });
+      }
+      blinke(c) {
+        var rot = { boxShadow: 'inset 0 0 0 99px var(--falsch)', color: 'var(--papier)', opacity: 1 },
+          normal = { boxShadow: 'inset 0 0 0 99px transparent' };
+        c.getAnimations().forEach(a => a.id === 'falsch' && a.cancel());
+        c.animate(QLEF.ruhig() ? [rot, rot] : [rot, { ...rot, offset: 0.3 }, normal, { ...rot, offset: 0.7 }, normal], {
+          id: 'falsch',
+          duration: 800,
+        });
+      }
+      // Alles auf einmal zeigen, was die Herleitung nacheinander zeigt, dazu klingen beide Töne
+      async loese() {
+        var l = this.lage;
+        this.beginne();
+        this.z = { stufe: l.st, hts: l.h, ort: null, name: true, art: true, treffer: true, fertig: true };
+        this.male();
+        await this.zusammen(l);
+      }
+      async zusammen(l) {
+        this.tasten([l.u.m, l.o.m]);
+        QLEF.klang.ton([l.u.m, l.o.m], 1500);
+        await this.warte(1500);
+        this.stoppe();
+      }
       // „???“ in Tabelle und Ergebnis erklärt sich beim Darüberfahren, Antippen oder mit Enter
       fraglich(x, an) {
         x.classList.toggle('frage', an);
         if (an) {
+          x.setAttribute('aria-label', 'Unbekannte Größe, Erklärung zeigen');
+        } else x.removeAttribute('aria-label');
+        if (x.matches('td')) return; // Felder der Tabelle erreicht man schon mit den Pfeiltasten
+        if (an) {
           x.tabIndex = 0;
           x.setAttribute('role', 'button');
-          x.setAttribute('aria-label', 'Unbekannte Größe, Erklärung zeigen');
-        } else ['tabindex', 'role', 'aria-label'].forEach(n => x.removeAttribute(n));
+        } else ['tabindex', 'role'].forEach(n => x.removeAttribute(n));
       }
       erklaere() {
         var w = this.shadowRoot,
@@ -647,10 +705,7 @@
         await this.fliege(this.zeilen[13 - l.h].cells[l.st + 1], $('.art'));
         z.art = z.fertig = true;
         this.male();
-        this.tasten([l.u.m, l.o.m]);
-        QLEF.klang.ton([l.u.m, l.o.m], 1500);
-        await this.warte(1500);
-        this.stoppe();
+        await this.zusammen(l);
       }
       // Ein Wort fliegt aus der Tabelle an seinen Platz im Ergebniskasten
       fliege(zelle, ziel) {
