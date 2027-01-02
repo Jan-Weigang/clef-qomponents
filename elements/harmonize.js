@@ -4,9 +4,10 @@
 // Zusätzliche Attribute:
 //   tonart="E-Moll"            auch „fis-moll“, „E-Dorisch“ oder „A-harmonisch Moll“. Ohne Angabe bestimmt die Engine die Tonart aus der Melodie
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
-//   stufen="i II iv V"         nur diese Stufen anbieten, Schreibweise siehe core/numerals.js
+//   stufen="i II iv V/D♯"      nur diese Stufen anbieten, Schreibweise siehe core/numerals.js. Nach dem Schrägstrich steht der Basston
 //   gesucht="i iv – V"         ein Eintrag pro Takt, – für einen Takt ohne Akkord, „i/V“ für zwei Akkorde im Takt. Anderer Text erscheint unverändert, lässt sich dann aber nicht anhören
 //   lage="weit"                Akkorde in weiter Lage im Bassschlüssel: Grundton unten, darüber Quinte und Dezime. Sonst eng im Violinschlüssel
+//   lage="vierstimmig"         Klaviersatz in zwei Notenzeilen: unten der Basston, darüber drei Stimmen mit kurzen Wegen, siehe core/voice-leading.js
 //   merken                     das Gerät merkt sich die Akkorde
 // tonart, leiter, stufen und gesucht gelten nur für das hinterlegte Stück. Bei hochgeladenen Stücken lässt sich die Tonart auswählen.
 //
@@ -15,7 +16,7 @@
 //     {name:'Tonika',wenn:function(a){return a.stufe==='i'},css:'box-shadow:0 0 8px gold'},
 //     {name:'Terzverwandt',wechsel:function(a,b){return a.dur&&b.dur&&(b.grund-a.grund+12)%12===4},css:'text-decoration:underline',cssVon:'…',cssNach:'…'}];
 // wenn prüft einen Akkord, wechsel zwei benachbarte. css gilt für jeden beteiligten Kasten, cssVon nur für den ersten, cssNach nur für den zweiten.
-// Akkord a: stufe („♭VI“), name („C“), grund (0 bis 11, C = 0), art (dur, moll, vermindert, uebermaessig), dur (ja/nein), eigen (leitereigen), toene ([{name,p,m}]).
+// Akkord a: stufe („♭VI“), angabe (mit Basston, „V/D♯“), name („C“), grund (0 bis 11, C = 0), art (dur, moll, vermindert, uebermaessig), dur (ja/nein), eigen (leitereigen), toene ([{name,p,m}]).
 (function () {
   var S = QLEF.stufen, // core/numerals.js
     STAMM = QLEF.analyse.STAMM,
@@ -81,8 +82,9 @@
     return k ? +k.textContent : 0;
   }
   // akkorde: pro Takt zwei Plätze, Akkord oder null. Ohne zweiten Akkord gilt der erste für den ganzen Takt.
+  // Bei lage vierstimmig hat der Teil zwei Notenzeilen, in die untere kommen die Töne mit bass
   // teilung wird gefüllt: Einsatz des zweiten Akkords als {ab: Anteil einer ganzen Note, schlag: Zählzeit}, null bei unteilbaren Takten
-  function erweitere(xml, akkorde, teilung, weit) {
+  function erweitere(xml, akkorde, teilung, lage) {
     var d = QLEF.liesXml(xml);
     if (!d) return null;
     var w = d.documentElement,
@@ -90,6 +92,7 @@
       teile = kinder(w, 'part-list')[0];
     if (w.nodeName !== 'score-partwise' || !teil || !teile) return null;
     var ns = w.namespaceURI,
+      zeilen = lage === 'vierstimmig' ? [1, 2] : [1],
       id = 'qlef-akkorde',
       div = 1,
       soll = 4,
@@ -141,12 +144,18 @@
       lang = lang || soll * div;
       if (!i || Object.keys(angaben).length) {
         var A = el('attributes', M);
-        ['divisions', 'key', 'time', 'clef', 'transpose'].forEach(function (n) {
-          if (n === 'clef' && !i) {
-            var c = el('clef', A);
-            el('sign', c, weit ? 'F' : 'G');
-            el('line', c, weit ? 4 : 2);
-          } else if (angaben[n]) {
+        ['divisions', 'key', 'time', 'staves', 'clef', 'transpose'].forEach(function (n) {
+          if (n === 'staves') {
+            if (!i && zeilen[1]) el('staves', A, 2);
+          } else if (n === 'clef' && !i)
+            zeilen.forEach(function (z) {
+              var c = el('clef', A),
+                tief = z === 2 || lage === 'weit';
+              c.setAttribute('number', z);
+              el('sign', c, tief ? 'F' : 'G');
+              el('line', c, tief ? 4 : 2);
+            });
+          else if (angaben[n]) {
             angaben[n].removeAttribute('number');
             A.appendChild(angaben[n]);
           }
@@ -160,16 +169,23 @@
       teilung[i] = zahlen >= 2 && lang === soll * div && ab % 1 === 0 ? { ab: ab / div / 4, schlag: vorn + 1 } : null;
       var a = akkorde[2 * i],
         b = teilung[i] && akkorde[2 * i + 1];
-      if (!a && !b) {
-        var r = el('note', M);
-        el('rest', r).setAttribute('measure', 'yes');
-        el('duration', r, lang);
-      } else if (b) {
-        schreib(a, ab);
-        schreib(b, lang - ab);
-      } else schreib(a, lang);
+      zeilen.forEach(function (z) {
+        if (z === 2) el('duration', el('backup', M), lang);
+        if (!a && !b) {
+          var r = el('note', M);
+          el('rest', r).setAttribute('measure', 'yes');
+          el('duration', r, lang);
+          if (zeilen[1]) {
+            el('voice', r, z);
+            el('staff', r, z);
+          }
+        } else if (b) {
+          schreib(a, ab, z);
+          schreib(b, lang - ab, z);
+        } else schreib(a, lang, z);
+      });
       // Akkord oder Pause; Längen wie 5/4 brauchen mehrere gebundene Noten
-      function schreib(a, rest) {
+      function schreib(a, rest, z) {
         for (var gebunden = false; rest > 0;) {
           var wert = WERTE.filter(function (x) {
               return x[0] * div <= rest && (x[0] * div) % 1 === 0;
@@ -177,9 +193,13 @@
             n = wert ? wert[0] * div : rest;
           rest -= n;
           (a
-            ? a.toene.slice().sort(function (x, y) {
-                return x.m - y.m;
-              })
+            ? a.toene
+                .filter(function (t) {
+                  return !zeilen[1] || !!t.bass === (z === 2);
+                })
+                .sort(function (x, y) {
+                  return x.m - y.m;
+                })
             : [null]
           ).forEach(function (t, j) {
             var note = el('note', M),
@@ -198,11 +218,12 @@
             bogen.forEach(function (b) {
               el('tie', note).setAttribute('type', b);
             });
-            el('voice', note, 1);
+            el('voice', note, z);
             if (wert) {
               el('type', note, wert[1]);
               if (wert[2]) el('dot', note);
             }
+            if (zeilen[1]) el('staff', note, z);
             if (bogen.length) {
               var o = el('notations', note);
               bogen.forEach(function (b) {
@@ -333,7 +354,7 @@
       schreibe() {
         var o = this.osmd,
           teilung = [],
-          xml = erweitere(this.xml, this.akkorde, teilung, this.weit);
+          xml = erweitere(this.xml, this.gesetzt(this.akkorde), teilung, this.lage);
         if (!xml) {
           this.melde('Dieses Stück lässt sich nicht harmonisieren.');
           return Promise.resolve(false);
@@ -360,6 +381,7 @@
           R = this.osmd.EngravingRules,
           platz = (ABSTAND + HOCH + 18) / 10 / z;
         R.MinimumDistanceBetweenSystems = R.PageBottomMargin = platz;
+        if (this.akkordzeilen === 2) R.PageLeftMargin = 2; // Platz für die geschweifte Klammer
         // Während des Zeichnens ist das Feld kurz leer: Höhe halten, damit die Seite nicht springt
         this.feld.style.minHeight = this.feld.offsetHeight + 'px';
         super.zeichne();
@@ -386,12 +408,12 @@
           falsch = [];
         this.angebot = [];
         liste(a('stufen') || ANGEBOT[art]).forEach(s => {
-          var x = S.akkord(s, this.leiter, this.weit);
+          var x = this.liesAkkord(s);
           if (x) this.angebot.push(x);
           else falsch.push(s);
         });
         if (falsch.length) this.melde('Unbekannte Stufen: ' + falsch.join(' '));
-        this.akkorde = this.akkorde.map(x => x && this.finde(x.stufe));
+        this.akkorde = this.akkorde.map(x => x && this.finde(x.angabe));
         this.tonartwahl.hidden = eigene;
         if (!eigene && K.length) {
           var s = this.tonartwahl.querySelector('select');
@@ -402,7 +424,7 @@
         this.angebot.forEach(x => {
           var b = neu('button', { type: 'button' }, this.reihe);
           this.kasten(b, x);
-          b.stufe = x.stufe;
+          b.angabe = x.angabe;
           b.setAttribute('aria-label', this.sprich(x));
           b.addEventListener('click', () => {
             var i = this.offen;
@@ -410,11 +432,24 @@
           });
         });
       }
-      get weit() {
-        return this.getAttribute('lage') === 'weit';
+      get lage() {
+        return this.getAttribute('lage');
       }
-      finde(stufe) {
-        return this.angebot.find(x => x.stufe === stufe) || null;
+      // Notenzeilen, die für die Akkorde dazukommen
+      get akkordzeilen() {
+        return this.lage === 'vierstimmig' ? 2 : 1;
+      }
+      liesAkkord(angabe) {
+        return S.akkord(angabe, this.leiter, this.lage === 'weit');
+      }
+      finde(angabe) {
+        return this.angebot.find(x => x.angabe === angabe) || null;
+      }
+      // Akkorde so, wie sie in den Noten stehen. Vierstimmig hängt die Lage vom Akkord davor ab, deshalb immer die ganze Folge
+      gesetzt(l) {
+        if (this.lage !== 'vierstimmig') return l;
+        var satz = QLEF.stimmfuehrung(l);
+        return l.map((x, i) => x && Object.assign({}, x, { toene: satz[i] }));
       }
 
       // ---------- Akkordkästen ----------
@@ -437,7 +472,7 @@
           var unten = zeilen[zeilen.length - 1].PositionAndShape,
             links = unten.AbsolutePosition.x * px,
             breit = unten.Size.width * px,
-            oben = unten.AbsolutePosition.y,
+            oben = zeilen[zeilen.length - this.akkordzeilen].PositionAndShape.AbsolutePosition.y,
             t = this.teilung[i],
             x = A[2 * i],
             y = A[2 * i + 1],
@@ -464,7 +499,7 @@
             b.style.left = links + (h ? grenze : 0) + 'px';
             b.style.top = (oben - 0.5) * px + 'px';
             b.style.width = w + 'px';
-            b.style.height = 4.5 * px + ABSTAND + HOCH + 5 + 'px';
+            b.style.height = (unten.AbsolutePosition.y - oben + 4.5) * px + ABSTAND + HOCH + 5 + 'px';
             var vor = this.nachbar(j, -1),
               nach = this.nachbar(j, 1);
             b.setAttribute(
@@ -556,7 +591,7 @@
       lege() {
         if (this.offen < 0) return;
         this.reihe.childNodes.forEach(b =>
-          b.setAttribute('aria-pressed', !!this.akkorde[this.offen] && b.stufe === this.akkorde[this.offen].stufe),
+          b.setAttribute('aria-pressed', !!this.akkorde[this.offen] && b.angabe === this.akkorde[this.offen].angabe),
         );
         this.box.lege();
       }
@@ -574,7 +609,7 @@
       // Stufen je Takt, bei zweien „i/iv“
       get eingabe() {
         return this.jeTakt(this.akkorde).map(p =>
-          p[1] ? (p[0] ? p[0].stufe : '') + '/' + p[1].stufe : p[0] && p[0].stufe,
+          p[1] ? (p[0] ? p[0].angabe : '') + '/' + p[1].angabe : p[0] && p[0].angabe,
         );
       }
       get sicherung() {
@@ -582,7 +617,7 @@
       }
       stelleHer(l) {
         l.slice(0, this.takte).forEach((s, i) =>
-          (s || '').split('/').forEach((t, h) => {
+          S.trenne(s || '').forEach((t, h) => {
             this.akkorde[2 * i + h] = this.finde(t);
           }),
         );
@@ -593,9 +628,9 @@
       jeTakt(l) {
         return Array.from({ length: l.length / 2 }, (_, i) => [l[2 * i], l[2 * i + 1]]);
       }
-      // Alles außer der Akkordzeile, die immer ganz unten steht
+      // Alles außer den Akkordzeilen, die immer ganz unten stehen
       melodie() {
-        return this.toene.filter(x => x.system < this.osmd.GraphicSheet.MeasureList[x.takt].length - 1);
+        return this.toene.filter(x => x.system < this.osmd.GraphicSheet.MeasureList[x.takt].length - this.akkordzeilen);
       }
       // Ein Akkord pro Takt (der zweite Platz bleibt leer), der möglichst viel Melodie enthält, mit üblichen Wegen (Beginn und Schluss auf der Tonika, Dominante vor Tonika)
       typisch() {
@@ -678,9 +713,7 @@
       eigeneLoesung() {
         var t = this.getAttribute('gesucht');
         if (t === null || this.hochgeladen || !this.leiter) return null;
-        var l = liste(t).map(s =>
-          s.split('/').map(s => (/^[–-]$/.test(s) ? null : S.akkord(s, this.leiter, this.weit) || false)),
-        );
+        var l = liste(t).map(s => S.trenne(s).map(s => (/^[–-]$/.test(s) ? null : this.liesAkkord(s) || false)));
         if (
           !l.length ||
           l.length > this.takte ||
@@ -714,7 +747,7 @@
               .filter(x => x.m !== undefined)
               .map(x => mod(x.m - QLEF.analyse.hoehe(x.name)))[0] || 0,
           aus = this.melodie();
-        l.forEach((x, j) => {
+        this.gesetzt(l).forEach((x, j) => {
           if (!x) return;
           var i = j >> 1,
             ab = l[j | 1] ? this.teilung[i].ab : 0,
@@ -743,6 +776,7 @@
         [
           [null, 'eng im Violinschlüssel'],
           ['weit', 'weit im Bassschlüssel'],
+          ['vierstimmig', 'vierstimmig im Klaviersatz, mit Stimmführung'],
         ],
       ],
     ],

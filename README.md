@@ -41,6 +41,7 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, Zurück und Weiter |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
 | `core/numerals.js` | Stufen wie `♭VI` lesen, leitereigene Dreiklänge aus der Leiter bilden, Farben für leitereigen und leiterfremd |
+| `core/voice-leading.js` | vierstimmiger Klaviersatz aus Akkorden: Basston unten, darüber Umkehrungen mit kurzen Wegen |
 | `core/mnemonic.js` | Merksätze zu den Schritten einer Tonleiter |
 | `core/targets.js` | Ziele wie `1:Em` lesen: Welcher Ton wandert wohin? |
 | `core/versions.js` | dasselbe Stück mit anderen Tönen auf einem gemeinsamen Raster zeichnen |
