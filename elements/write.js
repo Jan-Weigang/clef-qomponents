@@ -58,9 +58,11 @@
       '.eintrag .eigen path:not(.linie),.eintrag tspan.eigen{fill:var(--eigen)}.eintrag .ring{fill:none;stroke:var(--eigen);stroke-width:2.5}.eintrag .ring.rot{stroke:var(--falsch)}' +
       '.eintrag .gesucht{font-size:25px}' +
       '.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--falsch)}' +
-      '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}.eintrag .schritt .passt-nicht{fill:var(--falsch)}' +
+      '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}' +
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
       '.eintrag .sprung path{stroke-dasharray:4 5}.eintrag .schritt path{vector-effect:non-scaling-stroke}.eintrag .schritt .feld{fill:transparent;rx:6px}.eintrag .schritt:hover .feld{fill:var(--grau-leicht)}.eintrag .schritt[aria-pressed=true] .feld{fill:var(--grau-aktiv);stroke:var(--akzent);stroke-width:2}.eintrag .schritt:focus-visible .feld{stroke:var(--akzent);stroke-width:3}' +
+      // Schritt, der nicht zu seinem Wort im Merksatz passt
+      '.eintrag .schritt.passt-nicht path{stroke:var(--falsch);stroke-width:3}.eintrag .schritt.passt-nicht text{fill:var(--falsch)}.eintrag .schritt.passt-nicht .kurz{font-weight:700}.eintrag .schritt.passt-nicht .feld{fill:color-mix(in srgb,var(--falsch) 13%,transparent)}.eintrag .schritt.passt-nicht:is(:hover,[aria-pressed=true]) .feld{fill:color-mix(in srgb,var(--falsch) 22%,transparent)}' +
       'button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}';
   var neu = QLEF.neuSvg,
     menge = QLEF.menge;
@@ -1336,7 +1338,7 @@
             v = s.v,
             S = s.S;
           if (!S && !spruenge) return; // Tonwiederholungen und Sprünge der Lösung bekommen kein Zeichen
-          // Die Zeichen folgen den eingetragenen Tönen, die Wörter der gesuchten Tonleiter. Ein Wort wird rot, wenn beides auseinandergeht
+          // Die Zeichen folgen den eingetragenen Tönen, die Wörter der gesuchten Tonleiter. Geht beides auseinander, wird der Schritt rot hinterlegt
           var passt = !worte[i] || this.passtZumWort(a, b, i),
             x0 = this.plaetze[i].mitte + 5,
             x1 = this.plaetze[i + 1].mitte - 5,
@@ -1346,7 +1348,7 @@
             g = neu(
               'g',
               {
-                'class': 'schritt ' + (S ? S.klasse : 'sprung'),
+                'class': 'schritt ' + (S ? S.klasse : 'sprung') + (passt ? '' : ' passt-nicht'),
                 role: 'button',
                 tabindex: 0,
                 'aria-pressed': 'false',
@@ -1370,7 +1372,7 @@
             },
             g,
           );
-          if (worte[i]) neu('text', { x: m, y: y + 32, 'class': passt ? '' : 'passt-nicht' }, g).textContent = worte[i];
+          if (worte[i]) neu('text', { x: m, y: y + 32 }, g).textContent = worte[i];
           neu('text', { x: m, y: y + (worte[i] ? 51 : 35), 'class': 'kurz' }, g).textContent = text;
           var zeig = () => this.zeigeSchritt(g, a, b, S ? FORM[v] : SPRUNG);
           g.addEventListener('click', zeig);
