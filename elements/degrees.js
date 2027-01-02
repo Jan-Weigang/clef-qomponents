@@ -6,9 +6,10 @@
 //   leiter="E F♯ G A H C D"    eigene Leiter statt tonart, Grundton zuerst. Akkorde daraus sind leitereigen
 //   checken                    Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen die Farben und QLEF.marken wie beim Harmonisieren
 //   fehler-markieren           beim Checken werden falsche Stufen rot, richtige bekommen ihre Farben auch dann, wenn noch nicht alles stimmt
-//   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete
+//   gesucht="i iv V ♭VI"       nur nötig, wenn eine andere Lösung gelten soll als die berechnete. Alles daraus steht immer zur Wahl, auch das ?
 //   stufen="i ii° II iv V"     nur diese Stufen anbieten, sonst alle üblichen
-//   leiterfremd="auslassen"    in der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei jedem leiterfremden Akkord als richtig, die genaue Stufe auch.
+//   leiterfremd="auslassen"    die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei jedem leiterfremden Akkord als richtig gilt,
+//                              außer gesucht nennt dort eine Stufe. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in gesucht oder stufen vorkommen.
 //                              Voreingestellt ist "bestimmen": Auch leiterfremde Akkorde brauchen ihre genaue Stufe. In gesucht verlangt ein ? genau das Fragezeichen
 //   merken                     das Gerät merkt sich Eingabe und Siegel
 // Vor dem Checken verrät nichts, ob eine Eingabe stimmt. Ohne checken steht die Lösung auch nicht im HTML und nicht auf der Seite.
@@ -25,12 +26,14 @@
     // Zeilen der Auswahl: nach Art, Stufen mit Vorzeichen jeweils darunter. Die Spalten sind die sieben Stufenzahlen
     ZEILE = { dur: 0, moll: 2, vermindert: 4, uebermaessig: 6 },
     SPALTE = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
-    TOENE = { dur: [0, 4, 7], moll: [0, 3, 7], vermindert: [0, 3, 6], uebermaessig: [0, 4, 8] },
     FREMD = 'nicht leitereigen',
     STIL =
       ':host{position:relative;font:17px/1.45 var(--schrift);padding:12px;border-radius:var(--qlef-ecken,8px)}' +
       'button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}' +
-      '.kaesten{display:flex;flex-wrap:wrap;gap:6px}' +
+      // Zurücksetzen steht wie in den anderen Aufgaben oben rechts, hier neben den Kästen statt in einer eigenen Zeile
+      '.oben{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:12px}.kaesten{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}' +
+      '.zurueck{background:none;border-radius:var(--qlef-knopf-ecken,8px)}' +
+      QLEF.knoepfe.stil +
       '.k{box-sizing:border-box;min-width:68px;padding:6px 9px 8px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.25;text-align:center;white-space:nowrap;touch-action:manipulation}' +
       '.k strong{display:block;font-size:22px}.k span{font-size:16px}.k.leer strong{opacity:.5}.k[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:2px}' +
       QLEF.stufen.stil +
@@ -41,7 +44,7 @@
       '.wahl button{height:44px;padding:0;white-space:nowrap;border:1px solid currentColor;border-radius:var(--qlef-knopf-ecken,8px);background:none;font-size:20px;font-weight:700}.wahl .fremd{grid-column:1/-1;font-size:17px}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{font-size:15px;letter-spacing:-.03em}.wahl button[aria-pressed=true]{background:var(--aktiv);color:var(--aktiv-schrift)}' +
       '.leiste{display:flex;flex-wrap:wrap;gap:8px}.leiste button{font-weight:700;padding:8px 14px;border:2px solid var(--akzent);border-radius:var(--qlef-knopf-ecken,8px);background:none}.leiste button:disabled{opacity:.4;cursor:default}' +
       QLEF.fussleiste.stil +
-      '@media print{.leiste{display:none!important}.k.leer strong{visibility:hidden}}';
+      '@media print{.leiste,.kopf,.wisch{display:none!important}.k.leer strong{visibility:hidden}}';
   var neu = QLEF.neu;
   function liste(t) {
     return (t || '')
@@ -64,7 +67,7 @@
         var S = QLEF.stufen,
           w = this.legeAn(
             STIL,
-            '<div class="kaesten" role="group" aria-label="Akkorde"></div><div class="auswahl" role="group"></div>',
+            '<div class="oben"><div class="kopf"></div><div class="kaesten" role="group" aria-label="Akkorde"></div></div><div class="auswahl" role="group"></div>',
           );
         this.legende = neu('p', { className: 'legende', hidden: !this.hasAttribute('checken') }, w);
         this.legeFuss();
@@ -81,6 +84,7 @@
         );
         this.auslassen = this.getAttribute('leiterfremd') === 'auslassen';
         this.namen = liste(this.getAttribute('akkorde'));
+        this.gesucht = liste(this.getAttribute('gesucht'));
         var b = S.bezug(this.getAttribute('leiter'), this.getAttribute('tonart'));
         this.leiter = b.leiter;
         if (!this.namen.length || !this.leiter) {
@@ -103,6 +107,10 @@
           return b;
         });
         if (this.hasAttribute('checken')) this.pruefung.legeKnopf();
+        var zurueck = QLEF.knoepfe.zurueck('Alle Stufen löschen', () =>
+          QLEF.knoepfe.wische(zurueck, () => this.leere()),
+        );
+        w.querySelector('.kopf').append(zurueck);
         this.baueAuswahl();
         this.male();
         this.merken.beginne();
@@ -127,16 +135,14 @@
       akkord(s) {
         return s ? QLEF.stufen.akkord(s, this.leiter) : null;
       }
-      // Liegt ein Ton des Akkords außerhalb der Leiter?
       istFremd(a) {
-        var pc = this.leiter.map(QLEF.analyse.hoehe);
-        return TOENE[a.art].some(h => pc.indexOf((a.grund + h) % 12) < 0);
+        return !QLEF.stufen.eigene(this.leiter).some(e => e.grund === a.grund && e.art === a.art);
       }
       stimmt(i) {
         var s = this.stufen[i],
           a = this.akkord(s),
-          fest = liste(this.getAttribute('gesucht'))[i];
-        if (fest === '?') return s === '?';
+          fest = this.gesucht[i];
+        if (fest && (s === '?' || fest === '?')) return s === fest;
         var l = fest ? this.akkord(fest) : lies(this.namen[i]);
         if (s === '?') return !!l && this.istFremd(l);
         return !!a && !!l && a.grund === l.grund && a.art === l.art;
@@ -208,16 +214,34 @@
         this.meldeEingabe();
       }
 
+      leere() {
+        this.schliesse();
+        this.stufen.fill(null);
+        this.pruefung.vergiss();
+        this.male();
+        this.meldeEingabe();
+      }
+
       // ---------- Auswahl ----------
-      // Lauter gleich große Felder. Kommt jede Stufenzahl nur einmal vor, genügt eine Reihe, sonst eine Tabelle mit einer Spalte je Stufenzahl
-      baueAuswahl() {
+      // Was zur Wahl steht: die Stufen aus dem Attribut stufen, sonst alles Leitereigene und, außer beim Auslassen, die üblichen.
+      // Was gesucht verlangt, ist immer dabei, sonst wäre die Aufgabe nicht lösbar
+      angebot() {
         var eigene = liste(this.getAttribute('stufen')),
-          L = [];
-        (eigene.length
-          ? eigene
-          : liste(ALLE.join(' ') + (this.namen.some(n => lies(n).art === 'uebermaessig') ? ' ' + UEBER : ''))
-        ).forEach(s => {
+          uebermaessig = this.namen.some(n => lies(n).art === 'uebermaessig');
+        if (!eigene.length)
+          eigene = QLEF.stufen
+            .eigene(this.leiter)
+            .map(a => a.stufe)
+            .concat(this.auslassen ? [] : liste(ALLE.join(' ') + (uebermaessig ? ' ' + UEBER : '')));
+        return eigene.concat(this.gesucht.filter(s => s !== '?'));
+      }
+      // Lauter gleich große Felder. Kommt jede Stufenzahl nur einmal vor, genügt eine Reihe, sonst eine Tabelle mit einer Spalte je Stufenzahl.
+      // Beim Auslassen sind es so wenige, dass jede Spalte oben beginnt, sonst bliebe die Tabelle fast leer
+      baueAuswahl() {
+        var L = [];
+        this.angebot().forEach(s => {
           var a = this.akkord(s);
+          if (a && L.some(x => x.s === a.stufe)) return;
           if (a)
             L.push({
               s: a.stufe,
@@ -227,6 +251,7 @@
           else console.warn('qlef-stufen: „' + s + '“ ist keine Stufe');
         });
         this.kopf = neu('p', {}, this.auswahl);
+        L.sort((a, b) => a.z - b.z || a.n - b.n);
         var einmal = L.every((x, i) => !L.some((y, j) => j < i && y.n === x.n)),
           zeilen = L.map(x => x.z)
             .filter((z, i, A) => A.indexOf(z) === i)
@@ -242,10 +267,13 @@
           };
         this.wahl = neu('div', { className: 'wahl' }, this.auswahl);
         this.wahl.style.setProperty('--spalten', spalten.length || 1);
-        L.sort((a, b) => (einmal ? a.n - b.n : a.z - b.z || a.n - b.n)).forEach(x => {
-          dazu(x.s, x.s).style.gridArea = (einmal ? 1 : zeilen.indexOf(x.z) + 1) + '/' + (spalten.indexOf(x.n) + 1);
+        L.forEach((x, i) => {
+          x.zeile = einmal || this.auslassen ? L.filter((y, j) => j < i && y.n === x.n).length : zeilen.indexOf(x.z);
         });
-        if (this.auslassen) dazu('?', '? ' + FREMD).className = 'fremd';
+        L.sort((a, b) => a.zeile - b.zeile || a.n - b.n).forEach(x => {
+          dazu(x.s, x.s).style.gridArea = x.zeile + 1 + '/' + (spalten.indexOf(x.n) + 1);
+        });
+        if (this.auslassen || this.gesucht.indexOf('?') >= 0) dazu('?', '? ' + FREMD).className = 'fremd';
         this.weg = neu(
           'button',
           { type: 'button', textContent: 'Stufe löschen' },

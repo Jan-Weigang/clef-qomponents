@@ -78,10 +78,11 @@
       this.siegel.hidden = !geloest;
       if (!geloest) return;
       this.element.merken.schaffe();
-      // Gold setzt voraus, dass es überhaupt eine Hilfestellung zum Auslassen gab
-      var gold = this.element.merken.allein && !!this.element.fuss.querySelector('.hilfe');
-      this.siegel.innerHTML = QLEF.siegel(gold);
-      this.siegel.title = gold ? 'Ohne Hilfestellung gelöst' : 'Gelöst';
+      var stufe = this.element.merken.stufe;
+      this.siegel.innerHTML = QLEF.siegel(stufe);
+      this.siegel.title = { gold: 'Ohne Hilfe gelöst', silber: 'Mit Hilfestellung gelöst', holz: 'Mit Lösung gelöst' }[
+        stufe
+      ];
     }
   };
 })();

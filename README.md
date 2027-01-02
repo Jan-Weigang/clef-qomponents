@@ -34,19 +34,21 @@ In Flask den Ordner unter `static/` ablegen und `/static/clef-qomponents/qlef-co
 | `core/helpers.js` | kleine Helfer für alle Bausteine: Elemente, MusicXML, Ereignisse, Schrittzeichen |
 | `core/component.js` | Grundklasse `QLEF.Baustein` für alle Bausteine, Leiste unten, Auswahlbox |
 | `core/check.js` | Bauteil `QLEF.Pruefung`: Ablauf von „Checken“, jede Aufgabe gibt nur ihre Regel mit |
+| `core/subtasks.js` | Bauteil `QLEF.Unteraufgaben`: Zeile mit den Schritten einer Aufgabe, erledigte mit Haken |
 | `core/seal.js` | Siegel „alles richtig“ als SVG |
 | `core/remember.js` | Bauteil `QLEF.Merken`: Eingabe und Fortschritt, mit `merken` auch nach dem Neuladen |
 | `core/sound.js` | Klavierklang, einzelne Töne und Folgen im Rhythmus |
 | `core/player.js` | Bauteil `QLEF.Spieler`: abspielen, anhalten, Strich über den Noten |
-| `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, Zurück und Weiter |
+| `core/sequence.js` | Bauteil `QLEF.Ablauf`: Schritte mit Text, darunter Pfeile und Punkte wie bei Folien |
 | `core/analysis.js` | Lösungsvorschläge: passende Tonarten |
-| `core/numerals.js` | Stufen wie `♭VI` lesen, Farben für leitereigen und leiterfremd |
+| `core/numerals.js` | Stufen wie `♭VI` lesen, leitereigene Dreiklänge aus der Leiter bilden, Farben für leitereigen und leiterfremd |
+| `core/voice-leading.js` | vierstimmiger Klaviersatz aus Akkorden: Basston unten, darüber Umkehrungen mit kurzen Wegen |
 | `core/mnemonic.js` | Merksätze zu den Schritten einer Tonleiter |
 | `core/targets.js` | Ziele wie `1:Em` lesen: Welcher Ton wandert wohin? |
 | `core/versions.js` | dasselbe Stück mit anderen Tönen auf einem gemeinsamen Raster zeichnen |
 | `core/motion.js` | Uhr für Bewegungen in den Noten |
 | `core/glyphs.js` | Schlüssel, Notenkopf und Vorzeichen für eigene Notenzeilen |
-| `core/buttons.js` | Knöpfe über den Noten: Abspielen, Zurücksetzen, letzten Eintrag löschen |
+| `core/buttons.js` | Knöpfe mit Symbol: Abspielen, Zurücksetzen, letzten Eintrag löschen, runde Knöpfe für schrittweise Abläufe |
 | `core/notenames.js` | Tonnamen unter den Noten |
 | `core/touch.js` | Bauteil `QLEF.Beruehrung`: antippen, ziehen, mit der Maus darüberfahren |
 | `core/score.js` | Grundklasse `QLEF.Aufgabe` mit den Attributen, die alle Aufgabentypen teilen |
@@ -76,7 +78,7 @@ Auf einen Notenkopf tippen: Der Ton klingt einzeln. Daneben tippen: Alles klingt
 
 Beim Markieren, Eintragen und Harmonisieren setzt der Knopf mit dem Refresh-Symbol rechts über den Noten alles zurück. Er löscht erst beim zweiten Druck.
 
-Unten schließt eine farbige Leiste jede Aufgabe ab: links „Checken“, direkt daneben die Rückmeldung, rechts „Hilfestellung“ und „Lösung“. Ist die Leiste zu schmal, steht die Rückmeldung unter den Knöpfen. Die aufgeklappte Lösung steht immer darunter. Die Knöpfe verschieben sich dabei nicht. Stimmt beim Checken alles und ist keine Unteraufgabe mehr offen, sitzt oben rechts auf dem Rand der Aufgabe ein Siegel, bis sich die Eingabe ändert: silbern für „Gelöst“, golden für „Ohne Hilfestellung gelöst“. Gold gibt es nur mit dem Knopf „Hilfestellung“ (`hilfestellung="… button"`) und nur, wenn seit dem Laden der Seite weder Hilfe noch Lösung geöffnet wurde. Dafür hält jede Aufgabe mit `checken` oben 60px Abstand. Wer `margin` selbst setzt, sollte diesen Platz lassen. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
+Unten schließt eine farbige Leiste jede Aufgabe ab: links „Checken“, direkt daneben die Rückmeldung, rechts „Hilfestellung“ und „Lösung“. Ist die Leiste zu schmal, steht die Rückmeldung unter den Knöpfen. Die aufgeklappte Lösung steht immer darunter. Die Knöpfe verschieben sich dabei nicht. Stimmt beim Checken alles und ist keine Unteraufgabe mehr offen, sitzt oben rechts auf dem Rand der Aufgabe ein Siegel, bis sich die Eingabe ändert: Gold für „ohne Hilfe gelöst“, Silber, wenn vorher die Hilfestellung offen war, Holz, wenn vorher die Lösung offen war. Das gilt für jede Aufgabe mit `checken`. Eine Hilfestellung, die von Anfang an dasteht, zählt nicht als Hilfe. Wer erst nach dem Lösen nachsieht, behält sein Siegel. Dafür hält jede Aufgabe mit `checken` oben 60px Abstand. Wer `margin` selbst setzt, sollte diesen Platz lassen. Knöpfe, die eine Aufgabe nicht hat, fehlen. Hat sie keinen, entfällt die Leiste.
 
 Die Überschrift der Lösung zeigt, woher sie kommt: „Lösung“ (Attribut `gesucht` oder eigener Text in `loesung`), „Lösungsvorschlag“ (automatisch) oder „Mögliche typische Lösung“ (automatisch, zu einem hochgeladenen Stück).
 
@@ -110,7 +112,7 @@ Zwei Bausteine ohne MusicXML, auch per Doppelklick:
     <qlef-intervall start="C4" ziel="A4" beispiele="F4 H4, C4 F♯4"></qlef-intervall>
     <qlef-modi skala="kirche" modus="Dorisch"></qlef-modi>
 
-`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton gewählt.
+`<qlef-intervall>` leitet ein Intervall animiert her: erst Stammtöne in den Noten zählen, dann Halbtonschritte auf der Klaviatur. Er bringt seine eigene Klaviatur mit, dort werden Start- und Zielton angetippt. Fahnen über den Tasten zeigen sie. Hat ein Ton zwei Schreibweisen, etwa A♯ und B♭, steht dort ein Umschalter zum Schieben oder Antippen. Der runde Pfeil neben dem Ergebnis startet die Herleitung. Wer das Intervall schon weiß, tippt das Feld in der Tabelle an: Das richtige zeigt die Lösung, ein falsches blinkt rot. Steht ein Intervall nicht in der Tabelle, etwa H♯ – F, endet sie bei „???“, und ein Popover rechnet aus, wie es wohl heißt (doppelt verminderte Quinte).
 
 | Attribut | Bedeutung |
 |---|---|
@@ -205,7 +207,7 @@ Auf Papier bleiben leere Felder zum Ausfüllen stehen.
 
 ## Schrittweise erklären: `<qlef-schritte>`
 
-Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen.
+Ein Beispiel baut sich Schritt für Schritt auf. Jedes `<li>` ist ein Schritt mit Text, neue Töne erscheinen und klingen. Unter dem Text blättern zwei Pfeile, und jeder Punkt dazwischen springt direkt zu seinem Schritt. Im letzten Schritt führt der rechte Pfeil zurück zum Anfang. Beim ersten Mal wartet der rechte Pfeil, bis der Schritt abgelaufen ist. Die Punkte springen jederzeit. Vorwärts läuft der Schritt ab, zurück steht er sofort da. Der Lautsprecher spielt ihn noch einmal.
 
     <qlef-schritte tonart="E-Moll">
       <script type="application/xml"> … ein Akkord H E G … </script>
@@ -236,6 +238,8 @@ Eine Spalte ist ein Einsatz (alle Noten, die gleichzeitig beginnen), gezählt ab
 | `leiter="1-8"` | Spalten der Tonleiter (Grundton bis Oktave) für `merksatz` und `zahl`, sonst alle |
 | `vorlage` | zeigt die Schritte als HTML zum Kopieren und Ändern |
 
+Erscheinen im ersten Schritt mehrere Töne nacheinander, sind die Notenlinien beim Öffnen noch leer. Der erste Klick auf „Weiter“, „Anhören“ oder den Play-Knopf baut ihn mit Klang auf. Mit `data-play=""` steht er sofort da.
+
 Ohne `<ol>` und bei hochgeladenen Stücken schlägt die Engine die Schritte vor: bei Akkorden Töne bestimmen, umschichten und benennen (höchstens sechs verschiedene), sonst neue Töne sammeln, Grundton und Tonart suchen. Mit `vorlage` lässt sich dieser Vorschlag übernehmen und umschreiben. Bei jedem Schritt meldet das Element `qlef-step` mit `detail.step` und `detail.total`.
 
 `data-update` versteht diese Ziele, mehrere trennt ein Leerzeichen:
@@ -252,7 +256,7 @@ Farbe neuer Töne: `--qlef-neu`, Helligkeit der Tonfarben: `--qlef-tonhell` (auf
 
 ## `<qlef-eintragen>`: Töne eintragen
 
-Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl.
+Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` falsche Töne rot. Antippen setzt einen Ton oder spielt den, der schon da ist. Ziehen verschiebt ihn. Am Ton stehen dann ♯, ♮ und ♭ zur Wahl. Solange die Auswahl offen ist, bleibt der Ton markiert.
 
     <qlef-eintragen gesucht="E-Moll" hilfestellung="merksatz klaviatur" checken fehler-markieren></qlef-eintragen>
 
@@ -267,12 +271,14 @@ Eine leere Notenzeile zum Antippen. „Checken“ färbt mit `fehler-markieren` 
 | `aufgabe` | So wird gecheckt |
 |---|---|
 | `tonleiter` (voreingestellt) | vom Grundton bis zur Oktave der Reihe nach, auf Wunsch eine Oktave höher |
-| `tonvorrat` | beliebig viele Töne, Reihenfolge und Oktave sind egal, jeder Ton einmal |
+| `tonvorrat` | beliebig viele Töne, die Reihenfolge ist egal. Gesucht ist jede vorkommende Tonhöhe, mit `oktave-lage="reduziert"` jeder Ton nur einmal |
 | `akkord` | ein Platz pro Akkord, die Töne stehen übereinander. Umkehrungen und Verdopplungen gelten auch. ✕ neben dem Ton löscht ihn |
 
 | Attribut | Bedeutung |
 |---|---|
 | `gesucht` | ein Name oder Töne, siehe unten |
+| `oktave-lage="reduziert"` | Tonvorrat: Jeder Ton nur einmal, die Oktave ist egal. Ohne das Attribut müssen alle vorkommenden Tonhöhen dastehen, bei C4 und C5 also beide, in der richtigen Lage. Das gilt für Töne eines Stücks und für `gesucht` mit Oktavzahl (`C4 E4 G4 C5`). Ein Ton ohne Oktavzahl darf immer in jeder Lage stehen. Reicht ein Stück über A3 bis C6 hinaus, geht nur `reduziert` |
+| `oktave-lage="alle reduziert"` | Tonvorrat in zwei Unteraufgaben: erst alle Tonhöhen, dann reduzieren. Ist der erste Schritt richtig gecheckt, stehen die Töne fest, und man markiert in derselben Zeile jeden Ton einmal, in welcher Oktave, ist egal. Antippen markiert und löscht die Markierung wie in `<qlef-markieren>`. Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet. „Checken“ ist hier auch ohne `checken` da |
 | `plaetze` | Zahl der Plätze, wenn nichts gesucht ist, sonst 8. Beim Tonvorrat auch mehr Plätze als gesuchte Töne, damit die Zahl der Plätze nichts verrät |
 | `hilfestellung="…"` | Hilfe bei Tonleiter und Akkord, von Anfang an zu sehen und bei jeder Änderung aktuell. Mehrere Wörter mit Leerzeichen |
 | `hilfestellung="… button"` | dieselbe Hilfe erst nach Druck auf „Hilfestellung“, etwa `merksatz klaviatur button` |
@@ -299,7 +305,7 @@ Mit `button` erscheint die Hilfestellung auch von selbst, sobald beim Checken al
 
 **Töne für `gesucht`:** `E F♯ G A`. Bei der Tonleiter liegt jeder über dem vorigen, mit Oktavzahl (`E5 D5 C5`) gilt genau diese Lage.
 
-**Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Töne gesucht, die im Stück vorkommen. Akkorde schlägt sie nicht vor.
+**Mit Stück und ohne `gesucht`:** Bei der Tonleiter schlägt die Engine die des Stücks vor und lässt auch die Tonart mit denselben Tönen gelten (G-Dur und E-Moll). Beim Tonvorrat sind alle Tonhöhen gesucht, die im Stück vorkommen, mit `oktave-lage="reduziert"` jeder Ton nur einmal. Akkorde schlägt sie nicht vor.
 
 Die Notenzeile reicht von A3 bis C6 im Violinschlüssel. `--qlef-falsch` ist die Farbe falscher Töne.
 
@@ -372,12 +378,12 @@ Akkordkästen ohne Noten und ohne MusicXML. Auf einen Kasten tippen, im Popover 
 | `tonart`, `leiter` | wie bei `<qlef-harmonie>`, eins von beiden ist nötig |
 | `checken` | Knopf „Checken“, meldet nur richtig oder falsch. Stimmt alles, erscheinen Farben und eigene Markierungen. Ohne `checken` wird nichts geprüft oder verraten |
 | `fehler-markieren` | zusammen mit `checken`: falsche Stufen werden rot, richtige bekommen ihre Farben sofort |
-| `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll |
-| `stufen` | nur diese Stufen anbieten, sonst alle üblichen |
-| `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: In der Auswahl steht zusätzlich „? nicht leitereigen“ und gilt bei ihnen als richtig, die genaue Stufe auch. |
+| `gesucht` | ein Eintrag pro Akkord, nur nötig, wenn nicht die berechnete Lösung gelten soll. Genau dieser Eintrag ist dann richtig, `?` heißt nicht leitereigen. Alles daraus steht immer zur Wahl |
+| `stufen` | nur diese Stufen und die aus `gesucht` anbieten, sonst alle üblichen |
+| `leiterfremd` | `bestimmen` (voreingestellt): auch leiterfremde Akkorde brauchen ihre genaue Stufe. `auslassen`: Die Auswahl zeigt nur leitereigene Stufen und dazu „? nicht leitereigen“, das bei leiterfremden Akkorden richtig ist. Leiterfremde Stufen stehen nur zur Wahl, wenn sie in `gesucht` oder `stufen` vorkommen. |
 | `merken` | das Gerät merkt sich Eingabe und Siegel, siehe [Merken](#merken) |
 
-Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende unter den Kästen die Farben, ihr Platz ist von Anfang an frei. In der Werkstatt fehlt es, weil es kein Stück braucht.
+Verglichen wird der Klang, H in B♭-Moll gilt also als `♭II`. Leitereigen sind die Dreiklänge, die entstehen, wenn man auf jedem Ton der Leiter zwei Terzen schichtet. Dabei zählt die Schreibweise: In A-harmonisch Moll ist F – G♯ – C kein f-Moll. In den [Ereignissen](#ereignisse) heißt `?` nicht leitereigen. Nach dem Checken erklärt eine Legende unter den Kästen die Farben, ihr Platz ist von Anfang an frei. In der Werkstatt fehlt es, weil es kein Stück braucht.
 
 ## `<qlef-tafel>`: Tonleitern und Akkorde mit Beschriftung
 
@@ -470,6 +476,7 @@ Mit dem Attribut `merken` sind Eingabe und Siegel nach dem Neuladen wieder da: b
 - Den Namen im Speicher berechnet die Aufgabe aus ihrem Tag und einem Hash über ihre Attribute und Noten. Eine `id` ist nicht nötig.
 - Ändert sich die Aufgabe, beginnt sie neu. Attribute, die nur Aussehen oder Abspielen betreffen, zählen nicht mit. Die Liste steht oben in `core/remember.js`.
 - Steht dieselbe Aufgabe noch einmal da, auch auf einer anderen Seite, gilt sie dort ebenfalls als gelöst.
+- Zurücksetzen (runder Pfeil oben rechts) ist bei jeder Aufgabe mit Eingabe da, ohne Attribut, und löscht auch die gespeicherte Eingabe.
 - Einmal gelöst bleibt gelöst, auch wenn danach etwas geändert oder gelöscht wird. Das bessere Siegel zählt.
 - Hilfestellung und Lösung zählen auch nach dem Neuladen als genutzt.
 

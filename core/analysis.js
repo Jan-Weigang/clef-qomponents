@@ -13,6 +13,7 @@
 //   QLEF.analyse.hoehe('B♭')                 10 (Tonhöhe ohne Oktave, C = 0), nur für Namen in der Schreibweise mit ♯ und ♭
 //   QLEF.analyse.platz('B♭')                 6 (Platz in CDEFGAH), ebenfalls nur für diese Schreibweise
 //   QLEF.analyse.midi(31,1)                  66 (Tonhöhe zu Platz in der Notenzeile s = 7 × Oktave + Platz und Vorzeichen)
+//   QLEF.analyse.mehrfach(4,5)              {name:'doppelt verminderte', nah:'verm.', h:6} für Intervalle ohne einfache Größe: nah und h sind die nächste Größe, null, wenn groesse() etwas findet
 //   QLEF.analyse.stammton(5)                 'F' (Stammton zu Halbtönen über C)
 //   STAMM, HALB                              'CDEFGAH' und dazu die Halbtöne über C
 //   QLEF.analyse.groesse(2,3)                'kleine' (Größe zu Stufe ab 0 und Halbtonschritten, '' wenn es sie nicht gibt), STUFEN[2] = 'Terz'
@@ -395,6 +396,17 @@ QLEF.analyse = (function () {
         : { '-2': 'verm.', '-1': 'kleine', 0: 'große', 1: 'überm.' })[d] || ''
     );
   }
+  // Jeder Halbton über die letzte Größe hinaus zählt eins weiter: doppelt, dreifach, vierfach
+  function mehrfach(st, h) {
+    if (groesse(st, h)) return null;
+    for (var d = 1; d < 5; d++)
+      for (var v of [-d, d]) {
+        var nah = groesse(st, h + v);
+        if (nah)
+          return { name: ['doppelt', 'dreifach', 'vierfach', 'fünffach'][d - 1] + ' ' + LANG[nah], nah: nah, h: h + v };
+      }
+    return null;
+  }
   // Stufe, Halbtonschritte und Größe zwischen zwei Tönen aus this.toene, wie sie geschrieben sind. Die Richtung ist egal.
   function abstand(x, y) {
     var s = [x, y]
@@ -458,6 +470,7 @@ QLEF.analyse = (function () {
     bestimme: bestimme,
     name: name,
     groesse: groesse,
+    mehrfach: mehrfach,
     abstand: abstand,
     STUFEN: STUFEN,
   };

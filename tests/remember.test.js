@@ -50,16 +50,24 @@ describe('Fortschritt', () => {
     assert.deepEqual(progress(f), { started: true, helped: false, solved: true });
   });
   test('genutzte Hilfe zählt auch nach dem Neuladen', () => {
-    task(A).merken.mitHilfe();
+    task(A).merken.mitHilfe('hilfe');
     const e = task(A); e.enter([1]); e.solve();
     assert.deepEqual(progress(e), { started: true, helped: true, solved: true });
   });
   test('Hilfe oder Lösung erst nach dem Lösen zählt nicht als Hilfe', () => {
-    const e = task(A); e.enter([1]); e.solve(); e.merken.mitHilfe();
+    const e = task(A); e.enter([1]); e.solve(); e.merken.mitHilfe('hilfe');
     assert.deepEqual(progress(e), { started: true, helped: false, solved: true });
   });
+  test('Siegel: gold ohne Hilfe, silber mit Hilfestellung, holz mit Lösung', () => {
+    const level = (...help) => { const e = task({ gesucht: 'E' }); help.forEach(a => e.merken.mitHilfe(a)); e.enter([1]); e.solve(); return e.merken.stufe; };
+    assert.deepEqual([level(), level('hilfe'), level('loesung'), level('hilfe', 'loesung')], ['gold', 'silber', 'holz', 'holz']);
+  });
+  test('Lösung erst nach dem Lösen angesehen: das Siegel bleibt, auch nach dem Neuladen', () => {
+    const e = task(A); e.merken.mitHilfe('hilfe'); e.enter([1]); e.solve(); e.merken.mitHilfe('loesung'); e.solve();
+    assert.equal(task(A).merken.stufe, 'silber');
+  });
   test('einmal gelöst bleibt gelöst, das bessere Siegel zählt', () => {
-    const e = task(A); e.enter([1]); e.solve(); e.merken.mitHilfe(); e.enter(null);
+    const e = task(A); e.enter([1]); e.solve(); e.merken.mitHilfe('hilfe'); e.enter(null);
     const f = task(A);
     assert.equal(f.restored, null);
     assert.equal(f.merken.richtig, false);

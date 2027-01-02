@@ -81,7 +81,7 @@
       this.neben = this.kopf.firstChild;
       this.feld.before(this.kopf);
       this.leiste = w.querySelector('.leiste');
-      new QLEF.Beruehrung(this);
+      this.beruehrung = new QLEF.Beruehrung(this);
       if (this.hasAttribute('hochladen')) this.dateiknopf();
       if (this.hasAttribute('abspielen')) this.spielknopf();
       this.aufbau();
@@ -464,7 +464,7 @@
       QLEF.klang.stopp(); // auch der zuletzt angetippte Akkord verstummt
       this.klingt(l);
       QLEF.klang.ton(l.map(x => x.m).filter((m, i, a) => a.indexOf(m) === i));
-      this.spieler.spaeter(() => this.klingt([]), 700);
+      this.spieler.spaeter(() => this.klingt(this.beruehrung.unterMaus()), 700);
     }
     // Der Klaviatur sagen, welche Töne in diesem Beispiel vorkommen. Markiert werden sie nur mit dem Attribut tonvorrat, Platz haben sie immer.
     get zeigtTonvorrat() {

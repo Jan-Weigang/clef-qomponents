@@ -53,6 +53,7 @@
   --schwarz:var(--qlef-schwarz);
   --marke:var(--qlef-marke);
   --marke-dunkel:var(--qlef-marke-dunkel);
+  --marke-schrift:var(--qlef-marke-schrift);
 
   /* Helligkeit der Tonfarben (jeder Ton eine Farbe) */
   --tonhell:var(--qlef-tonhell);
@@ -68,6 +69,9 @@
   --siegel-silber:var(--qlef-siegel-silber);
   --siegel-silber-tief:var(--qlef-siegel-silber-tief);
   --siegel-silber-hell:var(--qlef-siegel-silber-hell);
+  --siegel-holz:var(--qlef-siegel-holz);
+  --siegel-holz-tief:var(--qlef-siegel-holz-tief);
+  --siegel-holz-hell:var(--qlef-siegel-holz-hell);
   --siegel-gold-tief:color-mix(in srgb,var(--aktiv) 72%,var(--qlef-siegel-gold-schatten));
   --siegel-gold-hell:color-mix(in srgb,var(--aktiv) 45%,#fff);
 }
