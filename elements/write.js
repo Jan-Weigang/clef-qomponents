@@ -15,6 +15,7 @@
 //             Stimmt auch das, bleibt nur der reduzierte Tonvorrat stehen, nach Höhe geordnet.
 //             Mit „reduziert“ genügt jeder Ton einmal, die Oktave ist egal. Ohne Oktavzahl in gesucht ist die Lage eines Tons immer frei.
 //   plaetze   Zahl der Plätze, wenn nichts gesucht ist (sonst 8). Beim Tonvorrat auch mehr Plätze als Töne, damit die Zahl nichts verrät
+//   gesucht-verdeckt  zeigt das Gesuchte nicht an. Sonst stehen Akkordnamen über ihrem Platz, der Name einer Tonleiter links oben
 //   hilfestellung  zeigt bei Tonleiter und Akkord von Anfang an eine Hilfe, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“. Mehrere Wörter sind möglich. Tonleiter:
 //             schritte   Zeichen zwischen den eingetragenen Tönen: Winkel = Halbton, eckige Klammer = Ganzton, Bogen = übermäßige Sekunde
 //             merksatz   dazu die Wörter der gesuchten Tonleiter
@@ -53,6 +54,7 @@
       '@media screen{.eintrag .bearbeitet{filter:drop-shadow(0 0 3px var(--aktiv))}.eintrag .bearbeitet path:not(.linie){fill:var(--klang)}}' +
       // Markierte Töne sehen aus wie in qlef-markieren
       '.eintrag .eigen path:not(.linie),.eintrag tspan.eigen{fill:var(--eigen)}.eintrag .ring{fill:none;stroke:var(--eigen);stroke-width:2.5}.eintrag .ring.rot{stroke:var(--falsch)}' +
+      '.eintrag .gesucht{font-size:25px}' +
       '.eintrag .falsch path:not(.linie),.eintrag tspan.falsch{fill:var(--falsch)}' +
       '.eintrag .schritt path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}.eintrag .schritt text,.eintrag .wort,.eintrag .terzen text,.eintrag .plan text{font-size:14px}.eintrag .plan text{font-weight:400}.eintrag .plan .art{font-weight:700}.eintrag .schritt .links{paint-order:stroke;stroke:var(--papier);stroke-width:5px;stroke-linejoin:round;text-anchor:start;font-size:18px}.eintrag .terzen{pointer-events:none}.eintrag .terzen path:not(.linie){fill:var(--akzent)}.eintrag .schritt .kurz{font-size:17px;font-weight:400}' +
       '.eintrag .ht path{stroke:var(--akzent);stroke-width:3}.eintrag .ht text{fill:var(--akzent)}' +
@@ -224,19 +226,12 @@
         this.pruefknopf.hidden = true;
         if (this.inSchritten)
           this.teile = new QLEF.Unteraufgaben(this, ['Alle Tonhöhen', 'Reduzieren: jeden Ton einmal markieren']);
-        this.hilfe = !!this.hilfen.length && !this.hilft('button');
-        if (this.hilft('button')) {
-          var h = (this.hilfeknopf = this.fussknopf('hilfe', 'Hilfestellung', () => {
-            this.hilfe = !this.hilfe;
-            h.setAttribute('aria-pressed', this.hilfe);
-            this.geloest = false;
-            this.zeigeHilfe();
-            this.markiereEingabe();
-            QLEF.sende(this, 'qlef-help', { open: this.hilfe });
-          }));
-          h.setAttribute('aria-pressed', 'false');
-          h.hidden = true;
-        }
+        this.hilfeknopf = this.legeHilfe(this.hilfen, () => {
+          this.geloest = false;
+          this.zeigeHilfe();
+          this.markiereEingabe();
+        });
+        if (this.hilfeknopf) this.hilfeknopf.hidden = true;
         // Eigene Zeile, weil über den Noten des Stücks schon ein Play-Knopf stehen kann
         var z = (this.eingabekopf = this.kopfzeile());
         z.hidden = true;
@@ -303,6 +298,10 @@
       // Ohne Stück gibt es nur etwas abzuspielen, wenn eins geöffnet werden kann
       get mitStueck() {
         return this.hasAttribute('src') || !!this.querySelector('script[type="application/xml"]');
+      }
+      // Akkorde stehen über ihrem Platz, siehe baue()
+      get auftrag() {
+        return this.aufgabe === 'akkord' ? '' : QLEF.analyse.leiterName(this.getAttribute('gesucht'));
       }
       get angabenzeile() {
         return this.mitStueck ? this.kopf : this.eingabekopf;
@@ -432,6 +431,8 @@
         this.platz = (this.breite - LINKS) / zahl;
         this.schliesse();
         this.eintrag.textContent = '';
+        var akkorde = (!this.hasAttribute('gesucht-verdeckt') && this.erlaubt[0] && this.erlaubt[0].akkorde) || [];
+        this.oben = akkorde.length ? 26 : 0;
         var svg = (this.svg = neu('svg', { role: 'group', 'aria-label': 'Notenzeile zum Eintragen' }, this.eintrag));
         [30, 32, 34, 36, 38].forEach(s => this.linie(0, this.breite, s, svg));
         this.zeichen('clef', 6, UNTEN, svg);
@@ -452,9 +453,12 @@
               }
             },
             mitte: this.mitte(i),
+            gesucht: akkorde[i] && akkorde[i].name,
             g: neu('g', { tabindex: 0, role: 'button' }, svg),
           };
           x.g.addEventListener('keydown', e => this.taste(e, x));
+          if (x.gesucht)
+            neu('text', { 'class': 'gesucht', 'aria-hidden': true, x: x.mitte, y: 4 }, svg).textContent = x.gesucht;
           this.male(x);
           return x;
         });
@@ -466,6 +470,10 @@
       }
       mitte(i) {
         return LINKS + this.platz * (i + 0.5) - this.anbau / 2;
+      }
+      // Gesuchte Akkorde bekommen über der Notenzeile eine eigene Zeile, darunter bleiben alle Höhen gleich
+      setzeHoehe(h) {
+        this.svg.setAttribute('viewBox', '0 ' + -this.oben + ' ' + this.breite + ' ' + (this.oben + h));
       }
       linie(x0, x1, s, g) {
         neu('path', { 'class': 'linie', d: 'M' + x0 + ' ' + hoehe(s) + 'H' + x1 }, g);
@@ -503,6 +511,7 @@
           'aria-label',
           (this.aufgabe === 'akkord' ? 'Akkord ' : 'Ton ') +
             (x.i + 1) +
+            (x.gesucht ? ', gesucht ' + x.gesucht : '') +
             ': ' +
             (T.map(t => name(t)).join(' ') || 'leer') +
             (rot ? ', stimmt noch nicht' : ''),
@@ -704,21 +713,22 @@
         var p = this.wahl.p;
         p.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === x.ton.v));
         // Prozent statt Pixel, damit es auch beim Drehen des iPads über dem Ton bleibt
-        var hoch = +this.svg.getAttribute('viewBox').split(' ')[3];
+        var hoch = +this.svg.getAttribute('viewBox').split(' ')[3],
+          oben = y => 'calc(10px + (100% - 10px)*' + (y + this.oben) / hoch + ')';
         // Steht rechts die Hilfestellung, kommt die Auswahl nach links
         if (this.anbau) {
           p.style.transform = 'translate(-100%,-50%)';
           p.style.left = 'max(' + ((x.mitte - A * 2.2) / this.breite) * 100 + '%,48px)';
-          p.style.top = 'calc(10px + (100% - 10px)*' + hoehe(x.ton.s) / hoch + ')';
+          p.style.top = oben(hoehe(x.ton.s));
           return;
         }
         if (this.aufgabe === 'akkord') {
           p.style.left = 'min(' + ((x.mitte + A * 2.2) / this.breite) * 100 + '%,calc(100% - 48px))';
-          p.style.top = 'calc(10px + (100% - 10px)*' + hoehe(x.ton.s) / hoch + ')';
+          p.style.top = oben(hoehe(x.ton.s));
           return;
         }
         p.style.left = 'clamp(22px,' + (x.mitte / this.breite) * 100 + '%,calc(100% - 22px))';
-        p.style.top = 'calc(10px + (100% - 10px)*' + (hoehe(x.ton.s) - A * 1.6) / hoch + ')';
+        p.style.top = oben(hoehe(x.ton.s) - A * 1.6);
       }
       schliesse() {
         if (this.wahl) {
@@ -768,15 +778,16 @@
         // Platz und Stufe unter dem Finger
         var stelle = e => {
           var r = svg.getBoundingClientRect(),
-            f = this.breite / r.width;
+            f = this.breite / r.width,
+            genau = 30 + (UNTEN + this.oben - (e.clientY - r.top) * f) / (A / 2);
           return {
             x: this.amZiel
               ? this.plaetze.filter(
                   x => x.marke && Math.abs((e.clientX - r.left) * f - x.mitte) < this.amZiel.platz / 2,
                 )[0]
               : this.plaetze[Math.floor(((e.clientX - r.left) * f - LINKS) / this.platz)],
-            genau: 30 + (UNTEN - (e.clientY - r.top) * f) / (A / 2),
-            s: grenze(Math.round(30 + (UNTEN - (e.clientY - r.top) * f) / (A / 2))),
+            genau: genau,
+            s: grenze(Math.round(genau)),
           };
         };
         svg.addEventListener('pointerdown', e => {
@@ -1053,7 +1064,7 @@
         this.satz = neu('g', { 'class': 'schritte' }, this.svg);
         var plan = this.hilft('bauplan') && this.erlaubt[0] ? this.erlaubt[0].akkorde : [],
           zeilen = Math.max.apply(null, [0].concat(plan.map(a => a.halb.length + 1)));
-        this.svg.setAttribute('viewBox', '0 0 ' + this.breite + ' ' + (H + (zeilen ? zeilen * ZEILE + 8 : 0)));
+        this.setzeHoehe(H + (zeilen ? zeilen * ZEILE + 8 : 0));
         if (!an) return;
         this.plaetze.forEach((x, i) => {
           if (this.hilft('intervalle')) this.maleIntervalle(x);
@@ -1180,7 +1191,7 @@
       }
       maleSchritte(T, worte, spruenge) {
         if (this.satz) this.satz.remove();
-        this.svg.setAttribute('viewBox', '0 0 ' + this.breite + ' ' + (this.hilfen.length ? H + 60 : H));
+        this.setzeHoehe(this.hilfen.length ? H + 60 : H);
         this.satz = neu('g', { 'class': 'schritte' }, this.svg);
         T.slice(1).forEach((b, i) => {
           var a = T[i],
@@ -1256,6 +1267,7 @@
     },
     [
       ['checken', 'Knopf „Checken“, meldet nur richtig oder falsch'],
+      ['gesucht-verdeckt', 'Gesuchtes nicht anzeigen, etwa für Höraufgaben'],
       ['fehler-markieren', 'Checken markiert Fehler rot und sagt, was fehlt'],
       [
         'aufgabe',

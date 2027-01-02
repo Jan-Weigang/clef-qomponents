@@ -103,7 +103,7 @@
         if (n === 'umfang' || a !== this.schluessel) {
           this.messe();
           this.baue();
-          this.markiere({ notes: this.marken, paths: this.wege, steps: this.schritte });
+          this.markiere({ notes: this.marken, paths: this.wege, steps: this.schritte, count: this.zaehlung });
         }
       }
       // Tasten am Anfang. fest: umfang ist angegeben, dann wächst die Klaviatur nicht mit dem Stück.
@@ -230,8 +230,9 @@
       // sign: Pfad zwischen den ersten beiden Tönen, 100 breit und 20 hoch (Tonschritte beim Eintragen)
       // paths: verfolgte Stimmen als Punkte und Linien, je Stimme {color,dash,line,labels,numbers,points:[{midi,position}]}, position 0 = Anfang, 1 = Ende des Stücks, ohne position sitzt der Punkt dort, wo man die Taste anschlägt, line = eigene Farbe der Linien, labels = HTS als ovales Schild „3 HTS“ an den Linien, numbers = Punkte zählen die Töne durch (1. 2. 3.)
       // range: Tonhöhen, für die Platz sein muss, ohne sie zu markieren
+      // count: gezählte Halbtonschritte {von,zahl,gesamt}, siehe zaehle()
       // steps: Abstände von Taste zu Taste als Zeichen mit Kürzel, je Schritt {from,to,text,color,sign,leap}, sign = Pfad 100 breit und 20 hoch, leap = gestrichelt
-      markiere({ notes: l, sign: zeichen, paths: wege, range: umfang, steps: schritte }) {
+      markiere({ notes: l, sign: zeichen, paths: wege, range: umfang, steps: schritte, count: zaehlung }) {
         var von = this.von,
           bis = this.bis,
           platz = l.map(x => x.midi).concat(umfang || []);
@@ -270,6 +271,7 @@
         feld.querySelectorAll('.zeichen').forEach(x => x.remove());
         this.wege = wege;
         this.schritte = schritte;
+        this.zaehlung = zaehlung || null;
         this.linien();
         if (zeichen && !schritte && l[1] && this.tasten[l[0].midi] && this.tasten[l[1].midi]) {
           var mitte = l

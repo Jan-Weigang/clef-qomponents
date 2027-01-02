@@ -154,10 +154,12 @@ article{margin-top:44px;scroll-margin-top:16px}
 </article>
 <article data-option="gesucht" data-stueck="melodie">
 <h3><code>gesucht</code></h3>
-<p>Nennt das Richtige, gegen das „Checken“ prüft. Ohne Angabe nimmt die Engine ihren eigenen Vorschlag. Den Knopf bringt erst <code>checken</code>, und auf der Seite steht das Gesuchte nur, wenn du auch <code>loesung</code> setzt. Im Quelltext der Seite ist es immer zu lesen.</p>
+<p>Nennt das Richtige, gegen das „Checken“ prüft. Ohne Angabe nimmt die Engine ihren eigenen Vorschlag. Den Knopf bringt erst <code>checken</code>. Ein Name steht beim Eintragen und Markieren von selbst auf der Seite: Akkorde über ihrem Platz, Tonleitern und Intervalle links über den Noten. Eine Liste von Tönen verrät die Lösung und ist nur mit <code>loesung</code> zu sehen, <code>info</code> kann dann sagen, was zu tun ist. Mit <code>gesucht-verdeckt</code> erscheint auch der Name nicht, etwa für Höraufgaben. Im Quelltext der Seite ist alles immer zu lesen.</p>
 <script type="text/plain" data-name="ohne Lösung"><qlef-markieren gesucht="G-Dur" checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
+<script type="text/plain" data-name="Akkorde"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="verdeckt"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" gesucht-verdeckt info="Welche Akkorde hörst du?" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="mit Lösung zum Aufklappen"><qlef-markieren gesucht="G-Dur" loesung checken fehler-markieren>
   [Noten]
 </qlef-markieren></script>
@@ -537,7 +539,7 @@ document.addEventListener('qlef-progress', e => {
 
 <section id="qlef-bestimmen" data-titel="Intervalle bestimmen" data-gruppe="Aufgaben">
 <h1>Intervalle bestimmen <code>&lt;qlef-bestimmen&gt;</code></h1>
-<p>Unter je zwei aufeinanderfolgenden Tönen steht ein Feld. Lernende tippen es an und geben das Intervall selbst an. Bei mehreren Tönen zugleich zählt der höchste, Intervalle über eine Oktave hinaus bekommen kein Feld.</p>
+<p>Unter je zwei aufeinanderfolgenden Tönen steht ein Feld. Lernende tippen es an und geben das Intervall selbst an. Beide Töne leuchten dabei, auch auf der Klaviatur. Bei mehreren Tönen zugleich zählt der höchste, Intervalle über eine Oktave hinaus bekommen kein Feld.</p>
 <article data-option="aufgabe" data-stueck="intervalle">
 <h3><code>aufgabe</code></h3>
 <p>Was wird angegeben? <code>stufe</code> ist die grobe Bestimmung, etwa „Terz“. <code>hts</code> sind nur die Halbtonschritte. <code>name</code> ist das genaue Intervall, etwa „kleine Terz“, das gilt auch ohne das Attribut.</p>
@@ -561,6 +563,19 @@ document.addEventListener('qlef-progress', e => {
   [Noten]
 </qlef-bestimmen></script>
 </article>
+<article data-option="hilfestellung" data-stueck="intervalle">
+<h3><code>hilfestellung</code></h3>
+<p>Hilft bei dem Intervall, dessen Feld offen ist oder unter der Maus liegt. <code>stufen</code> zählt in den Noten die Stammtöne vom unteren Ton an (I. II. III.), <code>klaviatur</code> auf den Tasten die Halbtonschritte. Mit dem Zusatz <code>button</code> erscheint beides erst nach Druck auf „Hilfestellung“.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-bestimmen klaviatur hilfestellung="stufen klaviatur button" loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="sofort"><qlef-bestimmen klaviatur hilfestellung="stufen klaviatur" loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+<script type="text/plain" data-name="nur Stufen"><qlef-bestimmen aufgabe="stufe" hilfestellung="stufen button" loesung checken fehler-markieren>
+  [Noten]
+</qlef-bestimmen></script>
+</article>
 </section>
 
 <section id="qlef-eintragen" data-titel="Eintragen" data-gruppe="Aufgaben">
@@ -570,7 +585,7 @@ document.addEventListener('qlef-progress', e => {
 <h3><code>aufgabe</code></h3>
 <p>Was eingetragen wird. <code>tonleiter</code> geht der Reihe nach vom Grundton bis zur Oktave und gilt auch ohne das Attribut. Beim <code>tonvorrat</code> ist die Reihenfolge egal, über die Oktave entscheidet <a href="#qlef-eintragen/oktave-lage"><code>oktave-lage</code></a>. Beim <code>akkord</code> stehen mehrere Töne an einem Platz übereinander, auch als Umkehrung.</p>
 <script type="text/plain" data-name="Tonleiter"><qlef-eintragen aufgabe="tonleiter" gesucht="E-Moll" checken fehler-markieren></qlef-eintragen></script>
-<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Tonvorrat"><qlef-eintragen aufgabe="tonvorrat" gesucht="C D E♭ E F♯ G A B♭ H" info="Trage C, D, E♭, E, F♯, G, A, B♭ und H ein" checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Akkord"><qlef-eintragen aufgabe="akkord" gesucht="Em C H" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="gesucht">
@@ -578,7 +593,7 @@ document.addEventListener('qlef-progress', e => {
 <p>Dagegen prüft „Checken“. Ein Name genügt: <code>E-Moll</code>, <code>fis-moll</code>, alle Kirchentonarten, <code>A harmonisch Moll</code> oder <code>A-Moll-Pentatonik</code>, bei Akkorden <code>Em</code>, <code>H°</code> oder <code>D7</code>. Töne gehen auch, mit Oktavzahl gilt genau diese Lage.</p>
 <script type="text/plain" data-name="Name"><qlef-eintragen gesucht="E-Mixolydisch" loesung checken fehler-markieren></qlef-eintragen></script>
 <script type="text/plain" data-name="Akkorde"><qlef-eintragen aufgabe="akkord" gesucht="Am D7 H°" loesung checken fehler-markieren></qlef-eintragen></script>
-<script type="text/plain" data-name="Töne in fester Lage"><qlef-eintragen gesucht="E5 D5 C5 H4" checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="Töne in fester Lage"><qlef-eintragen gesucht="E5 D5 C5 H4" info="Trage E5, D5, C5 und H4 ein" checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-stueck="lied" data-option="mit Stück">
 <h3>Töne eines Stücks finden</h3>
@@ -625,7 +640,7 @@ document.addEventListener('qlef-progress', e => {
 <script type="text/plain" data-name="nacheinander"><qlef-eintragen aufgabe="tonvorrat" oktave-lage="alle reduziert" abspielen loesung fehler-markieren>
   [Noten]
 </qlef-eintragen></script>
-<script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" loesung checken fehler-markieren></qlef-eintragen></script>
+<script type="text/plain" data-name="eigene Töne"><qlef-eintragen aufgabe="tonvorrat" gesucht="C4 E4 G4 C5" info="Trage C4, E4, G4 und C5 ein" loesung checken fehler-markieren></qlef-eintragen></script>
 </article>
 <article data-option="plaetze">
 <h3><code>plaetze</code></h3>
@@ -725,6 +740,12 @@ document.addEventListener('qlef-progress', e => {
 <p>Fügt den Knopf „Checken“ hinzu. Allein meldet er nur richtig oder falsch. Mit <code>fehler-markieren</code> werden falsche Stufen rot, richtige zeigen, ob der Akkord leitereigen ist oder nicht (leicht eingefärbt), dazu erscheint eine Legende. Ohne <code>fehler-markieren</code> kommen die Farben, wenn alles stimmt. Die Lösung berechnet die Engine aus Tonart und Akkordnamen. Auch eigene Markierungen aus <code>QLEF.marken</code> erscheinen erst dann.</p>
 <script type="text/plain" data-name="nur richtig oder falsch"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken></qlef-stufen></script>
 <script type="text/plain" data-name="Fehler markieren"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" checken fehler-markieren></qlef-stufen></script>
+</article>
+<article data-option="hilfestellung">
+<h3><code>hilfestellung</code></h3>
+<p>In der Auswahl sind die leitereigenen Stufen blau umrandet. Mit <code>button</code> erst nach Druck auf „Hilfestellung“. Stehen ohnehin nur leitereigene Stufen zur Wahl, fehlt der Knopf.</p>
+<script type="text/plain" data-name="erst per Button"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfestellung="button" checken fehler-markieren></qlef-stufen></script>
+<script type="text/plain" data-name="sofort"><qlef-stufen tonart="E-Moll" akkorde="Em Am F♯ H" hilfestellung checken fehler-markieren></qlef-stufen></script>
 </article>
 <article data-option="stufen">
 <h3><code>stufen</code></h3>

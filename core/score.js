@@ -6,7 +6,8 @@
 //   klaviatur (Kurzform für eine eigene Klaviatur ohne Einstellungen), tonnamen (Namen unter den Noten),
 //   tonvorrat (die Klaviatur markiert die Töne des Beispiels; ohne das Attribut leuchten nur die klingenden), loesung (Lösung zum Aufklappen, loesung="…" mit eigenem Text),
 //   info, title, composer (Text in der Zeile über den Noten: links, mittig, rechts neben den Knöpfen), am Element oder am <script> mit dem MusicXML,
-//   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Zu sehen ist es nur mit loesung. Beide Texte gelten nicht für hochgeladene Stücke.
+//   gesucht="…" (das wird gecheckt, ersetzt den Vorschlag der Engine). Ein Name darin steht als „Gesucht: E-Moll“ links über den Noten, Akkorde stehen beim Eintragen über ihrem Platz.
+//   gesucht-verdeckt (zeigt ihn nicht, etwa für Höraufgaben). Tonlisten verraten die Lösung und sind nur mit loesung zu sehen. Beide Texte gelten nicht für hochgeladene Stücke.
 // Eigene Klaviatur mit Einstellungen: <qlef-klaviatur …> in die Aufgabe schreiben, sie steht dann darüber. Die übrigen Klaviaturen der Seite zeigen diese Aufgabe nicht.
 //
 // Drucken: Vor dem Druck zeichnet die Engine alle sichtbaren Noten in Papierbreite neu (--qlef-druckbreite, sonst 680px), danach wieder wie vorher. Knöpfe fehlen auf dem Papier.
@@ -17,6 +18,7 @@
 //   getippt(ton)   ein Notenkopf wurde angetippt
 //   moment(toene)  neben den Köpfen getippt: alle Töne, die dort klingen
 //   vorschlag()    Lösung aus this.toene als Text
+//   auftrag        Name des Gesuchten für „Gesucht: …“ über den Noten, leer, wenn er schon die Lösung wäre
 //   sicherung und stelleHer(s)  Eingabe merken und wiederherstellen, siehe remember.js
 //
 // this.toene: ein Eintrag pro Notenkopf oder Pause, nach Einsatz geordnet:
@@ -31,7 +33,7 @@
     '.klingt,.klingt path{fill:var(--tonfarbe,var(--klang))!important;stroke:var(--tonfarbe,var(--klang))!important}.klingt:not(text,tspan){filter:drop-shadow(0 0 3px var(--aktiv))}' +
     '.name-ton{font-weight:700;stroke:none!important}.kopf{display:flex;align-items:flex-end;gap:0 12px}.neben{flex:1;min-width:0}.rechts{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;min-width:0;max-width:65%}' +
     // Mit title sind linke und rechte Spalte gleich breit, damit er in der Mitte steht. In schmalen Beispielen bekommt er eine eigene Zeile darüber.
-    '.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-info{font-weight:700}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--titelschrift)}.q-composer{text-align:right}' +
+    '.angabe{margin:0;min-width:0;line-height:1.25;overflow-wrap:break-word;padding-bottom:calc(14px - .3em)}.q-info,.q-gesucht b{font-weight:700}.q-title{max-width:44%;text-align:center;text-wrap:balance;font-size:22px;font-weight:700;font-family:var(--titelschrift)}.q-composer{text-align:right}' +
     '.mittig{flex-wrap:wrap;container-type:inline-size}.mittig>:is(.neben,.rechts){flex:1 1 0;max-width:none}@container (max-width:620px){.mittig>.q-title{order:-1;width:100%;max-width:none;padding:0}.mittig>.rechts{flex-grow:2}}' +
     QLEF.knoepfe.stil +
     '.zeitstrich{position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--qlef-zeiger,var(--klang));opacity:.7;pointer-events:none;z-index:2}' +
@@ -178,6 +180,9 @@
     get angabenzeile() {
       return this.kopf;
     } // zum Überschreiben: In welcher Zeile stehen sie?
+    get auftrag() {
+      return '';
+    } // zum Überschreiben, siehe oben
     // Was am <script> steht, gilt vor dem, was am Element steht
     leseAngaben() {
       var s = this.querySelector('script[type="application/xml"]');
@@ -201,6 +206,11 @@
       z.querySelectorAll('.angabe').forEach(e => e.remove());
       z.classList.toggle('mittig', !!a.title && !this.hochgeladen);
       if (this.hochgeladen) return;
+      if (this.auftrag && !this.hasAttribute('gesucht-verdeckt')) {
+        var g = p('gesucht');
+        g.append('Gesucht: ', QLEF.neu('b', { textContent: this.auftrag }));
+        z.querySelector('.neben').prepend(g);
+      }
       if (a.info) z.querySelector('.neben').prepend(p('info'));
       if (a.title) z.querySelector('.neben').after(p('title'));
       if (a.composer) z.querySelector('.rechts').prepend(p('composer'));

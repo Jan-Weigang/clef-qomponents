@@ -8,12 +8,19 @@
 //                      Mehrere mit Leerzeichen, in dieser Reihenfolge: Ist eine richtig gecheckt, kommt die nächste, das Ergebnis bleibt im Feld stehen
 //   checken            Knopf „Checken“, meldet nur richtig oder falsch. Bei mehreren Unteraufgaben ist er immer da
 //   fehler-markieren   beim Checken werden falsche Felder rot, und es steht da, wie viele fehlen
+//   hilfestellung      Hilfe zum Intervall, dessen Feld offen ist oder unter der Maus liegt, mit dem Zusatz „button“ erst nach Druck auf „Hilfestellung“:
+//             stufen     zählt in den Noten die Stammtöne vom unteren zum oberen Ton, darunter I. II. III.
+//             klaviatur  zählt auf der Klaviatur die Halbtonschritte als Punkte und Linien
+//             Ohne eins der beiden Wörter gibt es beides
+// Solange ein Feld offen ist oder die Maus darauf steht, leuchten seine beiden Töne in den Noten und auf der Klaviatur.
 // Gelesen wird die oberste Notenzeile, bei mehreren Tönen zugleich der höchste. Haltebögen zählen als ein Ton, Pausen trennen nicht.
 // Intervalle über eine Oktave hinaus bekommen kein Feld. gesucht hat keine Wirkung, weil die Noten die Lösung eindeutig festlegen.
 // Bei Halbtonschritten zählt der Klang, bei Stufe und Name die Schreibweise: F mit dem H darüber ist eine überm. Quarte, H mit dem F darüber eine verm. Quinte, egal welcher Ton zuerst kommt.
 (function () {
   var A = QLEF.analyse,
     GROESSEN = ['kleine', 'große', 'reine', 'verm.', 'überm.'],
+    ROEM = ['I.', 'II.', 'III.', 'IV.', 'V.', 'VI.', 'VII.', 'VIII.'],
+    STUFENPLATZ = 24, // Zeile für die römischen Zahlen, nur mit hilfestellung
     LANG = { 'verm.': 'verminderte', 'überm.': 'übermäßige' },
     // wort: Überschrift der Unteraufgabe, zeilen: Platz im Feld
     AUFGABEN = {
@@ -24,6 +31,7 @@
     STIL =
       ':host{margin-top:60px}.feld{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:4px;background:var(--papier);line-height:1.2;font-weight:700;white-space:nowrap;touch-action:manipulation}' +
       '.feld .plus{font-size:1.35em;line-height:1;opacity:.5}.feld .fest{font-weight:400}.feld[aria-expanded=true]{outline:3px solid var(--klang);outline-offset:1px}' +
+      '.stammtoene{pointer-events:none}.stammtoene .zwischen{opacity:.55}.stammtoene path{fill:currentColor}.stammtoene line{stroke:currentColor}.stammtoene text{fill:var(--stufe);font-weight:700;font-family:var(--schrift);text-anchor:middle}' +
       '.feld.falsch{border-color:var(--falsch);border-style:dashed}.feld.falsch .neu{color:var(--falsch)}' +
       QLEF.auswahl.stil +
       '.auswahl p{margin:0 0 8px;font-weight:700}.wahl{display:grid;grid-template-columns:repeat(var(--spalten),minmax(0,1fr));gap:6px;margin-bottom:12px}.wahl button{min-width:44px;height:44px;padding:0 8px;border:1px solid currentColor;background:none}.eng{padding:10px 8px}.eng .wahl{gap:4px}.eng .wahl button{min-width:0;padding:0 3px;font-size:15px}' +
@@ -58,13 +66,20 @@
           );
         this.auswahl = neu('div', { className: 'auswahl' }, w);
         this.auswahl.setAttribute('role', 'group');
-        this.box = QLEF.auswahl(this.auswahl);
+        this.box = QLEF.auswahl(this.auswahl, true); // immer unter dem Feld, damit die Noten zu sehen bleiben
         this.pruefung = new QLEF.Pruefung(
           this,
           () => this.regel(),
           richtig => this.gecheckt(richtig),
         );
         if (this.hasAttribute('checken') || this.teile) this.pruefung.legeKnopf();
+        // Ohne offenes Feld wäre nach dem Druck nichts zu sehen, deshalb geht eins auf: das letzte oder das erste leere
+        this.hilfeknopf = this.legeHilfe(this.hilfeworte, () => {
+          if (this.hilfe && this.offen < 0 && this.paare.length) {
+            var leer = this.paare.findIndex((p, i) => !this.voll(this.eingaben[this.jetzt][i], this.jetzt));
+            this.oeffne(this.zuletzt >= 0 ? this.zuletzt : Math.max(0, leer));
+          } else this.zeigePaar();
+        });
         this.zurueckknopf('Eingaben löschen', () => {
           this.leere();
           this.male();
@@ -78,11 +93,17 @@
         });
         this.daneben = e => {
           var p = e.composedPath();
-          if (p.indexOf(this.auswahl) < 0 && !this.felder.some(f => p.indexOf(f) >= 0)) this.schliesse();
+          if (
+            p.indexOf(this.auswahl) < 0 &&
+            p.indexOf(this.hilfeknopf) < 0 &&
+            !this.felder.some(f => p.indexOf(f) >= 0)
+          )
+            this.schliesse();
         };
         this.paare = [];
         this.felder = [];
-        this.offen = -1;
+        this.offen = this.ueber = this.zuletzt = -1;
+        this.rest = [];
         this.leere();
       }
       disconnectedCallback() {
@@ -136,7 +157,7 @@
             +(n.querySelector('staff') || { textContent: 1 }).textContent > 1
           )
             return;
-          for (var i = 0; i < Math.max(2, this.zeilen); i++) {
+          for (var i = 0; i < Math.max(2, this.zeilen) + (this.hilft('stufen') ? 1 : 0); i++) {
             var l = n.appendChild(d.createElementNS(ns, 'lyric'));
             l.setAttribute('number', nr + i);
             l.appendChild(d.createElementNS(ns, 'syllabic')).textContent = 'single';
@@ -169,12 +190,19 @@
         return oben;
       }
 
+      hilft(wort) {
+        var l = this.hilfeworte.filter(w => w !== 'button');
+        return this.hasAttribute('hilfestellung') && (l.indexOf(wort) >= 0 || !/stufen|klaviatur/.test(l));
+      }
+
       gezeichnet() {
         var neuesStueck = this.osmd !== this.stueck;
         if (neuesStueck) {
           this.stueck = this.osmd;
           this.leere();
+          this.zuletzt = -1;
         }
+        this.ueber = -1;
         this.schliesse();
         // Ein Ton pro Moment: der höchste der obersten Zeile
         var M = [];
@@ -202,6 +230,7 @@
       stelleFelder() {
         var z = +this.getAttribute('zoom') || 1,
           oben = this.plaetze(),
+          tiefer = this.hilft('stufen') ? STUFENPLATZ * z : 0,
           r = this.feld.getBoundingClientRect(),
           dx = this.feld.scrollLeft - r.left,
           dy = this.feld.scrollTop - r.top,
@@ -211,6 +240,10 @@
             var k = x.kopf.getBoundingClientRect();
             return k.left + k.width / 2;
           };
+        // Dieselbe Höhe in den Koordinaten der Noten, für die römischen Zahlen
+        var ins = this.feld.querySelector('svg').getScreenCTM().inverse();
+        this.platz = {};
+        for (var s in oben) this.platz[s] = new DOMPoint(0, oben[s]).matrixTransform(ins).y;
         this.felder.forEach(f => f.remove());
         var ende = {}; // rechter Rand des vorigen Felds je Druckzeile, damit sich keine berühren
         this.felder = this.paare.map((p, i) => {
@@ -231,10 +264,21 @@
             'px;left:' +
             links +
             'px;top:' +
-            (oben[id] + 2 + dy) +
+            (oben[id] + 2 + tiefer + dy) +
             'px';
           // Das Feld liegt über den Noten, sie sollen das Antippen nicht auch bekommen
           ['pointerdown', 'pointermove', 'pointerup'].forEach(n => f.addEventListener(n, e => e.stopPropagation()));
+          f.addEventListener('pointerenter', e => {
+            if (e.pointerType !== 'mouse' || this.spieler.laeuft) return;
+            this.ueber = i;
+            this.rest = [];
+            this.zeigePaar();
+          });
+          f.addEventListener('pointerleave', () => {
+            if (this.ueber !== i) return;
+            this.ueber = -1;
+            this.zeigePaar();
+          });
           f.addEventListener('click', e => {
             e.stopPropagation();
             if (this.offen === i) this.schliesse();
@@ -335,11 +379,12 @@
       // ---------- Auswahl ----------
       oeffne(i) {
         if (this.offen < 0) document.addEventListener('click', this.daneben);
-        this.offen = i;
+        this.offen = this.zuletzt = i;
+        this.stoppe();
         this.male();
         this.baueAuswahl(new Set());
         this.box.zeige(this.felder[i]);
-        this.markiere();
+        this.zeigePaar();
       }
       schliesse(zurueck) {
         if (!(this.offen >= 0)) return;
@@ -348,7 +393,7 @@
         this.box.weg();
         document.removeEventListener('click', this.daneben);
         this.male();
-        this.markiere();
+        this.zeigePaar();
         if (zurueck && f) f.focus({ preventScroll: true });
       }
       // beruehrt: Was in dieser Auswahl schon gewählt wurde. Beim Namen schließt sie erst, wenn Größe und Stufe angetippt sind
@@ -401,25 +446,115 @@
         weg.addEventListener('click', () => fertig(undefined));
         this.box.lege();
       }
-      // Solange ein Feld offen ist, zeigt die Klaviatur seine beiden Töne, ohne die Halbtonschritte zu nennen
+
+      // ---------- Die beiden Töne und die Hilfestellung ----------
+      // Das Paar des offenen Felds, sonst das unter der Maus
+      get paar() {
+        return this.paare[this.offen >= 0 ? this.offen : this.ueber];
+      }
+      zeigePaar() {
+        this.markiere();
+        this.klingt(this.rest);
+        this.maleStammtoene();
+      }
+      // Solange ein Paar zu sehen ist, leuchtet nur dieses. Beim Abspielen leuchtet, was klingt
+      klingt(liste) {
+        var p = this.paar;
+        this.rest = liste;
+        super.klingt(p && !this.spieler.laeuft ? [p.x, p.y] : liste);
+      }
       markiere() {
-        var p = this.offen >= 0 && this.paare[this.offen];
+        var p = this.paar;
         if (!p) return super.markiere();
-        var farbe = 'var(--stimme-1)',
-          T = [p.x, p.y];
         QLEF.sende(this, 'qlef-highlight', {
           range: this.toene.filter(x => x.m !== undefined).map(x => x.m),
-          notes: T.filter((x, i) => !i || x.m !== T[0].m).map(x => ({ midi: x.m, name: x.name, colors: [farbe] })),
-          paths: [
-            {
-              color: farbe,
-              dash: '',
-              labels: false,
-              numbers: false,
-              points: T.map((x, i) => ({ midi: x.m, position: i })),
-            },
-          ],
+          notes: [p.x, p.y].filter((x, i) => !i || x.m !== p.x.m).map(x => ({ midi: x.m, name: x.name })),
+          paths: [], // nur die Namen auf die Tasten, sie leuchten schon
+          count: this.hilfe && this.hilft('klaviatur') ? { von: Math.min(p.x.m, p.y.m), zahl: p.h } : null,
         });
+      }
+      // Wie bei <qlef-intervall>, nur ohne Ablauf: blasse Notenköpfe für die Stammtöne dazwischen, darunter die Zahlen vom unteren Ton an
+      maleStammtoene() {
+        var svg = this.feld.querySelector('svg'),
+          alt = this.feld.querySelector('.stammtoene'),
+          p = this.paar;
+        if (alt) alt.remove();
+        if (!p || !this.hilfe || !this.hilft('stufen')) return;
+        var g = QLEF.neuSvg('g', { 'class': 'stammtoene', 'aria-hidden': 'true' }, svg),
+          lage = x => A.ton(x.name).l + 7 * x.oktave,
+          ab = lage(p.y) - lage(p.x),
+          abwaerts = ab < 0 || (!ab && p.y.m < p.x.m),
+          a = this.kopfort(svg, p.x),
+          b = this.kopfort(svg, p.y),
+          um = this.zeile(p.x) !== this.zeile(p.y),
+          ins = svg.getScreenCTM().inverse(),
+          punkt = (x, y) => new DOMPoint(x, y).matrixTransform(ins),
+          L = this.linien(p.x),
+          schritt = (L[4] - L[0]) / 8,
+          // Vorzeichen des zweiten Tons freihalten, bei einem Zeilenumbruch bis zum Ende der Zeile zählen
+          ende = um
+            ? punkt(this.beruehrung.zeilenrand(this.zeile(p.x)).rechts, 0).x
+            : b.x - Math.max(0, b.x - b.b / 2 - punkt(p.y.el.getBoundingClientRect().left, 0).x),
+          weit = (ende - a.x) / Math.max(1, p.st),
+          zahlen = [];
+        var zahl = (x, n, z) =>
+          zahlen.push(
+            QLEF.neuSvg(
+              'text',
+              { x: x, y: this.platz[z] + 17, style: 'font-size:16px' },
+              g,
+              ROEM[abwaerts ? p.st - n : n],
+            ),
+          );
+        zahl(a.x, 0, this.zeile(p.x));
+        for (var n = 1; n < p.st; n++) {
+          var x = a.x + n * weit,
+            y = a.y + n * schritt * (abwaerts ? 1 : -1),
+            kopf = QLEF.neuSvg('g', { 'class': 'zwischen' }, g);
+          // Hilfslinien über und unter den fünf Linien
+          for (var h = L[0] - 2 * schritt; h > y - 1; h -= 2 * schritt) hilfslinie(h);
+          for (h = L[4] + 2 * schritt; h < y + 1; h += 2 * schritt) hilfslinie(h);
+          QLEF.neuSvg(
+            'ellipse',
+            {
+              cx: x,
+              cy: y,
+              rx: schritt * 1.25,
+              ry: schritt * 0.85,
+              fill: 'currentColor',
+              transform: `rotate(-20 ${x} ${y})`,
+            },
+            kopf,
+          );
+          zahl(x, n, this.zeile(p.x));
+        }
+        zahl(b.x, p.st, this.zeile(p.y));
+        function hilfslinie(y) {
+          QLEF.neuSvg('line', { x1: x - 2 * schritt, x2: x + 2 * schritt, y1: y, y2: y }, kopf);
+        }
+        // Stehen die Töne eng, stehen die Zahlen kleiner und abwechselnd in zwei Reihen
+        var mass = reihen =>
+          zahlen.reduce((m, t, i) => {
+            var v = zahlen[i - reihen];
+            if (!v || (um && i === zahlen.length - 1)) return m;
+            var frei = t.getAttribute('x') - v.getAttribute('x') - 2;
+            return Math.min(m, (2 * frei) / (t.getBBox().width + v.getBBox().width));
+          }, 1);
+        var eine = mass(1),
+          zwei = eine < 0.75 ? Math.max(0.5, Math.min(0.75, mass(2))) : 0;
+        zahlen.forEach((t, i) => {
+          t.style.fontSize = 16 * (zwei || eine) + 'px';
+          if (zwei) t.setAttribute('y', +t.getAttribute('y') + (i % 2 ? 4 : -7));
+        });
+      }
+      // Höhen der fünf Notenlinien um eine Note, von oben
+      linien(x) {
+        return [...x.el.closest('.vf-measure').querySelectorAll('.vf-stave path')]
+          .map(p => p.getBBox())
+          .filter(r => r.width > 20 && r.height < 2)
+          .map(r => r.y + r.height / 2)
+          .sort((a, b) => a - b)
+          .slice(0, 5);
       }
 
       // ---------- Checken und Lösung ----------
@@ -492,6 +627,15 @@
           ['stufe', 'nur die Stufe (grob)'],
           ['hts', 'nur Halbtonschritte'],
           ['stufe hts name', 'Stufe, Halbtonschritte, genaues Intervall nacheinander'],
+        ],
+      ],
+      [
+        'hilfestellung',
+        'Hilfestellung',
+        [
+          [null, 'keine'],
+          ['stufen klaviatur', 'Stufen in den Noten, Halbtonschritte auf der Klaviatur'],
+          ['stufen klaviatur button', 'dasselbe erst per Button'],
         ],
       ],
       ['checken', 'Knopf „Checken“, meldet nur richtig oder falsch'],
